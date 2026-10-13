@@ -20,10 +20,18 @@ export const authenticate = async (
   try {
     let token: string | undefined;
 
-    // Check Authorization header: Bearer <token>
+    // 1. Check Authorization header: Bearer <token>
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.split(' ')[1];
+    }
+
+    // 2. Check HttpOnly cookie: bayan_token
+    if (!token && req.headers.cookie) {
+      const match = req.headers.cookie.match(/(?:^|;\s*)bayan_token=([^;]+)/);
+      if (match) {
+        token = decodeURIComponent(match[1]);
+      }
     }
 
     if (!token) {

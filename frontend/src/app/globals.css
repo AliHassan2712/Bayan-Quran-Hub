@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bayan-canvas: #FAF7F2;
+  --bayan-olive: #1C4B33;
+  --bayan-gold: #C28E5C;
+  --bayan-slate: #0F172A;
+}
+
+html {
+  direction: rtl;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  background-color: var(--bayan-canvas);
+  color: var(--bayan-slate);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bayan-canvas);
+  color: var(--bayan-slate);
+}
+
+/* Custom scrollbar matching Bayan colors */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1EFEA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bayan-gold);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bayan-olive);
+}
+
+/* Selection style */
+::selection {
+  background-color: #D4A373;
+  color: #FFFFFF;
+}

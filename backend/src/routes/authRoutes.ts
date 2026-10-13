@@ -1,11 +1,15 @@
 import { Router } from 'express';
 import {
   login,
+  logout,
   getMe,
   createUser,
   getUsers,
   toggleUserStatus,
   changePassword,
+  forgotPassword,
+  resetPassword,
+  adminResetPassword,
 } from '../controllers/authController.js';
 import { authenticate, authorizeRoles } from '../middlewares/authMiddleware.js';
 import { UserRole } from '../types/auth.js';
@@ -14,6 +18,9 @@ const router = Router();
 
 // Public routes
 router.post('/login', login);
+router.post('/logout', logout);
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
 
 // Authenticated routes
 router.get('/me', authenticate, getMe);
@@ -39,6 +46,13 @@ router.patch(
   authenticate,
   authorizeRoles(UserRole.ADMIN),
   toggleUserStatus
+);
+
+router.post(
+  '/users/:id/reset-password',
+  authenticate,
+  authorizeRoles(UserRole.ADMIN),
+  adminResetPassword
 );
 
 export default router;

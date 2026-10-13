@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import crypto from 'crypto';
 import { User } from '../models/User.js';
 import { UserRole } from '../types/auth.js';
 
@@ -21,6 +22,19 @@ const createUserSchema = z.object({
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'كلمة المرور الحالية مطلوبة'),
+  newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف'),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().email('البريد الإلكتروني غير صحيح'),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'رمز استعادة كلمة المرور مطلوب'),
+  newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف'),
+});
+
+const adminResetPasswordSchema = z.object({
   newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف'),
 });
 
@@ -72,6 +86,15 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     const token = generateToken(user._id.toString(), user.role, user.email);
+
+    // Set HttpOnly Cookie for security
+    res.cookie('bayan_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      path: '/',
+    });
 
     res.json({
       success: true,
@@ -308,3 +331,150 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
     });
   }
 };
+
+// 7. Logout (Clears HttpOnly Cookie)
+export const logout = async (_req: Request, res: Response): Promise<void> => {
+  res.clearCookie('bayan_token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  });
+  res.json({
+    success: true,
+    message: 'تم تسجيل الخروج بنجاح',
+  });
+};
+
+// 8. Forgot Password (Request Reset Token)
+export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parseResult = forgotPasswordSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        message: parseResult.error.errors[0].message,
+      });
+      return;
+    }
+
+    const { email } = parseResult.data;
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    // For security, always respond with generic success message so emails can't be enumerated
+    if (!user) {
+      res.json({
+        success: true,
+        message: 'إذا كان البريد الإلكتروني مسجلاً، فقد تم إرسال تعليمات استعادة كلمة المرور',
+      });
+      return;
+    }
+
+    // Generate reset token
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    user.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+    user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour expiry
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'إذا كان البريد الإلكتروني مسجلاً، فقد تم إرسال تعليمات استعادة كلمة المرور',
+      // In development mode, provide token for easy testing
+      ...(process.env.NODE_ENV !== 'production' ? { debugResetToken: resetToken } : {}),
+    });
+  } catch (error) {
+    console.error('[ForgotPassword Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء طلب استعادة كلمة المرور',
+    });
+  }
+};
+
+// 9. Reset Password (Using Token)
+export const resetPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parseResult = resetPasswordSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        message: parseResult.error.errors[0].message,
+      });
+      return;
+    }
+
+    const { token, newPassword } = parseResult.data;
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      res.status(400).json({
+        success: false,
+        message: 'رمز استعادة كلمة المرور غير صالح أو منتهي الصلاحية',
+      });
+      return;
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.passwordHash = await bcrypt.hash(newPassword, salt);
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'تم إعادة تعيين كلمة المرور بنجاح، يمكنك الآن تسجيل الدخول',
+    });
+  } catch (error) {
+    console.error('[ResetPassword Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء إعادة تعيين كلمة المرور',
+    });
+  }
+};
+
+// 10. Admin Reset User Password
+export const adminResetPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const parseResult = adminResetPasswordSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        message: parseResult.error.errors[0].message,
+      });
+      return;
+    }
+
+    const user = await User.findById(id);
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: 'المستخدم غير موجود',
+      });
+      return;
+    }
+
+    const { newPassword } = parseResult.data;
+    const salt = await bcrypt.genSalt(10);
+    user.passwordHash = await bcrypt.hash(newPassword, salt);
+    await user.save();
+
+    res.json({
+      success: true,
+      message: `تم تحديث كلمة مرور المستخدم (${user.name}) بنجاح`,
+    });
+  } catch (error) {
+    console.error('[AdminResetPassword Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء تحديث كلمة المرور للمستخدم',
+    });
+  }
+};
+

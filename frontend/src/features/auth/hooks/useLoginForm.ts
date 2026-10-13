@@ -1,0 +1,65 @@
+'use client';
+
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { APP_ROUTES } from '@/shared';
+import { loginSchema, LoginFormData } from '../schemas/auth.schema';
+import { authService } from '../services/auth.service';
+import { useAuthSession } from './useAuthSession';
+
+export const useLoginForm = () => {
+  const router = useRouter();
+  const { refreshUser } = useAuthSession();
+
+  const form = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+    mode: 'onTouched',
+  });
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = form;
+
+  const onSubmit = async (data: LoginFormData) => {
+    clearErrors('root');
+    try {
+      await authService.login({
+        email: data.email,
+        password: data.password,
+      });
+
+      // Refresh session state and redirect
+      await refreshUser();
+      router.push(APP_ROUTES.DASHBOARD);
+    } catch (error: any) {
+      setError('root', {
+        type: 'server',
+        message: error.message || 'فشل تسجيل الدخول، يرجى التحقق من صحة البيانات المدخلة',
+      });
+    }
+  };
+
+  const selectDemoAccount = (email: string, pass: string) => {
+    clearErrors('root');
+    setValue('email', email, { shouldValidate: true, shouldDirty: true });
+    setValue('password', pass, { shouldValidate: true, shouldDirty: true });
+  };
+
+  return {
+    register,
+    handleSubmit: handleSubmit(onSubmit),
+    errors,
+    isSubmitting,
+    selectDemoAccount,
+  };
+};
