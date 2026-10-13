@@ -1,0 +1,70 @@
+import mongoose, { Document, Schema, Model } from 'mongoose';
+import bcrypt from 'bcryptjs';
+import { UserRole } from '../types/auth.js';
+
+export interface IUser extends Document {
+  name: string;
+  email: string;
+  passwordHash: string;
+  role: UserRole;
+  phone?: string;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  comparePassword(candidatePassword: string): Promise<boolean>;
+}
+
+const userSchema = new Schema<IUser>(
+  {
+    name: {
+      type: String,
+      required: [true, 'الاسم مطلوب'],
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: [true, 'البريد الإلكتروني مطلوب'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
+    passwordHash: {
+      type: String,
+      required: [true, 'كلمة المرور مطلوبة'],
+    },
+    role: {
+      type: String,
+      enum: Object.values(UserRole),
+      required: [true, 'الدور مطلوب'],
+      default: UserRole.STUDENT,
+      index: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Method to verify password
+userSchema.methods.comparePassword = async function (
+  candidatePassword: string
+): Promise<boolean> {
+  return bcrypt.compare(candidatePassword, this.passwordHash);
+};
+
+// Static helper to hash passwords
+userSchema.statics.hashPassword = async function (password: string): Promise<string> {
+  const salt = await bcrypt.genSalt(10);
+  return bcrypt.hash(password, salt);
+};
+
+export const User: Model<IUser> = mongoose.model<IUser>('User', userSchema);

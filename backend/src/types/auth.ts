@@ -1,0 +1,24 @@
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  SUPERVISOR = 'SUPERVISOR',
+  TEACHER = 'TEACHER',
+  STUDENT = 'STUDENT',
+  PARENT = 'PARENT',
+  REGISTRAR = 'REGISTRAR',
+  ACCOUNTANT = 'ACCOUNTANT',
+}
+
+export interface JWTPayload {
+  userId: string;
+  role: UserRole;
+  email: string;
+}
+
+export interface AuthenticatedUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  phone?: string;
+  isActive: boolean;
+}

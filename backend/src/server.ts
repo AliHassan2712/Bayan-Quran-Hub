@@ -1,0 +1,70 @@
+import express, { Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import { connectDB } from './config/db.js';
+import authRoutes from './routes/authRoutes.js';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
+
+// Connect Database
+connectDB();
+
+// Middlewares
+app.use(
+  cors({
+    origin: [CLIENT_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+    credentials: true,
+  })
+);
+app.use(express.json());
+
+// Request logger for dev
+app.use((req: Request, _res: Response, next: NextFunction) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+});
+
+// Routes
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    status: 'ok',
+    platform: 'Bayan Quran Hub API',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.use('/api/auth', authRoutes);
+
+// 404 Handler
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: 'المسار المطلوب غير موجود',
+  });
+});
+
+// Global Error Handler
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('[Unhandled Server Error]:', err);
+  res.status(500).json({
+    success: false,
+    message: 'حدث خطأ داخلي في الخادم',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
+  });
+});
+
+// Start Server
+app.listen(PORT, () => {
+  console.log(`\n==================================================`);
+  console.log(`  Bayan Quran Hub Backend Server is Running!`);
+  console.log(`  URL: http://localhost:${PORT}`);
+  console.log(`  Health Check: http://localhost:${PORT}/api/health`);
+  console.log(`==================================================\n`);
+});
+
+export default app;

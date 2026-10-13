@@ -1,0 +1,87 @@
+import { Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+import { User } from '../models/User.js';
+import { JWTPayload, UserRole, AuthenticatedUser } from '../types/auth.js';
+
+// Extend Express Request to include user
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthenticatedUser;
+    }
+  }
+}
+
+export const authenticate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    let token: string | undefined;
+
+    // Check Authorization header: Bearer <token>
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.split(' ')[1];
+    }
+
+    if (!token) {
+      res.status(401).json({
+        success: false,
+        message: 'يجب تسجيل الدخول للوصول إلى هذا الإجراء',
+      });
+      return;
+    }
+
+    const secret = process.env.JWT_SECRET || 'bayan_quran_hub_super_secret_jwt_key_2026_itqan_security';
+    const decoded = jwt.verify(token, secret) as JWTPayload;
+
+    const user = await User.findById(decoded.userId);
+    if (!user || !user.isActive) {
+      res.status(401).json({
+        success: false,
+        message: 'الحساب غير موجود أو تم تعطيله',
+      });
+      return;
+    }
+
+    req.user = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      phone: user.phone,
+      isActive: user.isActive,
+    };
+
+    next();
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      message: 'رمز التحقق غير صالح أو منتهي الصلاحية',
+    });
+  }
+};
+
+export const authorizeRoles = (...allowedRoles: UserRole[]) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({
+        success: false,
+        message: 'يجب تسجيل الدخول أولاً',
+      });
+      return;
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      res.status(403).json({
+        success: false,
+        message: 'غير مصرح لك بالوصول إلى هذا القسم أو تنفيذ هذا الإجراء',
+      });
+      return;
+    }
+
+    next();
+  };
+};
