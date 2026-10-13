@@ -8,6 +8,7 @@ import {
   toggleUserStatus,
   changePassword,
   forgotPassword,
+  verifyOtp,
   resetPassword,
   adminResetPassword,
 } from '../controllers/authController.js';
@@ -20,6 +21,7 @@ const router = Router();
 router.post('/login', login);
 router.post('/logout', logout);
 router.post('/forgot-password', forgotPassword);
+router.post('/verify-otp', verifyOtp);
 router.post('/reset-password', resetPassword);
 
 // Authenticated routes

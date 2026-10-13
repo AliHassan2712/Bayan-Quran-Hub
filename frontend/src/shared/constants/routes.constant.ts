@@ -10,6 +10,7 @@ export const API_ROUTES = {
     ME: '/api/auth/me',
     CHANGE_PASSWORD: '/api/auth/change-password',
     FORGOT_PASSWORD: '/api/auth/forgot-password',
+    VERIFY_OTP: '/api/auth/verify-otp',
     RESET_PASSWORD: '/api/auth/reset-password',
   },
   USERS: {
@@ -23,6 +24,8 @@ export const API_ROUTES = {
 export const APP_ROUTES = {
   HOME: '/',
   LOGIN: '/login',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',
   USERS: '/dashboard/users',
 } as const;

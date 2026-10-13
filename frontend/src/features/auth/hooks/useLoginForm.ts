@@ -1,8 +1,9 @@
 'use client';
 
+import { useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { APP_ROUTES } from '@/shared';
 import { loginSchema, LoginFormData } from '../schemas/auth.schema';
 import { authService } from '../services/auth.service';
@@ -10,13 +11,18 @@ import { useAuthSession } from './useAuthSession';
 
 export const useLoginForm = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { refreshUser } = useAuthSession();
+
+  const sessionExpired = searchParams.get('session') === 'expired';
+  const resetSuccess = searchParams.get('reset') === 'success';
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
       password: '',
+      rememberMe: false,
     },
     mode: 'onTouched',
   });
@@ -40,7 +46,8 @@ export const useLoginForm = () => {
 
       // Refresh session state and redirect
       await refreshUser();
-      router.push(APP_ROUTES.DASHBOARD);
+      const callbackUrl = searchParams.get('callbackUrl');
+      router.push(callbackUrl || APP_ROUTES.DASHBOARD);
     } catch (error: any) {
       setError('root', {
         type: 'server',
@@ -49,17 +56,21 @@ export const useLoginForm = () => {
     }
   };
 
-  const selectDemoAccount = (email: string, pass: string) => {
+  const selectDemoAccount = useCallback((email: string, pass: string) => {
     clearErrors('root');
     setValue('email', email, { shouldValidate: true, shouldDirty: true });
     setValue('password', pass, { shouldValidate: true, shouldDirty: true });
-  };
+  }, [clearErrors, setValue]);
 
   return {
     register,
     handleSubmit: handleSubmit(onSubmit),
     errors,
     isSubmitting,
+    sessionExpired,
+    resetSuccess,
     selectDemoAccount,
   };
 };
+
+export type UseLoginFormReturn = ReturnType<typeof useLoginForm>;

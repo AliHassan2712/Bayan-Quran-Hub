@@ -24,8 +24,14 @@ export interface ForgotPasswordData {
 }
 
 export interface ResetPasswordData {
-  token: string;
+  email: string;
+  otp: string;
   newPassword: string;
+}
+
+export interface ForgotPasswordResponse {
+  email: string;
+  cooldownSeconds?: number;
 }
 
 export interface AuthContextState {

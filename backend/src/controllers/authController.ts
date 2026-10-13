@@ -30,7 +30,8 @@ const forgotPasswordSchema = z.object({
 });
 
 const resetPasswordSchema = z.object({
-  token: z.string().min(1, 'رمز استعادة كلمة المرور مطلوب'),
+  email: z.string().email('البريد الإلكتروني غير صحيح'),
+  otp: z.string().length(6, 'رمز التحقق يجب أن يتكون من 6 أرقام'),
   newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف'),
 });
 
@@ -346,7 +347,7 @@ export const logout = async (_req: Request, res: Response): Promise<void> => {
   });
 };
 
-// 8. Forgot Password (Request Reset Token)
+// 8. Forgot Password (Request 6-digit OTP with Cooldown Timer and Email Check)
 export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = forgotPasswordSchema.safeParse(req.body);
@@ -361,37 +362,144 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     const { email } = parseResult.data;
     const user = await User.findOne({ email: email.toLowerCase() });
 
-    // For security, always respond with generic success message so emails can't be enumerated
+    // 1. Verify if email exists or not
     if (!user) {
-      res.json({
-        success: true,
-        message: 'إذا كان البريد الإلكتروني مسجلاً، فقد تم إرسال تعليمات استعادة كلمة المرور',
+      res.status(404).json({
+        success: false,
+        message: 'البريد الإلكتروني المدخل غير مسجل في النظام',
       });
       return;
     }
 
-    // Generate reset token
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    user.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
-    user.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour expiry
+    // 2. Cooldown Timer: Prevent spamming within 60 seconds
+    const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
+    if (user.resetPasswordOtpLastSentAt) {
+      const timeSinceLastSent = Date.now() - user.resetPasswordOtpLastSentAt.getTime();
+      if (timeSinceLastSent < RESEND_COOLDOWN_MS) {
+        const remainingSeconds = Math.ceil((RESEND_COOLDOWN_MS - timeSinceLastSent) / 1000);
+        res.status(429).json({
+          success: false,
+          message: `يرجى الانتظار ${remainingSeconds} ثانية قبل طلب رمز تحقق جديد`,
+          data: { retryAfter: remainingSeconds },
+        });
+        return;
+      }
+    }
+
+    // 3. Generate 6-digit numeric OTP code
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Store OTP, reset attempts to 0, 10-minute expiration, and update lastSentAt
+    user.resetPasswordOtp = otp;
+    user.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    user.resetPasswordOtpAttempts = 0;
+    user.resetPasswordOtpLastSentAt = new Date();
     await user.save();
+
+    console.log('\n=========================================');
+    console.log(`🔑 [AUTH OTP] رمز التحقق لحساب: ${user.email}`);
+    console.log(`👉 الرمز: ${otp}`);
+    console.log('=========================================\n');
 
     res.json({
       success: true,
-      message: 'إذا كان البريد الإلكتروني مسجلاً، فقد تم إرسال تعليمات استعادة كلمة المرور',
-      // In development mode, provide token for easy testing
-      ...(process.env.NODE_ENV !== 'production' ? { debugResetToken: resetToken } : {}),
+      message: 'تم إرسال رمز التحقق (OTP) بنجاح',
+      data: {
+        email: user.email,
+        cooldownSeconds: 60,
+      },
     });
   } catch (error) {
     console.error('[ForgotPassword Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'حدث خطأ أثناء طلب استعادة كلمة المرور',
+      message: 'حدث خطأ أثناء طلب رمز التحقق',
     });
   }
 };
 
-// 9. Reset Password (Using Token)
+// 8.5. Verify OTP
+export const verifyOtp = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) {
+      res.status(400).json({
+        success: false,
+        message: 'البريد الإلكتروني ورمز التحقق مطلوبان',
+      });
+      return;
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: 'البريد الإلكتروني المدخل غير مسجل في النظام',
+      });
+      return;
+    }
+
+    if (!user.resetPasswordOtp || !user.resetPasswordOtpExpires) {
+      res.status(400).json({
+        success: false,
+        message: 'لم يتم طلب رمز تحقق لهذا الحساب، أو انتهت صلاحيته',
+      });
+      return;
+    }
+
+    if (user.resetPasswordOtpExpires < new Date()) {
+      user.resetPasswordOtp = undefined;
+      user.resetPasswordOtpExpires = undefined;
+      await user.save();
+      res.status(400).json({
+        success: false,
+        message: 'انتهت صلاحية رمز التحقق، يرجى طلب رمز جديد',
+      });
+      return;
+    }
+
+    const MAX_ATTEMPTS = 5;
+    if ((user.resetPasswordOtpAttempts || 0) >= MAX_ATTEMPTS) {
+      user.resetPasswordOtp = undefined;
+      user.resetPasswordOtpExpires = undefined;
+      await user.save();
+      res.status(429).json({
+        success: false,
+        message: 'تم تجاوز الحد الأقصى للمحاولات الخاطئة (5 محاولات). تم إلغاء الرمز، يرجى طلب رمز جديد.',
+      });
+      return;
+    }
+
+    if (user.resetPasswordOtp !== String(otp).trim()) {
+      user.resetPasswordOtpAttempts = (user.resetPasswordOtpAttempts || 0) + 1;
+      await user.save();
+      const remainingAttempts = MAX_ATTEMPTS - user.resetPasswordOtpAttempts;
+      res.status(400).json({
+        success: false,
+        message:
+          remainingAttempts > 0
+            ? `رمز التحقق غير صحيح. متبقي لديك ${remainingAttempts} محاولات.`
+            : 'تم تجاوز الحد الأقصى للمحاولات الخاطئة. تم إلغاء الرمز، يرجى طلب رمز جديد.',
+        data: { remainingAttempts },
+      });
+      return;
+    }
+
+    // OTP is valid
+    res.json({
+      success: true,
+      message: 'تم التحقق من رمز التأكيد بنجاح',
+    });
+  } catch (error) {
+    console.error('[VerifyOtp Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء التحقق من رمز التأكيد',
+    });
+  }
+};
+
+// 9. Reset Password (Verify OTP with Attempts Limit and update password)
 export const resetPassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = resetPasswordSchema.safeParse(req.body);
@@ -403,26 +511,75 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    const { token, newPassword } = parseResult.data;
-    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-
-    const user = await User.findOne({
-      resetPasswordToken: hashedToken,
-      resetPasswordExpires: { $gt: new Date() },
-    });
+    const { email, otp, newPassword } = parseResult.data;
+    const user = await User.findOne({ email: email.toLowerCase() });
 
     if (!user) {
-      res.status(400).json({
+      res.status(404).json({
         success: false,
-        message: 'رمز استعادة كلمة المرور غير صالح أو منتهي الصلاحية',
+        message: 'البريد الإلكتروني المدخل غير مسجل في النظام',
       });
       return;
     }
 
+    // Check if OTP was requested
+    if (!user.resetPasswordOtp || !user.resetPasswordOtpExpires) {
+      res.status(400).json({
+        success: false,
+        message: 'لم يتم طلب رمز تحقق لهذا الحساب، أو انتهت صلاحيته',
+      });
+      return;
+    }
+
+    // Check OTP expiration
+    if (user.resetPasswordOtpExpires < new Date()) {
+      user.resetPasswordOtp = undefined;
+      user.resetPasswordOtpExpires = undefined;
+      await user.save();
+      res.status(400).json({
+        success: false,
+        message: 'انتهت صلاحية رمز التحقق، يرجى طلب رمز جديد',
+      });
+      return;
+    }
+
+    // Check Attempts Limit (Max 5 attempts)
+    const MAX_ATTEMPTS = 5;
+    if ((user.resetPasswordOtpAttempts || 0) >= MAX_ATTEMPTS) {
+      user.resetPasswordOtp = undefined;
+      user.resetPasswordOtpExpires = undefined;
+      await user.save();
+      res.status(429).json({
+        success: false,
+        message: 'تم تجاوز الحد الأقصى للمحاولات الخاطئة (5 محاولات). تم إلغاء الرمز، يرجى طلب رمز جديد.',
+      });
+      return;
+    }
+
+    // Verify OTP code
+    if (user.resetPasswordOtp !== otp.trim()) {
+      user.resetPasswordOtpAttempts = (user.resetPasswordOtpAttempts || 0) + 1;
+      await user.save();
+      const remainingAttempts = MAX_ATTEMPTS - user.resetPasswordOtpAttempts;
+      res.status(400).json({
+        success: false,
+        message: remainingAttempts > 0
+          ? `رمز التحقق غير صحيح. متبقي لديك ${remainingAttempts} محاولات.`
+          : 'تم تجاوز الحد الأقصى للمحاولات الخاطئة. تم إلغاء الرمز، يرجى طلب رمز جديد.',
+        data: { remainingAttempts },
+      });
+      return;
+    }
+
+    // Valid OTP! Hash new password and save
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpires = undefined;
+
+    // Clear OTP fields
+    user.resetPasswordOtp = undefined;
+    user.resetPasswordOtpExpires = undefined;
+    user.resetPasswordOtpAttempts = 0;
+    user.resetPasswordOtpLastSentAt = undefined;
     await user.save();
 
     res.json({

@@ -8,6 +8,7 @@ export const loginSchema = z.object({
   password: z
     .string()
     .min(6, 'كلمة المرور يجب أن لا تقل عن 6 أحرف'),
+  rememberMe: z.boolean().optional(),
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
@@ -36,7 +37,15 @@ export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(1, 'رمز استعادة كلمة المرور مطلوب'),
+    email: z
+      .string()
+      .min(1, 'البريد الإلكتروني مطلوب')
+      .email('صيغة البريد الإلكتروني غير صحيحة'),
+    otp: z
+      .string()
+      .min(1, 'رمز التحقق مطلوب')
+      .length(6, 'رمز التحقق يتكون من 6 أرقام')
+      .regex(/^\d{6}$/, 'رمز التحقق يجب أن يحتوي على أرقام فقط'),
     newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف'),
     confirmPassword: z.string().min(1, 'يرجى تأكيد كلمة المرور الجديدة'),
   })

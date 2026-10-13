@@ -13,7 +13,11 @@ export * from './hooks/useAuthSession';
 
 // Components
 export * from './components/LoginForm';
-export * from './components/DemoAccountsBar';
+export * from './components/ForgotPasswordForm';
+export * from './components/ResetPasswordForm';
+export * from './components/OtpPinInput';
 
 // Views
 export * from './views/LoginView';
+export * from './views/ForgotPasswordView';
+export * from './views/ResetPasswordView';

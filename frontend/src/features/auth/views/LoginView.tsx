@@ -1,76 +1,162 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
-import { BookOpen, ShieldCheck } from 'lucide-react';
+import React, { Suspense } from 'react';
+import Link from 'next/link';
+import {
+  BookOpen,
+  ShieldCheck,
+  Sparkles,
+  LockKeyhole,
+} from 'lucide-react';
 import { LoginForm } from '../components/LoginForm';
-import { DemoAccountsBar } from '../components/DemoAccountsBar';
+import { useLoginForm } from '../hooks/useLoginForm';
 
-export const LoginView: React.FC = () => {
-  const [prefillFn, setPrefillFn] = useState<((email: string, pass: string) => void) | null>(null);
-
-  const handleRegisterPrefill = useCallback((fn: (email: string, pass: string) => void) => {
-    setPrefillFn(() => fn);
-  }, []);
-
-  const handleSelectDemo = (email: string, pass: string) => {
-    if (prefillFn) {
-      prefillFn(email, pass);
-    }
-  };
+const LoginContent: React.FC = () => {
+  const loginForm = useLoginForm();
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-bayan-ivory selection:bg-bayan-gold-400 selection:text-white">
-      <main className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
-        <header className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-bayan-olive-800 text-bayan-gold-400 shadow-md mb-4 border border-bayan-gold-500/30">
-            <BookOpen className="w-8 h-8" aria-hidden="true" />
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-bayan-olive-950 mb-1">
-            مَنَصَّةُ بَيَان
-          </h1>
-          <p className="text-sm font-semibold text-bayan-gold-600">
-            وُضُوحُ المُتَابَعَةِ وَإِتْقَانُ التِّلَاوَةِ
-          </p>
-          <p className="text-xs text-slate-500 mt-2">
-            نظام إدارة وتوجيه حلقات تحفيظ القرآن الكريم
-          </p>
-        </header>
+    <main className="min-h-[100dvh] bg-[#FAF7F2] text-slate-900 [direction:rtl] selection:bg-bayan-gold-500 selection:text-white">
+      <div className="relative flex min-h-[100dvh] overflow-hidden">
+        {/* ========================================================================= */}
+        {/* 1. RIGHT SIDE: FORM (Balanced Vertical Distribution on All Screens)        */}
+        {/* ========================================================================= */}
+        <section className="relative flex flex-col justify-between w-full lg:w-[48%] xl:w-[44%] p-6 sm:p-8 lg:p-12 min-h-[100dvh] bg-[#FAF7F2] z-10">
+          {/* Top Bar: Brand Logo & Certified Gateway */}
+          <header className="flex items-center justify-between w-full max-w-[420px] mx-auto">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 sm:gap-3 no-underline select-none transition-opacity hover:opacity-90"
+              aria-label="منصة بيان القرآنية"
+            >
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-bayan-olive-900 text-bayan-gold-400 flex items-center justify-center shadow-xs border border-bayan-gold-500/20 shrink-0">
+                <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" aria-hidden="true" />
+              </div>
+              <div className="text-right">
+                <span className="text-xl sm:text-2xl font-black text-bayan-olive-950 block leading-tight tracking-tight">
+                  بَيَانٌ
+                </span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-bayan-gold-700 tracking-wide block">
+                  مَنَصَّةُ حِلَقِ القُرْآنِ الكَرِيمِ
+                </span>
+              </div>
+            </Link>
 
-        {/* Login Form Card */}
-        <section
-          aria-labelledby="login-heading"
-          className="bg-bayan-card rounded-2xl shadow-card border border-slate-200/80 p-8"
-        >
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 id="login-heading" className="text-xl font-bold text-slate-900">
+            <div className="inline-flex items-center gap-1.5 text-bayan-olive-900 text-xs font-bold bg-white px-3 py-1.5 rounded-full border border-bayan-olive-200/80 shadow-xs select-none shrink-0">
+              <ShieldCheck className="w-3.5 h-3.5 text-bayan-olive-700" />
+              <span>بوابة معتمدة</span>
+            </div>
+          </header>
+
+          {/* Center Form: Perfectly Proportioned in Optical Center */}
+          <div className="w-full max-w-[420px] mx-auto my-auto py-6 sm:py-8">
+            <div className="w-full text-right mb-5 sm:mb-6">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight m-0 mb-1.5">
                 تسجيل الدخول
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                أدخل بيانات حسابك المعتمدة من إدارة المركز
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium m-0">
+                أدخل بيانات حسابك المعتمدة للمتابعة في المنصة
               </p>
             </div>
-            <div className="p-2 rounded-xl bg-bayan-olive-50 text-bayan-olive-800 border border-bayan-olive-100">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            </div>
+
+            {/* Login Form */}
+            <LoginForm form={loginForm} />
+
+            {/* Subtle Helper Note */}
+            <p className="text-[11px] text-slate-400 text-center mt-3 select-none">
+              حسابات الدخول مخصصة لمنسوبي المركز والطلاب المسجلين
+            </p>
           </div>
 
-          <LoginForm onRegisterDemoPrefill={handleRegisterPrefill} />
-
-          {/* Closed Registration Notice */}
-          <footer className="mt-6 pt-5 border-t border-slate-100 text-center">
-            <p className="text-[11px] text-slate-400 leading-normal">
-              حسابات الدخول مقتصرة على منسوبي المركز والطلاب المسجلين. إذا لم يكن لديك حساب، يرجى مراجعة إدارة المركز أو وحدة التسجيل.
-            </p>
+          {/* Bottom Footer: Anchored Cleanly */}
+          <footer className="w-full max-w-[420px] mx-auto pt-4 sm:pt-6 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-400 select-none pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <span className="inline-flex items-center gap-1.5 text-slate-500 text-[11px]">
+              <LockKeyhole className="w-3.5 h-3.5 text-bayan-gold-600" aria-hidden="true" />
+              <span>اتصال مشفر وآمن عبر سيرفر معتمد</span>
+            </span>
+            <span className="text-[11px]">© ٢٠٢٦ بَيَانٌ</span>
           </footer>
         </section>
 
-        {/* Demo Accounts Quick Selection */}
-        <aside aria-label="الحسابات التجريبية للمعاينة">
-          <DemoAccountsBar onSelect={handleSelectDemo} />
+        {/* ========================================================================= */}
+        {/* 2. LEFT SIDE: SPIRITUAL QURANIC SHOWCASE (Harmonious Desktop Balance)      */}
+        {/* ========================================================================= */}
+        <aside
+          aria-label="التعريف بمنظومة بيان القرآنية"
+          className="relative hidden lg:flex lg:flex-1 flex-col justify-between p-10 xl:p-14 border-r border-[#143725]/60 bg-gradient-to-br from-[#07180F] via-[#0C2417] to-[#05130B] text-white overflow-hidden select-none"
+        >
+          {/* Subtle Ambient Lighting Atmosphere */}
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(194,142,92,0.18),transparent_65%),radial-gradient(circle_at_20%_80%,rgba(28,75,51,0.25),transparent_55%)]" />
+          <div className="pointer-events-none absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-bayan-gold-500/10 rounded-full blur-3xl" />
+          <div className="pointer-events-none absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-bayan-olive-700/20 rounded-full blur-3xl" />
+
+          {/* Top Showcase Bar */}
+          <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 font-medium pb-4 border-b border-white/10">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="block h-0.5 w-7 bg-bayan-gold-500 rounded-full" />
+              <span className="text-slate-300 font-semibold tracking-wide">
+                مَنَصَّةُ بَيَانٍ لِحِلَقِ القُرْآنِ الكَرِيمِ
+              </span>
+            </div>
+
+            <span className="text-[11px] text-bayan-gold-400/80 font-mono tracking-wider">
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </span>
+          </div>
+
+          {/* Center Quranic Focus: Majestic Ayah Display */}
+          <div className="relative z-10 max-w-xl mx-auto my-auto py-8 text-center space-y-6">
+            {/* Quran Emblem */}
+            <div className="inline-flex items-center justify-center">
+              <div className="relative flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-b from-bayan-gold-500/20 to-bayan-gold-500/5 border border-bayan-gold-500/30 text-bayan-gold-400 shadow-lg shadow-black/20">
+                <BookOpen className="w-8 h-8 text-bayan-gold-300" aria-hidden="true" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-bayan-gold-400/80 animate-pulse" />
+              </div>
+            </div>
+
+            {/* The Quranic Ayah */}
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-bayan-gold-500/10 border border-bayan-gold-500/25 text-bayan-gold-300 text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5 text-bayan-gold-400" />
+                <span>سورة الرحمن • الآيات (١ - ٤)</span>
+              </div>
+
+              <blockquote className="text-2xl sm:text-3xl xl:text-4xl font-serif text-white font-extrabold leading-[1.8] sm:leading-[1.9] tracking-wide text-balance pt-2">
+                «الرَّحْمَٰنُ ۝ عَلَّمَ الْقُرْآنَ ۝ خَلَقَ الْإِنسَانَ ۝ عَلَّمَهُ الْبَيَانَ»
+              </blockquote>
+
+              <p className="text-bayan-gold-200/90 text-sm sm:text-base font-serif leading-relaxed max-w-lg mx-auto pt-1">
+                وُضُوحُ المُتَابَعَةِ • وَإِتْقَانُ التِّلَاوَةِ
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom Footer */}
+          <footer className="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-4">
+            <span className="flex items-center gap-2 font-medium text-slate-400 text-[11px]">
+              <LockKeyhole className="w-3.5 h-3.5 text-bayan-gold-400" aria-hidden="true" />
+              <span>بيانات الحلقات وسجلات التسميع مشفرة ومحمية</span>
+            </span>
+
+            <span className="text-bayan-gold-300/90 font-medium text-[11px]">
+              معتمد لمراكز التحفيظ
+            </span>
+          </footer>
         </aside>
-      </main>
-    </div>
+      </div>
+    </main>
+  );
+};
+
+export const LoginView: React.FC = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full border-2 border-bayan-olive-800 border-t-transparent animate-spin" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 };

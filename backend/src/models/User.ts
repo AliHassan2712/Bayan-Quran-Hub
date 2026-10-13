@@ -9,8 +9,10 @@ export interface IUser extends Document {
   role: UserRole;
   phone?: string;
   isActive: boolean;
-  resetPasswordToken?: string;
-  resetPasswordExpires?: Date;
+  resetPasswordOtp?: string;
+  resetPasswordOtpExpires?: Date;
+  resetPasswordOtpAttempts?: number;
+  resetPasswordOtpLastSentAt?: Date;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -50,11 +52,19 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: true,
     },
-    resetPasswordToken: {
+    resetPasswordOtp: {
       type: String,
       default: null,
     },
-    resetPasswordExpires: {
+    resetPasswordOtpExpires: {
+      type: Date,
+      default: null,
+    },
+    resetPasswordOtpAttempts: {
+      type: Number,
+      default: 0,
+    },
+    resetPasswordOtpLastSentAt: {
       type: Date,
       default: null,
     },

@@ -49,12 +49,25 @@ export const authService = {
     return response.message || 'تم تغيير كلمة المرور بنجاح';
   },
 
-  async forgotPassword(payload: ForgotPasswordData): Promise<string> {
-    const response = await apiClient.post(
+  async forgotPassword(
+    payload: ForgotPasswordData
+  ): Promise<{ message: string; cooldownSeconds?: number }> {
+    const response = await apiClient.post<{ cooldownSeconds?: number }>(
       API_ROUTES.AUTH.FORGOT_PASSWORD,
       payload
     );
-    return response.message || 'تم إرسال تعليمات استعادة كلمة المرور';
+    return {
+      message: response.message || 'تم إرسال رمز التحقق بنجاح',
+      cooldownSeconds: response.data?.cooldownSeconds ?? 60,
+    };
+  },
+
+  async verifyOtp(payload: { email: string; otp: string }): Promise<string> {
+    const response = await apiClient.post(
+      API_ROUTES.AUTH.VERIFY_OTP,
+      payload
+    );
+    return response.message || 'تم التحقق من الرمز بنجاح';
   },
 
   async resetPassword(payload: ResetPasswordData): Promise<string> {
