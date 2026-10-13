@@ -1,0 +1,82 @@
+وثيقة الخطة التنفيذية المعتمدة — منصة «بَيَان» (Bayan Quran Hub)
+1. الهوية والاسم والباليتة اللونية
+اسم المنصة: بَيَانٌ | Bayan Quran Hub
+الشعار اللفظي: «مَنَصَّةُ بَيَان | وُضُوحُ المُتَابَعَةِ وَإِتْقَانُ التِّلَاوَةِ»
+الباليتة اللونية:
+اللون الأساسي (Primary): الأخضر الزيتوني العميق (#1C4B33 / #2D5A27).
+اللون الثانوي (Accent / Gold): الرملي الذهبي الفخم (#C28E5C / #D4A373).
+الخلفيات (Background): الورق العاجي السحابي المريح للعين (#FAF7F2 / #F8FAFC).
+النصوص (Text): الكحلي/الرمادي الداكن عالي التباين (#0F172A).
+2. الهيكلية المعمارية للمشروع (Separated Architecture)
+
+المشروع مفصول تماماً إلى مجلدين مستقلين:
+
+text
+FinalPro/
+├── backend/                    # Node.js + Express + TypeScript + MongoDB (Mongoose)
+│   ├── src/
+│   │   ├── config/             # إعدادات MongoDB ومفاتيح التشفير
+│   │   ├── constants/          # بيانات القرآن الكريم (114 سورة)
+│   │   ├── controllers/        # منطق المعالجة لكل مسار
+│   │   ├── middlewares/        # التحقق من الـ JWT والصلاحيات (RBAC)
+│   │   ├── models/             # نماذج Mongoose
+│   │   ├── routes/             # مسارات Express API
+│   │   ├── services/           # محرك الإنذار المبكر، ومولد الخطط، وخدمة AI
+│   │   └── utils/              # دوال المساعدة
+│   ├── tsconfig.json
+│   ├── package.json
+│   └── server.ts
+│
+└── frontend/                   # Next.js 15+ (App Router) + TypeScript + Tailwind CSS
+    ├── src/
+    │   ├── app/                # صفحات وتوجيهات Next.js
+    │   │   ├── (auth)/         # صفحات تسجيل الدخول
+    │   │   └── (dashboard)/    # لوحات التحكم حسب الدور (Admin, Teacher, Parent, Student)
+    │   ├── components/         # المكونات المشتركة بتنسيق ألوان "بيان"
+    │   ├── features/           # نماذج ومكونات الميزات (Feature-Based)
+    │   ├── hooks/              # Custom Hooks
+    │   ├── lib/                # إعدادات Axios و Zod
+    │   └── types/              # تعريفات الأنواع (TypeScript Interfaces)
+    ├── tailwind.config.ts
+    ├── tsconfig.json
+    └── package.json
+3. خطة فروع Git والتنفيذ (Git Branching & Features Roadmap)
+
+كل ميزة تُبنى في Branch مستقل مع Commits وصفية قبل دمجها:
+
+🌿 المرحلة 1: التأسيس والمصادقة الصارمة
+Branch: feature/01-auth-and-setup
+Backend: إعداد الخادم، اتصال MongoDB، نموذج User، تشفير Bcrypt، مسار /api/auth/login، توليد JWT في HttpOnly Cookie، و Middleware الصلاحيات.
+Frontend: تهيئة Next.js مع Tailwind باللون الزيتوني والرملي، شاشة تسجيل دخول موحدة مع react-hook-form و zod.
+🌿 المرحلة 2: إدارة الحلقات والجداول
+Branch: feature/02-halaqat-management
+Backend: نموذج Halaqah، ومسارات CRUD الحلقات وربطها بالمدرسين والمشرفين.
+Frontend: شاشة بطاقات الحلقات، وتوزيع القاعات والأوقات، وفحص الطاقة الاستيعابية.
+🌿 المرحلة 3: شؤون الطلاب والتسكين
+Branch: feature/03-students-management
+Backend: نموذج StudentProfile، إنشاء حسابات الطلاب عبر الإدارة والمسجل، وربط الطالب بولي الأمر.
+Frontend: جدول الطلاب التفاعلي (بحث وتصفية)، تسكين الطالب في الحلقة، وشاشة الملف الأكاديمي الشامل (360° Profile).
+🌿 المرحلة 4: سجل التسميع وتصنيف الأخطاء (عصب النظام)
+Branch: feature/04-recitation-sessions
+Backend: بيانات سور وآيات القرآن (constants/quran-data.ts)، نموذج RecitationSession، التحقق من نطاق الآيات، وفصل أخطاء الحفظ عن التجويد.
+Frontend: واجهة التسميع السريعة للشيخ (اختيار السورة والآيات، عداد أخطاء الحفظ والتجويد، والتقييم).
+🌿 المرحلة 5: الحضور والغياب الذكي
+Branch: feature/05-attendance-system
+Backend: نموذج AttendanceRecord، ومنع التكرار، وحساب نسب الالتزام الشهرية.
+Frontend: شاشة كشف حضور الحلقة بنقرة زر واحدة (حاضر، غائب، متأخر، معذور).
+🌿 المرحلة 6: خطط الحفظ الأسبوعية التكيفية
+Branch: feature/06-adaptive-weekly-plans
+Backend: نموذج WeeklyPlan، خوارزمية حساب وتيرة الطالب واقتراح جدول الآيات، ومسار اعتماد الخطة.
+Frontend: واجهة مراجعة واعتماد الخطة للشيخ، وشاشة الورد اليومي للطالب.
+🌿 المرحلة 7: محرك الإنذار المبكر ورصد التعثر
+Branch: feature/07-early-warning-alerts
+Backend: خدمة earlyWarningEngine.ts (قواعد التعثر التراكمي وتكرار الرسوب)، ونموذج PerformanceAlert.
+Frontend: صندوق تنبيهات المشرف التعليمي والمحفّظ، وتوثيق الإجراء العلاجي.
+🌿 المرحلة 8: بوابة ولي الأمر وبوابة الطالب
+Branch: feature/08-portals-parent-student
+Backend: حماية خصوصية بيانات الأبناء، وجلب ملخص الإنجاز والغياب.
+Frontend: لوحة ولي الأمر (متابعة الأبناء، الإشعارات، تبرير الغياب)، ولوحة الطالب (شريط إنجاز المصحف).
+🌿 المرحلة 9: لوحات التحكم والتقارير الذكية
+Branch: feature/09-dashboards-and-ai
+Backend: تجميع إحصائيات الحلقات للمدير، وخدمة استدعاء LLM API لتلخيص تقرير أداء الطالب الشهري.
+Frontend: لوحة تحكم المدير والمشرف برسوم بيانية (Recharts)، وزر توليد التقرير الوصفي الذكي للأهل.
