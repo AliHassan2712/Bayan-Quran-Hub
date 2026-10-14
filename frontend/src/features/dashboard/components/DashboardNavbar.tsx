@@ -1,0 +1,73 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, Home, LogOut } from 'lucide-react';
+import { AuthUser } from '@/features/auth';
+import { APP_ROUTES } from '@/shared';
+
+interface DashboardNavbarProps {
+  user: AuthUser;
+  onOpenSidebar: () => void;
+  onLogout: () => void;
+}
+
+export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
+  user,
+  onOpenSidebar,
+  onLogout,
+}) => {
+  const pathname = usePathname();
+  const isUsersPage = pathname.includes('/users');
+
+  return (
+    <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
+      {/* Right: Breadcrumb & Mobile Menu Button */}
+      <div className="flex items-center gap-3">
+        <button
+          onClick={onOpenSidebar}
+          className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 lg:hidden transition-colors cursor-pointer"
+          aria-label="القائمة الجانبية"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <nav aria-label="مسار الصفحة" className="flex items-center gap-2 text-sm">
+          <Link
+            href={APP_ROUTES.DASHBOARD}
+            className="text-slate-400 hover:text-slate-700 flex items-center gap-1.5 transition-colors font-medium"
+          >
+            <Home className="w-4 h-4" />
+            <span className="hidden sm:inline">الرئيسية</span>
+          </Link>
+          <span className="text-slate-300">/</span>
+          <span className="text-bayan-olive-950 font-bold">
+            {isUsersPage ? 'إدارة الكادر والمستخدمين' : 'لوحة الإحصائيات والمؤشرات'}
+          </span>
+        </nav>
+      </div>
+
+      {/* Left: Clean Avatar & Logout Button Only */}
+      <div className="flex items-center gap-3">
+        {/* User Initial Avatar */}
+        <div
+          title={user.name}
+          className="w-9 h-9 rounded-full bg-bayan-olive-900 text-bayan-gold-400 font-extrabold text-sm flex items-center justify-center shadow-2xs select-none"
+        >
+          {user.name.charAt(0)}
+        </div>
+
+        {/* Minimal Logout Button */}
+        <button
+          onClick={onLogout}
+          title="تسجيل الخروج"
+          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+          aria-label="تسجيل الخروج"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
+      </div>
+    </header>
+  );
+};
