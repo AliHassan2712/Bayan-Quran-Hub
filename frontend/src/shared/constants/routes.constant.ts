@@ -12,10 +12,14 @@ export const API_ROUTES = {
     FORGOT_PASSWORD: '/api/auth/forgot-password',
     VERIFY_OTP: '/api/auth/verify-otp',
     RESET_PASSWORD: '/api/auth/reset-password',
+    FIRST_TIME_CHANGE_PASSWORD: '/api/auth/first-time-change-password',
   },
   USERS: {
     LIST: '/api/auth/users',
     CREATE: '/api/auth/users',
+    DETAIL: (id: string) => `/api/auth/users/${id}`,
+    UPDATE: (id: string) => `/api/auth/users/${id}`,
+    DELETE: (id: string) => `/api/auth/users/${id}`,
     TOGGLE_STATUS: (id: string) => `/api/auth/users/${id}/toggle-status`,
     RESET_PASSWORD: (id: string) => `/api/auth/users/${id}/reset-password`,
   },
@@ -28,4 +32,5 @@ export const APP_ROUTES = {
   RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',
   USERS: '/dashboard/users',
+  USER_DETAIL: (id: string) => `/dashboard/users/${id}`,
 } as const;
