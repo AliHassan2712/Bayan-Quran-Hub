@@ -7,6 +7,7 @@ export interface AuthUser {
   role: UserRole;
   phone?: string;
   isActive: boolean;
+  mustChangePassword?: boolean;
 }
 
 export interface LoginCredentials {

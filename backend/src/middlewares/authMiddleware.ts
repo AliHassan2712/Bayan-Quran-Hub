@@ -61,6 +61,7 @@ export const authenticate = async (
       role: user.role,
       phone: user.phone,
       isActive: user.isActive,
+      mustChangePassword: user.mustChangePassword,
     };
 
     next();

@@ -21,4 +21,5 @@ export interface AuthenticatedUser {
   role: UserRole;
   phone?: string;
   isActive: boolean;
+  mustChangePassword?: boolean;
 }

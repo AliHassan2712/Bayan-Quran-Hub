@@ -77,4 +77,15 @@ export const authService = {
     );
     return response.message || 'تم إعادة تعيين كلمة المرور بنجاح';
   },
+
+  async firstTimeChangePassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<string> {
+    const response = await apiClient.post(
+      API_ROUTES.AUTH.FIRST_TIME_CHANGE_PASSWORD,
+      payload
+    );
+    return response.message || 'تم تحديث كلمة المرور بنجاح';
+  },
 };

@@ -9,6 +9,7 @@ export interface IUser extends Document {
   role: UserRole;
   phone?: string;
   isActive: boolean;
+  mustChangePassword: boolean;
   resetPasswordOtp?: string;
   resetPasswordOtpExpires?: Date;
   resetPasswordOtpAttempts?: number;
@@ -49,6 +50,10 @@ const userSchema = new Schema<IUser>(
       trim: true,
     },
     isActive: {
+      type: Boolean,
+      default: true,
+    },
+    mustChangePassword: {
       type: Boolean,
       default: true,
     },

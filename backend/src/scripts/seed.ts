@@ -23,6 +23,7 @@ const seedUsers = async () => {
         role: UserRole.ADMIN,
         phone: '0599000001',
         isActive: true,
+        mustChangePassword: false,
       },
       {
         name: 'د. قاسم (مشرف تعليمي)',
