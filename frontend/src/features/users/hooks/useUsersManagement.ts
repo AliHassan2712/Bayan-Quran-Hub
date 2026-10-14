@@ -1,62 +1,134 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { ManagedUser, UserFilters } from '../types/user.types';
+import { useState, useCallback } from 'react';
+import {
+  ManagedUser,
+  RoleCounts,
+  UpdateUserData,
+} from '../types/user.types';
 import { userService } from '../services/user.service';
-import { UserRole, ROLE_LABELS } from '@/shared';
+import { UserRole, ROLE_LABELS, useDataTable } from '@/shared';
+
+const INITIAL_FILTERS = { role: 'ALL' };
 
 export const useUsersManagement = (enabled: boolean = true) => {
-  const [users, setUsers] = useState<ManagedUser[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  const fetchUsers = useCallback(async (filters?: UserFilters) => {
-    if (!enabled) return;
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      const data = await userService.getUsers(filters);
-      setUsers(data);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'فشل تحميل قائمة المستخدمين');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [enabled]);
+  const fetchUsers = useCallback(
+    (params: any) => userService.getUsers(params),
+    []
+  );
 
-  useEffect(() => {
-    if (enabled) {
-      fetchUsers();
-    }
-  }, [enabled, fetchUsers]);
+  // Generic DataTable hook managing search, debounce, filters, and pagination
+  const {
+    items: users,
+    pagination,
+    extraData,
+    isLoading,
+    error: errorMessage,
+    searchTerm,
+    setSearchTerm,
+    filters,
+    setFilter,
+    currentPage,
+    setPage,
+    refetch,
+  } = useDataTable<ManagedUser, { role: string }>({
+    fetcher: fetchUsers,
+    initialFilters: INITIAL_FILTERS,
+    enabled,
+  });
 
+  const selectedRole = filters.role || 'ALL';
+  const setSelectedRole = (role: string) => setFilter('role', role);
+  const counts = extraData.counts as RoleCounts | undefined;
+
+  // Modal States
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+  const [userToEdit, setUserToEdit] = useState<ManagedUser | null>(null);
+  const [userToDelete, setUserToDelete] = useState<ManagedUser | null>(null);
+
+  // Actions
   const handleToggleStatus = async (userId: string) => {
     try {
       await userService.toggleUserStatus(userId);
-      await fetchUsers();
+      await refetch();
+      setSuccessMessage('تم تعديل حالة الحساب بنجاح');
+      setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err: any) {
-      setErrorMessage(err.message || 'فشل تعديل حالة الحساب');
+      setTimeout(() => setSuccessMessage(null), 4000);
+    }
+  };
+
+  const handleUpdateUser = async (userId: string, data: UpdateUserData) => {
+    try {
+      await userService.updateUser(userId, data);
+      await refetch();
+      setUserToEdit(null);
+      setSuccessMessage('تم تحديث بيانات المستخدم بنجاح');
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err: any) {
+      setTimeout(() => setSuccessMessage(null), 4000);
+      throw err;
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    try {
+      await userService.deleteUser(userId);
+      if (users.length === 1 && currentPage > 1) {
+        setPage(currentPage - 1);
+      } else {
+        await refetch();
+      }
+      setUserToDelete(null);
+      setSuccessMessage('تم حذف المستخدم بنجاح');
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err: any) {
+      setTimeout(() => setSuccessMessage(null), 4000);
+      throw err;
     }
   };
 
   const handleUserCreated = (userName: string, role: UserRole) => {
     setSuccessMessage(`تم إصدار حساب جديد بنجاح: ${userName} (${ROLE_LABELS[role]})`);
-    fetchUsers();
+    setPage(1);
+    refetch();
     setTimeout(() => setSuccessMessage(null), 4000);
   };
 
   return {
     users,
+    pagination,
+    counts,
     isLoading,
     errorMessage,
     successMessage,
-    isModalOpen,
-    openModal: () => setIsModalOpen(true),
-    closeModal: () => setIsModalOpen(false),
-    toggleStatus: handleToggleStatus,
+    // Search, Filter, Pagination
+    searchTerm,
+    setSearchTerm,
+    selectedRole,
+    setSelectedRole,
+    currentPage,
+    setCurrentPage: setPage,
+    setPage,
+    // Create Modal
+    isModalOpen: isCreateModalOpen,
+    openModal: () => setIsCreateModalOpen(true),
+    closeModal: () => setIsCreateModalOpen(false),
     onUserCreated: handleUserCreated,
-    refreshUsers: fetchUsers,
+    // Edit Modal
+    userToEdit,
+    openEditModal: (user: ManagedUser) => setUserToEdit(user),
+    closeEditModal: () => setUserToEdit(null),
+    onUpdateUser: handleUpdateUser,
+    // Delete Modal
+    userToDelete,
+    openDeleteModal: (user: ManagedUser) => setUserToDelete(user),
+    closeDeleteModal: () => setUserToDelete(null),
+    onDeleteUser: handleDeleteUser,
+    // Status & Refresh
+    toggleStatus: handleToggleStatus,
+    refreshUsers: refetch,
   };
 };

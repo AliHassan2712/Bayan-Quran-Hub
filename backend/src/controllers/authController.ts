@@ -5,6 +5,8 @@ import { z } from 'zod';
 import crypto from 'crypto';
 import { User } from '../models/User.js';
 import { UserRole } from '../types/auth.js';
+import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
+
 
 // Input Validation Schemas
 const loginSchema = z.object({
@@ -109,6 +111,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
           role: user.role,
           phone: user.phone,
           isActive: user.isActive,
+          mustChangePassword: user.mustChangePassword,
         },
       },
     });
@@ -171,6 +174,7 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
       role,
       phone,
       isActive: true,
+      mustChangePassword: true,
     });
 
     res.status(201).json({
@@ -183,6 +187,7 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
         role: newUser.role,
         phone: newUser.phone,
         isActive: newUser.isActive,
+        mustChangePassword: newUser.mustChangePassword,
       },
     });
   } catch (error) {
@@ -194,49 +199,117 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-// 4. List Users with Filters
+// 4. List Users with Pagination, Search, and Filters
 export const getUsers = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { role, search, isActive } = req.query;
-    const filter: any = {};
+    const { role, isActive } = req.query;
+    const { page, limit, search } = parsePaginationParams(req.query);
 
-    if (role && Object.values(UserRole).includes(role as UserRole)) {
+    const filter: any = {};
+    if (role && role !== 'ALL' && Object.values(UserRole).includes(role as UserRole)) {
       filter.role = role;
     }
-
-    if (isActive !== undefined) {
+    if (isActive !== undefined && isActive !== '') {
       filter.isActive = isActive === 'true';
     }
 
-    if (search && typeof search === 'string') {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-      ];
-    }
+    // Role counts & active counts for summary cards and tabs
+    const [roleCountsGroup, totalActiveCount] = await Promise.all([
+      User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+      User.countDocuments({ isActive: true }),
+    ]);
 
-    const users = await User.find(filter)
-      .select('-passwordHash')
-      .sort({ createdAt: -1 });
+    const roleCounts: Record<string, number> = {
+      ALL: 0,
+      [UserRole.TEACHER]: 0,
+      [UserRole.SUPERVISOR]: 0,
+      [UserRole.STUDENT]: 0,
+      [UserRole.PARENT]: 0,
+      [UserRole.ADMIN]: 0,
+      [UserRole.REGISTRAR]: 0,
+    };
 
-    res.json({
-      success: true,
-      data: users.map((u) => ({
+    let allCount = 0;
+    roleCountsGroup.forEach((item: { _id: string; count: number }) => {
+      if (item._id && roleCounts[item._id] !== undefined) {
+        roleCounts[item._id] = item.count;
+      }
+      allCount += item.count;
+    });
+    roleCounts.ALL = allCount;
+
+    // Use universal paginateModel utility
+    const paginatedResult = await paginateModel(User, {
+      page,
+      limit,
+      search,
+      searchFields: ['name', 'email', 'phone'],
+      filters: filter,
+      select: '-passwordHash',
+      itemKey: 'users',
+      transform: (u) => ({
         id: u._id.toString(),
         name: u.name,
         email: u.email,
         role: u.role,
         phone: u.phone,
         isActive: u.isActive,
+        mustChangePassword: u.mustChangePassword,
         createdAt: u.createdAt,
-      })),
+      }),
+      extraData: {
+        counts: {
+          ...roleCounts,
+          active: totalActiveCount,
+        },
+      },
+    });
+
+    res.json({
+      success: true,
+      data: paginatedResult,
     });
   } catch (error) {
     console.error('[GetUsers Error]:', error);
     res.status(500).json({
       success: false,
       message: 'حدث خطأ أثناء جلب قائمة المستخدمين',
+    });
+  }
+};
+
+// 4.1 Get Single User By ID
+export const getUserById = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id).select('-passwordHash');
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: 'المستخدم غير موجود',
+      });
+      return;
+    }
+
+    res.json({
+      success: true,
+      data: {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        isActive: user.isActive,
+        mustChangePassword: user.mustChangePassword,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error('[GetUserById Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء جلب بيانات المستخدم',
     });
   }
 };
@@ -280,6 +353,165 @@ export const toggleUserStatus = async (req: Request, res: Response): Promise<voi
     res.status(500).json({
       success: false,
       message: 'حدث خطأ أثناء تعديل حالة الحساب',
+    });
+  }
+};
+
+// 5.1. Update User (Admin & Registrar)
+export const updateUser = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { name, role, phone, email, resetPasswordToDefault } = req.body;
+
+    const user = await User.findById(id);
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: 'المستخدم غير موجود',
+      });
+      return;
+    }
+
+    if (name) user.name = name.trim();
+    if (role && Object.values(UserRole).includes(role as UserRole)) {
+      user.role = role as UserRole;
+    }
+    if (phone !== undefined) user.phone = phone.trim();
+
+    if (email && email.toLowerCase() !== user.email) {
+      const existing = await User.findOne({ email: email.toLowerCase(), _id: { $ne: id } });
+      if (existing) {
+        res.status(409).json({
+          success: false,
+          message: 'البريد الإلكتروني مسجل بالفعل لمستخدم آخر',
+        });
+        return;
+      }
+      user.email = email.toLowerCase().trim();
+    }
+
+    // Reset password to default if requested by admin
+    if (resetPasswordToDefault) {
+      const salt = await bcrypt.genSalt(10);
+      user.passwordHash = await bcrypt.hash('Bayan@123456', salt);
+      user.mustChangePassword = true;
+    }
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'تم تحديث بيانات المستخدم بنجاح',
+      data: {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        isActive: user.isActive,
+        mustChangePassword: user.mustChangePassword,
+      },
+    });
+  } catch (error) {
+    console.error('[UpdateUser Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء تعديل بيانات المستخدم',
+    });
+  }
+};
+
+// 5.2. Delete User (Admin only)
+export const deleteUser = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id);
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: 'المستخدم غير موجود',
+      });
+      return;
+    }
+
+    // Prevent deleting own account
+    if (req.user?.id === user._id.toString()) {
+      res.status(400).json({
+        success: false,
+        message: 'لا يمكنك حذف حسابك الخاص الذي تستخدمه حالياً',
+      });
+      return;
+    }
+
+    await User.findByIdAndDelete(id);
+
+    res.json({
+      success: true,
+      message: 'تم حذف المستخدم بنجاح نهائياً',
+    });
+  } catch (error) {
+    console.error('[DeleteUser Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء حذف المستخدم',
+    });
+  }
+};
+
+// 5.3. First Time Change Password
+export const firstTimeChangePassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      res.status(400).json({
+        success: false,
+        message: 'كلمة المرور الحالية وكلمة المرور الجديدة مطلوبتان',
+      });
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      res.status(400).json({
+        success: false,
+        message: 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل',
+      });
+      return;
+    }
+
+    const user = await User.findById(req.user?.id);
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: 'المستخدم غير موجود',
+      });
+      return;
+    }
+
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      res.status(400).json({
+        success: false,
+        message: 'كلمة المرور البدائية الحالية غير صحيحة',
+      });
+      return;
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    user.passwordHash = await bcrypt.hash(newPassword, salt);
+    user.mustChangePassword = false;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'تم تعيين كلمة المرور الجديدة بنجاح، يمكنك الآن استخدام المنصة بحسابك الشخصي',
+    });
+  } catch (error) {
+    console.error('[FirstTimeChangePassword Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ أثناء تعيين كلمة المرور الجديدة',
     });
   }
 };

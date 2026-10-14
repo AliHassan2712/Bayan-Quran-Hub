@@ -5,12 +5,16 @@ import {
   getMe,
   createUser,
   getUsers,
+  getUserById,
   toggleUserStatus,
   changePassword,
   forgotPassword,
   verifyOtp,
   resetPassword,
   adminResetPassword,
+  updateUser,
+  deleteUser,
+  firstTimeChangePassword,
 } from '../controllers/authController.js';
 import { authenticate, authorizeRoles } from '../middlewares/authMiddleware.js';
 import { UserRole } from '../types/auth.js';
@@ -27,6 +31,7 @@ router.post('/reset-password', resetPassword);
 // Authenticated routes
 router.get('/me', authenticate, getMe);
 router.post('/change-password', authenticate, changePassword);
+router.post('/first-time-change-password', authenticate, firstTimeChangePassword);
 
 // Management routes (Admin & Registrar)
 router.post(
@@ -41,6 +46,27 @@ router.get(
   authenticate,
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR),
   getUsers
+);
+
+router.get(
+  '/users/:id',
+  authenticate,
+  authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR),
+  getUserById
+);
+
+router.put(
+  '/users/:id',
+  authenticate,
+  authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR),
+  updateUser
+);
+
+router.delete(
+  '/users/:id',
+  authenticate,
+  authorizeRoles(UserRole.ADMIN),
+  deleteUser
 );
 
 router.patch(
