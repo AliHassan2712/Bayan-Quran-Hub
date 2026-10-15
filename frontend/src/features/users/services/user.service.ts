@@ -95,4 +95,13 @@ export const userService = {
     );
     return response.message || 'تم تحديث كلمة المرور بنجاح';
   },
+
+  async getTeachers(): Promise<ManagedUser[]> {
+    const response = await this.getUsers({
+      role: 'TEACHER',
+      limit: 100,
+      isActive: true,
+    });
+    return response.users || response.items || [];
+  },
 };

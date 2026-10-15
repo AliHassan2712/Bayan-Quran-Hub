@@ -23,6 +23,14 @@ export const API_ROUTES = {
     TOGGLE_STATUS: (id: string) => `/api/auth/users/${id}/toggle-status`,
     RESET_PASSWORD: (id: string) => `/api/auth/users/${id}/reset-password`,
   },
+  HALAQAT: {
+    LIST: '/api/halaqat',
+    CREATE: '/api/halaqat',
+    DETAIL: (id: string) => `/api/halaqat/${id}`,
+    UPDATE: (id: string) => `/api/halaqat/${id}`,
+    DELETE: (id: string) => `/api/halaqat/${id}`,
+    ASSIGNED_TEACHERS: '/api/halaqat/assigned-teachers',
+  },
 } as const;
 
 export const APP_ROUTES = {
@@ -33,4 +41,6 @@ export const APP_ROUTES = {
   DASHBOARD: '/dashboard',
   USERS: '/dashboard/users',
   USER_DETAIL: (id: string) => `/dashboard/users/${id}`,
+  HALAQAT: '/dashboard/halaqat',
+  HALAQAH_DETAIL: (id: string) => `/dashboard/halaqat/${id}`,
 } as const;
