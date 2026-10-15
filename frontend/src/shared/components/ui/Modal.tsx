@@ -10,7 +10,7 @@ export interface ModalProps {
   title: string;
   description?: string;
   children: React.ReactNode;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -39,38 +39,39 @@ export const Modal: React.FC<ModalProps> = ({
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-xl',
+    '2xl': 'max-w-2xl',
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/40 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
       <div
         className={cn(
-          'w-full bg-bayan-card rounded-2xl shadow-modal border border-slate-200/90 p-6 overflow-hidden text-right',
+          'w-full max-h-[92vh] flex flex-col bg-white rounded-3xl shadow-2xl border border-slate-200/90 text-right overflow-hidden',
           maxWidthClasses[maxWidth]
         )}
       >
         {/* Header */}
-        <div className="flex items-start justify-between pb-3.5 mb-4 border-b border-slate-100">
+        <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 shrink-0">
           <div>
-            <h3 className="text-base font-bold text-slate-900 leading-tight">
+            <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
               {title}
             </h3>
             {description && (
-              <p className="text-xs text-slate-500 mt-1">{description}</p>
+              <p className="text-xs text-slate-500 mt-0.5">{description}</p>
             )}
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             aria-label="إغلاق النافذة"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div>{children}</div>
+        <div className="p-6 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
   );

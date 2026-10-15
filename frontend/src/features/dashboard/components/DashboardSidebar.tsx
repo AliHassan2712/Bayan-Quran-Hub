@@ -165,7 +165,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
                   <div className="space-y-1">
                     {visibleItems.map((item) => {
-                      const isActive = pathname === item.href;
+                      const isActive =
+                        item.href === APP_ROUTES.DASHBOARD
+                          ? pathname === item.href
+                          : pathname.startsWith(item.href);
                       const Icon = item.icon;
 
                       return (
