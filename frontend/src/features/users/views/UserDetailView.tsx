@@ -32,7 +32,16 @@ import {
   GraduationCap,
   Users as UsersIcon,
   Sparkles,
+  Clock,
+  MapPin,
+  ChevronLeft,
 } from 'lucide-react';
+import {
+  halaqahService,
+  Halaqah,
+  SCHEDULE_DAY_LABELS,
+  HALAQAH_LEVEL_LABELS,
+} from '@/features/halaqat';
 
 interface UserDetailViewProps {
   userId: string;
@@ -73,6 +82,27 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
   useEffect(() => {
     fetchUserDetails();
   }, [fetchUserDetails]);
+
+  const [assignedHalaqah, setAssignedHalaqah] = useState<Halaqah | null>(null);
+  const [isLoadingHalaqah, setIsLoadingHalaqah] = useState(false);
+
+  useEffect(() => {
+    if (user && user.role === UserRole.TEACHER) {
+      setIsLoadingHalaqah(true);
+      halaqahService
+        .getHalaqat({ teacherId: user.id })
+        .then((res) => {
+          const list = res.halaqat || res.items || [];
+          setAssignedHalaqah(list[0] || null);
+        })
+        .catch((err) => {
+          console.error('Failed to load teacher halaqah:', err);
+        })
+        .finally(() => {
+          setIsLoadingHalaqah(false);
+        });
+    }
+  }, [user]);
 
   const handleToggleStatus = async () => {
     if (!user) return;
@@ -393,46 +423,104 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                   </div>
                   <div>
                     <h2 className="text-base font-extrabold text-slate-900">
-                      الحلقات القرآنية المسندة للمحفظ
+                      الحلقة القرآنية المكلف بها
                     </h2>
                     <p className="text-xs text-slate-500">
-                      قائمة الحلقات ومجموعات التسميع التابعة للشيخ {user.name}
+                      متابعة الحلقة والجدول ومقاعد الطلاب التابعة للشيخ {user.name}
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-bayan-olive-900 bg-bayan-olive-50 px-3 py-1 rounded-xl">
-                  مرحلة الربط الميداني
-                </span>
-              </div>
 
-              {/* Educational Notice */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-slate-600 text-xs flex items-start gap-3">
-                <BookOpen className="w-4 h-4 text-bayan-olive-800 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-slate-900 block">
-                    تنبيه التكامل مع المرحلة القادمة
+                {assignedHalaqah ? (
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">
+                    مكلّف بحلقة نشطة
                   </span>
-                  <p>
-                    سيتم إسناد الحلقات القرآنية الفعلية، والطلاب، وسجلات التسميع اليومي لهذا المعلم مباشرة عند تفعيل ميزة «إدارة الحلقات القرآنية» في المرحلة التالية.
-                  </p>
-                </div>
+                ) : (
+                  <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-xl">
+                    متاح للتعيين
+                  </span>
+                )}
               </div>
 
-              {/* Sample Metrics Preview */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-1">
-                  <span className="text-xs text-slate-400 font-bold">الحلقات المسندة</span>
-                  <div className="text-2xl font-black text-slate-900">جاهز للربط</div>
+              {isLoadingHalaqah ? (
+                <div className="py-8 text-center text-xs text-slate-400 font-bold flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-bayan-olive-700" />
+                  <span>جاري تحميل بيانات الحلقة...</span>
                 </div>
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-1">
-                  <span className="text-xs text-slate-400 font-bold">إجمالي الطلاب</span>
-                  <div className="text-2xl font-black text-slate-900">—</div>
+              ) : assignedHalaqah ? (
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="space-y-1">
+                      <Link
+                        href={`/dashboard/halaqat/${assignedHalaqah.id}`}
+                        className="text-base font-black text-slate-900 hover:text-bayan-olive-900 transition-colors"
+                      >
+                        {assignedHalaqah.name}
+                      </Link>
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <span className="bg-white px-2 py-0.5 rounded-md border border-slate-200 font-bold text-slate-700">
+                          {HALAQAH_LEVEL_LABELS[assignedHalaqah.level] || assignedHalaqah.level}
+                        </span>
+                        <span className="flex items-center gap-1 font-bold">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{assignedHalaqah.schedule.room}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/dashboard/halaqat/${assignedHalaqah.id}`}
+                      className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-bayan-olive-900 hover:bg-bayan-olive-950 text-white font-bold text-xs transition-colors shrink-0"
+                    >
+                      <span>ملف الحلقة</span>
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200/60 text-xs">
+                    <div>
+                      <span className="text-slate-400 block text-[11px] font-bold">أيام الانعقاد:</span>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {assignedHalaqah.schedule.days.map((d) => (
+                          <span
+                            key={d}
+                            className="bg-white text-slate-700 px-1.5 py-0.5 rounded-md border border-slate-200 text-[10px] font-bold"
+                          >
+                            {SCHEDULE_DAY_LABELS[d] || d}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="text-slate-400 block text-[11px] font-bold">التوقيت:</span>
+                      <span className="font-mono text-slate-800 font-bold block mt-1" dir="ltr">
+                        {assignedHalaqah.schedule.startTime} - {assignedHalaqah.schedule.endTime}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-slate-400 block text-[11px] font-bold">المقاعد المشغولة:</span>
+                      <span className="font-mono text-slate-900 font-bold block mt-1">
+                        {assignedHalaqah.currentEnrolledCount} / {assignedHalaqah.capacity} طالب
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-1">
-                  <span className="text-xs text-slate-400 font-bold">جلسات التسميع المنجزة</span>
-                  <div className="text-2xl font-black text-slate-900">—</div>
+              ) : (
+                <div className="py-8 text-center space-y-3">
+                  <p className="text-xs font-bold text-slate-600">
+                    هذا المحفّظ متاح حالياً ولم يُسند إليه إدارة أي حلقة بعد.
+                  </p>
+                  <Link
+                    href="/dashboard/halaqat"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-bayan-olive-900 hover:bg-bayan-olive-950 text-white text-xs font-bold transition-all"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-bayan-gold-400" />
+                    <span>الانتقال لقسم الحلقات لتعيينه</span>
+                  </Link>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
