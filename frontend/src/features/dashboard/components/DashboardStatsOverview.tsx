@@ -247,6 +247,13 @@ export const DashboardStatsOverview: React.FC = () => {
                 <span className="w-2.5 h-2.5 rounded-sm bg-bayan-olive-800" />
                 جلسات التسميع
               </span>
+              <Link
+                href="/dashboard/recitations"
+                className="inline-flex items-center gap-1 text-xs font-bold text-bayan-olive hover:text-bayan-olive-900 transition-colors"
+              >
+                <span>سجل التسميع الكامل</span>
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
 

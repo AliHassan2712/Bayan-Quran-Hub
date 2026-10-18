@@ -16,6 +16,12 @@ import {
   EnrollmentStatus,
   StudentGender,
 } from '../types/student.js';
+import { RecitationSession } from '../models/RecitationSession.js';
+import {
+  RecitationType,
+  RecitationRating,
+  MistakeType,
+} from '../types/recitation.js';
 
 dotenv.config();
 
@@ -337,6 +343,125 @@ const seedUsers = async () => {
         h.currentEnrolledCount = count;
         await h.save();
         console.log(`[Synced]: Halaqah "${h.name}" active students: ${count}/${h.capacity}`);
+      }
+
+      // Seed sample recitation sessions
+      const teacher1 = await User.findOne({ email: 'teacher@bayan.com' });
+      const teacher2 = await User.findOne({ email: 'teacher2@bayan.com' });
+      const seededStudents = await Student.find().populate('user');
+
+      if (seededStudents.length > 0 && teacher1) {
+        const student1 = seededStudents[0];
+        const student2 = seededStudents[1] || seededStudents[0];
+        const student3 = seededStudents[2] || seededStudents[0];
+        const student4 = seededStudents[3] || seededStudents[0];
+
+        const sampleSessions = [
+          {
+            student: student1._id,
+            halaqah: student1.currentHalaqah,
+            teacher: teacher1._id,
+            sessionType: RecitationType.NEW_MEMORIZATION,
+            fromSurah: 'الإسراء',
+            fromAyah: 1,
+            toSurah: 'الإسراء',
+            toAyah: 25,
+            memorizationMistakes: 0,
+            tajweedMistakes: 1,
+            alertMistakes: 1,
+            score: 98,
+            rating: RecitationRating.EXCELLENT,
+            passed: true,
+            notes: 'تلاوة متقنة وصوت ندي، مع الانتباه لترقيق الراء المكسورة.',
+            sessionDate: new Date(Date.now() - 24 * 60 * 60 * 1000),
+          },
+          {
+            student: student1._id,
+            halaqah: student1.currentHalaqah,
+            teacher: teacher1._id,
+            sessionType: RecitationType.MINOR_REVIEW,
+            fromSurah: 'النحل',
+            fromAyah: 1,
+            toSurah: 'النحل',
+            toAyah: 50,
+            memorizationMistakes: 1,
+            tajweedMistakes: 2,
+            alertMistakes: 0,
+            score: 94,
+            rating: RecitationRating.VERY_GOOD,
+            passed: true,
+            notes: 'مراجعة طيبة، بحاجة لتثبيت الآيات المتشابهة.',
+            sessionDate: new Date(),
+          },
+          {
+            student: student2._id,
+            halaqah: student2.currentHalaqah,
+            teacher: teacher1._id,
+            sessionType: RecitationType.MAJOR_REVIEW,
+            fromSurah: 'البقرة',
+            fromAyah: 1,
+            toSurah: 'البقرة',
+            toAyah: 141,
+            memorizationMistakes: 0,
+            tajweedMistakes: 0,
+            alertMistakes: 0,
+            score: 100,
+            rating: RecitationRating.EXCELLENT,
+            passed: true,
+            notes: 'سرد متقن متصل بدون أي تردد ما شاء الله.',
+            sessionDate: new Date(),
+          },
+          {
+            student: student3._id,
+            halaqah: student3.currentHalaqah,
+            teacher: teacher2 ? teacher2._id : teacher1._id,
+            sessionType: RecitationType.NEW_MEMORIZATION,
+            fromSurah: 'النساء',
+            fromAyah: 1,
+            toSurah: 'النساء',
+            toAyah: 24,
+            memorizationMistakes: 2,
+            tajweedMistakes: 3,
+            alertMistakes: 1,
+            score: 89,
+            rating: RecitationRating.VERY_GOOD,
+            passed: true,
+            notes: 'الحفظ جيد، يحتاج تدريب على إظهار الغنة بمقدار حركتين.',
+            sessionDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+          },
+          {
+            student: student4._id,
+            halaqah: student4.currentHalaqah,
+            teacher: teacher2 ? teacher2._id : teacher1._id,
+            sessionType: RecitationType.NEW_MEMORIZATION,
+            fromSurah: 'الفلق',
+            fromAyah: 1,
+            toSurah: 'الناس',
+            toAyah: 6,
+            memorizationMistakes: 0,
+            tajweedMistakes: 1,
+            alertMistakes: 0,
+            score: 98,
+            rating: RecitationRating.EXCELLENT,
+            passed: true,
+            notes: 'ما شاء الله تبارك الله، تلقين ممتاز للأشبال والبراعم.',
+            sessionDate: new Date(),
+          },
+        ];
+
+        for (const s of sampleSessions) {
+          const exists = await RecitationSession.findOne({
+            student: s.student,
+            fromSurah: s.fromSurah,
+            toSurah: s.toSurah,
+            fromAyah: s.fromAyah,
+            toAyah: s.toAyah,
+          });
+          if (!exists) {
+            await RecitationSession.create(s);
+            console.log(`[Created]: Recitation session for student ${s.student}`);
+          }
+        }
       }
     }
 

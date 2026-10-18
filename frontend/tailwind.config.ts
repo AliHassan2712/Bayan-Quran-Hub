@@ -17,8 +17,14 @@ const config: Config = {
     extend: {
       colors: {
         bayan: {
-          olive: COLOR_TOKENS.olive,
-          gold: COLOR_TOKENS.gold,
+          olive: {
+            DEFAULT: COLOR_TOKENS.olive[800],
+            ...COLOR_TOKENS.olive,
+          },
+          gold: {
+            DEFAULT: COLOR_TOKENS.gold[500],
+            ...COLOR_TOKENS.gold,
+          },
           ivory: COLOR_TOKENS.surface.canvas,
           card: COLOR_TOKENS.surface.card,
           surface: COLOR_TOKENS.surface,

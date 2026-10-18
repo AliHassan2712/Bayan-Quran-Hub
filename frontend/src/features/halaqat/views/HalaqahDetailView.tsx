@@ -30,6 +30,11 @@ import {
   EnrollStudentPayload,
   UpdateStudentPayload,
 } from '@/features/students';
+import {
+  recitationService,
+  LiveRecitationModal,
+  CreateRecitationPayload,
+} from '@/features/recitations';
 import { UserRole } from '@/shared';
 import {
   ArrowRight,
@@ -79,10 +84,16 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
   const [parents, setParents] = useState<ManagedUser[]>([]);
   const [allHalaqat, setAllHalaqat] = useState<Halaqah[]>([]);
   const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<StudentItem | null>(null);
+  const [selectedStudentForRecitation, setSelectedStudentForRecitation] = useState<StudentItem | null>(null);
 
   const canManage =
     currentSessionUser?.role === UserRole.ADMIN ||
     currentSessionUser?.role === UserRole.REGISTRAR;
+
+  const canRecite =
+    currentSessionUser?.role === UserRole.ADMIN ||
+    currentSessionUser?.role === UserRole.REGISTRAR ||
+    currentSessionUser?.role === UserRole.TEACHER;
 
   const fetchHalaqahDetails = useCallback(async () => {
     if (!halaqahId) return;
@@ -176,6 +187,19 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
       await studentService.updateStudent(id, payload);
       setSelectedStudentForEdit(null);
       setSuccessMessage('تم تحديث بيانات الطالب وحلقته بنجاح');
+      fetchHalaqahDetails();
+      fetchEnrolledStudents();
+      setTimeout(() => setSuccessMessage(null), 3500);
+    } catch (err: any) {
+      throw err;
+    }
+  };
+
+  const handleCreateHalaqahRecitation = async (payload: CreateRecitationPayload) => {
+    try {
+      await recitationService.createRecitation(payload);
+      setSelectedStudentForRecitation(null);
+      setSuccessMessage('تم رصد وتوثيق جلسة التسميع بنجاح وتحديث تقدم الطالب');
       fetchHalaqahDetails();
       fetchEnrolledStudents();
       setTimeout(() => setSuccessMessage(null), 3500);
@@ -659,15 +683,26 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                         {s.parent ? `ولي الأمر: ${s.parent.name}` : ''}
                       </span>
                       <div className="flex items-center gap-2">
+                        {canRecite && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStudentForRecitation(s)}
+                            className="px-3 py-1.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
+                            title="بدء جلسة تسميع لهذا الطالب في الحلقة"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>تسميع</span>
+                          </button>
+                        )}
                         {canManage && (
                           <button
                             type="button"
                             onClick={() => setSelectedStudentForEdit(s)}
-                            className="text-slate-500 hover:text-bayan-olive font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-1.5 border border-slate-300 transition-colors cursor-pointer"
                             title="تعديل بيانات الطالب أو نقله لحلقة أخرى"
                           >
-                            <Pencil className="w-3 h-3" />
-                            <span>تعديل / نقل</span>
+                            <Pencil className="w-3.5 h-3.5 text-slate-500" />
+                            <span>تعديل</span>
                           </button>
                         )}
                         <Link
@@ -730,6 +765,24 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
           activeHalaqat={allHalaqat.length > 0 ? allHalaqat : [halaqah]}
           parents={parents}
           onSuccess={handleUpdateStudent}
+        />
+      )}
+
+      {/* Live Recitation Modal */}
+      {selectedStudentForRecitation && (
+        <LiveRecitationModal
+          isOpen={!!selectedStudentForRecitation}
+          onClose={() => setSelectedStudentForRecitation(null)}
+          onSuccess={handleCreateHalaqahRecitation}
+          preselectedStudent={{
+            id: selectedStudentForRecitation.id,
+            name: selectedStudentForRecitation.user?.name || 'الطالب',
+            halaqahId: halaqah.id,
+            halaqahName: halaqah.name,
+            currentProgress: selectedStudentForRecitation.currentProgress,
+          }}
+          preselectedHalaqahId={halaqah.id}
+          halaqatList={[halaqah]}
         />
       )}
     </div>
