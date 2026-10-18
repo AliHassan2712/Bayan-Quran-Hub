@@ -42,6 +42,15 @@ export const API_ROUTES = {
     UPDATE: (id: string) => `/api/students/${id}`,
     DELETE: (id: string) => `/api/students/${id}`,
   },
+  RECITATIONS: {
+    LIST: '/api/recitations',
+    CREATE: '/api/recitations',
+    DETAIL: (id: string) => `/api/recitations/${id}`,
+    UPDATE: (id: string) => `/api/recitations/${id}`,
+    DELETE: (id: string) => `/api/recitations/${id}`,
+    BY_STUDENT_SUMMARY: (studentId: string) => `/api/recitations/student/${studentId}/summary`,
+    BY_HALAQAH_TODAY: (halaqahId: string) => `/api/recitations/halaqah/${halaqahId}/today`,
+  },
   DASHBOARD: {
     STATS: '/api/dashboard/stats',
   },
@@ -59,4 +68,5 @@ export const APP_ROUTES = {
   HALAQAH_DETAIL: (id: string) => `/dashboard/halaqat/${id}`,
   STUDENTS: '/dashboard/students',
   STUDENT_DETAIL: (id: string) => `/dashboard/students/${id}`,
+  RECITATIONS: '/dashboard/recitations',
 } as const;
