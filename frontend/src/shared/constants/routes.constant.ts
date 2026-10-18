@@ -31,6 +31,20 @@ export const API_ROUTES = {
     DELETE: (id: string) => `/api/halaqat/${id}`,
     ASSIGNED_TEACHERS: '/api/halaqat/assigned-teachers',
   },
+  STUDENTS: {
+    LIST: '/api/students',
+    CREATE: '/api/students',
+    DETAIL: (id: string) => `/api/students/${id}`,
+    BY_USER: (userId: string) => `/api/students/by-user/${userId}`,
+    BY_HALAQAH: (halaqahId: string) => `/api/students/by-halaqah/${halaqahId}`,
+    BY_PARENT: (parentId: string) => `/api/students/by-parent/${parentId}`,
+    AVAILABLE_USERS: '/api/students/available-users',
+    UPDATE: (id: string) => `/api/students/${id}`,
+    DELETE: (id: string) => `/api/students/${id}`,
+  },
+  DASHBOARD: {
+    STATS: '/api/dashboard/stats',
+  },
 } as const;
 
 export const APP_ROUTES = {
@@ -43,4 +57,6 @@ export const APP_ROUTES = {
   USER_DETAIL: (id: string) => `/dashboard/users/${id}`,
   HALAQAT: '/dashboard/halaqat',
   HALAQAH_DETAIL: (id: string) => `/dashboard/halaqat/${id}`,
+  STUDENTS: '/dashboard/students',
+  STUDENT_DETAIL: (id: string) => `/dashboard/students/${id}`,
 } as const;

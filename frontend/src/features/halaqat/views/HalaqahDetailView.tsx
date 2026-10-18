@@ -19,6 +19,17 @@ import { EditHalaqahModal } from '../components/EditHalaqahModal';
 import { DeleteHalaqahModal } from '../components/DeleteHalaqahModal';
 import { useAuthSession } from '@/features/auth';
 import { userService, ManagedUser } from '@/features/users';
+import {
+  studentService,
+  StudentItem,
+  STUDENT_QURAN_LEVEL_LABELS,
+  STUDENT_QURAN_LEVEL_BADGES,
+  EnrollStudentModal,
+  EditStudentModal,
+  AvailableStudentUser,
+  EnrollStudentPayload,
+  UpdateStudentPayload,
+} from '@/features/students';
 import { UserRole } from '@/shared';
 import {
   ArrowRight,
@@ -60,6 +71,15 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+  // Student Roster & Enroll Modal state
+  const [enrolledStudents, setEnrolledStudents] = useState<StudentItem[]>([]);
+  const [isLoadingStudents, setIsLoadingStudents] = useState(false);
+  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [availableStudents, setAvailableStudents] = useState<AvailableStudentUser[]>([]);
+  const [parents, setParents] = useState<ManagedUser[]>([]);
+  const [allHalaqat, setAllHalaqat] = useState<Halaqah[]>([]);
+  const [selectedStudentForEdit, setSelectedStudentForEdit] = useState<StudentItem | null>(null);
+
   const canManage =
     currentSessionUser?.role === UserRole.ADMIN ||
     currentSessionUser?.role === UserRole.REGISTRAR;
@@ -77,6 +97,40 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
       setIsLoading(false);
     }
   }, [halaqahId]);
+
+  const fetchEnrolledStudents = useCallback(async () => {
+    if (!halaqahId) return;
+    setIsLoadingStudents(true);
+    try {
+      const list = await studentService.getStudentsByHalaqah(halaqahId);
+      setEnrolledStudents(list);
+    } catch (err) {
+      console.error('Failed to load halaqah students roster:', err);
+    } finally {
+      setIsLoadingStudents(false);
+    }
+  }, [halaqahId]);
+
+  const loadEnrollAuxData = useCallback(async () => {
+    try {
+      const [availRes, parentsRes, halaqatRes] = await Promise.all([
+        studentService.getAvailableStudents().catch(() => []),
+        userService
+          .getUsers({ role: UserRole.PARENT, limit: 100 })
+          .then((r) => r.users || [])
+          .catch(() => []),
+        halaqahService
+          .getHalaqat({ limit: 100 })
+          .then((r) => r.halaqat || r.items || [])
+          .catch(() => []),
+      ]);
+      setAvailableStudents(availRes);
+      setParents(parentsRes);
+      setAllHalaqat(halaqatRes);
+    } catch (err) {
+      console.error('Failed to load aux data for enroll modal:', err);
+    }
+  }, []);
 
   const [teacherAssignments, setTeacherAssignments] = useState<
     Record<string, { halaqahId: string; halaqahName: string }>
@@ -98,8 +152,37 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
 
   useEffect(() => {
     fetchHalaqahDetails();
+    fetchEnrolledStudents();
     fetchTeachers();
-  }, [fetchHalaqahDetails, fetchTeachers]);
+    loadEnrollAuxData();
+  }, [fetchHalaqahDetails, fetchEnrolledStudents, fetchTeachers, loadEnrollAuxData]);
+
+  const handleEnrollStudent = async (payload: EnrollStudentPayload) => {
+    try {
+      await studentService.enrollStudent(payload);
+      setIsEnrollModalOpen(false);
+      setSuccessMessage('تم إلحاق الطالب بنجاح بالحلقة وتحديث سعة المقاعد');
+      fetchHalaqahDetails();
+      fetchEnrolledStudents();
+      loadEnrollAuxData();
+      setTimeout(() => setSuccessMessage(null), 3500);
+    } catch (err: any) {
+      throw err;
+    }
+  };
+
+  const handleUpdateStudent = async (id: string, payload: UpdateStudentPayload) => {
+    try {
+      await studentService.updateStudent(id, payload);
+      setSelectedStudentForEdit(null);
+      setSuccessMessage('تم تحديث بيانات الطالب وحلقته بنجاح');
+      fetchHalaqahDetails();
+      fetchEnrolledStudents();
+      setTimeout(() => setSuccessMessage(null), 3500);
+    } catch (err: any) {
+      throw err;
+    }
+  };
 
   const handleUpdate = async (id: string, data: UpdateHalaqahFormData) => {
     try {
@@ -457,30 +540,147 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
           </div>
         </div>
 
-        {/* Right Column: Enrolled Students List Preview (2 cols) */}
+        {/* Right Column: Enrolled Students List Live Roster (2 cols) */}
         <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-bayan-olive-800" />
               <h2 className="font-extrabold text-slate-900 text-sm">
-                الطلاب المقيدون بالحلقة ({halaqah.currentEnrolledCount})
+                الطلاب المقيدون بالحلقة ({enrolledStudents.length} / {halaqah.capacity})
               </h2>
             </div>
+
+            {canManage && remainingSeats > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsEnrollModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bayan-olive text-white rounded-xl text-xs font-bold hover:bg-bayan-olive-900 transition-colors shadow-2xs cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>إلحاق طالب بالحلقة</span>
+              </button>
+            )}
           </div>
 
-          {halaqah.currentEnrolledCount === 0 ? (
+          {isLoadingStudents ? (
+            <div className="py-12 text-center text-xs text-slate-400 font-bold flex items-center justify-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-bayan-olive" />
+              <span>جاري تحميل قائمة الطلاب...</span>
+            </div>
+          ) : enrolledStudents.length === 0 ? (
             <div className="py-12 text-center space-y-2">
               <div className="w-12 h-12 rounded-2xl bg-slate-50 text-slate-400 flex items-center justify-center mx-auto border border-slate-100">
                 <Users className="w-6 h-6" />
               </div>
-              <p className="text-xs font-bold text-slate-600">لا يوجد طلاب مسجلون في هذه الحلقة حالياً</p>
+              <p className="text-xs font-bold text-slate-600">
+                لا يوجد طلاب مسجلون في هذه الحلقة حالياً
+              </p>
               <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                يتم قيد وتوزيع الطلاب من خلال قسم شؤون الطلاب (طالب واحد لكل حلقة)
+                الحلقة متاحة وتستوعب حتى {halaqah.capacity} طالباً. يمكنك إلحاق طلاب
+                جدد بالضغط على الزر أعلاه.
               </p>
             </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 text-center font-bold">
-              مسجل في هذه الحلقة {halaqah.currentEnrolledCount} طالب.
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {enrolledStudents.map((s) => {
+                const sLevelBadge = STUDENT_QURAN_LEVEL_BADGES[s.currentLevel] || {
+                  bg: 'bg-slate-100',
+                  text: 'text-slate-800',
+                  border: 'border-slate-300',
+                };
+                const memPct = Math.min(
+                  100,
+                  Math.round(((s.memorizedJuzCount || 0) / 30) * 100)
+                );
+
+                return (
+                  <div
+                    key={s.id}
+                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-bayan-olive-300 transition-all flex flex-col justify-between space-y-3 group"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200/50 flex items-center justify-center shrink-0 text-bayan-olive font-black text-xs">
+                          {s.user?.name
+                            ? s.user.name
+                                .split(' ')
+                                .map((n) => n[0])
+                                .slice(0, 2)
+                                .join('')
+                            : 'ط'}
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/dashboard/students/${s.id}`}
+                            className="text-xs font-black text-slate-900 group-hover:text-bayan-olive transition-colors block truncate"
+                          >
+                            {s.user?.name}
+                          </Link>
+                          <span className="text-[10px] text-slate-400 block dir-ltr text-right truncate">
+                            {s.user?.email}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${sLevelBadge.bg} ${sLevelBadge.text} ${sLevelBadge.border}`}
+                      >
+                        {STUDENT_QURAN_LEVEL_LABELS[s.currentLevel] || s.currentLevel}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 bg-white p-2 rounded-xl border border-slate-100 text-[11px]">
+                      <div className="flex items-center justify-between text-slate-500">
+                        <span className="font-bold">
+                          المحفوظ: {s.memorizedJuzCount || 0} / 30
+                        </span>
+                        <span className="text-bayan-gold-darker font-extrabold">
+                          {memPct}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-1 overflow-hidden">
+                        <div
+                          className="bg-linear-to-l from-bayan-gold to-bayan-olive h-1 rounded-full"
+                          style={{ width: `${memPct}%` }}
+                        />
+                      </div>
+                      {s.currentProgress && (
+                        <p className="text-[10px] text-slate-500 truncate pt-0.5">
+                          الموضع: {s.currentProgress.surah}
+                          {s.currentProgress.ayah
+                            ? ` (آية ${s.currentProgress.ayah})`
+                            : ''}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1 text-[11px]">
+                      <span className="text-slate-400 truncate">
+                        {s.parent ? `ولي الأمر: ${s.parent.name}` : ''}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {canManage && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStudentForEdit(s)}
+                            className="text-slate-500 hover:text-bayan-olive font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            title="تعديل بيانات الطالب أو نقله لحلقة أخرى"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            <span>تعديل / نقل</span>
+                          </button>
+                        )}
+                        <Link
+                          href={`/dashboard/students/${s.id}`}
+                          className="text-bayan-olive hover:text-bayan-olive-900 font-bold shrink-0"
+                        >
+                          الملف الأكاديمي ←
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -505,6 +705,31 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
           isOpen={isDeleteModalOpen}
           onClose={() => setIsDeleteModalOpen(false)}
           onConfirm={handleDelete}
+        />
+      )}
+
+      {/* Enroll Student to this Halaqah Modal */}
+      {isEnrollModalOpen && (
+        <EnrollStudentModal
+          isOpen={isEnrollModalOpen}
+          onClose={() => setIsEnrollModalOpen(false)}
+          onSuccess={handleEnrollStudent}
+          availableUsers={availableStudents}
+          activeHalaqat={[halaqah]}
+          parents={parents}
+          preselectedHalaqahId={halaqah.id}
+        />
+      )}
+
+      {/* Edit / Transfer Student Modal */}
+      {selectedStudentForEdit && (
+        <EditStudentModal
+          isOpen={!!selectedStudentForEdit}
+          onClose={() => setSelectedStudentForEdit(null)}
+          student={selectedStudentForEdit}
+          activeHalaqat={allHalaqat.length > 0 ? allHalaqat : [halaqah]}
+          parents={parents}
+          onSuccess={handleUpdateStudent}
         />
       )}
     </div>

@@ -10,6 +10,12 @@ import {
   HalaqahGender,
   ScheduleDay,
 } from '../types/halaqah.js';
+import { Student } from '../models/Student.js';
+import {
+  StudentQuranLevel,
+  EnrollmentStatus,
+  StudentGender,
+} from '../types/student.js';
 
 dotenv.config();
 
@@ -94,6 +100,38 @@ const seedUsers = async () => {
         passwordHash: userPassword,
         role: UserRole.STUDENT,
         phone: '0599000004',
+        isActive: true,
+      },
+      {
+        name: 'زياد أحمد النجار (طالب)',
+        email: 'student2@bayan.com',
+        passwordHash: userPassword,
+        role: UserRole.STUDENT,
+        phone: '0599000021',
+        isActive: true,
+      },
+      {
+        name: 'يوسف عبد الله المصري (طالب)',
+        email: 'student3@bayan.com',
+        passwordHash: userPassword,
+        role: UserRole.STUDENT,
+        phone: '0599000022',
+        isActive: true,
+      },
+      {
+        name: 'حمزة مصطفى رضوان (طالب برعم)',
+        email: 'student4@bayan.com',
+        passwordHash: userPassword,
+        role: UserRole.STUDENT,
+        phone: '0599000023',
+        isActive: true,
+      },
+      {
+        name: 'إبراهيم خليل شاهين (طالب متاح)',
+        email: 'student5@bayan.com',
+        passwordHash: userPassword,
+        role: UserRole.STUDENT,
+        phone: '0599000024',
         isActive: true,
       },
       {
@@ -207,7 +245,102 @@ const seedUsers = async () => {
       }
     }
 
-    console.log('\n[Seeding Complete]: All initial roles and halaqat are seeded successfully!');
+    // Seed Sample Student Profiles
+    const halaqahNour = await Halaqah.findOne({ name: { $regex: 'حلقة النور الجامعة' } });
+    const halaqahAsim = await Halaqah.findOne({ name: { $regex: 'حلقة الإمام عاصم' } });
+    const halaqahBaraem = await Halaqah.findOne({ name: { $regex: 'حلقة الفاتحة للبراعم' } });
+    const parentUser = await User.findOne({ email: 'parent@bayan.com' });
+
+    const studentUser1 = await User.findOne({ email: 'student@bayan.com' });
+    const studentUser2 = await User.findOne({ email: 'student2@bayan.com' });
+    const studentUser3 = await User.findOne({ email: 'student3@bayan.com' });
+    const studentUser4 = await User.findOne({ email: 'student4@bayan.com' });
+
+    if (halaqahNour && halaqahAsim && halaqahBaraem) {
+      const sampleStudents = [
+        {
+          user: studentUser1?._id,
+          parent: parentUser?._id,
+          currentHalaqah: halaqahNour._id,
+          gender: StudentGender.MALE,
+          birthDate: new Date('2010-05-14'),
+          currentLevel: StudentQuranLevel.TEN_AJZAA,
+          memorizedJuzCount: 10,
+          currentProgress: { surah: 'سورة التوبة', ayah: 40, juz: 10 },
+          enrollmentStatus: EnrollmentStatus.ACTIVE,
+          emergencyPhone: '0599111222',
+          address: 'غزة - حي الرمال',
+          notes: 'طالب متميز في الترتيل والمخارج، حريص على الحضور.',
+        },
+        {
+          user: studentUser2?._id,
+          parent: null,
+          currentHalaqah: halaqahNour._id,
+          gender: StudentGender.MALE,
+          birthDate: new Date('2008-09-20'),
+          currentLevel: StudentQuranLevel.KHATMAH,
+          memorizedJuzCount: 30,
+          currentProgress: { surah: 'سورة الناس', ayah: 6, juz: 30 },
+          enrollmentStatus: EnrollmentStatus.ACTIVE,
+          emergencyPhone: '0599222333',
+          address: 'غزة - تل الهوا',
+          notes: 'أتم حفظ القرآن الكريم كاملاً ويستعد لمسار الإجازة بالسند المتصل.',
+        },
+        {
+          user: studentUser3?._id,
+          parent: null,
+          currentHalaqah: halaqahAsim._id,
+          gender: StudentGender.MALE,
+          birthDate: new Date('2012-01-10'),
+          currentLevel: StudentQuranLevel.FIVE_AJZAA,
+          memorizedJuzCount: 5,
+          currentProgress: { surah: 'سورة النساء', ayah: 24, juz: 5 },
+          enrollmentStatus: EnrollmentStatus.ACTIVE,
+          emergencyPhone: '0599333444',
+          address: 'غزة - الشيخ رضوان',
+          notes: 'مواظب على مراجعة الأجزاء الخمسة الأولى.',
+        },
+        {
+          user: studentUser4?._id,
+          parent: parentUser?._id,
+          currentHalaqah: halaqahBaraem._id,
+          gender: StudentGender.MALE,
+          birthDate: new Date('2017-03-25'),
+          currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
+          memorizedJuzCount: 1,
+          currentProgress: { surah: 'سورة الإخلاص', ayah: 1, juz: 30 },
+          enrollmentStatus: EnrollmentStatus.ACTIVE,
+          emergencyPhone: '0599444555',
+          address: 'غزة - حي النصر',
+          notes: 'برعم صغير سريع الاستيعاب في التلقين.',
+        },
+      ];
+
+      for (const sData of sampleStudents) {
+        if (!sData.user) continue;
+        const exists = await Student.findOne({ user: sData.user });
+        if (!exists) {
+          await Student.create(sData);
+          console.log(`[Created]: Student record for user ID: ${sData.user}`);
+        } else {
+          console.log(`[Skipped]: Student record already exists for user ID: ${sData.user}`);
+        }
+      }
+
+      // Sync active student counts to halaqat
+      const allHalaqat = await Halaqah.find();
+      for (const h of allHalaqat) {
+        const count = await Student.countDocuments({
+          currentHalaqah: h._id,
+          enrollmentStatus: EnrollmentStatus.ACTIVE,
+        });
+        h.currentEnrolledCount = count;
+        await h.save();
+        console.log(`[Synced]: Halaqah "${h.name}" active students: ${count}/${h.capacity}`);
+      }
+    }
+
+    console.log('\n[Seeding Complete]: All initial roles, halaqat, and student profiles are seeded successfully!');
     console.log('--------------------------------------------------');
     console.log('Super Admin: admin@bayan.com / Admin@123456');
     console.log('Other Roles: [role]@bayan.com / Bayan@123456');

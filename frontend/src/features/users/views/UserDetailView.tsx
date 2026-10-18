@@ -42,6 +42,16 @@ import {
   SCHEDULE_DAY_LABELS,
   HALAQAH_LEVEL_LABELS,
 } from '@/features/halaqat';
+import {
+  studentService,
+  StudentDetail,
+  StudentItem,
+  STUDENT_QURAN_LEVEL_LABELS,
+  STUDENT_QURAN_LEVEL_BADGES,
+  ENROLLMENT_STATUS_LABELS,
+  ENROLLMENT_STATUS_BADGES,
+  StudentProfileCard,
+} from '@/features/students';
 
 interface UserDetailViewProps {
   userId: string;
@@ -85,6 +95,10 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
 
   const [assignedHalaqah, setAssignedHalaqah] = useState<Halaqah | null>(null);
   const [isLoadingHalaqah, setIsLoadingHalaqah] = useState(false);
+  const [studentProfile, setStudentProfile] = useState<StudentDetail | null>(null);
+  const [isLoadingStudentProfile, setIsLoadingStudentProfile] = useState(false);
+  const [parentChildren, setParentChildren] = useState<StudentItem[]>([]);
+  const [isLoadingChildren, setIsLoadingChildren] = useState(false);
 
   useEffect(() => {
     if (user && user.role === UserRole.TEACHER) {
@@ -100,6 +114,36 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
         })
         .finally(() => {
           setIsLoadingHalaqah(false);
+        });
+    }
+
+    if (user && user.role === UserRole.STUDENT) {
+      setIsLoadingStudentProfile(true);
+      studentService
+        .getStudentByUserId(user.id)
+        .then((res) => {
+          setStudentProfile(res);
+        })
+        .catch((err) => {
+          console.error('Failed to load student profile:', err);
+        })
+        .finally(() => {
+          setIsLoadingStudentProfile(false);
+        });
+    }
+
+    if (user && user.role === UserRole.PARENT) {
+      setIsLoadingChildren(true);
+      studentService
+        .getStudentsByParent(user.id)
+        .then((res) => {
+          setParentChildren(res);
+        })
+        .catch((err) => {
+          console.error('Failed to load parent children:', err);
+        })
+        .finally(() => {
+          setIsLoadingChildren(false);
         });
     }
   }, [user]);
@@ -526,72 +570,244 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
 
           {/* STUDENT ADAPTIVE VIEW */}
           {user.role === UserRole.STUDENT && (
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-900 flex items-center justify-center">
-                    <BookOpen className="w-5 h-5" />
+            <div className="space-y-6">
+              {isLoadingStudentProfile ? (
+                <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-2xs text-center text-xs text-slate-400 font-bold flex items-center justify-center gap-2">
+                  <Loader2 className="w-5 h-5 animate-spin text-bayan-olive" />
+                  <span>جاري تحميل الملف الأكاديمي للطالب...</span>
+                </div>
+              ) : studentProfile ? (
+                <StudentProfileCard
+                  student={studentProfile}
+                  canManage={isManagement}
+                />
+              ) : (
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
+                  <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+                    <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive flex items-center justify-center">
+                      <GraduationCap className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold text-slate-900">
+                        الملف الأكاديمي للطالب
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        هذا الحساب مسجل كطالب في النظام ولكنه لم يُلحق بحلقة بعد
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-base font-extrabold text-slate-900">
-                      المسار القرآني وسجل الحفظ
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      مستوى الطالب في الحفظ والتسميع والمراجعة اليومية
-                    </p>
+
+                  <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-amber-900 text-xs flex items-start gap-3">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <span className="font-bold block">
+                        بانتظار إلحاق الطالب بالحلقة
+                      </span>
+                      <p className="text-amber-800">
+                        وفق نموذج المركز، يتم قيد وإلحاق الطالب بحلقته القرآنية وتحديد
+                        مستواه الأولي وموضع تسميعه من خلال شؤون الطلاب.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-slate-600 text-xs flex items-start gap-3">
-                <Sparkles className="w-4 h-4 text-bayan-gold-600 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <span className="font-bold text-slate-900 block">
-                    ملف التحفيظ الموحد
-                  </span>
-                  <p>
-                    سيتم عرض الأجزاء المقررة والمحفوظة، وتاريخ آخر تسميع، وملاحظات الشيخ، وربط ولي الأمر المباشر فور تفعيل ميزة الطلاب.
-                  </p>
+                  {isManagement && (
+                    <div className="pt-2">
+                      <Link
+                        href="/dashboard/students"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-bayan-olive text-white rounded-xl text-xs font-bold hover:bg-bayan-olive-900 transition-colors shadow-2xs"
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>الانتقال لشؤون الطلاب لإلحاقه الآن</span>
+                      </Link>
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-1">
-                  <span className="text-xs text-slate-400 font-bold">الحلقة الحالية</span>
-                  <div className="text-base font-black text-slate-800">بانتظار التسكين</div>
-                </div>
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-1">
-                  <span className="text-xs text-slate-400 font-bold">مقدار الحفظ</span>
-                  <div className="text-base font-black text-slate-800">قيد التقييم</div>
-                </div>
-                <div className="p-4 rounded-2xl border border-slate-100 bg-slate-50/50 space-y-1">
-                  <span className="text-xs text-slate-400 font-bold">معدل الحضور</span>
-                  <div className="text-base font-black text-slate-800">100%</div>
-                </div>
-              </div>
+              )}
             </div>
           )}
 
           {/* PARENT ADAPTIVE VIEW */}
           {user.role === UserRole.PARENT && (
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
-              <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
-                  <UsersIcon className="w-5 h-5" />
+              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                    <UsersIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-base font-extrabold text-slate-900">
+                        الأبناء المسجلون في المركز
+                      </h2>
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                        {parentChildren.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      الطلاب التابعون لولي الأمر {user.name} وتقارير تقدمهم وحلقاتهم
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900">
-                    الأبناء المسجلون في المركز
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    الطلاب التابعون لولي الأمر {user.name} وتقارير تقدمهم
-                  </p>
-                </div>
+
+                {isManagement && (
+                  <Link
+                    href="/dashboard/students"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bayan-olive/10 text-bayan-olive hover:bg-bayan-olive/20 rounded-xl text-xs font-bold transition-colors"
+                  >
+                    <span>إلحاق / ربط طالب</span>
+                    <ChevronLeft className="w-4 h-4" />
+                  </Link>
+                )}
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-slate-600 text-xs">
-                سيتم إتاحة ربط وإضافة الأبناء وحلقاتهم ومتابعة التسميع والإشعارات اليومية مباشرة لولي الأمر.
-              </div>
+              {isLoadingChildren ? (
+                <div className="p-8 flex items-center justify-center gap-3 text-slate-500">
+                  <Loader2 className="w-5 h-5 animate-spin text-purple-600" />
+                  <span className="text-xs font-medium">جاري جلب بيانات الأبناء...</span>
+                </div>
+              ) : parentChildren.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {parentChildren.map((child) => {
+                    const levelBadge = STUDENT_QURAN_LEVEL_BADGES[child.currentLevel] || {
+                      bg: 'bg-slate-100',
+                      text: 'text-slate-700',
+                      border: 'border-slate-200',
+                    };
+                    const statusBadge = ENROLLMENT_STATUS_BADGES[child.enrollmentStatus] || {
+                      bg: 'bg-slate-100',
+                      text: 'text-slate-700',
+                      border: 'border-slate-200',
+                    };
+                    const memorizedPercent = Math.min(
+                      100,
+                      Math.round(((child.memorizedJuzCount || 0) / 30) * 100)
+                    );
+
+                    return (
+                      <div
+                        key={child.id}
+                        className="p-5 rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white to-slate-50/60 hover:border-purple-300 transition-all flex flex-col justify-between gap-4 shadow-2xs"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-sm">
+                                {child.user?.name ? child.user.name.charAt(0) : 'ط'}
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-slate-900 text-sm">
+                                  {child.user?.name || 'طالب مسجل'}
+                                </h3>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${statusBadge.bg} ${statusBadge.text} ${statusBadge.border}`}
+                                  >
+                                    {ENROLLMENT_STATUS_LABELS[child.enrollmentStatus] ||
+                                      child.enrollmentStatus}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <span
+                              className={`px-2 py-1 rounded-lg text-xs font-semibold border ${levelBadge.bg} ${levelBadge.text} ${levelBadge.border}`}
+                            >
+                              {STUDENT_QURAN_LEVEL_LABELS[child.currentLevel] ||
+                                child.currentLevel}
+                            </span>
+                          </div>
+
+                          <div className="p-3 rounded-xl bg-white border border-slate-100 space-y-2 text-xs">
+                            <div className="flex items-center justify-between text-slate-600">
+                              <span className="flex items-center gap-1.5">
+                                <BookOpen className="w-3.5 h-3.5 text-bayan-olive" />
+                                <span>الحلقة القرآنية:</span>
+                              </span>
+                              <span className="font-bold text-slate-800">
+                                {child.halaqah ? child.halaqah.name : 'غير مسجل في حلقة'}
+                              </span>
+                            </div>
+
+                            {child.halaqah?.teacher && (
+                              <div className="flex items-center justify-between text-slate-600">
+                                <span className="flex items-center gap-1.5">
+                                  <GraduationCap className="w-3.5 h-3.5 text-bayan-gold" />
+                                  <span>الشيخ المحفّظ:</span>
+                                </span>
+                                <span className="font-medium text-slate-800">
+                                  {child.halaqah.teacher.name}
+                                </span>
+                              </div>
+                            )}
+
+                            <div className="pt-2 border-t border-slate-100">
+                              <div className="flex items-center justify-between text-[11px] mb-1">
+                                <span className="text-slate-500">مقدار الحفظ:</span>
+                                <span className="font-bold text-bayan-olive">
+                                  {child.memorizedJuzCount || 0} من 30 جزءاً ({memorizedPercent}%)
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-gradient-to-l from-bayan-olive to-bayan-olive-900 rounded-full transition-all"
+                                  style={{ width: `${memorizedPercent}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            {child.currentProgress?.surah && (
+                              <div className="text-[11px] text-slate-500 pt-1 flex items-center justify-between">
+                                <span>الموضع الحالي:</span>
+                                <span className="font-semibold text-slate-700">
+                                  سورة {child.currentProgress.surah}
+                                  {child.currentProgress.ayah ? ` (آية ${child.currentProgress.ayah})` : ''}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100 flex items-center justify-end">
+                          <Link
+                            href={`/dashboard/students/${child.id}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-xl text-xs font-bold transition-colors"
+                          >
+                            <span>الملف الأكاديمي الشامل</span>
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-8 text-center rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
+                    <UsersIcon className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-bold text-slate-800">
+                      لا يوجد أبناء مرتبطون بهذا الحساب حالياً
+                    </h3>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto">
+                      يمكن لمدير المركز أو مسؤول التسجيل ربط الطلاب بهذا الحساب عبر تعديل بيانات الطالب في شؤون الطلاب وتحديد ولي الأمر.
+                    </p>
+                  </div>
+                  {isManagement && (
+                    <div className="pt-2">
+                      <Link
+                        href="/dashboard/students"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-bayan-olive text-white rounded-xl text-xs font-bold hover:bg-bayan-olive-900 transition-colors shadow-2xs"
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>الانتقال لشؤون الطلاب للربط</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
