@@ -41,6 +41,8 @@ const AttendanceRecordSchema = new Schema<IAttendanceRecord>(
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 

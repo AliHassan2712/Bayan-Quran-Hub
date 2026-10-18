@@ -207,17 +207,20 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
       memorizedJuzCount: student.memorizedJuzCount || 0,
     });
 
-    const planData = {
+    const planData: any = {
       student: student._id,
       halaqah: halaqah._id,
       teacher: halaqah.teacher || currentUserId,
       weekStartDate,
       weekEndDate,
-      title: `خطة الحفظ التكيفية (${payload.targetPace || TargetPace.ONE_PAGE})`,
+      title: payload.aiRecommendation
+        ? `خطة الحفظ الذكية بالـ AI - ${payload.aiRecommendation.primaryFocus}`
+        : `خطة الحفظ التكيفية (${payload.targetPace || TargetPace.ONE_PAGE})`,
       targetPace: payload.targetPace || TargetPace.ONE_PAGE,
       dailyTargets,
       status: PlanStatus.ACTIVE,
-      notes: (payload.notes || '').trim(),
+      notes: payload.notes || payload.aiRecommendation?.pedagogicalAdvice || '',
+      aiRecommendation: payload.aiRecommendation,
       createdBy: currentUserId,
     };
 

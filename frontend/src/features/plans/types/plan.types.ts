@@ -208,6 +208,7 @@ export interface GenerateAdaptivePlanPayload {
   startAyahNumber?: number;
   saveImmediately?: boolean;
   notes?: string;
+  aiRecommendation?: AIPlanAdvice;
 }
 
 export interface CreateManualPlanPayload {

@@ -116,6 +116,8 @@ const RecitationSessionSchema = new Schema<IRecitationSession>(
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 

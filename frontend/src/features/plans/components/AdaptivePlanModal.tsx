@@ -210,6 +210,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
         startSurahNumber,
         startAyahNumber,
         notes,
+        aiRecommendation: aiAdvice || undefined,
         saveImmediately: true,
       });
 

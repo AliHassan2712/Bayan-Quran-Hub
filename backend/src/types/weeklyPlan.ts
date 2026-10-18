@@ -107,6 +107,7 @@ export interface GenerateAdaptivePlanPayload {
   startSurahNumber?: number;   // If omitted, uses student.currentProgress
   startAyahNumber?: number;
   notes?: string;
+  aiRecommendation?: AIPlanAdvice;
 }
 
 export interface UpdateDailyTargetStatusPayload {

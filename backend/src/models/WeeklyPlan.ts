@@ -143,6 +143,8 @@ const WeeklyPlanSchema = new Schema<IWeeklyPlan>(
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 
