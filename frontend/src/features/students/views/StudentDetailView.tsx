@@ -19,6 +19,7 @@ import {
   CreateRecitationPayload,
 } from '@/features/recitations';
 import { StudentAttendanceHistoryCard } from '@/features/attendance';
+import { StudentActivePlanSection } from '@/features/plans';
 import { useAuthSession } from '@/features/auth';
 import { UserRole, Button } from '@/shared';
 import {
@@ -272,10 +273,23 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         />
       </div>
 
-      {/* 6. Student Attendance History Section */}
+      {/* 6. Adaptive Weekly Plan Section */}
+      <StudentActivePlanSection
+        studentId={student.id || (student as any)._id || id}
+        studentInfo={{
+          id: student.id || (student as any)._id || id,
+          name: student.user?.name || 'الطالب',
+          halaqahId: student.halaqah?.id,
+          halaqahName: student.halaqah?.name,
+          currentLevel: student.currentLevel,
+        }}
+        canManage={canManage}
+      />
+
+      {/* 7. Student Attendance History Section */}
       <StudentAttendanceHistoryCard studentId={student.id || (student as any)._id || id} />
 
-      {/* 7. Edit Student Modal */}
+      {/* 8. Edit Student Modal */}
       {isEditModalOpen && (
         <EditStudentModal
           isOpen={isEditModalOpen}
