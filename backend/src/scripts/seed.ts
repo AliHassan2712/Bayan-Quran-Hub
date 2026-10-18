@@ -24,6 +24,9 @@ import {
 } from '../types/recitation.js';
 import { AttendanceRecord } from '../models/AttendanceRecord.js';
 import { AttendanceStatus } from '../types/attendance.js';
+import { WeeklyPlan } from '../models/WeeklyPlan.js';
+import { PlanStatus, TargetPace } from '../types/weeklyPlan.js';
+import { generateAdaptiveWeeklyTargets } from '../services/adaptivePlanService.js';
 
 dotenv.config();
 
@@ -552,6 +555,55 @@ const seedUsers = async () => {
             await AttendanceRecord.create(att);
             console.log(`[Created]: Attendance record for student ${att.student} (${att.status})`);
           }
+        }
+      }
+
+      // 8. Seed Adaptive Weekly Plans for enrolled students
+      console.log('\n[Seeding]: Seeding Adaptive Weekly Plans...');
+      const adminUser = await User.findOne({ role: UserRole.ADMIN });
+      const sundayThisWeek = new Date();
+      sundayThisWeek.setDate(sundayThisWeek.getDate() - sundayThisWeek.getDay());
+      sundayThisWeek.setUTCHours(0, 0, 0, 0);
+
+      const activeStudentsForPlans = await Student.find({
+        enrollmentStatus: EnrollmentStatus.ACTIVE,
+        currentHalaqah: { $ne: null },
+      }).populate('currentHalaqah');
+
+      for (const st of activeStudentsForPlans) {
+        const planExists = await WeeklyPlan.findOne({
+          student: st._id,
+          weekStartDate: sundayThisWeek,
+        });
+
+        if (!planExists) {
+          const halaqahObj = st.currentHalaqah as any;
+          const { dailyTargets, weekEndDate } = generateAdaptiveWeeklyTargets({
+            weekStartDate: sundayThisWeek,
+            targetPace: TargetPace.ONE_PAGE,
+            startSurahNumber: 2, // Al-Baqarah
+            startAyahNumber: 1,
+            currentLevel: st.currentLevel,
+            memorizedJuzCount: st.memorizedJuzCount || 0,
+          });
+
+          const creatorId = halaqahObj.teacher || adminUser?._id;
+          if (!creatorId) continue;
+
+          await WeeklyPlan.create({
+            student: st._id,
+            halaqah: halaqahObj._id,
+            teacher: creatorId,
+            weekStartDate: sundayThisWeek,
+            weekEndDate,
+            title: `خطة الحفظ والمراجعة الأسبوعية - ${st.currentLevel}`,
+            targetPace: TargetPace.ONE_PAGE,
+            dailyTargets,
+            status: PlanStatus.ACTIVE,
+            notes: 'خطة حفظ ومراجعة تكيفية منتظمة ومعتمدة من المحفّظ.',
+            createdBy: creatorId,
+          });
+          console.log(`[Created]: Weekly plan for student ${st._id}`);
         }
       }
     }
