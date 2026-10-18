@@ -3,6 +3,7 @@ export * from './design-system';
 
 // Shared Constants
 export * from './constants/routes.constant';
+export * from './constants/quran.constant';
 
 // Shared UI Components
 export * from './components/ui/Button';
