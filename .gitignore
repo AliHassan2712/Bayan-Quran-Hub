@@ -32,3 +32,6 @@ yarn-error.log*
 .idea/
 *.swp
 *.swo
+
+# Project docs / external
+مشروع التخرج نظري/

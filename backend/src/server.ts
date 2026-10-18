@@ -7,6 +7,7 @@ import halaqahRoutes from './routes/halaqahRoutes.js';
 import studentRoutes from './routes/studentRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import recitationRoutes from './routes/recitationRoutes.js';
+import attendanceRoutes from './routes/attendanceRoutes.js';
 
 dotenv.config();
 
@@ -46,6 +47,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/halaqat', halaqahRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/recitations', recitationRoutes);
+app.use('/api/attendance', attendanceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 // 404 Handler
