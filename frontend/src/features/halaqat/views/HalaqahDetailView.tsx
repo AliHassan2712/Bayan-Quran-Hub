@@ -56,6 +56,7 @@ import {
   Sparkles,
   Info,
   UserPlus,
+  CalendarCheck2,
 } from 'lucide-react';
 
 interface HalaqahDetailViewProps {
@@ -385,27 +386,37 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
           </div>
 
           {/* Action Buttons */}
-          {canManage && (
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(true)}
-                className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-all shadow-2xs cursor-pointer"
-              >
-                <Pencil className="w-4 h-4 text-slate-500" />
-                <span>تعديل الحلقة</span>
-              </button>
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <Link
+              href={`/dashboard/attendance?halaqahId=${halaqah.id}`}
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white text-xs sm:text-sm font-extrabold transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap"
+            >
+              <CalendarCheck2 className="w-4 h-4 text-[#C28E5C]" />
+              <span>كشف الحضور والغياب</span>
+            </Link>
 
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(true)}
-                className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold transition-all cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-                <span>حذف</span>
-              </button>
-            </div>
-          )}
+            {canManage && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(true)}
+                  className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-all shadow-2xs cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4 text-slate-500" />
+                  <span>تعديل الحلقة</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>حذف</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

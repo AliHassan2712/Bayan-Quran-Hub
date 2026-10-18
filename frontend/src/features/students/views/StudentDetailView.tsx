@@ -18,6 +18,7 @@ import {
   RecitationSessionItem,
   CreateRecitationPayload,
 } from '@/features/recitations';
+import { StudentAttendanceHistoryCard } from '@/features/attendance';
 import { useAuthSession } from '@/features/auth';
 import { UserRole, Button } from '@/shared';
 import {
@@ -271,7 +272,10 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         />
       </div>
 
-      {/* 6. Edit Student Modal */}
+      {/* 6. Student Attendance History Section */}
+      <StudentAttendanceHistoryCard studentId={student.id || (student as any)._id || id} />
+
+      {/* 7. Edit Student Modal */}
       {isEditModalOpen && (
         <EditStudentModal
           isOpen={isEditModalOpen}

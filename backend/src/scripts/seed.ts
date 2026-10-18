@@ -22,6 +22,8 @@ import {
   RecitationRating,
   MistakeType,
 } from '../types/recitation.js';
+import { AttendanceRecord } from '../models/AttendanceRecord.js';
+import { AttendanceStatus } from '../types/attendance.js';
 
 dotenv.config();
 
@@ -460,6 +462,95 @@ const seedUsers = async () => {
           if (!exists) {
             await RecitationSession.create(s);
             console.log(`[Created]: Recitation session for student ${s.student}`);
+          }
+        }
+
+        // 7. Seed Sample Attendance Records
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+
+        const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        yesterday.setUTCHours(0, 0, 0, 0);
+
+        const teacherUser = teacher1;
+
+        const sampleAttendance = [
+          {
+            student: student1._id,
+            halaqah: student1.currentHalaqah,
+            date: today,
+            status: AttendanceStatus.PRESENT,
+            notes: 'حاضر في الموعد المحدد ومشارك بفاعلية',
+            recordedBy: teacherUser._id,
+          },
+          {
+            student: student2._id,
+            halaqah: student2.currentHalaqah,
+            date: today,
+            status: AttendanceStatus.PRESENT,
+            notes: 'حاضر مبكراً',
+            recordedBy: teacherUser._id,
+          },
+          {
+            student: student3._id,
+            halaqah: student3.currentHalaqah,
+            date: today,
+            status: AttendanceStatus.LATE,
+            notes: 'تأخر 15 دقيقة بعذر الازدحام',
+            recordedBy: teacherUser._id,
+          },
+          {
+            student: student4._id,
+            halaqah: student4.currentHalaqah,
+            date: today,
+            status: AttendanceStatus.EXCUSED,
+            notes: 'عذر مرضي مقدم مسبقاً من ولي الأمر',
+            recordedBy: teacherUser._id,
+          },
+          // Yesterday records
+          {
+            student: student1._id,
+            halaqah: student1.currentHalaqah,
+            date: yesterday,
+            status: AttendanceStatus.PRESENT,
+            notes: '',
+            recordedBy: teacherUser._id,
+          },
+          {
+            student: student2._id,
+            halaqah: student2.currentHalaqah,
+            date: yesterday,
+            status: AttendanceStatus.PRESENT,
+            notes: '',
+            recordedBy: teacherUser._id,
+          },
+          {
+            student: student3._id,
+            halaqah: student3.currentHalaqah,
+            date: yesterday,
+            status: AttendanceStatus.PRESENT,
+            notes: '',
+            recordedBy: teacherUser._id,
+          },
+          {
+            student: student4._id,
+            halaqah: student4.currentHalaqah,
+            date: yesterday,
+            status: AttendanceStatus.ABSENT,
+            notes: 'غياب بدون إشعار مسبق',
+            recordedBy: teacherUser._id,
+          },
+        ];
+
+        for (const att of sampleAttendance) {
+          const exists = await AttendanceRecord.findOne({
+            student: att.student,
+            halaqah: att.halaqah,
+            date: att.date,
+          });
+          if (!exists) {
+            await AttendanceRecord.create(att);
+            console.log(`[Created]: Attendance record for student ${att.student} (${att.status})`);
           }
         }
       }
