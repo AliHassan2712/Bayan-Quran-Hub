@@ -44,7 +44,11 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
     setError(null);
     try {
       const plan = await planService.getStudentActivePlan(studentId);
-      setActivePlan(plan);
+      if (plan && ((plan as any)._id || (plan as any).id) && Array.isArray((plan as any).dailyTargets)) {
+        setActivePlan(plan);
+      } else {
+        setActivePlan(null);
+      }
     } catch (err: any) {
       console.error('Failed to load active plan for student:', err);
       setError('تعذر تحميل الخطة الأسبوعية');

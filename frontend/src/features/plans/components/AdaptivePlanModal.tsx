@@ -8,6 +8,7 @@ import {
   DAY_OF_WEEK_LABELS,
   WeeklyPlanItem,
   IDailyPlanTarget,
+  AIPlanAdvice,
 } from '../types/plan.types';
 import { planService } from '../services/plan.service';
 import { QURAN_SURAHS } from '@/shared';
@@ -22,6 +23,10 @@ import {
   Layers,
   Sliders,
   Save,
+  Bot,
+  Brain,
+  MessageSquareQuote,
+  ShieldCheck,
 } from 'lucide-react';
 
 export interface StudentOption {
@@ -80,8 +85,26 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   // Preview State
   const [previewTargets, setPreviewTargets] = useState<IDailyPlanTarget[] | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState<boolean>(false);
+  const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
+  const [aiAdvice, setAiAdvice] = useState<AIPlanAdvice | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Sync selected student when preselectedStudent or studentsList changes
+  React.useEffect(() => {
+    if (preselectedStudent?.id) {
+      setSelectedStudentId(preselectedStudent.id);
+    } else if (studentsList.length > 0) {
+      if (!studentsList.some((s) => s.id === selectedStudentId)) {
+        setSelectedStudentId(studentsList[0].id);
+      }
+    } else {
+      setSelectedStudentId('');
+    }
+    setPreviewTargets(null);
+    setAiAdvice(null);
+    setError(null);
+  }, [preselectedStudent, studentsList]);
 
   if (!isOpen) return null;
 
@@ -94,6 +117,49 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     );
   };
 
+  // AI Pedagogical Consultation & Plan Generation
+  const handleAIConsultation = async () => {
+    if (!selectedStudentId) {
+      setError('يرجى تحديد الطالب أولاً');
+      return;
+    }
+    setError(null);
+    setIsAiLoading(true);
+
+    try {
+      const res: any = await planService.consultAIPlanRecommendation({
+        studentId: selectedStudentId,
+        weekStartDate,
+        daysToInclude: selectedDays,
+        startSurahNumber,
+        startAyahNumber,
+        saveImmediately: false,
+      });
+
+      const planData = res?.dailyTargets ? res : (res?.data || res);
+
+      if (planData?.aiAdvice) {
+        setAiAdvice(planData.aiAdvice);
+        if (planData.aiAdvice.recommendedPace) {
+          setTargetPace(planData.aiAdvice.recommendedPace);
+        }
+        if (planData.aiAdvice.pedagogicalAdvice) {
+          setNotes(planData.aiAdvice.pedagogicalAdvice);
+        }
+      }
+      if (Array.isArray(planData?.dailyTargets) && planData.dailyTargets.length > 0) {
+        setPreviewTargets(planData.dailyTargets);
+      }
+    } catch (err: any) {
+      console.error('Failed to consult AI for plan:', err);
+      setError(
+        err.response?.data?.message || err.message || 'فشل في استشارة الذكاء الاصطناعي للخطة'
+      );
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
+
   // Generate Adaptive Preview
   const handlePreview = async () => {
     if (!selectedStudentId) {
@@ -104,7 +170,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     setIsPreviewLoading(true);
 
     try {
-      const res = await planService.generateAdaptivePlan({
+      const res: any = await planService.generateAdaptivePlan({
         studentId: selectedStudentId,
         weekStartDate,
         targetPace,
@@ -115,7 +181,9 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
         saveImmediately: false,
       });
 
-      setPreviewTargets(res.data?.dailyTargets || []);
+      const planData = res?.dailyTargets ? res : (res?.data || res);
+      const targets = Array.isArray(planData?.dailyTargets) ? planData.dailyTargets : [];
+      setPreviewTargets(targets);
     } catch (err: any) {
       console.error('Failed to preview adaptive plan:', err);
       setError(err.response?.data?.message || err.message || 'فشل في توليد الخطة التكيفية');
@@ -134,7 +202,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     setIsSubmitting(true);
 
     try {
-      const res = await planService.generateAdaptivePlan({
+      const res: any = await planService.generateAdaptivePlan({
         studentId: selectedStudentId,
         weekStartDate,
         targetPace,
@@ -145,7 +213,8 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
         saveImmediately: true,
       });
 
-      onSuccess(res.data);
+      const savedPlan = res?.dailyTargets ? res : (res?.data || res);
+      onSuccess(savedPlan);
       onClose();
     } catch (err: any) {
       console.error('Failed to save adaptive plan:', err);
@@ -216,6 +285,78 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
               <span className="text-[11px] font-bold text-slate-500 mt-1 inline-block">
                 مستوى الطالب: {currentStudent.currentLevel}
               </span>
+            )}
+          </div>
+
+          {/* AI Advisor Card & Consultation Button */}
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/60 to-amber-50 border border-amber-200/90 shadow-2xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-[#C28E5C] text-white flex items-center justify-center shadow-xs shrink-0">
+                  <Brain className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-black text-amber-950 flex items-center gap-1.5">
+                    <span>المستشار التربوي الذكي بالذكاء الاصطناعي (AI)</span>
+                    <span className="text-[10px] bg-amber-200/80 text-amber-900 px-1.5 py-0.2 rounded-md font-bold">
+                      ذكاء تكيفي
+                    </span>
+                  </h4>
+                  <p className="text-[11px] text-amber-800/90 font-medium">
+                    تحليل درجات التسميع السابقة، أخطاء الحفظ والتجويد، ونسبة الحضور لاقتراح الخطة المثلى
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={!selectedStudentId || isAiLoading || isSubmitting}
+                onClick={handleAIConsultation}
+                className="px-4 py-2 rounded-xl bg-[#C28E5C] hover:bg-[#a87444] text-white text-xs font-black transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap self-start sm:self-center"
+              >
+                {isAiLoading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>جاري التحليل الذكي...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                    <span>تشخيص وتوليد بالـ AI ✨</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* AI Diagnosis Result */}
+            {aiAdvice && (
+              <div className="pt-3 border-t border-amber-200/80 space-y-2.5 animate-in fade-in duration-300">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black text-amber-950 flex items-center gap-1.5">
+                    <Bot className="w-4 h-4 text-emerald-700" />
+                    <span>التركيز الموصى به: {aiAdvice.primaryFocus}</span>
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-white text-emerald-900 border border-emerald-200 shadow-3xs">
+                    سرعة التعلّم: {aiAdvice.learningVelocity === 'HIGH' ? 'سريعة ومتقدمة' : aiAdvice.learningVelocity === 'STRUGGLING' ? 'تحتاج تثبيتاً ودعماً' : 'منتظمة ومستقرة'}
+                  </span>
+                </div>
+
+                <div className="text-xs space-y-1 bg-white/90 p-3 rounded-xl border border-amber-200/80">
+                  <span className="font-black text-[#1C4B33] flex items-center gap-1">
+                    <MessageSquareQuote className="w-3.5 h-3.5 text-[#1C4B33]" />
+                    توجيه الذكاء الاصطناعي للمحفّظ داخل الحلقة:
+                  </span>
+                  <p className="leading-relaxed font-medium text-slate-700">{aiAdvice.pedagogicalAdvice}</p>
+                </div>
+
+                <div className="text-xs space-y-1 bg-white/90 p-3 rounded-xl border border-amber-200/80">
+                  <span className="font-black text-amber-900 flex items-center gap-1">
+                    <MessageSquareQuote className="w-3.5 h-3.5 text-[#C28E5C]" />
+                    رسالة المتابعة والتشجيع الموجهة لولي الأمر:
+                  </span>
+                  <p className="leading-relaxed font-medium text-slate-700">{aiAdvice.parentAdvice}</p>
+                </div>
+              </div>
             )}
           </div>
 
@@ -331,7 +472,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
           </div>
 
           {/* 6. Live Preview of Generated Targets */}
-          {previewTargets && (
+          {previewTargets && previewTargets.length > 0 && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-slate-900">

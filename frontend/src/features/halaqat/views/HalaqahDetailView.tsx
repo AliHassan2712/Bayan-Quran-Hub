@@ -626,7 +626,8 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {enrolledStudents.map((s) => {
+              {enrolledStudents.map((s, idx) => {
+                const studentId = s.id || (s as any)._id || `student-${idx}`;
                 const sLevelBadge = STUDENT_QURAN_LEVEL_BADGES[s.currentLevel] || {
                   bg: 'bg-slate-100',
                   text: 'text-slate-800',
@@ -639,7 +640,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
 
                 return (
                   <div
-                    key={s.id}
+                    key={studentId}
                     className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-bayan-olive-300 transition-all flex flex-col justify-between space-y-3 group"
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -655,7 +656,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                         </div>
                         <div className="min-w-0">
                           <Link
-                            href={`/dashboard/students/${s.id}`}
+                            href={`/dashboard/students/${studentId}`}
                             className="text-xs font-black text-slate-900 group-hover:text-bayan-olive transition-colors block truncate"
                           >
                             {s.user?.name}
@@ -726,7 +727,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                           </button>
                         )}
                         <Link
-                          href={`/dashboard/students/${s.id}`}
+                          href={`/dashboard/students/${studentId}`}
                           className="text-bayan-olive hover:text-bayan-olive-900 font-bold shrink-0"
                         >
                           الملف الأكاديمي ←

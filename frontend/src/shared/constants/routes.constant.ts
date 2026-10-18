@@ -61,6 +61,7 @@ export const API_ROUTES = {
   PLANS: {
     CREATE: '/api/plans',
     GENERATE_ADAPTIVE: '/api/plans/adaptive/generate',
+    AI_RECOMMENDATION: '/api/plans/adaptive/ai-recommendation',
     STUDENT_ACTIVE: (studentId: string) => `/api/plans/student/${studentId}/active`,
     STUDENT_HISTORY: (studentId: string) => `/api/plans/student/${studentId}/history`,
     HALAQAH_PLANS: (halaqahId: string) => `/api/plans/halaqah/${halaqahId}`,

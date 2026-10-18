@@ -54,6 +54,15 @@ export interface IDailyPlanTarget {
   verifiedBy?: Types.ObjectId;
 }
 
+export interface AIPlanAdvice {
+  learningVelocity: 'HIGH' | 'STEADY' | 'STRUGGLING';
+  primaryFocus: string;
+  recommendedPace: TargetPace;
+  pedagogicalAdvice: string;
+  parentAdvice: string;
+  generatedByAI: boolean;
+}
+
 export interface IWeeklyPlan extends Document {
   student: Types.ObjectId;
   halaqah: Types.ObjectId;
@@ -66,6 +75,7 @@ export interface IWeeklyPlan extends Document {
   status: PlanStatus;
   overallCompletionRate: number; // 0 - 100
   notes?: string;
+  aiRecommendation?: AIPlanAdvice;
   createdBy: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;

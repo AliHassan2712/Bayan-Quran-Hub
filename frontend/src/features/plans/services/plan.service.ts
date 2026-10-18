@@ -6,6 +6,9 @@ import {
   UpdateDailyTargetStatusPayload,
   StudentPlansHistoryResponse,
   PlanStatus,
+  AIPlanAdvice,
+  DayOfWeek,
+  TargetPace,
 } from '../types/plan.types';
 
 export const planService = {
@@ -14,13 +17,30 @@ export const planService = {
    */
   async generateAdaptivePlan(
     payload: GenerateAdaptivePlanPayload
-  ): Promise<{ success: boolean; message: string; data: WeeklyPlanItem | any }> {
-    const response = await apiClient.post<{
-      success: boolean;
-      message: string;
-      data: any;
-    }>(API_ROUTES.PLANS.GENERATE_ADAPTIVE, payload);
-    return response.data || (response as any);
+  ): Promise<any> {
+    const response = await apiClient.post<any>(
+      API_ROUTES.PLANS.GENERATE_ADAPTIVE,
+      payload
+    );
+    return response.data !== undefined ? response.data : response;
+  },
+
+  /**
+   * Consult AI Pedagogical Advisor for student diagnosis and recommended adaptive plan
+   */
+  async consultAIPlanRecommendation(payload: {
+    studentId: string;
+    weekStartDate: string;
+    daysToInclude?: DayOfWeek[];
+    startSurahNumber?: number;
+    startAyahNumber?: number;
+    saveImmediately?: boolean;
+  }): Promise<any> {
+    const response = await apiClient.post<any>(
+      API_ROUTES.PLANS.AI_RECOMMENDATION,
+      payload
+    );
+    return response.data !== undefined ? response.data : response;
   },
 
   /**
@@ -43,8 +63,10 @@ export const planService = {
       const response = await apiClient.get<WeeklyPlanItem>(
         API_ROUTES.PLANS.STUDENT_ACTIVE(studentId)
       );
-      const data = response.data || (response as any);
-      return data || null;
+      if (response && response.data !== undefined) {
+        return response.data;
+      }
+      return null;
     } catch {
       return null;
     }

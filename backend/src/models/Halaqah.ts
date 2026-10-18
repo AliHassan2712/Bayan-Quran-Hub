@@ -95,6 +95,8 @@ const halaqahSchema = new Schema<IHalaqah>(
   },
   {
     timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 

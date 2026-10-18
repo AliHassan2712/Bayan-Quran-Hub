@@ -184,8 +184,18 @@ export interface WeeklyPlanItem {
   status: PlanStatus;
   overallCompletionRate: number;
   notes?: string;
+  aiRecommendation?: AIPlanAdvice;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AIPlanAdvice {
+  learningVelocity: 'HIGH' | 'STEADY' | 'STRUGGLING';
+  primaryFocus: string;
+  recommendedPace: TargetPace;
+  pedagogicalAdvice: string;
+  parentAdvice: string;
+  generatedByAI: boolean;
 }
 
 export interface GenerateAdaptivePlanPayload {

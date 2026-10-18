@@ -26,6 +26,9 @@ import {
   ShieldCheck,
   ChevronDown,
   ChevronUp,
+  Bot,
+  Brain,
+  MessageSquareQuote,
 } from 'lucide-react';
 
 interface WeeklyPlanCardProps {
@@ -44,6 +47,18 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
   const [currentPlan, setCurrentPlan] = useState<WeeklyPlanItem>(plan);
   const [isUpdatingTarget, setIsUpdatingTarget] = useState<string | null>(null);
   const [isExpanded, setIsExpanded] = useState<boolean>(!compact);
+
+  React.useEffect(() => {
+    if (plan) {
+      setCurrentPlan(plan);
+    }
+  }, [plan]);
+
+  if (!currentPlan || !Array.isArray(currentPlan.dailyTargets)) {
+    return null;
+  }
+
+  const dailyTargets = currentPlan.dailyTargets;
 
   const statusBadge = PLAN_STATUS_BADGES[currentPlan.status] || {
     bg: 'bg-slate-100',
@@ -77,8 +92,8 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
     setIsUpdatingTarget(dayOfWeek);
 
     // Optimistic update
-    const previousTargets = [...currentPlan.dailyTargets];
-    const updatedTargets = currentPlan.dailyTargets.map((t) =>
+    const previousTargets = [...dailyTargets];
+    const updatedTargets = dailyTargets.map((t) =>
       t.dayOfWeek === dayOfWeek ? { ...t, status: newStatus } : t
     );
 
@@ -88,7 +103,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
       if (t.status === DailyTargetStatus.COMPLETED) completedWeight += 1;
       else if (t.status === DailyTargetStatus.PARTIAL) completedWeight += 0.5;
     });
-    const optimisticRate = Math.round((completedWeight / updatedTargets.length) * 100);
+    const optimisticRate = updatedTargets.length > 0 ? Math.round((completedWeight / updatedTargets.length) * 100) : 0;
 
     const updatedPlanLocal: WeeklyPlanItem = {
       ...currentPlan,
@@ -145,6 +160,14 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#1C4B33]/10 text-[#1C4B33] border border-[#1C4B33]/20">
               {TARGET_PACE_LABELS[currentPlan.targetPace] || currentPlan.targetPace}
             </span>
+
+            {/* AI Recommendation Badge */}
+            {currentPlan.aiRecommendation && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-50 text-amber-900 border border-amber-300">
+                <Brain className="w-3.5 h-3.5 text-amber-600" />
+                <span>خطة ذكية بالـ AI</span>
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
@@ -206,10 +229,59 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
         />
       </div>
 
+      {/* AI Pedagogical Note Callout */}
+      {isExpanded && currentPlan.aiRecommendation && (
+        <div className="mx-5 sm:mx-6 mt-5 p-4 rounded-2xl bg-gradient-to-r from-amber-50/90 via-orange-50/80 to-amber-50/90 border border-amber-200 text-xs space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-black text-amber-950 flex items-center gap-1.5">
+              <Bot className="w-4 h-4 text-emerald-700" />
+              <span>تشخيص وتوجيه المستشار التربوي الذكي (AI):</span>
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-black text-amber-900 bg-white/90 px-2.5 py-0.5 rounded-md border border-amber-200 shadow-3xs">
+                التركيز: {currentPlan.aiRecommendation.primaryFocus}
+              </span>
+              {currentPlan.aiRecommendation.learningVelocity && (
+                <span className="text-[11px] font-bold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                  سرعة التعلم:{' '}
+                  {currentPlan.aiRecommendation.learningVelocity === 'HIGH'
+                    ? 'سريعة ومتقدمة'
+                    : currentPlan.aiRecommendation.learningVelocity === 'STRUGGLING'
+                    ? 'تحتاج دعماً وتثبيتاً'
+                    : 'منتظمة ومستقرة'}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-1 bg-white/80 p-3 rounded-xl border border-amber-200/80">
+            <span className="font-black text-[#1C4B33] flex items-center gap-1">
+              <MessageSquareQuote className="w-3.5 h-3.5 text-[#1C4B33]" />
+              توجيه المحفّظ داخل الحلقة:
+            </span>
+            <p className="text-slate-700 font-medium leading-relaxed">
+              {currentPlan.aiRecommendation.pedagogicalAdvice}
+            </p>
+          </div>
+
+          {currentPlan.aiRecommendation.parentAdvice && (
+            <div className="space-y-1 bg-white/80 p-3 rounded-xl border border-amber-200/80">
+              <span className="font-black text-amber-900 flex items-center gap-1">
+                <MessageSquareQuote className="w-3.5 h-3.5 text-[#C28E5C]" />
+                رسالة المتابعة لولي الأمر:
+              </span>
+              <p className="text-slate-700 font-medium leading-relaxed">
+                {currentPlan.aiRecommendation.parentAdvice}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Expanded Daily Targets Grid */}
       {isExpanded && (
         <div className="p-5 sm:p-6 space-y-3.5">
-          {currentPlan.dailyTargets.map((target, idx) => {
+          {dailyTargets.map((target, idx) => {
             const statusConfig =
               DAILY_TARGET_STATUS_CONFIG[target.status] ||
               DAILY_TARGET_STATUS_CONFIG[DailyTargetStatus.PENDING];

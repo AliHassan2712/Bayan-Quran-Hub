@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createWeeklyPlan,
   generateAdaptivePlan,
+  generateAIPlanRecommendation,
   getStudentActivePlan,
   getStudentPlansHistory,
   getHalaqahWeeklyPlans,
@@ -39,6 +40,18 @@ router.post(
     UserRole.TEACHER
   ),
   generateAdaptivePlan
+);
+
+// 2.b Generate AI pedagogical diagnosis and intelligent adaptive plan
+router.post(
+  '/adaptive/ai-recommendation',
+  authorizeRoles(
+    UserRole.ADMIN,
+    UserRole.SUPERVISOR,
+    UserRole.REGISTRAR,
+    UserRole.TEACHER
+  ),
+  generateAIPlanRecommendation
 );
 
 // 3. Get active weekly plan for a student (Accessible to student, parent, teacher, admin)

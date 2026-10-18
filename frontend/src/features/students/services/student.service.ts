@@ -45,7 +45,11 @@ export const studentService = {
     });
 
     const rawData = response.data || (response as any);
-    const items = rawData?.items || rawData?.students || [];
+    const rawItems = rawData?.items || rawData?.students || [];
+    const items = rawItems.map((s: any) => ({
+      ...s,
+      id: s.id || s._id,
+    }));
     const totalCount = rawData?.pagination?.totalItems ?? items.length;
 
     return {
@@ -66,23 +70,26 @@ export const studentService = {
   async getStudentById(id: string): Promise<StudentDetail> {
     const response = await apiClient.get<any>(API_ROUTES.STUDENTS.DETAIL(id));
     const rawData = response.data || (response as any);
-    if (rawData && 'student' in rawData) {
-      return rawData.student;
-    }
-    if (!rawData) {
+    const student = rawData && 'student' in rawData ? rawData.student : rawData;
+    if (!student) {
       throw new Error(response.message || 'سجل الطالب غير موجود');
     }
-    return rawData as StudentDetail;
+    return {
+      ...student,
+      id: student.id || student._id,
+    } as StudentDetail;
   },
 
   async getStudentByUserId(userId: string): Promise<StudentDetail | null> {
     try {
       const response = await apiClient.get<any>(API_ROUTES.STUDENTS.BY_USER(userId));
       const rawData = response.data || (response as any);
-      if (rawData && 'student' in rawData) {
-        return rawData.student;
-      }
-      return (rawData as StudentDetail) || null;
+      const student = rawData && 'student' in rawData ? rawData.student : rawData;
+      if (!student) return null;
+      return {
+        ...student,
+        id: student.id || student._id,
+      } as StudentDetail;
     } catch {
       return null;
     }
@@ -91,15 +98,21 @@ export const studentService = {
   async getStudentsByHalaqah(halaqahId: string): Promise<StudentItem[]> {
     const response = await apiClient.get<any>(API_ROUTES.STUDENTS.BY_HALAQAH(halaqahId));
     const rawData = response.data || (response as any);
-    if (Array.isArray(rawData)) return rawData;
-    return rawData?.students || [];
+    const list = Array.isArray(rawData) ? rawData : rawData?.students || [];
+    return list.map((s: any) => ({
+      ...s,
+      id: s.id || s._id,
+    }));
   },
 
   async getStudentsByParent(parentId: string): Promise<StudentItem[]> {
     const response = await apiClient.get<any>(API_ROUTES.STUDENTS.BY_PARENT(parentId));
     const rawData = response.data || (response as any);
-    if (Array.isArray(rawData)) return rawData;
-    return rawData?.students || [];
+    const list = Array.isArray(rawData) ? rawData : rawData?.students || [];
+    return list.map((s: any) => ({
+      ...s,
+      id: s.id || s._id,
+    }));
   },
 
   async getAvailableStudents(): Promise<AvailableStudentUser[]> {

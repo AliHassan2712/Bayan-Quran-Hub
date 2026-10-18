@@ -14,6 +14,10 @@ import {
   UpdateWeeklyPlanPayload,
 } from '../types/weeklyPlan.js';
 import { generateAdaptiveWeeklyTargets } from '../services/adaptivePlanService.js';
+import { consultAIForWeeklyPlan } from '../services/aiPlanAdvisorService.js';
+import { RecitationSession } from '../models/RecitationSession.js';
+import { AttendanceRecord } from '../models/AttendanceRecord.js';
+import { AttendanceStatus } from '../types/attendance.js';
 
 const normalizeToStartOfDay = (dateInput?: string | Date): Date => {
   const d = dateInput ? new Date(dateInput) : new Date();
@@ -270,6 +274,189 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
     res.status(500).json({
       success: false,
       message: 'فشل في توليد الخطة الأسبوعية التكيفية',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * 2.b POST /api/plans/adaptive/ai-recommendation
+ * Consult AI Pedagogical Advisor to diagnose student and recommend personalized plan
+ */
+export const generateAIPlanRecommendation = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const currentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    const {
+      studentId,
+      weekStartDate,
+      daysToInclude,
+      startSurahNumber,
+      startAyahNumber,
+      saveImmediately,
+    } = req.body;
+
+    if (!studentId || !Types.ObjectId.isValid(studentId)) {
+      res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+      return;
+    }
+
+    const student = await Student.findById(studentId)
+      .populate('user', 'name email')
+      .populate('currentHalaqah', 'name level teacher');
+
+    if (!student) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    const halaqahObj = student.currentHalaqah as any;
+    if (!halaqahObj) {
+      res.status(400).json({
+        success: false,
+        message: 'الطالب غير مسكن في أي حلقة قرآنية حالياً',
+      });
+      return;
+    }
+
+    // 1. Fetch recent recitation sessions (up to 8)
+    const recentSessions = await RecitationSession.find({ student: studentId })
+      .sort({ sessionDate: -1 })
+      .limit(8)
+      .select('score memorizationMistakes tajweedMistakes passed sessionType');
+
+    // 2. Fetch attendance history to calculate attendance rate
+    const attendanceRecords = await AttendanceRecord.find({ student: studentId });
+    let presentOrLate = 0;
+    attendanceRecords.forEach((r) => {
+      if (
+        r.status === AttendanceStatus.PRESENT ||
+        r.status === AttendanceStatus.LATE
+      ) {
+        presentOrLate++;
+      }
+    });
+    const attendanceRate =
+      attendanceRecords.length > 0
+        ? Math.round((presentOrLate / attendanceRecords.length) * 100)
+        : 100;
+
+    // 3. Consult AI Advisor
+    const studentName = (student.user as any)?.name || 'طالب';
+    const aiAdvice = await consultAIForWeeklyPlan({
+      studentName,
+      currentLevel: student.currentLevel,
+      memorizedJuzCount: student.memorizedJuzCount || 0,
+      recentSessions: recentSessions.map((s) => ({
+        score: s.score,
+        memorizationMistakes: s.memorizationMistakes,
+        tajweedMistakes: s.tajweedMistakes,
+        passed: s.passed,
+        sessionType: s.sessionType,
+      })),
+      attendanceRate,
+    });
+
+    const targetStartDate = normalizeToStartOfDay(weekStartDate);
+
+    // 4. Resolve starting surah/ayah
+    const startSurah =
+      startSurahNumber ||
+      Number((student.currentProgress as any)?.surah) ||
+      Number((student.currentProgress as any)?.currentSurah) ||
+      1;
+
+    const startAyah =
+      startAyahNumber ||
+      Number((student.currentProgress as any)?.ayah) ||
+      Number((student.currentProgress as any)?.currentAyah) ||
+      1;
+
+    // 5. Generate verified Quran targets matching AI recommended pace
+    const { dailyTargets, weekEndDate } = generateAdaptiveWeeklyTargets({
+      weekStartDate: targetStartDate,
+      targetPace: aiAdvice.recommendedPace,
+      daysToInclude,
+      startSurahNumber: startSurah,
+      startAyahNumber: startAyah,
+      currentLevel: student.currentLevel,
+      memorizedJuzCount: student.memorizedJuzCount || 0,
+    });
+
+    const planData = {
+      student: student._id,
+      halaqah: halaqahObj._id,
+      teacher: halaqahObj.teacher || currentUserId,
+      weekStartDate: targetStartDate,
+      weekEndDate,
+      title: `خطة الحفظ الذكية بالـ AI - ${aiAdvice.primaryFocus}`,
+      targetPace: aiAdvice.recommendedPace,
+      dailyTargets,
+      status: PlanStatus.ACTIVE,
+      notes: aiAdvice.pedagogicalAdvice,
+      aiRecommendation: aiAdvice,
+      createdBy: currentUserId,
+    };
+
+    if (saveImmediately) {
+      await WeeklyPlan.updateMany(
+        {
+          student: student._id,
+          weekStartDate: targetStartDate,
+          status: PlanStatus.ACTIVE,
+        },
+        { status: PlanStatus.CANCELLED }
+      );
+
+      const createdPlan = await WeeklyPlan.create(planData);
+      const populated = await WeeklyPlan.findById(createdPlan._id)
+        .populate({
+          path: 'student',
+          populate: { path: 'user', select: 'name email' },
+        })
+        .populate('halaqah', 'name level')
+        .populate('teacher', 'name email');
+
+      res.status(201).json({
+        success: true,
+        message: 'تم اعتماد وتفعيل خطة الذكاء الاصطناعي الأسبوعية بنجاح',
+        data: populated,
+      });
+      return;
+    }
+
+    res.json({
+      success: true,
+      message: 'تم توليد الخطة الذكية وتشخيص مستوى الطالب بنجاح',
+      data: {
+        ...planData,
+        aiAdvice,
+        studentInfo: {
+          id: student._id.toString(),
+          name: studentName,
+          currentLevel: student.currentLevel,
+          memorizedJuzCount: student.memorizedJuzCount,
+          attendanceRate,
+          recentSessionsCount: recentSessions.length,
+        },
+        halaqahInfo: {
+          id: halaqahObj._id.toString(),
+          name: halaqahObj.name,
+          level: halaqahObj.level,
+        },
+      },
+    });
+  } catch (error: any) {
+    console.error('[AI Plan Recommendation Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في استشارة وتوليد خطة الذكاء الاصطناعي',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }

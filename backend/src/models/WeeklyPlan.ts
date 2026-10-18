@@ -127,6 +127,14 @@ const WeeklyPlanSchema = new Schema<IWeeklyPlan>(
       trim: true,
       default: '',
     },
+    aiRecommendation: {
+      learningVelocity: { type: String, enum: ['HIGH', 'STEADY', 'STRUGGLING'] },
+      primaryFocus: { type: String, trim: true },
+      recommendedPace: { type: String, enum: Object.values(TargetPace) },
+      pedagogicalAdvice: { type: String, trim: true },
+      parentAdvice: { type: String, trim: true },
+      generatedByAI: { type: Boolean, default: false },
+    },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: 'User',
