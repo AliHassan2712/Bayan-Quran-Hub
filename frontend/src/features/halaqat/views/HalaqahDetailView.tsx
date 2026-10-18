@@ -57,6 +57,7 @@ import {
   Info,
   UserPlus,
   CalendarCheck2,
+  CalendarRange,
 } from 'lucide-react';
 
 interface HalaqahDetailViewProps {
@@ -393,6 +394,14 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
             >
               <CalendarCheck2 className="w-4 h-4 text-[#C28E5C]" />
               <span>كشف الحضور والغياب</span>
+            </Link>
+
+            <Link
+              href={`/dashboard/plans?halaqahId=${halaqah.id}`}
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap"
+            >
+              <CalendarRange className="w-4 h-4 text-[#1C4B33]" />
+              <span>خطط الحفظ الأسبوعية</span>
             </Link>
 
             {canManage && (

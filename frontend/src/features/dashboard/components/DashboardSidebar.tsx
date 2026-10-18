@@ -15,6 +15,7 @@ import {
   LogOut,
   X,
   ShieldCheck,
+  CalendarRange,
 } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { UserRole, ROLE_LABELS, APP_ROUTES } from '@/shared';
@@ -72,6 +73,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           title: 'حضور الحلقات',
           href: '/dashboard/attendance',
           icon: CalendarCheck2,
+        },
+        {
+          title: 'خطط الحفظ الأسبوعية',
+          href: '/dashboard/plans',
+          icon: CalendarRange,
         },
       ],
     },
