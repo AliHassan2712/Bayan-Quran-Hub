@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   CalendarRange,
   ShieldAlert,
+  HeartHandshake,
+  Sparkles,
 } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { UserRole, ROLE_LABELS, APP_ROUTES } from '@/shared';
@@ -54,6 +56,29 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           title: 'لوحة الإحصائيات العامة',
           href: APP_ROUTES.DASHBOARD,
           icon: LayoutDashboard,
+          roles: [
+            UserRole.ADMIN,
+            UserRole.SUPERVISOR,
+            UserRole.TEACHER,
+            UserRole.REGISTRAR,
+          ],
+        },
+      ],
+    },
+    {
+      label: 'بوابات المتابعة والطلاب',
+      items: [
+        {
+          title: 'بوابة العائلة والأبناء',
+          href: APP_ROUTES.FAMILY,
+          icon: HeartHandshake,
+          roles: [UserRole.PARENT, UserRole.ADMIN, UserRole.SUPERVISOR],
+        },
+        {
+          title: 'روضة القرآن (بوابة الطالب)',
+          href: APP_ROUTES.STUDENT_PORTAL,
+          icon: Sparkles,
+          roles: [UserRole.STUDENT, UserRole.ADMIN],
         },
       ],
     },
@@ -64,26 +89,41 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           title: 'الحلقات القرآنية',
           href: '/dashboard/halaqat',
           icon: BookOpen,
+          roles: [
+            UserRole.ADMIN,
+            UserRole.SUPERVISOR,
+            UserRole.TEACHER,
+            UserRole.REGISTRAR,
+          ],
         },
         {
           title: 'جلسات التسميع',
           href: '/dashboard/recitations',
           icon: FileCheck2,
+          roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
         },
         {
           title: 'حضور الحلقات',
           href: '/dashboard/attendance',
           icon: CalendarCheck2,
+          roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
         },
         {
           title: 'خطط الحفظ الأسبوعية',
           href: '/dashboard/plans',
           icon: CalendarRange,
+          roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
         },
         {
           title: 'إنذارات التعثر والتدخل',
           href: '/dashboard/alerts',
           icon: ShieldAlert,
+          roles: [
+            UserRole.ADMIN,
+            UserRole.SUPERVISOR,
+            UserRole.TEACHER,
+            UserRole.REGISTRAR,
+          ],
         },
       ],
     },
@@ -94,6 +134,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           title: 'شؤون الطلاب',
           href: '/dashboard/students',
           icon: GraduationCap,
+          roles: [
+            UserRole.ADMIN,
+            UserRole.SUPERVISOR,
+            UserRole.TEACHER,
+            UserRole.REGISTRAR,
+          ],
         },
         {
           title: 'الكادر والمستخدمون',
@@ -105,6 +151,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           title: 'التقارير والإحصائيات',
           href: '/dashboard/reports',
           icon: BarChart3,
+          roles: [UserRole.ADMIN, UserRole.SUPERVISOR],
         },
         {
           title: 'إعدادات المركز',

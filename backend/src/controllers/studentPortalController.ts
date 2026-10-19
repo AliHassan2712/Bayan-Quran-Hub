@@ -1,0 +1,433 @@
+import { Request, Response } from 'express';
+import { Student } from '../models/Student.js';
+import { RecitationSession } from '../models/RecitationSession.js';
+import { AttendanceRecord } from '../models/AttendanceRecord.js';
+import { WeeklyPlan } from '../models/WeeklyPlan.js';
+import { PlanStatus, DailyTargetStatus, DayOfWeek } from '../types/weeklyPlan.js';
+import { AttendanceStatus } from '../types/attendance.js';
+
+// Arabic Juz names
+const JUZ_NAMES = [
+  'الجزء الأول (الم)',
+  'الجزء الثاني (سيقول)',
+  'الجزء الثالث (تلك الرسل)',
+  'الجزء الرابع (لن تنالوا)',
+  'الجزء الخامس (والمحصنات)',
+  'الجزء السادس (لا يحب الله)',
+  'الجزء السابع (وإذا سمعوا)',
+  'الجزء الثامن (ولو أننا)',
+  'الجزء التاسع (قال الملأ)',
+  'الجزء العاشر (واعلموا)',
+  'الجزء الحادي عشر (يعتذرون)',
+  'الجزء الثاني عشر (وما من دابة)',
+  'الجزء الثالث عشر (وما أبرئ)',
+  'الجزء الرابع عشر (ربما)',
+  'الجزء الخامس عشر (سبحان)',
+  'الجزء السادس عشر (قال ألم)',
+  'الجزء السابع عشر (اقترب)',
+  'الجزء الثامن عشر (قد أفلح)',
+  'الجزء التاسع عشر (وقال الذين)',
+  'الجزء العشرون (أمن خلق)',
+  'الجزء الحادي والعشرون (اتل ما أوحي)',
+  'الجزء الثاني والعشرون (ومن يقنت)',
+  'الجزء الثالث والعشرون (وما لي)',
+  'الجزء الرابع والعشرون (فمن أظلم)',
+  'الجزء الخامس والعشرون (إليه يرد)',
+  'الجزء السادس والعشرون (حم)',
+  'الجزء السابع والعشرون (قال فما خطبكم)',
+  'الجزء الثامن والعشرون (قد سمع)',
+  'الجزء التاسع والعشرون (تبارك)',
+  'الجزء الثلاثون (عم)',
+];
+
+/**
+ * Maps Day number (0 = Sunday, 1 = Monday...) to DayOfWeek enum
+ */
+const getDayOfWeekEnum = (dayIndex: number): DayOfWeek => {
+  switch (dayIndex) {
+    case 0:
+      return DayOfWeek.SUNDAY;
+    case 1:
+      return DayOfWeek.MONDAY;
+    case 2:
+      return DayOfWeek.TUESDAY;
+    case 3:
+      return DayOfWeek.WEDNESDAY;
+    case 4:
+      return DayOfWeek.THURSDAY;
+    case 5:
+      return DayOfWeek.FRIDAY;
+    case 6:
+      return DayOfWeek.SATURDAY;
+    default:
+      return DayOfWeek.SUNDAY;
+  }
+};
+
+/**
+ * 1. GET /api/student-portal/my-journey
+ * Kid-friendly academic overview, 30-Juz map, today's target, badges & streak
+ */
+export const getStudentJourney = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    if (!userId) {
+      res.status(401).json({ success: false, message: 'غير مصرح بالدخول' });
+      return;
+    }
+
+    const userRole = (req as any).user?.role;
+
+    // 1. If explicit studentId query is provided, check if authorized
+    let student = null;
+    const requestedStudentId = (req.query.studentId as string) || (req as any).user?.studentId;
+
+    if (requestedStudentId) {
+      student = await Student.findById(requestedStudentId)
+        .populate('user', 'name email phone avatar')
+        .populate({
+          path: 'currentHalaqah',
+          select: 'name level schedule room teacher',
+          populate: { path: 'teacher', select: 'name phone email' },
+        });
+    }
+
+    // 2. If student not yet found, find by user ID (for STUDENT role)
+    if (!student) {
+      student = await Student.findOne({ user: userId })
+        .populate('user', 'name email phone avatar')
+        .populate({
+          path: 'currentHalaqah',
+          select: 'name level schedule room teacher',
+          populate: { path: 'teacher', select: 'name phone email' },
+        });
+    }
+
+    // 3. If parent logged in without child selected, load their first child
+    if (!student && userRole === 'PARENT') {
+      student = await Student.findOne({ parent: userId })
+        .populate('user', 'name email phone avatar')
+        .populate({
+          path: 'currentHalaqah',
+          select: 'name level schedule room teacher',
+          populate: { path: 'teacher', select: 'name phone email' },
+        });
+    }
+
+    // 4. If admin, supervisor or teacher logged in for preview, load first active student in center
+    if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR' || userRole === 'TEACHER')) {
+      student = await Student.findOne()
+        .populate('user', 'name email phone avatar')
+        .populate({
+          path: 'currentHalaqah',
+          select: 'name level schedule room teacher',
+          populate: { path: 'teacher', select: 'name phone email' },
+        });
+    }
+
+    if (!student) {
+      res.status(404).json({
+        success: false,
+        message: 'لم يتم العثور على أي ملف طالب مسجل في المركز القرآني',
+      });
+      return;
+    }
+
+    // Fetch list of students for switcher (if parent, supervisor or admin)
+    let availableStudents: Array<{ id: string; name: string; halaqahName: string }> = [];
+    if (userRole === 'PARENT') {
+      const myChildren = await Student.find({ parent: userId }).populate('user', 'name').populate('currentHalaqah', 'name');
+      availableStudents = myChildren.map((c: any) => ({
+        id: c._id.toString(),
+        name: c.user?.name || 'طالب',
+        halaqahName: c.currentHalaqah?.name || 'حلقة البيان',
+      }));
+    } else if (userRole === 'ADMIN' || userRole === 'SUPERVISOR' || userRole === 'TEACHER') {
+      const allActive = await Student.find().limit(20).populate('user', 'name').populate('currentHalaqah', 'name');
+      availableStudents = allActive.map((c: any) => ({
+        id: c._id.toString(),
+        name: c.user?.name || 'طالب',
+        halaqahName: c.currentHalaqah?.name || 'حلقة البيان',
+      }));
+    }
+
+    const studentId = student._id.toString();
+
+    // 1. Fetch recent recitation sessions
+    const [recitations, totalRecitations] = await Promise.all([
+      RecitationSession.find({ student: studentId })
+        .sort({ sessionDate: -1 })
+        .limit(5)
+        .select('score passed memorizationMistakes tajweedMistakes sessionDate surah fromAyah toAyah notes teacher')
+        .populate('teacher', 'name'),
+      RecitationSession.countDocuments({ student: studentId }),
+    ]);
+
+    const recentAvgScore =
+      recitations.length > 0
+        ? Math.round(recitations.reduce((acc, r) => acc + r.score, 0) / recitations.length)
+        : 0;
+
+    // 2. Fetch attendance streak and rate
+    const recentAttendance = await AttendanceRecord.find({ student: studentId })
+      .sort({ date: -1 })
+      .limit(30);
+
+    let streak = 0;
+    for (const rec of recentAttendance) {
+      if (rec.status === AttendanceStatus.PRESENT || rec.status === AttendanceStatus.LATE) {
+        streak++;
+      } else if (rec.status === AttendanceStatus.EXCUSED) {
+        // Excused does not break streak
+        continue;
+      } else {
+        break;
+      }
+    }
+
+    const presentCount = recentAttendance.filter(
+      (a) => a.status === AttendanceStatus.PRESENT || a.status === AttendanceStatus.LATE
+    ).length;
+    const attendanceRate =
+      recentAttendance.length > 0
+        ? Math.round((presentCount / recentAttendance.length) * 100)
+        : 100;
+
+    // 3. 30-Juz Map calculation
+    const memorizedCount = Math.min(30, Math.max(0, student.memorizedJuzCount || 0));
+    const juzMap = Array.from({ length: 30 }, (_, index) => {
+      const juzNum = index + 1;
+      let status: 'COMPLETED' | 'IN_PROGRESS' | 'LOCKED' = 'LOCKED';
+      if (juzNum <= memorizedCount) {
+        status = 'COMPLETED';
+      } else if (juzNum === memorizedCount + 1) {
+        status = 'IN_PROGRESS';
+      }
+
+      const isGolden = juzNum === 8 || juzNum === 15 || juzNum === 23 || juzNum === 30;
+      let checkpointTitle: string | null = null;
+      if (juzNum === 8) checkpointTitle = 'ربع القرآن الكريم';
+      if (juzNum === 15) checkpointTitle = 'نصف القرآن الكريم';
+      if (juzNum === 23) checkpointTitle = 'ثلاثة أرباع القرآن';
+      if (juzNum === 30) checkpointTitle = 'تاج الختمة المباركة';
+
+      return {
+        juzNumber: juzNum,
+        name: JUZ_NAMES[index] || `الجزء ${juzNum}`,
+        status,
+        isGolden,
+        checkpointTitle,
+      };
+    });
+
+    // 4. Active Weekly Plan and Today's Target
+    const activePlan = await WeeklyPlan.findOne({
+      student: studentId,
+      status: PlanStatus.ACTIVE,
+    }).populate('teacher', 'name');
+
+    const todayEnum = getDayOfWeekEnum(new Date().getDay());
+    let todayTarget: any = null;
+
+    if (activePlan && activePlan.dailyTargets && activePlan.dailyTargets.length > 0) {
+      // Look for today's specific target
+      todayTarget = activePlan.dailyTargets.find((t) => t.dayOfWeek === todayEnum);
+
+      // If today has no direct session scheduled, show the first upcoming pending target
+      if (!todayTarget) {
+        todayTarget =
+          activePlan.dailyTargets.find((t) => t.status === DailyTargetStatus.PENDING) ||
+          activePlan.dailyTargets[0];
+      }
+    }
+
+    // 5. Dynamic Badges Calculation
+    const badges: Array<{
+      id: string;
+      title: string;
+      description: string;
+      icon: string;
+      unlocked: boolean;
+      earnedAt?: string;
+    }> = [
+      {
+        id: 'first_step',
+        title: 'فاتحة الخير',
+        description: 'أتممت أول جلسة تسميع موثقة بنجاح في الحلقة',
+        icon: '🌱',
+        unlocked: totalRecitations > 0,
+      },
+      {
+        id: 'streak_master',
+        title: 'نجم الالتزام',
+        description: 'حافظت على سلسلة حضور متواصلة دون انقطاع',
+        icon: '🔥',
+        unlocked: streak >= 3,
+      },
+      {
+        id: 'tajweed_knight',
+        title: 'فارس التجويد',
+        description: 'حققت تلاوة متقنة خالية من أخطاء التجويد',
+        icon: '⭐',
+        unlocked: recitations.some((r) => r.tajweedMistakes === 0 && r.score >= 95),
+      },
+      {
+        id: 'excellence_ambassador',
+        title: 'سفير الإتقان',
+        description: 'معدل درجاتك الأخير تجاوز 90%',
+        icon: '👑',
+        unlocked: recentAvgScore >= 90 && totalRecitations >= 2,
+      },
+      {
+        id: 'juz_amma',
+        title: 'حافظ جزء عم',
+        description: 'أتممت إتقان الجزء الثلاثين كاملاً',
+        icon: '📖',
+        unlocked: memorizedCount >= 1,
+      },
+      {
+        id: 'half_quran',
+        title: 'نور النصف',
+        description: 'أتممت حفظ 15 جزءاً من كتاب الله',
+        icon: '✨',
+        unlocked: memorizedCount >= 15,
+      },
+      {
+        id: 'khatmah',
+        title: 'تاج الوقار والختمة',
+        description: 'أتممت حفظ المصحف الشريف كاملاً (30 جزءاً)',
+        icon: '🏆',
+        unlocked: memorizedCount >= 30,
+      },
+    ];
+
+    res.json({
+      success: true,
+      data: {
+        student: {
+          id: student._id,
+          _id: student._id,
+          name: (student.user as any)?.name || 'طالب البيان',
+          email: (student.user as any)?.email,
+          currentLevel: student.currentLevel,
+          memorizedJuzCount: memorizedCount,
+          currentProgress: student.currentProgress,
+          currentHalaqah: student.currentHalaqah,
+        },
+        journey: {
+          totalAjza: 30,
+          memorizedAjza: memorizedCount,
+          completionPercentage: Math.round((memorizedCount / 30) * 100),
+          juzMap,
+        },
+        todayTarget: todayTarget
+          ? {
+              dayOfWeek: todayTarget.dayOfWeek,
+              date: todayTarget.date,
+              newMemorization: todayTarget.newMemorization || null,
+              minorReview: todayTarget.minorReview || null,
+              majorReview: todayTarget.majorReview || null,
+              status: todayTarget.status,
+              notes: todayTarget.notes,
+              planTitle: activePlan?.title || 'خطة الأسبوع',
+              planId: activePlan?._id,
+              completionRate: activePlan?.overallCompletionRate || 0,
+            }
+          : null,
+        stats: {
+          streakDays: streak,
+          attendanceRate,
+          totalRecitations,
+          recentAvgScore,
+          lastSession: recitations[0] || null,
+        },
+        badges,
+        availableStudents,
+      },
+    });
+  } catch (error: any) {
+    console.error('[Get Student Journey Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في استرجاع رحلة الطالب القرآنية',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * 2. POST /api/student-portal/self-check-target
+ * Student marks their self-preparation (تحضير منزلي) for a daily target
+ */
+export const toggleSelfPreparation = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    const { planId, dayOfWeek, prepared } = req.body;
+
+    if (!planId || !dayOfWeek) {
+      res.status(400).json({ success: false, message: 'معرف الخطة واليوم مطلوبان' });
+      return;
+    }
+
+    let student = await Student.findOne({ user: userId });
+    if (!student && req.body.studentId) {
+      student = await Student.findById(req.body.studentId);
+    }
+    if (!student && (req as any).user?.role === 'PARENT') {
+      student = await Student.findOne({ parent: userId });
+    }
+    if (!student && ((req as any).user?.role === 'ADMIN' || (req as any).user?.role === 'SUPERVISOR' || (req as any).user?.role === 'TEACHER')) {
+      student = await Student.findOne();
+    }
+    if (!student) {
+      res.status(404).json({ success: false, message: 'سجل الطالب غير موجود' });
+      return;
+    }
+
+    const plan = await WeeklyPlan.findOne({ _id: planId, student: student._id });
+    if (!plan) {
+      res.status(404).json({ success: false, message: 'الخطة غير موجودة أو غير مرتبطة بهذا الحساب' });
+      return;
+    }
+
+    const targetIndex = plan.dailyTargets.findIndex((t) => t.dayOfWeek === dayOfWeek);
+    if (targetIndex === -1) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على ورد هذا اليوم في الخطة' });
+      return;
+    }
+
+    const notePrefix = '[تم التحضير المنزلي من الطالب بنجاح]';
+    let currentNotes = plan.dailyTargets[targetIndex].notes || '';
+
+    if (prepared) {
+      if (!currentNotes.includes(notePrefix)) {
+        plan.dailyTargets[targetIndex].notes = `${notePrefix} ${currentNotes}`.trim();
+      }
+    } else {
+      plan.dailyTargets[targetIndex].notes = currentNotes.replace(notePrefix, '').trim();
+    }
+
+    await plan.save();
+
+    res.json({
+      success: true,
+      message: prepared ? 'بارك الله في همتك! تم توثيق التحضير المنزلي' : 'تم إلغاء علامة التحضير',
+      data: plan.dailyTargets[targetIndex],
+    });
+  } catch (error: any) {
+    console.error('[Toggle Self Preparation Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في توثيق التحضير المنزلي',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};

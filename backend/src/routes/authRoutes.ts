@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   login,
+  studentPinLogin,
   logout,
   getMe,
   createUser,
@@ -23,6 +24,7 @@ const router = Router();
 
 // Public routes
 router.post('/login', login);
+router.post('/student-pin-login', studentPinLogin);
 router.post('/logout', logout);
 router.post('/forgot-password', forgotPassword);
 router.post('/verify-otp', verifyOtp);

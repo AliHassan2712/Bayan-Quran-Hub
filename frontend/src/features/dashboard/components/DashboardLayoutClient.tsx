@@ -24,7 +24,8 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
     if (!isLoading && !user) {
       router.push(APP_ROUTES.LOGIN);
     } else if (user) {
-      setMustChangePassword(!!user.mustChangePassword);
+      // Students and child accounts are managed via PIN or parent and should not be forced into complex password changes
+      setMustChangePassword(!!user.mustChangePassword && user.role !== 'STUDENT');
     }
   }, [isLoading, user, router]);
 

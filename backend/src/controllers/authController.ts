@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import crypto from 'crypto';
 import { User } from '../models/User.js';
+import { Student } from '../models/Student.js';
 import { UserRole } from '../types/auth.js';
 import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
 
@@ -120,6 +121,124 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     res.status(500).json({
       success: false,
       message: 'حدث خطأ في الخادم أثناء تسجيل الدخول',
+    });
+  }
+};
+
+/**
+ * 1.5 Quick PIN Login for Students
+ * Allows children to log in with an identifier (Name, Phone, or Email) and a 4-digit PIN
+ */
+export const studentPinLogin = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { pin, identifier } = req.body;
+
+    if (!pin || typeof pin !== 'string') {
+      res.status(400).json({
+        success: false,
+        message: 'يرجى إدخال رمز PIN السريع المكون من 4 أرقام',
+      });
+      return;
+    }
+
+    const cleanPin = pin.trim();
+
+    if (!/^\d{4}$/.test(cleanPin)) {
+      res.status(400).json({
+        success: false,
+        message: 'رمز الدخول (PIN) يجب أن يتكون من 4 أرقام عددية فقط (مثال: 1234)',
+      });
+      return;
+    }
+
+    let user: any = null;
+
+    // 1. Direct search by unique 4-digit studentPin
+    user = await User.findOne({
+      role: UserRole.STUDENT,
+      studentPin: cleanPin,
+    });
+
+    // 2. Fallback: if studentPin wasn't populated yet, check student whose password matches cleanPin
+    if (!user) {
+      const activeStudents = await User.find({ role: UserRole.STUDENT, isActive: true });
+      for (const stUser of activeStudents) {
+        if (await stUser.comparePassword(cleanPin)) {
+          user = stUser;
+          // Auto-migrate & persist studentPin for future instant lookups
+          user.studentPin = cleanPin;
+          await user.save();
+          break;
+        }
+      }
+    }
+
+    // 3. Optional fallback if identifier was also provided
+    if (!user && identifier) {
+      const cleanIdentifier = String(identifier).trim();
+      const candidateUser = await User.findOne({
+        role: UserRole.STUDENT,
+        $or: [
+          { email: cleanIdentifier.toLowerCase() },
+          { phone: cleanIdentifier },
+          { name: cleanIdentifier },
+        ],
+      });
+      if (candidateUser && (await candidateUser.comparePassword(cleanPin))) {
+        user = candidateUser;
+        user.studentPin = cleanPin;
+        await user.save();
+      }
+    }
+
+    if (!user) {
+      res.status(401).json({
+        success: false,
+        message: 'رمز الدخول (PIN) غير صحيح أو غير مسجل لطالب في الحلقات',
+      });
+      return;
+    }
+
+    if (!user.isActive) {
+      res.status(403).json({
+        success: false,
+        message: 'حساب الطالب معطل، يرجى مراجعة إدارة المركز',
+      });
+      return;
+    }
+
+    const token = generateToken(user._id.toString(), user.role, user.email);
+
+    res.cookie('bayan_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: '/',
+    });
+
+    res.json({
+      success: true,
+      message: `أهلاً بك يا بطل القرآن ${user.name}! تم تسجيل دخولك بنجاح`,
+      data: {
+        token,
+        user: {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          phone: user.phone,
+          isActive: user.isActive,
+          mustChangePassword: false,
+        },
+      },
+    });
+  } catch (error: any) {
+    console.error('[Student PIN Login Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في تسجيل دخول الطالب بالرمز السريع',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
 };

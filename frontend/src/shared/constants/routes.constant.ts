@@ -6,6 +6,7 @@
 export const API_ROUTES = {
   AUTH: {
     LOGIN: '/api/auth/login',
+    STUDENT_PIN_LOGIN: '/api/auth/student-pin-login',
     LOGOUT: '/api/auth/logout',
     ME: '/api/auth/me',
     CHANGE_PASSWORD: '/api/auth/change-password',
@@ -77,6 +78,16 @@ export const API_ROUTES = {
     SCAN_STUDENT: (studentId: string) => `/api/alerts/scan/student/${studentId}`,
     UPDATE_STATUS: (alertId: string) => `/api/alerts/${alertId}/status`,
   },
+  PARENT: {
+    CHILDREN: '/api/parent/children',
+    SWITCH_TOKEN: (studentId: string) => `/api/parent/children/${studentId}/switch-token`,
+    QUICK_PIN: (studentId: string) => `/api/parent/children/${studentId}/quick-pin`,
+    EXCUSE_ABSENCE: (studentId: string) => `/api/parent/children/${studentId}/excuse-absence`,
+  },
+  STUDENT_PORTAL: {
+    MY_JOURNEY: '/api/student-portal/my-journey',
+    SELF_CHECK: '/api/student-portal/self-check-target',
+  },
   DASHBOARD: {
     STATS: '/api/dashboard/stats',
   },
@@ -85,6 +96,7 @@ export const API_ROUTES = {
 export const APP_ROUTES = {
   HOME: '/',
   LOGIN: '/login',
+  STUDENT_LOGIN: '/student-login',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
   DASHBOARD: '/dashboard',
@@ -98,4 +110,6 @@ export const APP_ROUTES = {
   ATTENDANCE: '/dashboard/attendance',
   PLANS: '/dashboard/plans',
   ALERTS: '/dashboard/alerts',
+  FAMILY: '/dashboard/family',
+  STUDENT_PORTAL: '/dashboard/student-portal',
 } as const;

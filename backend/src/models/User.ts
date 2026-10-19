@@ -8,6 +8,7 @@ export interface IUser extends Document {
   passwordHash: string;
   role: UserRole;
   phone?: string;
+  studentPin?: string;
   isActive: boolean;
   mustChangePassword: boolean;
   resetPasswordOtp?: string;
@@ -48,6 +49,13 @@ const userSchema = new Schema<IUser>(
     phone: {
       type: String,
       trim: true,
+    },
+    studentPin: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      index: true,
     },
     isActive: {
       type: Boolean,

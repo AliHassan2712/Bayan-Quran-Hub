@@ -1,0 +1,370 @@
+import { Request, Response } from 'express';
+import mongoosePackage from 'mongoose';
+const { Types } = mongoosePackage;
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { Student } from '../models/Student.js';
+import { User } from '../models/User.js';
+import { Halaqah } from '../models/Halaqah.js';
+import { RecitationSession } from '../models/RecitationSession.js';
+import { AttendanceRecord } from '../models/AttendanceRecord.js';
+import { WeeklyPlan } from '../models/WeeklyPlan.js';
+import { PerformanceAlert } from '../models/PerformanceAlert.js';
+import { PlanStatus } from '../types/weeklyPlan.js';
+import { AttendanceStatus } from '../types/attendance.js';
+import { AlertStatus } from '../types/alert.js';
+
+/**
+ * 1. GET /api/parent/children
+ * Retrieve all children belonging to the authenticated parent with 360° academic summary
+ */
+export const getParentChildren = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    if (!parentUserId) {
+      res.status(401).json({ success: false, message: 'غير مصرح بالدخول' });
+      return;
+    }
+
+    const userRole = (req as any).user?.role;
+
+    // Find all students whose parent is this user
+    let students = await Student.find({ parent: parentUserId })
+      .populate('user', 'name email phone role studentPin')
+      .populate({
+        path: 'currentHalaqah',
+        select: 'name level schedule room teacher',
+        populate: { path: 'teacher', select: 'name phone email' },
+      });
+
+    // If admin or supervisor is viewing for demo/management, display active students
+    if (students.length === 0 && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
+      students = await Student.find()
+        .limit(10)
+        .populate('user', 'name email phone role studentPin')
+        .populate({
+          path: 'currentHalaqah',
+          select: 'name level schedule room teacher',
+          populate: { path: 'teacher', select: 'name phone email' },
+        });
+    }
+
+    const enrichedChildren = await Promise.all(
+      students.map(async (st) => {
+        const studentId = st._id.toString();
+
+        // 1. Recitation summary
+        const [recitations, totalRecitationsCount] = await Promise.all([
+          RecitationSession.find({ student: studentId })
+            .sort({ sessionDate: -1 })
+            .limit(5)
+            .select('score passed memorizationMistakes tajweedMistakes sessionDate surah fromAyah toAyah'),
+          RecitationSession.countDocuments({ student: studentId }),
+        ]);
+
+        const avgScore =
+          recitations.length > 0
+            ? Math.round(recitations.reduce((acc, r) => acc + r.score, 0) / recitations.length)
+            : 0;
+
+        // 2. Attendance summary
+        const [attendanceRecords, totalAttendanceCount] = await Promise.all([
+          AttendanceRecord.find({ student: studentId }).sort({ date: -1 }).limit(10),
+          AttendanceRecord.countDocuments({ student: studentId }),
+        ]);
+
+        let presentOrLate = 0;
+        let absentCount = 0;
+        attendanceRecords.forEach((a) => {
+          if (a.status === AttendanceStatus.PRESENT || a.status === AttendanceStatus.LATE) {
+            presentOrLate++;
+          } else if (a.status === AttendanceStatus.ABSENT) {
+            absentCount++;
+          }
+        });
+
+        const attendanceRate =
+          attendanceRecords.length > 0
+            ? Math.round((presentOrLate / attendanceRecords.length) * 100)
+            : 100;
+
+        // 3. Active Weekly Plan
+        const activePlan = await WeeklyPlan.findOne({
+          student: studentId,
+          status: PlanStatus.ACTIVE,
+        }).select('title targetPace dailyTargets overallCompletionRate weekStartDate weekEndDate aiRecommendation');
+
+        // 4. Open Early Warning Alerts
+        const openAlertsCount = await PerformanceAlert.countDocuments({
+          student: studentId,
+          status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+        });
+
+        return {
+          id: studentId,
+          _id: studentId,
+          user: st.user,
+          gender: st.gender,
+          birthDate: st.birthDate,
+          currentLevel: st.currentLevel,
+          memorizedJuzCount: st.memorizedJuzCount,
+          currentProgress: st.currentProgress,
+          currentHalaqah: st.currentHalaqah,
+          recitationMetrics: {
+            totalSessions: totalRecitationsCount,
+            recentAverageScore: avgScore,
+            recentSessions: recitations,
+            lastSession: recitations[0] || null,
+          },
+          attendanceMetrics: {
+            totalDays: totalAttendanceCount,
+            attendanceRate,
+            recentAbsencesCount: absentCount,
+            recentRecords: attendanceRecords,
+          },
+          activeWeeklyPlan: activePlan || null,
+          openAlertsCount,
+        };
+      })
+    );
+
+    res.json({
+      success: true,
+      data: enrichedChildren,
+    });
+  } catch (error: any) {
+    console.error('[Get Parent Children Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في استرجاع بيانات الأبناء التابعين',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * 2. POST /api/parent/children/:studentId/switch-token
+ * One-Click Child Switch: Generate an authentication token for the child so the parent can launch the child's portal directly
+ */
+export const generateChildSwitchToken = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    const studentId = req.params.studentId as string;
+
+    if (!Types.ObjectId.isValid(studentId)) {
+      res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+      return;
+    }
+
+    const userRole = (req as any).user?.role;
+    let student = await Student.findOne({ _id: studentId, parent: parentUserId }).populate('user');
+    if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
+      student = await Student.findById(studentId).populate('user');
+    }
+    if (!student || !student.user) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل هذا الابن تابعاً لحسابك' });
+      return;
+    }
+
+    const childUser: any = student.user;
+
+    // Ensure child account never triggers mandatory password change modal
+    if (childUser.mustChangePassword) {
+      await User.findByIdAndUpdate(childUser._id, { mustChangePassword: false });
+      childUser.mustChangePassword = false;
+    }
+
+    const jwtSecret = process.env.JWT_SECRET || 'bayan_jwt_secret_key';
+    const switchToken = jwt.sign(
+      {
+        id: childUser._id.toString(),
+        userId: childUser._id.toString(),
+        email: childUser.email,
+        role: childUser.role,
+        name: childUser.name,
+        impersonatedByParent: parentUserId,
+      },
+      jwtSecret,
+      { expiresIn: '8h' }
+    );
+
+    // Set HttpOnly cookie so child session activates immediately in the browser
+    res.cookie('bayan_token', switchToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 8 * 60 * 60 * 1000, // 8 hours
+      path: '/',
+    });
+
+    res.json({
+      success: true,
+      message: `تم توليد جلسة الدخول المباشر للطالب ${childUser.name} بنجاح`,
+      data: {
+        token: switchToken,
+        childName: childUser.name,
+        childId: childUser._id.toString(),
+        studentId: student._id.toString(),
+      },
+    });
+  } catch (error: any) {
+    console.error('[Generate Child Switch Token Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في توليد جلسة الدخول لحساب الابن',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * 3. PATCH /api/parent/children/:studentId/quick-pin
+ * Quick PIN/Password reset by parent without OTP or email requirements
+ */
+export const updateChildQuickPin = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    const studentId = req.params.studentId as string;
+    const { newPin } = req.body;
+
+    if (!newPin || typeof newPin !== 'string' || !/^\d{4}$/.test(newPin.trim())) {
+      res.status(400).json({
+        success: false,
+        message: 'رمز الدخول (PIN) يجب أن يتكون من 4 أرقام عددية فقط (مثال: 1234)',
+      });
+      return;
+    }
+
+    const cleanPin = newPin.trim();
+
+    const userRole = (req as any).user?.role;
+    let student = await Student.findOne({ _id: studentId, parent: parentUserId });
+    if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
+      student = await Student.findById(studentId);
+    }
+    if (!student) {
+      res.status(404).json({ success: false, message: 'الطالب غير موجود أو غير مرتبط بهذا الحساب' });
+      return;
+    }
+
+    // Check if another student already has this exact 4-digit PIN
+    const existingWithPin = await User.findOne({
+      _id: { $ne: student.user },
+      studentPin: cleanPin,
+    });
+    if (existingWithPin) {
+      res.status(400).json({
+        success: false,
+        message: 'هذا الرمز (PIN) مستخدم بالفعل لطالب آخر، يرجى اختيار رمز آخر مكون من 4 أرقام لضمان الدخول الفريد',
+      });
+      return;
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(cleanPin, salt);
+
+    await User.findByIdAndUpdate(student.user, {
+      passwordHash,
+      studentPin: cleanPin,
+      mustChangePassword: false,
+    });
+
+    res.json({
+      success: true,
+      message: 'تم تحديث رمز الدخول السريع (PIN) للابن بنجاح',
+      data: {
+        studentPin: cleanPin,
+      },
+    });
+  } catch (error: any) {
+    console.error('[Update Child Quick Pin Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في تحديث رمز الدخول للابن',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+
+/**
+ * 4. POST /api/parent/children/:studentId/excuse-absence
+ * Submit an absence excuse from parent directly into attendance record
+ */
+export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const parentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+
+    const studentId = req.params.studentId as string;
+    const { date, reason } = req.body;
+
+    if (!date || !reason || reason.trim() === '') {
+      res.status(400).json({
+        success: false,
+        message: 'تاريخ الغياب وسبب العذر مطلوبان',
+      });
+      return;
+    }
+
+    const userRole = (req as any).user?.role;
+    let student = await Student.findOne({ _id: studentId, parent: parentUserId });
+    if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
+      student = await Student.findById(studentId);
+    }
+    if (!student) {
+      res.status(404).json({ success: false, message: 'الطالب غير موجود أو غير مرتبط بحسابك' });
+      return;
+    }
+
+    const targetDate = new Date(date);
+    targetDate.setUTCHours(0, 0, 0, 0);
+
+    // Find attendance record for this student on this date
+    let record = await AttendanceRecord.findOne({
+      student: studentId,
+      date: targetDate,
+    });
+
+    if (record) {
+      record.status = AttendanceStatus.EXCUSED;
+      record.notes = `عذر مقدم من ولي الأمر: ${reason.trim()}`;
+      await record.save();
+    } else {
+      record = await AttendanceRecord.create({
+        student: studentId,
+        halaqah: student.currentHalaqah,
+        date: targetDate,
+        status: AttendanceStatus.EXCUSED,
+        notes: `عذر مسبق من ولي الأمر: ${reason.trim()}`,
+        recordedBy: parentUserId,
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'تم توثيق عذر الغياب للابن بنجاح وإشعار المحفّظ',
+      data: record,
+    });
+  } catch (error: any) {
+    console.error('[Submit Absence Excuse Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في تقديم عذر الغياب',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};

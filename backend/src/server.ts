@@ -10,6 +10,8 @@ import recitationRoutes from './routes/recitationRoutes.js';
 import attendanceRoutes from './routes/attendanceRoutes.js';
 import weeklyPlanRoutes from './routes/weeklyPlanRoutes.js';
 import alertRoutes from './routes/alertRoutes.js';
+import parentRoutes from './routes/parentRoutes.js';
+import studentPortalRoutes from './routes/studentPortalRoutes.js';
 
 dotenv.config();
 
@@ -52,6 +54,8 @@ app.use('/api/recitations', recitationRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/plans', weeklyPlanRoutes);
 app.use('/api/alerts', alertRoutes);
+app.use('/api/parent', parentRoutes);
+app.use('/api/student-portal', studentPortalRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 // 404 Handler

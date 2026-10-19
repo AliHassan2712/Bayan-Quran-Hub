@@ -24,6 +24,25 @@ export const authService = {
     };
   },
 
+  async studentPinLogin(payload: {
+    pin: string;
+    identifier?: string;
+  }): Promise<{ user: AuthUser; message: string }> {
+    const response = await apiClient.post<{ user: AuthUser; token?: string }>(
+      API_ROUTES.AUTH.STUDENT_PIN_LOGIN,
+      payload
+    );
+
+    if (!response.data?.user) {
+      throw new Error(response.message || 'فشل تسجيل دخول الطالب بالرمز السريع');
+    }
+
+    return {
+      user: response.data.user,
+      message: response.message || 'تم تسجيل دخول الطالب بنجاح',
+    };
+  },
+
   async getMe(): Promise<AuthUser | null> {
     try {
       const response = await apiClient.get<AuthUser>(API_ROUTES.AUTH.ME);
