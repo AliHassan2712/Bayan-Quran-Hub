@@ -5,12 +5,13 @@ import { WeeklyPlanItem } from '../types/plan.types';
 import { planService } from '../services/plan.service';
 import { WeeklyPlanCard } from './WeeklyPlanCard';
 import { AdaptivePlanModal, StudentOption } from './AdaptivePlanModal';
+import { StudentPlansHistoryCard } from './StudentPlansHistoryCard';
 import {
   CalendarRange,
-  Plus,
   Sparkles,
   Loader2,
-  AlertCircle,
+  History,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface StudentActivePlanSectionProps {
@@ -31,9 +32,11 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
   canManage = false,
 }) => {
   const [activePlan, setActivePlan] = useState<WeeklyPlanItem | null>(null);
+  const [activeTab, setActiveTab] = useState<'CURRENT' | 'HISTORY'>('CURRENT');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [historyKey, setHistoryKey] = useState<number>(0);
 
   const fetchActivePlan = useCallback(async () => {
     if (!studentId) {
@@ -44,7 +47,11 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
     setError(null);
     try {
       const plan = await planService.getStudentActivePlan(studentId);
-      if (plan && ((plan as any)._id || (plan as any).id) && Array.isArray((plan as any).dailyTargets)) {
+      if (
+        plan &&
+        ((plan as any)._id || (plan as any).id) &&
+        Array.isArray((plan as any).dailyTargets)
+      ) {
         setActivePlan(plan);
       } else {
         setActivePlan(null);
@@ -60,6 +67,11 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
   useEffect(() => {
     fetchActivePlan();
   }, [fetchActivePlan]);
+
+  const handlePlanSuccess = (newPlan: WeeklyPlanItem) => {
+    setActivePlan(newPlan);
+    setHistoryKey((prev) => prev + 1);
+  };
 
   const studentOption: StudentOption = {
     id: studentId,
@@ -83,70 +95,112 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-900 flex items-center justify-center border border-bayan-olive-200">
+          <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-900 flex items-center justify-center border border-bayan-olive-200 shadow-2xs">
             <CalendarRange className="w-5 h-5 text-bayan-olive-800" />
           </div>
           <div>
             <h3 className="text-base font-black text-slate-900">
-              خطة الحفظ والمراجعة الأسبوعية
+              خطط الحفظ والمراجعة الأسبوعية
             </h3>
             <p className="text-xs text-slate-500">
-              جدول الورد اليومي التكيفي المعتمد من الشيخ للأسبوع الحالي
+              الخطة التكيفية المعتمدة والأرشيف التراكمي لأسابيع الحفظ السابقة
             </p>
           </div>
         </div>
 
-        {canManage && (
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white font-extrabold text-xs transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap"
-          >
-            <Sparkles className="w-4 h-4 text-[#C28E5C]" />
-            <span>{activePlan ? 'تحديث / توليد خطة جديدة' : 'توليد خطة أسبوعية تكيفية'}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Plan Card or Empty State */}
-      {activePlan ? (
-        <WeeklyPlanCard
-          plan={activePlan}
-          canManage={canManage}
-          onPlanUpdated={(updated) => setActivePlan(updated)}
-        />
-      ) : (
-        <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-2xs text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-            <CalendarRange className="w-6 h-6" />
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          {/* Tabs Switcher */}
+          <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setActiveTab('CURRENT')}
+              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                activeTab === 'CURRENT'
+                  ? 'bg-white text-slate-900 shadow-2xs font-black'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              الخطة الحالية
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('HISTORY')}
+              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'HISTORY'
+                  ? 'bg-white text-slate-900 shadow-2xs font-black'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <History className="w-3.5 h-3.5 text-[#C28E5C]" />
+              <span>أرشيف الخطط</span>
+            </button>
           </div>
-          <h4 className="text-sm font-black text-slate-800">
-            لا توجد خطة أسبوعية نشطة لهذا الطالب حالياً
-          </h4>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            يمكن للشيخ المحفّظ أو المشرف توليد خطة تكيفية ذكية بنقرة واحدة استناداً إلى تقدم الطالب في المصحف.
-          </p>
+
           {canManage && (
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white text-xs font-black transition-all shadow-sm active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white font-extrabold text-xs transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4 text-[#C28E5C]" />
-              <span>توليد خطة تكيفية الآن</span>
+              <span>{activePlan ? 'توليد خطة جديدة بالـ AI' : 'توليد بالـ AI ✨'}</span>
             </button>
           )}
         </div>
+      </div>
+
+      {/* Tab 1: Current Active Plan */}
+      {activeTab === 'CURRENT' && (
+        <>
+          {activePlan ? (
+            <WeeklyPlanCard
+              plan={activePlan}
+              canManage={canManage}
+              onPlanUpdated={(updated) => setActivePlan(updated)}
+            />
+          ) : (
+            <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-2xs text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <CalendarRange className="w-6 h-6" />
+              </div>
+              <h4 className="text-sm font-black text-slate-800">
+                لا توجد خطة أسبوعية نشطة لهذا الطالب حالياً
+              </h4>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
+                يقوم الذكاء الاصطناعي (AI) بتحليل مستوى الطالب التراكمي وتسميعه وحضوره لتوليد الخطة المثلى تلقائياً دون أي عناء.
+              </p>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white text-xs font-black transition-all shadow-sm active:scale-95 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-[#C28E5C]" />
+                  <span>توليد الخطة الذكية بالـ AI الآن</span>
+                </button>
+              )}
+            </div>
+          )}
+        </>
       )}
 
-      {/* Modal */}
+      {/* Tab 2: Historical Archive */}
+      {activeTab === 'HISTORY' && (
+        <StudentPlansHistoryCard
+          key={historyKey}
+          studentId={studentId}
+          studentName={studentInfo?.name}
+        />
+      )}
+
+      {/* Modal: AI Plan Generation & Teacher Fine-tuning */}
       {isModalOpen && (
         <AdaptivePlanModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           studentsList={[studentOption]}
           preselectedStudent={studentOption}
-          onSuccess={(newPlan) => setActivePlan(newPlan)}
+          onSuccess={handlePlanSuccess}
         />
       )}
     </div>

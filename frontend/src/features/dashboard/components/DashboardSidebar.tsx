@@ -16,6 +16,7 @@ import {
   X,
   ShieldCheck,
   CalendarRange,
+  ShieldAlert,
 } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { UserRole, ROLE_LABELS, APP_ROUTES } from '@/shared';
@@ -78,6 +79,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           title: 'خطط الحفظ الأسبوعية',
           href: '/dashboard/plans',
           icon: CalendarRange,
+        },
+        {
+          title: 'إنذارات التعثر والتدخل',
+          href: '/dashboard/alerts',
+          icon: ShieldAlert,
         },
       ],
     },

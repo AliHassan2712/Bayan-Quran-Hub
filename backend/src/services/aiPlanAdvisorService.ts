@@ -72,7 +72,7 @@ ${context.recentSessions
 }
 `;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
 
   const res = await fetch(url, {
     method: 'POST',
@@ -91,10 +91,19 @@ ${context.recentSessions
   }
 
   const json: any = await res.json();
-  const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
+  const rawText: string | undefined = json.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) return null;
 
-  const parsed = JSON.parse(rawText);
+  let cleaned = rawText.trim();
+  if (cleaned.startsWith('```json')) {
+    cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+  } else if (cleaned.startsWith('```')) {
+    cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
+  }
+
+  const parsed = JSON.parse(cleaned);
+  console.log(`[Gemini AI Success]: Diagnosed learning velocity '${parsed.learningVelocity}' for student: ${context.studentName}`);
+
   return {
     learningVelocity: parsed.learningVelocity || 'STEADY',
     primaryFocus: parsed.primaryFocus || 'تثبيت المحفوظ مع التقدم المتوازن',
