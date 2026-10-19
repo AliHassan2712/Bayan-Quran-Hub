@@ -91,6 +91,11 @@ export const API_ROUTES = {
   DASHBOARD: {
     STATS: '/api/dashboard/stats',
   },
+  REPORTS: {
+    STUDENT_MONTHLY: '/api/reports/student-monthly',
+    ANALYTICS: '/api/reports/analytics-overview',
+    STUDENTS_LIST: '/api/reports/students-list',
+  },
 } as const;
 
 export const APP_ROUTES = {
@@ -112,4 +117,5 @@ export const APP_ROUTES = {
   ALERTS: '/dashboard/alerts',
   FAMILY: '/dashboard/family',
   STUDENT_PORTAL: '/dashboard/student-portal',
+  REPORTS: '/dashboard/reports',
 } as const;

@@ -148,10 +148,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           roles: [UserRole.ADMIN, UserRole.REGISTRAR],
         },
         {
-          title: 'التقارير والإحصائيات',
+          title: 'التقارير والتحليلات الذكية',
           href: '/dashboard/reports',
           icon: BarChart3,
-          roles: [UserRole.ADMIN, UserRole.SUPERVISOR],
+          roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
         },
         {
           title: 'إعدادات المركز',
