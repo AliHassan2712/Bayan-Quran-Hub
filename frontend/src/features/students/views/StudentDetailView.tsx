@@ -20,6 +20,7 @@ import {
 } from '@/features/recitations';
 import { StudentAttendanceHistoryCard } from '@/features/attendance';
 import { StudentActivePlanSection } from '@/features/plans';
+import { StudentAlertsBanner } from '@/features/alerts';
 import { useAuthSession } from '@/features/auth';
 import { UserRole, Button } from '@/shared';
 import {
@@ -223,6 +224,9 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
           </button>
         </div>
       )}
+
+      {/* 2.5 Early Warning Academic Risk Banner */}
+      <StudentAlertsBanner studentId={student.id || (student as any)._id || id} />
 
       {/* 3. Main Profile Dossier Card */}
       <StudentProfileCard

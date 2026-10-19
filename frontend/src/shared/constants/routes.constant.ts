@@ -69,6 +69,14 @@ export const API_ROUTES = {
     UPDATE: (planId: string) => `/api/plans/${planId}`,
     DELETE: (planId: string) => `/api/plans/${planId}`,
   },
+  ALERTS: {
+    LIST: '/api/alerts',
+    STATS: '/api/alerts/stats',
+    BY_STUDENT: (studentId: string) => `/api/alerts/student/${studentId}`,
+    SCAN_HALAQAH: (halaqahId: string) => `/api/alerts/scan/halaqah/${halaqahId}`,
+    SCAN_STUDENT: (studentId: string) => `/api/alerts/scan/student/${studentId}`,
+    UPDATE_STATUS: (alertId: string) => `/api/alerts/${alertId}/status`,
+  },
   DASHBOARD: {
     STATS: '/api/dashboard/stats',
   },
@@ -89,4 +97,5 @@ export const APP_ROUTES = {
   RECITATIONS: '/dashboard/recitations',
   ATTENDANCE: '/dashboard/attendance',
   PLANS: '/dashboard/plans',
+  ALERTS: '/dashboard/alerts',
 } as const;
