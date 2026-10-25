@@ -103,6 +103,16 @@ export const API_ROUTES = {
     UPDATE: '/api/settings',
     TEST_AI: '/api/settings/test-ai',
   },
+  FINANCE: {
+    OVERVIEW: '/api/finance/overview',
+    HALAQAT_BUDGETS: '/api/finance/halaqat-budgets',
+    TRANSACTIONS: '/api/finance/transactions',
+    DONATIONS: '/api/finance/donations',
+    EXPENSES: '/api/finance/expenses',
+  },
+  LEADERBOARD: {
+    GET: '/api/reports/leaderboard',
+  },
 } as const;
 
 export const APP_ROUTES = {
@@ -126,4 +136,6 @@ export const APP_ROUTES = {
   STUDENT_PORTAL: '/dashboard/student-portal',
   REPORTS: '/dashboard/reports',
   SETTINGS: '/dashboard/settings',
+  FINANCE: '/dashboard/finance',
+  LEADERBOARD: '/dashboard/leaderboard',
 } as const;

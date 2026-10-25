@@ -418,3 +418,143 @@ export const getStudentsForReports = async (req: Request, res: Response): Promis
     });
   }
 };
+
+/**
+ * 4. GET /api/reports/leaderboard
+ * Top-Rated Students Honor Roll (فرسان القرآن وحافظات القرآن)
+ * Filters: gender (MALE | FEMALE), period (MONTHLY | ALL_TIME)
+ */
+export const getLeaderboard = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const gender = (req.query.gender as string) || 'MALE';
+    const period = (req.query.period as string) || 'MONTHLY';
+    const limit = Number(req.query.limit) || 10;
+
+    const studentFilter: any = {
+      enrollmentStatus: 'ACTIVE',
+      gender,
+    };
+
+    const students = await Student.find(studentFilter)
+      .populate('user', 'name')
+      .populate({
+        path: 'currentHalaqah',
+        select: 'name level teacher',
+        populate: { path: 'teacher', select: 'name' },
+      });
+
+    const now = new Date();
+    const periodStartDate =
+      period === 'MONTHLY'
+        ? new Date(now.getFullYear(), now.getMonth(), 1)
+        : new Date(2000, 0, 1);
+
+    const scoredStudents = await Promise.all(
+      students.map(async (st) => {
+        // Fetch recitations
+        const recitations = await RecitationSession.find({
+          student: st._id,
+          sessionDate: { $gte: periodStartDate },
+        }).sort({ sessionDate: -1 });
+
+        const totalRecitations = recitations.length;
+        const passedRecitations = recitations.filter((r) => r.passed).length;
+        const avgScore =
+          totalRecitations > 0
+            ? Math.round(
+                recitations.reduce((sum, r) => sum + (r.score || 0), 0) / totalRecitations
+              )
+            : 85; // baseline for newly active
+
+        // Fetch attendance
+        const attendance = await AttendanceRecord.find({
+          student: st._id,
+          date: { $gte: periodStartDate },
+        });
+
+        const totalAttendance = attendance.length;
+        const presentCount = attendance.filter(
+          (a) => a.status === AttendanceStatus.PRESENT || a.status === AttendanceStatus.LATE
+        ).length;
+        const attendanceRate =
+          totalAttendance > 0 ? Math.round((presentCount / totalAttendance) * 100) : 100;
+
+        // Composite Score Calculation:
+        // 40% Recitation Score + 35% Memorization Progress + 25% Attendance
+        const memRate = Math.min(100, Math.round(((st.memorizedJuzCount || 1) / 30) * 100));
+        const compositeScore = Math.round(
+          avgScore * 0.4 + memRate * 0.35 + attendanceRate * 0.25
+        );
+
+        let badgeTitle = 'فارس مجتهد';
+        if (compositeScore >= 95) badgeTitle = 'فارس الإتقان والختمة';
+        else if (compositeScore >= 90) badgeTitle = 'نجم الترتيل والمواظبة';
+        else if (compositeScore >= 80) badgeTitle = 'همة قرآنية متميزة';
+        else badgeTitle = 'برعم واعد';
+
+        if (gender === 'FEMALE') {
+          badgeTitle = badgeTitle.replace('فارس', 'حافظة').replace('نجم', 'نجمة');
+        }
+
+        const halaqahObj: any = st.currentHalaqah;
+        const teacherObj: any = halaqahObj?.teacher;
+
+        return {
+          studentId: st._id.toString(),
+          studentName: (st.user as any)?.name || 'طالب',
+          gender: st.gender,
+          currentLevel: st.currentLevel,
+          memorizedJuzCount: st.memorizedJuzCount || 0,
+          currentProgress: st.currentProgress,
+          halaqahName: halaqahObj?.name || 'غير محدد',
+          teacherName: teacherObj?.name || 'محفّظ الحلقة',
+          averageScore: avgScore,
+          totalRecitations,
+          passedRecitations,
+          attendanceRate,
+          compositeScore,
+          badgeTitle,
+        };
+      })
+    );
+
+    // Sort by composite score descending, then by average score descending
+    scoredStudents.sort((a, b) => {
+      if (b.compositeScore !== a.compositeScore) {
+        return b.compositeScore - a.compositeScore;
+      }
+      return b.averageScore - a.averageScore;
+    });
+
+    // Assign 1-indexed ranks
+    const rankedStudents = scoredStudents.slice(0, limit).map((s, idx) => ({
+      ...s,
+      rank: idx + 1,
+    }));
+
+    const topThree = rankedStudents.slice(0, 3);
+    const podium = {
+      first: topThree[0] || null,
+      second: topThree[1] || null,
+      third: topThree[2] || null,
+    };
+
+    res.json({
+      success: true,
+      data: {
+        gender,
+        period,
+        totalEligible: scoredStudents.length,
+        podium,
+        leaderboard: rankedStudents,
+      },
+    });
+  } catch (error: any) {
+    console.error('[Get Leaderboard Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في حساب وتوليد لوحة الشرف وأوائل الطلاب',
+    });
+  }
+};
+

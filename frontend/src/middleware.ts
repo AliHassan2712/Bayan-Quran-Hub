@@ -53,17 +53,22 @@ export function middleware(request: NextRequest) {
     const role = parseJwtRole(token);
 
     if (role === 'STUDENT') {
-      const allowedStudentPrefixes = ['/dashboard/student-portal'];
+      const allowedStudentPrefixes = ['/dashboard/student-portal', '/dashboard/leaderboard'];
       if (!allowedStudentPrefixes.some((p) => pathname.startsWith(p))) {
         return NextResponse.redirect(new URL('/dashboard/student-portal', request.url));
       }
     } else if (role === 'PARENT') {
-      const allowedParentPrefixes = ['/dashboard/family', '/dashboard/student-portal'];
+      const allowedParentPrefixes = ['/dashboard/family', '/dashboard/student-portal', '/dashboard/leaderboard'];
       if (!allowedParentPrefixes.some((p) => pathname.startsWith(p))) {
         return NextResponse.redirect(new URL('/dashboard/family', request.url));
       }
+    } else if (role === 'ACCOUNTANT') {
+      const allowedAccountantPrefixes = ['/dashboard', '/dashboard/finance', '/dashboard/leaderboard'];
+      if (!allowedAccountantPrefixes.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+        return NextResponse.redirect(new URL('/dashboard/finance', request.url));
+      }
     } else if (role === 'TEACHER') {
-      const forbiddenTeacherPrefixes = ['/dashboard/users', '/dashboard/settings'];
+      const forbiddenTeacherPrefixes = ['/dashboard/users', '/dashboard/settings', '/dashboard/finance'];
       if (forbiddenTeacherPrefixes.some((p) => pathname.startsWith(p))) {
         return NextResponse.redirect(new URL('/dashboard', request.url));
       }

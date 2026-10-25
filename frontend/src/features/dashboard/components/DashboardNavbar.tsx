@@ -40,6 +40,9 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
     if (pathname.includes('/students')) return 'إدارة شؤون الطلاب';
     if (pathname.includes('/alerts')) return 'محرك الإنذار المبكر';
     if (pathname.includes('/reports')) return 'مركز التقارير والتحليلات';
+    if (pathname.includes('/finance')) return 'مالية المسجد ورعاية الحلقات';
+    if (pathname.includes('/leaderboard')) return 'لوحة الشرف وفرسان القرآن';
+    if (pathname.includes('/settings')) return 'إعدادات المركز والسياسات';
     return 'لوحة الإحصائيات والمؤشرات';
   };
 

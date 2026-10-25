@@ -27,6 +27,13 @@ import { AttendanceStatus } from '../types/attendance.js';
 import { WeeklyPlan } from '../models/WeeklyPlan.js';
 import { PlanStatus, TargetPace } from '../types/weeklyPlan.js';
 import { generateAdaptiveWeeklyTargets } from '../services/adaptivePlanService.js';
+import { FinancialTransaction } from '../models/FinancialTransaction.js';
+import {
+  TransactionType,
+  IncomeCategory,
+  ExpenseCategory,
+  PaymentMethod,
+} from '../types/finance.js';
 
 dotenv.config();
 
@@ -606,6 +613,129 @@ const seedUsers = async () => {
             createdBy: creatorId,
           });
           console.log(`[Created]: Weekly plan for student ${st._id}`);
+        }
+      }
+    }
+
+    // 9. Seed Sample Financial Transactions (Mosque Donations & Halaqat Expenses)
+    console.log('\n[Seeding]: Seeding Mosque Financial Transactions & Budgets...');
+    const accountantUser = await User.findOne({ role: UserRole.ACCOUNTANT }) || await User.findOne({ role: UserRole.ADMIN });
+    const halaqatList = await Halaqah.find();
+
+    if (accountantUser && halaqatList.length > 0) {
+      const h1 = halaqatList[0];
+      const h2 = halaqatList[1] || halaqatList[0];
+      const h3 = halaqatList[2] || halaqatList[0];
+
+      const sampleFinance = [
+        {
+          receiptNumber: 'DON-2026-0001',
+          type: TransactionType.INCOME,
+          incomeCategory: IncomeCategory.MOSQUE_WAQF,
+          amount: 5000,
+          donorName: 'وقف أهل الخير لخدمة القرآن',
+          donorPhone: '0599100200',
+          targetHalaqah: null,
+          paymentMethod: PaymentMethod.BANK_TRANSFER,
+          notes: 'مخصص دعم وقفي عام لتشغيل حلقات القرآن بالمسجد',
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+        },
+        {
+          receiptNumber: 'DON-2026-0002',
+          type: TransactionType.INCOME,
+          incomeCategory: IncomeCategory.HALAQAH_SPONSORSHIP,
+          amount: 1800,
+          donorName: 'الحاج عبد الله السعيد',
+          donorPhone: '0599300400',
+          targetHalaqah: h1._id,
+          paymentMethod: PaymentMethod.CASH,
+          notes: `كفالة ورعاية سنوية لـ ${h1.name}`,
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
+        },
+        {
+          receiptNumber: 'DON-2026-0003',
+          type: TransactionType.INCOME,
+          incomeCategory: IncomeCategory.COMPETITION_SUPPORT,
+          amount: 1200,
+          donorName: 'فاعل خير',
+          donorPhone: '',
+          targetHalaqah: h2._id,
+          paymentMethod: PaymentMethod.CASH,
+          notes: 'دعم جوائز مسابقة إتقان سورة البقرة في المسجد',
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+        },
+        {
+          receiptNumber: 'DON-2026-0004',
+          type: TransactionType.INCOME,
+          incomeCategory: IncomeCategory.HALAQAH_SPONSORSHIP,
+          amount: 1500,
+          donorName: 'أم محمد (فاعلة خير)',
+          donorPhone: '0599555666',
+          targetHalaqah: h3._id,
+          paymentMethod: PaymentMethod.BANK_TRANSFER,
+          notes: `كفالة خاصة لحلقة البراعم والأشبال - ${h3.name}`,
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        },
+        // Expenses
+        {
+          receiptNumber: 'EXP-2026-0001',
+          type: TransactionType.EXPENSE,
+          expenseCategory: ExpenseCategory.TEACHER_HONORARIUM,
+          amount: 600,
+          beneficiaryName: 'الشيخ أحمد محمود (محفّظ)',
+          targetHalaqah: h1._id,
+          paymentMethod: PaymentMethod.CASH,
+          notes: 'صرف إكرامية ومكافأة شهرية لمحفّظ حلقة النور الجامعة',
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+        },
+        {
+          receiptNumber: 'EXP-2026-0002',
+          type: TransactionType.EXPENSE,
+          expenseCategory: ExpenseCategory.STUDENT_PRIZES,
+          amount: 350,
+          beneficiaryName: 'مكتبة ومطبعة القدس',
+          targetHalaqah: h2._id,
+          paymentMethod: PaymentMethod.CASH,
+          notes: 'شراء جوائز تكريمية ومصاحف مذهبة للمتفوقين في حلقة الإمام عاصم',
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
+        },
+        {
+          receiptNumber: 'EXP-2026-0003',
+          type: TransactionType.EXPENSE,
+          expenseCategory: ExpenseCategory.HOSPITALITY_ACTIVITIES,
+          amount: 180,
+          beneficiaryName: 'تموينات المسجد والضيافة',
+          targetHalaqah: h3._id,
+          paymentMethod: PaymentMethod.CASH,
+          notes: 'توفير مياه وضيافة تمر وعصائر للأشبال والبراعم بالحلقة',
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        },
+        {
+          receiptNumber: 'EXP-2026-0004',
+          type: TransactionType.EXPENSE,
+          expenseCategory: ExpenseCategory.ROOM_EQUIPMENT,
+          amount: 400,
+          beneficiaryName: 'شركة الإيمان للصوتيات والتكييف',
+          targetHalaqah: null,
+          paymentMethod: PaymentMethod.CASH,
+          notes: 'صيانة مكبرات الصوت والتكييف في قاعات الحلقات بالمسجد',
+          recordedBy: accountantUser._id,
+          transactionDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+        },
+      ];
+
+      for (const ft of sampleFinance) {
+        const exists = await FinancialTransaction.findOne({ receiptNumber: ft.receiptNumber });
+        if (!exists) {
+          await FinancialTransaction.create(ft);
+          console.log(`[Created]: Financial Transaction ${ft.receiptNumber} (${ft.type}: ${ft.amount})`);
         }
       }
     }

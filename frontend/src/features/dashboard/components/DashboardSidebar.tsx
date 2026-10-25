@@ -19,6 +19,8 @@ import {
   ShieldAlert,
   HeartHandshake,
   Sparkles,
+  Wallet,
+  Trophy,
 } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { UserRole, ROLE_LABELS, APP_ROUTES } from '@/shared';
@@ -66,6 +68,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             UserRole.SUPERVISOR,
             UserRole.TEACHER,
             UserRole.REGISTRAR,
+            UserRole.ACCOUNTANT,
           ],
         },
       ],
@@ -73,6 +76,20 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     {
       label: 'بوابات المتابعة والطلاب',
       items: [
+        {
+          title: 'لوحة الشرف والمتفوقين',
+          href: APP_ROUTES.LEADERBOARD,
+          icon: Trophy,
+          roles: [
+            UserRole.ADMIN,
+            UserRole.SUPERVISOR,
+            UserRole.TEACHER,
+            UserRole.STUDENT,
+            UserRole.PARENT,
+            UserRole.REGISTRAR,
+            UserRole.ACCOUNTANT,
+          ],
+        },
         {
           title: 'بوابة العائلة والأبناء',
           href: APP_ROUTES.FAMILY,
@@ -157,6 +174,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           href: '/dashboard/reports',
           icon: BarChart3,
           roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
+        },
+        {
+          title: 'مالية المسجد والحلقات',
+          href: APP_ROUTES.FINANCE,
+          icon: Wallet,
+          roles: [UserRole.ADMIN, UserRole.ACCOUNTANT],
         },
         {
           title: 'إعدادات المركز',

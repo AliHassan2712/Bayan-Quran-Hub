@@ -5,6 +5,7 @@ import {
   generateStudentMonthlyReport,
   getAnalyticsOverview,
   getStudentsForReports,
+  getLeaderboard,
 } from '../controllers/reportController.js';
 
 const router = Router();
@@ -24,5 +25,8 @@ router.get(
 
 // 3. Dropdown list of students for report selection
 router.get('/students-list', getStudentsForReports);
+
+// 4. Honor Roll & Leaderboard (Open to all authenticated roles)
+router.get('/leaderboard', getLeaderboard);
 
 export default router;
