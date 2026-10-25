@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Printer, CheckCircle, BookOpen, ShieldCheck } from 'lucide-react';
 import {
   FinancialTransactionItem,
@@ -21,6 +21,16 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !transaction) return null;
 
   const isIncome = transaction.type === TransactionType.INCOME;
@@ -38,8 +48,14 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto print:p-0 print:bg-white">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden [direction:rtl] print:shadow-none print:border-none">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto print:p-0 print:bg-white"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden [direction:rtl] print:shadow-none print:border-none"
+      >
         {/* Modal Top Control Bar (Hidden on Print) */}
         <div className="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2">

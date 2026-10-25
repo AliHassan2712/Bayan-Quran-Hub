@@ -62,7 +62,13 @@ router.get(
 // 4. List all students with pagination & filters
 router.get(
   '/',
-  authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
+  authorizeRoles(
+    UserRole.ADMIN,
+    UserRole.SUPERVISOR,
+    UserRole.REGISTRAR,
+    UserRole.TEACHER,
+    UserRole.ACCOUNTANT
+  ),
   getStudents
 );
 

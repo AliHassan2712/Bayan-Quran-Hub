@@ -22,7 +22,8 @@ router.get(
     UserRole.ADMIN,
     UserRole.SUPERVISOR,
     UserRole.REGISTRAR,
-    UserRole.TEACHER
+    UserRole.TEACHER,
+    UserRole.ACCOUNTANT
   ),
   getHalaqat
 );

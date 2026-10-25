@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, MinusCircle, Loader2 } from 'lucide-react';
 import {
   ExpenseCategory,
@@ -23,6 +23,16 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
   halaqat,
   onSubmit,
 }) => {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const [amount, setAmount] = useState<number | ''>('');
   const [beneficiaryName, setBeneficiaryName] = useState('');
   const [expenseCategory, setExpenseCategory] = useState<ExpenseCategory>(
@@ -73,8 +83,14 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden [direction:rtl]">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs overflow-y-auto"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden [direction:rtl]"
+      >
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-rose-950 via-rose-900 to-rose-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
