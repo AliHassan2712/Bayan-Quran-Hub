@@ -9,6 +9,7 @@ import {
   RECITATION_RATING_LABELS,
   RECITATION_RATING_BADGES,
 } from '../types/recitation.types';
+import { formatStudentQuranLevel } from '@/shared';
 import {
   BookOpen,
   Calendar,
@@ -115,18 +116,26 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                 {!compact && (
                   <td className="py-3.5 px-3 whitespace-nowrap">
                     {s.student ? (
-                      <Link
-                        href={`/dashboard/students/${s.student.id}`}
-                        className="font-bold text-slate-900 hover:text-bayan-olive transition-colors flex items-center gap-1.5"
-                      >
-                        <User className="w-3.5 h-3.5 text-bayan-olive" />
-                        <span>{s.student.name}</span>
-                      </Link>
+                      <>
+                        <Link
+                          href={`/dashboard/students/${s.student.id}`}
+                          className="font-bold text-slate-900 hover:text-bayan-olive transition-colors flex items-center gap-1.5"
+                        >
+                          <User className="w-3.5 h-3.5 text-bayan-olive" />
+                          <span>{s.student.name}</span>
+                        </Link>
+                        {s.student.level && (
+                          <span className="text-[10px] text-slate-500 font-bold block mt-0.5">
+                            {formatStudentQuranLevel(s.student.level)}
+                          </span>
+                        )}
+                      </>
                     ) : (
                       <span className="text-slate-400">غير محدد</span>
                     )}
                   </td>
                 )}
+                
 
                 {/* Halaqah */}
                 {!compact && (
@@ -146,7 +155,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   </span>
                 </td>
 
-                {/* Range in Quran */}
+                {/* Range in Quran & Plan Link */}
                 <td className="py-3.5 px-3">
                   <div className="font-extrabold text-slate-900 text-xs">
                     {s.fromSurah === s.toSurah ? (
@@ -159,6 +168,12 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                       </span>
                     )}
                   </div>
+                  {s.weeklyPlan && (
+                    <div className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-1">
+                      <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                      <span>مرتبط بالخطة الأسبوعية</span>
+                    </div>
+                  )}
                 </td>
 
                 {/* Mistakes Counts */}

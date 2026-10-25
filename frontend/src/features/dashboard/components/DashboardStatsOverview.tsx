@@ -20,8 +20,14 @@ import {
 } from 'lucide-react';
 import { dashboardService } from '../services/dashboard.service';
 import { DashboardStatsResponse } from '../types/dashboard.types';
+import { useAuthSession } from '@/features/auth';
+import { UserRole } from '@/shared';
 
 export const DashboardStatsOverview: React.FC = () => {
+  const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
+  const teacherHalaqahHref = isTeacher && user.halaqahId ? `/dashboard/halaqat/${user.halaqahId}` : '/dashboard/halaqat';
+
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'term'>('week');
   const [stats, setStats] = useState<DashboardStatsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -77,14 +83,16 @@ export const DashboardStatsOverview: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/60">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <span>لوحة الإحصائيات والمؤشرات القرآنية</span>
+            <span>{isTeacher ? 'لوحة مؤشرات ومتابعة حلقتي' : 'لوحة الإحصائيات والمؤشرات القرآنية'}</span>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-bayan-olive-100 text-bayan-olive-800 border border-bayan-olive-200 inline-flex items-center gap-1.5">
               {isLoading && <Loader2 className="w-3 h-3 animate-spin" />}
               <span>تحديث حي</span>
             </span>
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            ملخص دقيق ومترابط لمؤشرات الحفظ، سعة الحلقات، وشؤون الطلاب في مجمع البيان القرآني
+            {isTeacher
+              ? `ملخص دقيق ومترابط لمؤشرات إنجاز طلابك، الحضور، وتوزيع الحفظ في ${user?.halaqahName || 'حلقتك القرآنية'}`
+              : 'ملخص دقيق ومترابط لمؤشرات الحفظ، سعة الحلقات، وشؤون الطلاب في مجمع البيان القرآني'}
           </p>
         </div>
 
@@ -126,7 +134,7 @@ export const DashboardStatsOverview: React.FC = () => {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 group-hover:text-bayan-olive transition-colors">
-              إجمالي طلاب المركز
+              {isTeacher ? 'طلاب حلقتي' : 'إجمالي طلاب المركز'}
             </span>
             <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-800 flex items-center justify-center group-hover:bg-bayan-olive group-hover:text-white transition-colors">
               <GraduationCap className="w-5 h-5" />
@@ -141,19 +149,19 @@ export const DashboardStatsOverview: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
-            <span>{stats?.overview?.totalEnrolledInHalaqat ?? 0} مسكن في الحلقات</span>
+            <span>{isTeacher ? 'جميع الطلاب في حلقتك' : `${stats?.overview?.totalEnrolledInHalaqat ?? 0} مسكن في الحلقات`}</span>
             <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-bayan-olive transition-transform group-hover:-translate-x-0.5" />
           </p>
         </Link>
 
         {/* Card 2: Halaqat */}
         <Link
-          href="/dashboard/halaqat"
+          href={teacherHalaqahHref}
           className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-bayan-gold/50 transition-all group"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 group-hover:text-bayan-gold-700 transition-colors">
-              الحلقات القرآنية النشطة
+              {isTeacher ? 'حلقتي القرآنية' : 'الحلقات القرآنية النشطة'}
             </span>
             <div className="w-9 h-9 rounded-xl bg-bayan-gold-50 text-bayan-gold-700 flex items-center justify-center group-hover:bg-bayan-gold group-hover:text-white transition-colors">
               <BookOpen className="w-5 h-5" />
@@ -161,55 +169,85 @@ export const DashboardStatsOverview: React.FC = () => {
           </div>
           <div className="flex items-baseline justify-between">
             <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
-              {stats?.overview?.activeHalaqat ?? 0}
+              {isTeacher ? 1 : (stats?.overview?.activeHalaqat ?? 0)}
             </span>
             <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
               سعة {stats?.overview?.totalCapacity ?? 0} مقعداً
             </span>
           </div>
           <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
-            <span>إجمالي الحلقات: {stats?.overview?.totalHalaqat ?? 0}</span>
+            <span>{isTeacher ? (user?.halaqahName || 'عرض ملف الحلقة') : `إجمالي الحلقات: ${stats?.overview?.totalHalaqat ?? 0}`}</span>
             <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-bayan-gold-700 transition-transform group-hover:-translate-x-0.5" />
           </p>
         </Link>
 
-        {/* Card 3: Teachers */}
-        <Link
-          href="/dashboard/users"
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-emerald-300 transition-all group"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-emerald-700 transition-colors">
-              المشايخ والمحفظون
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-              <Users className="w-5 h-5" />
+        {/* Card 3: Recitations for teacher OR Teachers for admin */}
+        {isTeacher ? (
+          <Link
+            href="/dashboard/recitations"
+            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-emerald-300 transition-all group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 group-hover:text-emerald-700 transition-colors">
+                جلسات التسميع الموثقة
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                <BookOpen className="w-5 h-5" />
+              </div>
             </div>
-          </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
-              {stats?.overview?.totalTeachers ?? 0}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
-              {stats?.overview?.availableTeachers ?? 0} متاح للإسناد
-            </span>
-          </div>
-          <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
-            <span>
-              {Math.max(
-                0,
-                (stats?.overview?.totalTeachers || 0) - (stats?.overview?.availableTeachers || 0)
-              )}{' '}
-              مفرغ لحلقة قائمة
-            </span>
-            <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-700 transition-transform group-hover:-translate-x-0.5" />
-          </p>
-        </Link>
+            <div className="flex items-baseline justify-between">
+              <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+                {stats?.overview?.recitationsCount ?? 0}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                جلسة معتمدة
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
+              <span>سجل التسميع اليومي وتصنيف الأخطاء</span>
+              <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-700 transition-transform group-hover:-translate-x-0.5" />
+            </p>
+          </Link>
+        ) : (
+          <Link
+            href="/dashboard/users"
+            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-emerald-300 transition-all group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 group-hover:text-emerald-700 transition-colors">
+                المشايخ والمحفظون
+              </span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                <Users className="w-5 h-5" />
+              </div>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+                {stats?.overview?.totalTeachers ?? 0}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                {stats?.overview?.availableTeachers ?? 0} متاح للإسناد
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
+              <span>
+                {Math.max(
+                  0,
+                  (stats?.overview?.totalTeachers || 0) - (stats?.overview?.availableTeachers || 0)
+                )}{' '}
+                مفرغ لحلقة قائمة
+              </span>
+              <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-700 transition-transform group-hover:-translate-x-0.5" />
+            </p>
+          </Link>
+        )}
 
         {/* Card 4: Occupancy Rate */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">نسبة إشغال المقاعد</span>
+            <span className="text-xs font-bold text-slate-500">
+              {isTeacher ? 'نسبة إشغال حلقتي' : 'نسبة إشغال المقاعد'}
+            </span>
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
@@ -342,15 +380,17 @@ export const DashboardStatsOverview: React.FC = () => {
           <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Flame className="w-4 h-4 text-amber-500" />
-              <span>الحلقات القرآنية ومعدلات الإشغال</span>
+              <span>{isTeacher ? 'بيانات حلقتي القرآنية ومعدل الإشغال' : 'الحلقات القرآنية ومعدلات الإشغال'}</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">الحلقات النشطة وسعتها الطلابية والشيخ المشرف</p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {isTeacher ? 'بيانات وإحصائيات الحلقة المسندة إليك وسعتها' : 'الحلقات النشطة وسعتها الطلابية والشيخ المشرف'}
+            </p>
           </div>
           <Link
-            href="/dashboard/halaqat"
+            href={teacherHalaqahHref}
             className="inline-flex items-center gap-1 text-xs font-bold text-bayan-olive hover:text-bayan-olive-900 transition-colors"
           >
-            <span>إدارة الحلقات بالكامل</span>
+            <span>{isTeacher ? 'عرض ملف حلقتي كاملاً' : 'إدارة الحلقات بالكامل'}</span>
             <ChevronLeft className="w-4 h-4" />
           </Link>
         </div>

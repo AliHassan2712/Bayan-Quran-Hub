@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import mongoosePackage from 'mongoose';
 const { Types } = mongoosePackage;
 import { PerformanceAlert } from '../models/PerformanceAlert.js';
+import { Halaqah } from '../models/Halaqah.js';
+import { Student } from '../models/Student.js';
 import { earlyWarningEngine } from '../services/earlyWarningEngine.js';
 import { AlertStatus, AlertSeverity, AlertType } from '../types/alert.js';
 
@@ -45,6 +47,21 @@ export const getAlerts = async (req: Request, res: Response): Promise<void> => {
 
     if (type && type !== 'ALL') {
       query.type = type;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      if (query.halaqah) {
+        if (!myHalaqahIds.includes(query.halaqah.toString())) {
+          query.halaqah = { $in: [] };
+        }
+      } else {
+        query.halaqah = { $in: myHalaqahIds };
+      }
     }
 
     const pageNum = Math.max(1, parseInt(page as string, 10));
@@ -101,6 +118,21 @@ export const getAlertsStats = async (req: Request, res: Response): Promise<void>
     const filter: any = {};
     if (halaqahId && Types.ObjectId.isValid(halaqahId as string)) {
       filter.halaqah = halaqahId;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      if (filter.halaqah) {
+        if (!myHalaqahIds.includes(filter.halaqah.toString())) {
+          filter.halaqah = { $in: [] };
+        }
+      } else {
+        filter.halaqah = { $in: myHalaqahIds };
+      }
     }
 
     const [
@@ -166,6 +198,23 @@ export const getStudentAlerts = async (req: Request, res: Response): Promise<voi
     if (!Types.ObjectId.isValid(studentId)) {
       res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const studentDoc = await Student.findById(studentId);
+      if (!studentDoc) {
+        res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+        return;
+      }
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      if (!studentDoc.currentHalaqah || !myHalaqahIds.includes(studentDoc.currentHalaqah.toString())) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على تنبيهات طالب خارج حلقتك' });
+        return;
+      }
     }
 
     const alerts = await PerformanceAlert.find({

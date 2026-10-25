@@ -10,6 +10,7 @@ import {
   ENROLLMENT_STATUS_BADGES,
   EnrollmentStatus,
 } from '../types/student.types';
+import { formatStudentQuranLevel, formatMemorizedCount, getJuzDisplayName } from '@/shared';
 import {
   BookOpen,
   User,
@@ -62,7 +63,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
           <span
             className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${levelBadge.bg} ${levelBadge.text} ${levelBadge.border}`}
           >
-            {STUDENT_QURAN_LEVEL_LABELS[student.currentLevel] || student.currentLevel}
+            {formatStudentQuranLevel(student.currentLevel)}
           </span>
 
           <span
@@ -96,9 +97,19 @@ export const StudentCard: React.FC<StudentCardProps> = ({
             >
               {student.user?.name || 'طالب غير محدد'}
             </Link>
-            <p className="text-xs text-slate-500 line-clamp-1 dir-ltr text-right">
-              {student.user?.email}
-            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              {(student.user?.studentPin || student.studentPin) && (
+                <span className="inline-flex items-center gap-1 font-mono font-black text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-1.5 py-0.5 rounded-md">
+                  <span>PIN:</span>
+                  <span>{student.user?.studentPin || student.studentPin}</span>
+                </span>
+              )}
+              {student.emergencyPhone && (
+                <span className="text-[11px] text-slate-400 dir-ltr">
+                  {student.emergencyPhone}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -125,7 +136,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-bold text-bayan-gold-darker flex items-center gap-1">
               <Award className="w-3.5 h-3.5" />
-              إنجاز الحفظ: {student.memorizedJuzCount || 0} / 30 جزءاً
+              إنجاز الحفظ: {formatMemorizedCount(student.memorizedJuzCount || 0, student.currentLevel)}
             </span>
             <span className="font-extrabold text-slate-700">{memorizationPercent}%</span>
           </div>
@@ -141,6 +152,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
             <p className="text-[11px] text-slate-600 line-clamp-1 pt-0.5">
               الموضع الحالي: {student.currentProgress.surah}
               {student.currentProgress.ayah ? ` (آية ${student.currentProgress.ayah})` : ''}
+              {student.currentProgress.juz ? ` • ${getJuzDisplayName(student.currentProgress.juz)}` : ''}
             </p>
           )}
         </div>

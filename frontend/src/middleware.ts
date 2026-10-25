@@ -4,10 +4,23 @@ import type { NextRequest } from 'next/server';
 const AUTH_COOKIE_NAME = 'bayan_token';
 
 // Public Auth routes that logged-in users shouldn't access
-const AUTH_ROUTES = ['/login', '/forgot-password', '/reset-password'];
+const AUTH_ROUTES = ['/login', '/student-login', '/forgot-password', '/reset-password'];
 
 // Protected base paths that require an active session
 const PROTECTED_PREFIXES = ['/dashboard'];
+
+function parseJwtRole(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const jsonStr = atob(base64);
+    const parsed = JSON.parse(jsonStr);
+    return parsed.role || null;
+  } catch {
+    return null;
+  }
+}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -23,9 +36,38 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // 2. If authenticated user tries to access /login, /forgot-password, /reset-password -> Redirect to dashboard
+  // 2. If authenticated user tries to access auth routes -> Redirect to appropriate dashboard
   if (isAuthRoute && token) {
+    const role = parseJwtRole(token);
+    if (role === 'STUDENT') {
+      return NextResponse.redirect(new URL('/dashboard/student-portal', request.url));
+    }
+    if (role === 'PARENT') {
+      return NextResponse.redirect(new URL('/dashboard/family', request.url));
+    }
     return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  // 3. Role-based Route Protection
+  if (isProtectedRoute && token) {
+    const role = parseJwtRole(token);
+
+    if (role === 'STUDENT') {
+      const allowedStudentPrefixes = ['/dashboard/student-portal'];
+      if (!allowedStudentPrefixes.some((p) => pathname.startsWith(p))) {
+        return NextResponse.redirect(new URL('/dashboard/student-portal', request.url));
+      }
+    } else if (role === 'PARENT') {
+      const allowedParentPrefixes = ['/dashboard/family', '/dashboard/student-portal'];
+      if (!allowedParentPrefixes.some((p) => pathname.startsWith(p))) {
+        return NextResponse.redirect(new URL('/dashboard/family', request.url));
+      }
+    } else if (role === 'TEACHER') {
+      const forbiddenTeacherPrefixes = ['/dashboard/users', '/dashboard/settings'];
+      if (forbiddenTeacherPrefixes.some((p) => pathname.startsWith(p))) {
+        return NextResponse.redirect(new URL('/dashboard', request.url));
+      }
+    }
   }
 
   return NextResponse.next();
@@ -35,6 +77,7 @@ export const config = {
   matcher: [
     '/dashboard/:path*',
     '/login',
+    '/student-login',
     '/forgot-password',
     '/reset-password',
   ],

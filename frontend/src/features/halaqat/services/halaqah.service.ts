@@ -74,4 +74,38 @@ export const halaqahService = {
     );
     return response.data || {};
   },
+
+  async getEligibleStudents(halaqahId: string): Promise<{
+    halaqah: {
+      id: string;
+      name: string;
+      gender: string;
+      capacity: number;
+      currentEnrolledCount: number;
+      remainingSeats: number;
+    };
+    students: any[];
+  }> {
+    const response = await apiClient.get<any>(API_ROUTES.HALAQAT.ELIGIBLE_STUDENTS(halaqahId));
+    const result = response.data || response;
+    return {
+      halaqah: result.halaqah || (result as any)?.data?.halaqah || {
+        id: halaqahId,
+        name: '',
+        gender: 'MALE',
+        capacity: 15,
+        currentEnrolledCount: 0,
+        remainingSeats: 15,
+      },
+      students: result.students || (result as any)?.data?.students || [],
+    };
+  },
+
+  async assignStudents(halaqahId: string, studentIds: string[]): Promise<string> {
+    const response = await apiClient.post<any>(
+      API_ROUTES.HALAQAT.ASSIGN_STUDENTS(halaqahId),
+      { studentIds }
+    );
+    return response.message || 'تم إلحاق الطلاب بالحلقة بنجاح';
+  },
 };

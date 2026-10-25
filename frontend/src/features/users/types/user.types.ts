@@ -6,6 +6,8 @@ export interface ManagedUser {
   email: string;
   role: UserRole;
   phone?: string;
+  studentPin?: string;
+  parent?: { id: string; name: string; phone?: string } | string;
   isActive: boolean;
   mustChangePassword?: boolean;
   createdAt: string;
@@ -43,5 +45,7 @@ export interface UpdateUserData {
   role: UserRole;
   phone?: string;
   email?: string;
+  studentPin?: string;
+  parentId?: string;
   resetPasswordToDefault?: boolean;
 }

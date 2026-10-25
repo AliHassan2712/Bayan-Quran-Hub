@@ -11,7 +11,7 @@ import {
   AIPlanAdvice,
 } from '../types/plan.types';
 import { planService } from '../services/plan.service';
-import { QURAN_SURAHS } from '@/shared';
+import { QURAN_SURAHS, formatStudentQuranLevel, formatMemorizedCount } from '@/shared';
 import {
   Sparkles,
   Calendar,
@@ -48,6 +48,14 @@ interface AdaptivePlanModalProps {
   onSuccess: (plan: WeeklyPlanItem) => void;
 }
 
+const resolveSurahNumber = (surahIdentifier?: string | number): number => {
+  if (!surahIdentifier) return 78;
+  if (typeof surahIdentifier === 'number') return surahIdentifier;
+  const clean = surahIdentifier.replace(/^(سورة\s*)/, '').trim();
+  const found = QURAN_SURAHS.find((s) => s.name === clean || s.name === surahIdentifier);
+  return found ? found.number : 78;
+};
+
 const DEFAULT_DAYS: DayOfWeek[] = [
   DayOfWeek.SUNDAY,
   DayOfWeek.MONDAY,
@@ -78,9 +86,15 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     return `${yyyy}-${mm}-${dd}`;
   });
 
+  const initialStudent = preselectedStudent || (studentsList.length > 0 ? studentsList[0] : null);
+  const initialSurahNum = initialStudent?.currentProgress?.surah
+    ? resolveSurahNumber(initialStudent.currentProgress.surah)
+    : (initialStudent?.currentLevel === 'TALQEEN_BEGINNER' || initialStudent?.currentLevel === 'JUZ_AMMA_TABARAK' ? 78 : 1);
+  const initialAyahNum = Number(initialStudent?.currentProgress?.ayah) || 1;
+
   const [targetPace, setTargetPace] = useState<TargetPace>(TargetPace.ONE_PAGE);
-  const [startSurahNumber, setStartSurahNumber] = useState<number>(2); // Al-Baqarah
-  const [startAyahNumber, setStartAyahNumber] = useState<number>(1);
+  const [startSurahNumber, setStartSurahNumber] = useState<number>(initialSurahNum);
+  const [startAyahNumber, setStartAyahNumber] = useState<number>(initialAyahNum);
   const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(DEFAULT_DAYS);
   const [notes, setNotes] = useState<string>('');
 
@@ -108,20 +122,48 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     }
   }, [preselectedStudent, studentsList]);
 
+  // Synchronize starting Surah and Ayah whenever selected student changes
+  useEffect(() => {
+    const student =
+      studentsList.find((s) => s.id === selectedStudentId) || preselectedStudent;
+    if (student) {
+      let resolvedS = 1;
+      if (student.currentProgress?.surah) {
+        resolvedS = resolveSurahNumber(student.currentProgress.surah);
+      } else if (
+        student.currentLevel === 'TALQEEN_BEGINNER' ||
+        student.currentLevel === 'JUZ_AMMA_TABARAK'
+      ) {
+        resolvedS = 78; // سورة النبأ
+      }
+      const resolvedA = Number(student.currentProgress?.ayah) || 1;
+      setStartSurahNumber(resolvedS);
+      setStartAyahNumber(resolvedA);
+    }
+  }, [selectedStudentId, studentsList, preselectedStudent]);
+
   // Autonomous AI Generation Handler
   const generatePlanWithAI = useCallback(
-    async (studentIdToUse: string, overridePace?: TargetPace) => {
+    async (
+      studentIdToUse: string,
+      overridePace?: TargetPace,
+      overrideSurah?: number,
+      overrideAyah?: number
+    ) => {
       if (!studentIdToUse) return;
       setError(null);
       setIsAiLoading(true);
+
+      const surahToUse = overrideSurah !== undefined ? overrideSurah : startSurahNumber;
+      const ayahToUse = overrideAyah !== undefined ? overrideAyah : startAyahNumber;
 
       try {
         const res: any = await planService.consultAIPlanRecommendation({
           studentId: studentIdToUse,
           weekStartDate,
           daysToInclude: selectedDays,
-          startSurahNumber,
-          startAyahNumber,
+          startSurahNumber: surahToUse,
+          startAyahNumber: ayahToUse,
           saveImmediately: false,
         });
 
@@ -158,7 +200,13 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   // Trigger AI generation automatically upon opening or changing selected student
   useEffect(() => {
     if (isOpen && selectedStudentId) {
-      generatePlanWithAI(selectedStudentId);
+      const student =
+        studentsList.find((s) => s.id === selectedStudentId) || preselectedStudent;
+      const sNum = student?.currentProgress?.surah
+        ? resolveSurahNumber(student.currentProgress.surah)
+        : (student?.currentLevel === 'TALQEEN_BEGINNER' || student?.currentLevel === 'JUZ_AMMA_TABARAK' ? 78 : 1);
+      const aNum = Number(student?.currentProgress?.ayah) || 1;
+      generatePlanWithAI(selectedStudentId, undefined, sNum, aNum);
     }
   }, [isOpen, selectedStudentId]);
 
@@ -280,10 +328,10 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
             {studentMeta && (
               <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-slate-600 font-medium">
                 <span className="font-bold text-slate-800">
-                  المستوى: {studentMeta.currentLevel || currentStudent?.currentLevel}
+                  المستوى: {formatStudentQuranLevel(studentMeta.currentLevel || currentStudent?.currentLevel)}
                 </span>
                 <span className="text-slate-300">•</span>
-                <span>المحفوظ: {studentMeta.memorizedJuzCount ?? 0} جزء</span>
+                <span>المحفوظ: {formatMemorizedCount(studentMeta.memorizedJuzCount ?? 0, studentMeta.currentLevel || currentStudent?.currentLevel)}</span>
                 <span className="text-slate-300">•</span>
                 <span className="text-emerald-700 font-bold">
                   نسبة الحضور: {studentMeta.attendanceRate ?? 100}%
@@ -292,6 +340,63 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                 <span>جلسات التسميع المحللة: {studentMeta.recentSessionsCount ?? 0}</span>
               </div>
             )}
+          </div>
+
+          {/* Starting Quranic Position Selector */}
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 via-slate-50 to-emerald-50/80 border border-emerald-200/90 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <span className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4 text-[#1C4B33]" />
+                <span>نقطة انطلاق الخطة القرآنية (مأخوذة من مسار الطالب الفعلي)</span>
+              </span>
+              {currentStudent?.currentProgress?.surah && (
+                <span className="text-[11px] font-bold text-emerald-800 bg-white px-2.5 py-0.5 rounded-lg border border-emerald-300 shadow-3xs self-start sm:self-auto">
+                  المقرر الحالي المسجل: {currentStudent.currentProgress.surah} (آية {currentStudent.currentProgress.ayah || 1})
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  سورة البداية المستهدفة
+                </label>
+                <select
+                  value={startSurahNumber}
+                  onChange={(e) => {
+                    const sNum = Number(e.target.value);
+                    setStartSurahNumber(sNum);
+                    generatePlanWithAI(selectedStudentId, targetPace, sNum, startAyahNumber);
+                  }}
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-emerald-300 text-slate-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] cursor-pointer"
+                >
+                  {QURAN_SURAHS.map((s) => (
+                    <option key={s.number} value={s.number}>
+                      {s.number}. سورة {s.name} ({s.totalAyahs} آية)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  آية البداية
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={startAyahNumber}
+                  onChange={(e) => {
+                    const aNum = Math.max(1, Number(e.target.value) || 1);
+                    setStartAyahNumber(aNum);
+                  }}
+                  onBlur={() => {
+                    generatePlanWithAI(selectedStudentId, targetPace, startSurahNumber, startAyahNumber);
+                  }}
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-emerald-300 text-slate-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33]"
+                />
+              </div>
+            </div>
           </div>
 
           {/* 2. AI Loading State or AI Diagnosis Result */}

@@ -16,8 +16,13 @@ import {
 import { StudentSelectorCard } from '../components/StudentSelectorCard';
 import { AiReportCard } from '../components/AiReportCard';
 import { AnalyticsOverviewView } from '../components/AnalyticsOverviewView';
+import { useAuthSession } from '@/features/auth';
+import { UserRole } from '@/shared';
 
 export const ReportsView: React.FC = () => {
+  const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
+
   const [activeTab, setActiveTab] = useState<'ai-reports' | 'analytics'>('ai-reports');
 
   // Students list state
@@ -100,10 +105,12 @@ export const ReportsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[#1C4B33] tracking-tight">
-            مركز التقارير والتحليلات الذكية
+            {isTeacher ? 'تقارير أداء حلقتي والتحليلات الذكية' : 'مركز التقارير والتحليلات الذكية'}
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 font-medium mt-1">
-            مؤشرات أداء الحلقات والتقارير الشهرية الوصفية المعززة بالذكاء الاصطناعي (Gemini AI)
+            {isTeacher
+              ? `مؤشرات أداء طلاب ${user?.halaqahName || 'حلقتك'} والتقارير الشهرية الوصفية المعززة بالذكاء الاصطناعي (Gemini AI)`
+              : 'مؤشرات أداء الحلقات والتقارير الشهرية الوصفية المعززة بالذكاء الاصطناعي (Gemini AI)'}
           </p>
         </div>
 
@@ -119,7 +126,7 @@ export const ReportsView: React.FC = () => {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#C28E5C]" />
-            <span>تقارير الأداء الذكية (AI)</span>
+            <span>{isTeacher ? 'تقارير طلابي الذكية (AI)' : 'تقارير الأداء الذكية (AI)'}</span>
           </button>
 
           <button
@@ -132,7 +139,7 @@ export const ReportsView: React.FC = () => {
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5 text-[#C28E5C]" />
-            <span>التحليلات والمؤشرات العامة</span>
+            <span>{isTeacher ? 'تحليلات وإحصائيات حلقتي' : 'التحليلات والمؤشرات العامة'}</span>
           </button>
         </div>
       </div>

@@ -39,7 +39,7 @@ export interface IStudent extends Document {
   _id: Types.ObjectId;
   user: Types.ObjectId;          // Account in User model (UserRole.STUDENT)
   parent?: Types.ObjectId;       // Account in User model (UserRole.PARENT)
-  currentHalaqah: Types.ObjectId;// Single assigned active halaqah
+  currentHalaqah?: Types.ObjectId;// Single assigned active halaqah (optional if pending enrollment)
   gender: StudentGender;
   birthDate?: Date;
   currentLevel: StudentQuranLevel;

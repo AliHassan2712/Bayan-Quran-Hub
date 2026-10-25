@@ -210,42 +210,24 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           </div>
         </div>
 
-        {/* 2. Level, Gender & Capacity */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Level */}
-          <div className="space-y-1.5 text-right">
-            <label className="text-xs font-bold text-slate-700 block">
-              المستوى القرآني المستهدف
-            </label>
-            <select
-              value={level}
-              onChange={(e) => setLevel(e.target.value as HalaqahLevel)}
-              className="w-full text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive-600 focus:bg-white transition-all font-sans cursor-pointer"
-            >
-              {Object.values(HalaqahLevel).map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {HALAQAH_LEVEL_LABELS[lvl]}
-                </option>
-              ))}
-            </select>
-          </div>
-
+        {/* 2. Gender & Capacity (All halaqat are comprehensive by default) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Gender */}
           <div className="space-y-1.5 text-right">
             <label className="text-xs font-bold text-slate-700 block">
-              الفئة
+              الفئة المستهدفة *
             </label>
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value as HalaqahGender)}
-              className="w-full text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive-600 focus:bg-white transition-all font-sans cursor-pointer"
+              className="w-full text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive-600 focus:bg-white transition-all font-sans cursor-pointer font-bold"
             >
-              {Object.values(HalaqahGender).map((g) => (
-                <option key={g} value={g}>
-                  {HALAQAH_GENDER_LABELS[g]}
-                </option>
-              ))}
+              <option value={HalaqahGender.MALE}>حلقة بنين (ذكور)</option>
+              <option value={HalaqahGender.FEMALE}>حلقة بنات (إناث)</option>
             </select>
+            <p className="text-[11px] text-slate-400">
+              الحلقة شاملة لكافة مستويات الحفظ والأعمار
+            </p>
           </div>
 
           {/* Capacity */}

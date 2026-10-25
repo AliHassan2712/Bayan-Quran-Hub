@@ -122,6 +122,13 @@ export interface RecitationSessionItem {
     id: string;
     name: string;
   } | null;
+  weeklyPlan?: {
+    id: string;
+    title: string;
+    completionRate: number;
+  } | null;
+  planTargetDay?: string;
+  planTargetType?: string;
   sessionType: RecitationType;
   fromSurah: string;
   fromAyah: number;
@@ -161,6 +168,9 @@ export interface CreateRecitationPayload {
   studentId: string;
   halaqahId: string;
   teacherId?: string;
+  weeklyPlanId?: string;
+  planTargetDay?: string;
+  planTargetType?: string;
   sessionType: RecitationType;
   fromSurah: string;
   fromAyah: number;

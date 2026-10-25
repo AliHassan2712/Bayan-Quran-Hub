@@ -54,10 +54,9 @@ export const UsersTable: React.FC<UsersTableProps> = ({
   onDelete,
 }) => {
   const roleTabs = [
-    { label: 'الكل', value: 'ALL', count: counts?.ALL },
+    { label: 'الكل (الكادر وأولياء الأمور)', value: 'ALL', count: counts?.ALL },
     { label: 'المعلمون', value: UserRole.TEACHER, count: counts?.[UserRole.TEACHER] },
     { label: 'المشرفون', value: UserRole.SUPERVISOR, count: counts?.[UserRole.SUPERVISOR] },
-    { label: 'الطلاب', value: UserRole.STUDENT, count: counts?.[UserRole.STUDENT] },
     { label: 'أولياء الأمور', value: UserRole.PARENT, count: counts?.[UserRole.PARENT] },
     { label: 'الإدارة', value: UserRole.ADMIN, count: counts?.[UserRole.ADMIN] },
     { label: 'المسجلون', value: UserRole.REGISTRAR, count: counts?.[UserRole.REGISTRAR] },
@@ -171,9 +170,20 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Email */}
-                    <td className="py-3.5 px-4 text-slate-600 font-mono text-xs" dir="ltr">
-                      {u.email}
+                    {/* Email / Student PIN */}
+                    <td className="py-3.5 px-4 text-xs" dir="ltr">
+                      {u.role === UserRole.STUDENT && u.studentPin ? (
+                        <div className="flex flex-col gap-1 items-start">
+                          <span className="inline-flex items-center gap-1 font-mono text-xs font-black text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded-lg border border-emerald-300 shadow-2xs">
+                            PIN: {u.studentPin}
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-mono truncate max-w-[140px]" title={u.email}>
+                            {u.email}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-slate-600 font-mono text-xs">{u.email}</span>
+                      )}
                     </td>
 
                     {/* Role Badge */}

@@ -40,6 +40,20 @@ const RecitationSessionSchema = new Schema<IRecitationSession>(
       required: [true, 'معرّف المحفّظ مطلوب'],
       index: true,
     },
+    weeklyPlan: {
+      type: Schema.Types.ObjectId,
+      ref: 'WeeklyPlan',
+      required: false,
+      index: true,
+    },
+    planTargetDay: {
+      type: String,
+      trim: true,
+    },
+    planTargetType: {
+      type: String,
+      trim: true,
+    },
     sessionType: {
       type: String,
       enum: Object.values(RecitationType),

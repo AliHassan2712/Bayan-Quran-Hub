@@ -12,7 +12,9 @@ import { WeeklyPlan } from '../models/WeeklyPlan.js';
 import { PerformanceAlert } from '../models/PerformanceAlert.js';
 import { PlanStatus } from '../types/weeklyPlan.js';
 import { AttendanceStatus } from '../types/attendance.js';
-import { AlertStatus } from '../types/alert.js';
+import { AlertStatus, AlertType } from '../types/alert.js';
+import { UserRole } from '../types/auth.js';
+import { StudentQuranLevel, StudentGender } from '../types/student.js';
 
 /**
  * 1. GET /api/parent/children
@@ -32,8 +34,39 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
 
     const userRole = (req as any).user?.role;
 
-    // Find all students whose parent is this user
-    let students = await Student.find({ parent: parentUserId })
+    // 1. Auto-sync any student user linked to this parent (from User.parent -> Student.parent)
+    const linkedChildUsers = await User.find({
+      role: UserRole.STUDENT,
+      parent: parentUserId,
+    });
+
+    const defaultHalaqah =
+      (await Halaqah.findOne({ status: 'ACTIVE' })) || (await Halaqah.findOne());
+
+    for (const childUser of linkedChildUsers) {
+      let stDoc = await Student.findOne({ user: childUser._id });
+      if (!stDoc) {
+        await Student.create({
+          user: childUser._id,
+          parent: parentUserId,
+          currentHalaqah: defaultHalaqah?._id || undefined,
+          gender: StudentGender.MALE,
+          currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
+        });
+      } else if (stDoc && (!stDoc.parent || stDoc.parent.toString() !== parentUserId.toString())) {
+        stDoc.parent = parentUserId as any;
+        await stDoc.save();
+      }
+    }
+
+    // 2. Query all students whose parent is this user, OR whose user account has parent: parentUserId
+    const childUserIds = linkedChildUsers.map((u) => u._id);
+    let students = await Student.find({
+      $or: [
+        { parent: parentUserId },
+        { user: { $in: childUserIds } },
+      ],
+    })
       .populate('user', 'name email phone role studentPin')
       .populate({
         path: 'currentHalaqah',
@@ -62,9 +95,24 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
           RecitationSession.find({ student: studentId })
             .sort({ sessionDate: -1 })
             .limit(5)
-            .select('score passed memorizationMistakes tajweedMistakes sessionDate surah fromAyah toAyah'),
+            .select('score passed memorizationMistakes tajweedMistakes sessionDate fromSurah toSurah fromAyah toAyah'),
           RecitationSession.countDocuments({ student: studentId }),
         ]);
+
+        const formattedRecitations = recitations.map((r) => ({
+          _id: r._id.toString(),
+          id: r._id.toString(),
+          score: r.score,
+          passed: r.passed,
+          sessionDate: r.sessionDate,
+          surah: r.toSurah || r.fromSurah,
+          fromSurah: r.fromSurah,
+          toSurah: r.toSurah,
+          fromAyah: r.fromAyah,
+          toAyah: r.toAyah,
+          memorizationMistakes: r.memorizationMistakes,
+          tajweedMistakes: r.tajweedMistakes,
+        }));
 
         const avgScore =
           recitations.length > 0
@@ -117,8 +165,8 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
           recitationMetrics: {
             totalSessions: totalRecitationsCount,
             recentAverageScore: avgScore,
-            recentSessions: recitations,
-            lastSession: recitations[0] || null,
+            recentSessions: formattedRecitations,
+            lastSession: formattedRecitations[0] || null,
           },
           attendanceMetrics: {
             totalDays: totalAttendanceCount,
@@ -165,7 +213,14 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
     }
 
     const userRole = (req as any).user?.role;
-    let student = await Student.findOne({ _id: studentId, parent: parentUserId }).populate('user');
+    const parentChildUserIds = (await User.find({ parent: parentUserId }).select('_id')).map(u => u._id);
+    let student = await Student.findOne({
+      _id: studentId,
+      $or: [
+        { parent: parentUserId },
+        { user: { $in: parentChildUserIds } },
+      ],
+    }).populate('user');
     if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
       student = await Student.findById(studentId).populate('user');
     }
@@ -250,7 +305,14 @@ export const updateChildQuickPin = async (req: Request, res: Response): Promise<
     const cleanPin = newPin.trim();
 
     const userRole = (req as any).user?.role;
-    let student = await Student.findOne({ _id: studentId, parent: parentUserId });
+    const parentChildUserIds = (await User.find({ parent: parentUserId }).select('_id')).map(u => u._id);
+    let student = await Student.findOne({
+      _id: studentId,
+      $or: [
+        { parent: parentUserId },
+        { user: { $in: parentChildUserIds } },
+      ],
+    });
     if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
       student = await Student.findById(studentId);
     }
@@ -353,6 +415,20 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
         recordedBy: parentUserId,
       });
     }
+
+    // Reactive Integration: Update any open ATTENDANCE_DROP alert with the parent's excuse note
+    await PerformanceAlert.updateMany(
+      {
+        student: studentId,
+        type: AlertType.ATTENDANCE_DROP,
+        status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED] },
+      },
+      {
+        $set: {
+          resolutionNotes: `عذر مسبق مقدم من ولي الأمر: ${reason.trim()}`,
+        },
+      }
+    );
 
     res.json({
       success: true,

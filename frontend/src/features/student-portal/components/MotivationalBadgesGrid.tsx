@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Award, Lock, Sparkles } from 'lucide-react';
+import { Award, Lock, Sparkles, CheckCircle2 } from 'lucide-react';
 import { StudentBadge } from '../types/student-portal.types';
 
 interface MotivationalBadgesGridProps {
@@ -14,62 +14,71 @@ export const MotivationalBadgesGrid: React.FC<MotivationalBadgesGridProps> = ({
   const unlockedCount = badges.filter((b) => b.unlocked).length;
 
   return (
-    <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-7 shadow-xs">
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-2">
-          <Award className="w-5 h-5 text-[#C28E5C]" />
-          <h2 className="text-base sm:text-lg font-black text-[#1C4B33]">
-            أوسمة وشارات الشرف القرآنية
-          </h2>
+    <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm hover:shadow-md transition-all space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black">
+              <Award className="w-5 h-5 text-amber-600" />
+            </div>
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+              أَوْسِمَةُ وَشَارَاتُ الشَّرَفِ القُرْآنِيَّةِ 🎖️
+            </h2>
+          </div>
+          <p className="text-xs text-slate-500">
+            أوسمة فخرية تفتح تلقائياً كلما زاد التزامك بالحفظ والمواظبة على الحلقات
+          </p>
         </div>
-        <div className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#FAF5EB] text-[#8A633B] border border-[#C28E5C]/35">
-          تم تحقيق {unlockedCount} من {badges.length} أوسمة
+
+        <div className="text-xs font-black px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-50 to-emerald-50 text-slate-800 border border-amber-200/80 shadow-2xs self-start sm:self-auto flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-amber-600" />
+          <span>تم تحقيق <strong className="text-emerald-800 font-mono text-sm">{unlockedCount}</strong> من أصل {badges.length} أوسمة</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3.5">
         {badges.map((badge) => {
           return (
             <div
               key={badge.id}
-              className={`relative rounded-2xl p-3.5 flex flex-col items-center text-center transition-all ${
+              className={`relative rounded-2xl p-4 flex flex-col items-center text-center transition-all duration-200 border group ${
                 badge.unlocked
-                  ? 'bg-linear-to-b from-[#FFFDF9] to-[#FAF4E8] border border-[#C28E5C]/45 shadow-xs hover:-translate-y-0.5'
-                  : 'bg-[#FAF7F2]/80 border border-stone-200/70 opacity-60'
+                  ? 'bg-gradient-to-b from-amber-50/50 via-white to-emerald-50/40 border-amber-300 shadow-2xs hover:-translate-y-1 hover:shadow-sm'
+                  : 'bg-slate-50/70 border-slate-200/70 opacity-60 hover:opacity-80'
               }`}
             >
-              {/* Badge Icon */}
+              {/* Badge Icon Container */}
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl mb-2.5 shadow-2xs ${
+                className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-3 transition-transform group-hover:scale-110 shadow-xs ${
                   badge.unlocked
-                    ? 'bg-white border border-[#C28E5C]/35 ring-2 ring-[#C28E5C]/20'
-                    : 'bg-stone-200/60 grayscale'
+                    ? 'bg-white border-2 border-amber-300 ring-4 ring-amber-100/60'
+                    : 'bg-slate-200/80 grayscale border border-slate-300'
                 }`}
               >
                 {badge.icon}
               </div>
 
               {/* Title */}
-              <h4 className="text-xs font-black text-stone-900 line-clamp-1 mb-1">
+              <h4 className="text-xs font-black text-slate-900 line-clamp-1 mb-1">
                 {badge.title}
               </h4>
 
               {/* Description */}
-              <p className="text-[11px] text-stone-700 font-medium leading-tight line-clamp-2">
+              <p className="text-[11px] text-slate-600 font-medium leading-snug line-clamp-2">
                 {badge.description}
               </p>
 
               {/* Status Indicator */}
-              <div className="mt-2.5">
+              <div className="mt-3">
                 {badge.unlocked ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8A633B] bg-[#C28E5C]/20 px-2.5 py-0.5 rounded-full">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    مُنجز
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <Sparkles className="w-2.5 h-2.5 text-amber-600" />
+                    <span>مُحقّق ✓</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-stone-600 bg-stone-200/80 px-2.5 py-0.5 rounded-full">
-                    <Lock className="w-2.5 h-2.5" />
-                    قيد التحدي
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 bg-slate-200/80 px-2.5 py-0.5 rounded-full">
+                    <Lock className="w-2.5 h-2.5 text-slate-400" />
+                    <span>قيد التحدي</span>
                   </span>
                 )}
               </div>

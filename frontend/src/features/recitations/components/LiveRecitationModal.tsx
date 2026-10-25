@@ -9,7 +9,22 @@ import {
   RECITATION_RATING_LABELS,
   RECITATION_RATING_BADGES,
 } from '../types/recitation.types';
-import { Modal, Button, QURAN_SURAHS } from '@/shared';
+import {
+  Modal,
+  Button,
+  QURAN_SURAHS,
+  formatStudentQuranLevel,
+  formatHalaqahLevel,
+  getJuzDisplayName,
+} from '@/shared';
+import { planService } from '@/features/plans/services/plan.service';
+import {
+  WeeklyPlanItem,
+  DailyTargetStatus,
+  DayOfWeek,
+  DAY_OF_WEEK_LABELS,
+  IDailyPlanTarget,
+} from '@/features/plans/types/plan.types';
 import {
   BookOpen,
   Plus,
@@ -27,6 +42,9 @@ import {
   Layers,
   ArrowRight,
   Info,
+  Calendar,
+  Target,
+  Loader2,
 } from 'lucide-react';
 
 export interface StudentOption {
@@ -89,6 +107,89 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
   const [notes, setNotes] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  // 5. Active Weekly Plan Integration State
+  const [activePlan, setActivePlan] = useState<WeeklyPlanItem | null>(null);
+  const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
+  const [selectedPlanTargetDay, setSelectedPlanTargetDay] = useState<string | null>(null);
+
+  // Fetch active plan whenever selected student changes
+  useEffect(() => {
+    if (!selectedStudentId) {
+      setActivePlan(null);
+      setSelectedPlanTargetDay(null);
+      return;
+    }
+
+    let isMounted = true;
+    setIsLoadingPlan(true);
+
+    planService
+      .getStudentActivePlan(selectedStudentId)
+      .then((plan) => {
+        if (!isMounted) return;
+        setActivePlan(plan);
+        if (plan && plan.dailyTargets && plan.dailyTargets.length > 0) {
+          const daysOrder = [
+            DayOfWeek.SUNDAY,
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY,
+            DayOfWeek.SATURDAY,
+          ];
+          const todayEnum = daysOrder[new Date().getDay()];
+          const matched =
+            plan.dailyTargets.find((t) => t.dayOfWeek === todayEnum) ||
+            plan.dailyTargets.find((t) => t.status === DailyTargetStatus.PENDING) ||
+            plan.dailyTargets[0];
+
+          if (matched) {
+            setSelectedPlanTargetDay(matched.dayOfWeek);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('Failed to load active plan for recitation:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingPlan(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedStudentId]);
+
+  // Helper to prefill Quran range directly from a weekly plan target
+  const applyPlanTarget = (
+    target: IDailyPlanTarget,
+    type: RecitationType = RecitationType.NEW_MEMORIZATION
+  ) => {
+    setSelectedPlanTargetDay(target.dayOfWeek);
+    setSessionType(type);
+
+    let range = target.newMemorization;
+    if (type === RecitationType.MINOR_REVIEW && target.minorReview) {
+      range = target.minorReview;
+    } else if (type === RecitationType.MAJOR_REVIEW && target.majorReview) {
+      range = target.majorReview;
+    }
+
+    if (range) {
+      const cleanSurah = range.surahName.replace(/^سورة\s+/, '').trim();
+      setFromSurah(cleanSurah);
+      setToSurah(cleanSurah);
+      setFromAyah(range.fromAyah || 1);
+      setToAyah(range.toAyah || 1);
+      setNotes((prev) => {
+        const planNote = `تسميع مقرر الخطة الأسبوعية (${DAY_OF_WEEK_LABELS[target.dayOfWeek] || target.dayOfWeek}): ${range?.description || range?.surahName}`;
+        if (prev.includes('تسميع مقرر الخطة')) return prev;
+        return prev ? `${prev} • ${planNote}` : planNote;
+      });
+    }
+  };
 
   // Initialize or synchronize selections when modal opens or props change
   useEffect(() => {
@@ -233,6 +334,9 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
       await onSuccess({
         studentId: selectedStudentId,
         halaqahId: selectedHalaqahId,
+        weeklyPlanId: activePlan?._id || (activePlan as any)?.id,
+        planTargetDay: selectedPlanTargetDay || undefined,
+        planTargetType: sessionType,
         sessionType,
         fromSurah: fromSurah.trim(),
         fromAyah: Number(fromAyah),
@@ -292,7 +396,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                 <option value="">-- اختر الحلقة القرآنية --</option>
                 {halaqatList.map((h) => (
                   <option key={h.id} value={h.id}>
-                    {h.name} {h.level ? `(${h.level})` : ''}
+                    {h.name} {h.level ? `(${formatHalaqahLevel(h.level)})` : ''}
                   </option>
                 ))}
               </select>
@@ -325,7 +429,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                     <option value="">-- اختر الطالب ({availableStudents.length} طلاب) --</option>
                     {availableStudents.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name} {s.currentLevel ? `[${s.currentLevel}]` : ''}
+                        {s.name} {s.currentLevel ? `[${formatStudentQuranLevel(s.currentLevel)}]` : ''}
                       </option>
                     ))}
                   </>
@@ -343,6 +447,11 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                 </div>
                 <div>
                   <span className="font-extrabold text-slate-800">{currentStudent.name}</span>
+                  {currentStudent.currentLevel && (
+                    <span className="mr-2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      {formatStudentQuranLevel(currentStudent.currentLevel)}
+                    </span>
+                  )}
                   {currentStudent.currentProgress?.surah && (
                     <span className="text-[11px] text-slate-500 mr-2">
                       (آخر إنجاز: {currentStudent.currentProgress.surah} - آية {currentStudent.currentProgress.ayah || 1})
@@ -357,6 +466,115 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
               >
                 إعادة ضبط المقطع من تقدم الطالب
               </button>
+            </div>
+          )}
+
+          {/* Weekly Plan Integration Banner */}
+          {currentStudent && (
+            <div className="pt-3 border-t border-slate-200/60">
+              {isLoadingPlan ? (
+                <div className="p-3 rounded-xl bg-slate-50 text-slate-500 text-xs flex items-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />
+                  <span>جاري استدعاء خطة الحفظ الأسبوعية للطالب...</span>
+                </div>
+              ) : activePlan && activePlan.dailyTargets && activePlan.dailyTargets.length > 0 ? (
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/40 to-emerald-50 border border-emerald-200/90 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs font-black text-emerald-950">
+                      <Sparkles className="w-4 h-4 text-emerald-700" />
+                      <span>خطة الحفظ المعتمدة للأسبوع ({activePlan.title})</span>
+                    </div>
+                    <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800 shadow-3xs">
+                      إنجاز الخطة: {activePlan.overallCompletionRate ?? 0}%
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] text-emerald-900/80 font-medium">
+                    اختر المقرّر المراد تسميعه لتطبيقه بنقرة واحدة وربط الجلسة بالخطة 100%:
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                    {activePlan.dailyTargets.map((target) => {
+                      const isTargetSelected = selectedPlanTargetDay === target.dayOfWeek;
+                      const isCompleted = target.status === DailyTargetStatus.COMPLETED;
+
+                      return (
+                        <div
+                          key={target.dayOfWeek}
+                          className={`p-2 rounded-xl border text-xs transition-all flex flex-col justify-between space-y-1.5 ${
+                            isTargetSelected
+                              ? 'bg-white border-emerald-500 ring-2 ring-emerald-300 shadow-xs'
+                              : isCompleted
+                              ? 'bg-emerald-50/60 border-emerald-200 text-slate-600'
+                              : 'bg-white/90 border-slate-200/90 text-slate-800'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-extrabold text-[11px] text-emerald-950">
+                              {DAY_OF_WEEK_LABELS[target.dayOfWeek] || target.dayOfWeek}
+                            </span>
+                            {isCompleted ? (
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
+                                مُنجز ✓
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                                قيد التسميع
+                              </span>
+                            )}
+                          </div>
+
+                          {target.newMemorization && (
+                            <button
+                              type="button"
+                              onClick={() => applyPlanTarget(target, RecitationType.NEW_MEMORIZATION)}
+                              className="text-right text-[11px] font-black text-emerald-800 hover:text-emerald-950 hover:underline cursor-pointer truncate"
+                              title={target.newMemorization.description}
+                            >
+                              🎯 حفظ: {target.newMemorization.surahName} ({target.newMemorization.fromAyah} - {target.newMemorization.toAyah})
+                            </button>
+                          )}
+
+                          {target.minorReview && (
+                            <button
+                              type="button"
+                              onClick={() => applyPlanTarget(target, RecitationType.MINOR_REVIEW)}
+                              className="text-right text-[10px] font-bold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer truncate"
+                              title={target.minorReview.description}
+                            >
+                              📖 مراجعة: {target.minorReview.surahName}
+                            </button>
+                          )}
+
+                          {target.majorReview && (
+                            <button
+                              type="button"
+                              onClick={() => applyPlanTarget(target, RecitationType.MAJOR_REVIEW)}
+                              className="text-right text-[10px] font-bold text-amber-800 hover:text-amber-950 hover:underline cursor-pointer truncate"
+                              title={target.majorReview.description}
+                            >
+                              🔄 تثبيت: {target.majorReview.description || target.majorReview.surahName}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {selectedPlanTargetDay && (
+                    <div className="text-[11px] font-bold text-emerald-800 bg-white/90 p-2 rounded-xl border border-emerald-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>
+                        جلسة التسميع مربوطة بمقرر يوم ({DAY_OF_WEEK_LABELS[selectedPlanTargetDay as DayOfWeek] || selectedPlanTargetDay}) — سيتم تحديث الخطة بنجاح وتوثيق تقدمها 100%!
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
+                  <span>لا توجد خطة أسبوعية معتمدة لهذا الطالب حالياً. يمكنك إجراء تسميع حر وسيتم توثيق تقدم الطالب.</span>
+                </div>
+              )}
             </div>
           )}
         </div>

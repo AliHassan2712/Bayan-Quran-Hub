@@ -33,9 +33,14 @@ export const AttendanceView: React.FC = () => {
   const initialHalaqahIdFromUrl = searchParams.get('halaqahId') || '';
 
   const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
 
   // Selected Halaqah and Date
-  const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>(initialHalaqahIdFromUrl);
+  const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>(() => {
+    if (initialHalaqahIdFromUrl) return initialHalaqahIdFromUrl;
+    if (user?.role === UserRole.TEACHER && user?.halaqahId) return user.halaqahId;
+    return '';
+  });
   const [selectedDate, setSelectedDate] = useState<string>(() => {
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -43,6 +48,13 @@ export const AttendanceView: React.FC = () => {
     const dd = String(today.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   });
+
+  // Keep selectedHalaqahId in sync if teacher's halaqahId resolves later
+  useEffect(() => {
+    if (isTeacher && user?.halaqahId && !selectedHalaqahId) {
+      setSelectedHalaqahId(user.halaqahId);
+    }
+  }, [isTeacher, user?.halaqahId, selectedHalaqahId]);
 
   // Halaqat lists
   const [halaqat, setHalaqat] = useState<HalaqahOption[]>([]);
@@ -97,19 +109,22 @@ export const AttendanceView: React.FC = () => {
       });
   }, []);
 
-  // 2. Fetch Center-wide stats for date
+  // 2. Fetch Center-wide stats for date (Admins only)
   const loadCenterStats = useCallback(async (date: string) => {
+    if (isTeacher) return;
     try {
       const stats = await attendanceService.getCenterAttendanceOverview(date);
       setCenterStats(stats);
     } catch (err) {
       console.error('Failed to load center attendance overview:', err);
     }
-  }, []);
+  }, [isTeacher]);
 
   useEffect(() => {
-    loadCenterStats(selectedDate);
-  }, [selectedDate, loadCenterStats]);
+    if (!isTeacher) {
+      loadCenterStats(selectedDate);
+    }
+  }, [selectedDate, loadCenterStats, isTeacher]);
 
   // 3. Load halaqah attendance for selected halaqah & date
   const loadHalaqahAttendance = useCallback(
@@ -276,17 +291,19 @@ export const AttendanceView: React.FC = () => {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                نظام الحضور والغياب الذكي
+                {isTeacher ? 'كشف حضور وغياب حلقتي' : 'نظام الحضور والغياب الذكي'}
               </h1>
               <p className="text-xs text-slate-500 font-medium">
-                رصد وتوثيق انضباط الحلقات، التحضير الفوري، واحتساب نسب الحضور التراكمية
+                {isTeacher
+                  ? `رصد وتوثيق انضباط طلاب ${user?.halaqahName || 'حلقتك القرآنية'}، التحضير الفوري، واحتساب نسب الحضور`
+                  : 'رصد وتوثيق انضباط الحلقات، التحضير الفوري، واحتساب نسب الحضور التراكمية'}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Toggle Center Overview Button */}
-        {centerStats && (
+        {/* Toggle Center Overview Button (Hidden for teachers) */}
+        {!isTeacher && centerStats && (
           <button
             type="button"
             onClick={() => setShowCenterOverview((prev) => !prev)}
@@ -393,6 +410,8 @@ export const AttendanceView: React.FC = () => {
         isSaving={isSaving}
         hasUnsavedChanges={hasUnsavedChanges}
         canManage={canManage}
+        isTeacher={isTeacher}
+        teacherHalaqahName={user?.halaqahName}
       />
 
       {/* 5. Roster Table */}

@@ -6,6 +6,8 @@ import {
   updateHalaqah,
   deleteHalaqah,
   getTeacherAssignments,
+  getEligibleStudentsForHalaqah,
+  assignStudentsToHalaqah,
 } from '../controllers/halaqahController.js';
 import { authenticate, authorizeRoles } from '../middlewares/authMiddleware.js';
 import { UserRole } from '../types/auth.js';
@@ -37,6 +39,22 @@ router.get(
   '/:id',
   authenticate,
   getHalaqahById
+);
+
+// 3.1 Get Eligible Students for Halaqah
+router.get(
+  '/:id/eligible-students',
+  authenticate,
+  authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR, UserRole.SUPERVISOR, UserRole.TEACHER),
+  getEligibleStudentsForHalaqah
+);
+
+// 3.2 Assign / Enroll Existing Students into Halaqah
+router.post(
+  '/:id/assign-students',
+  authenticate,
+  authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR, UserRole.SUPERVISOR),
+  assignStudentsToHalaqah
 );
 
 // 3. Create Halaqah (Admin & Registrar only)

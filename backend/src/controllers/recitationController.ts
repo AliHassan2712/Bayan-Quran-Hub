@@ -4,7 +4,6 @@ import { RecitationSession } from '../models/RecitationSession.js';
 import { Student } from '../models/Student.js';
 import { Halaqah } from '../models/Halaqah.js';
 import { User } from '../models/User.js';
-import { UserRole } from '../types/auth.js';
 import {
   RecitationType,
   RecitationRating,
@@ -12,6 +11,11 @@ import {
   UpdateRecitationPayload,
 } from '../types/recitation.js';
 import { getSurahByNameOrNumber } from '../constants/quranData.js';
+import { WeeklyPlan } from '../models/WeeklyPlan.js';
+import { DailyTargetStatus, PlanStatus, DayOfWeek } from '../types/weeklyPlan.js';
+import { PerformanceAlert } from '../models/PerformanceAlert.js';
+import { AlertType, AlertStatus } from '../types/alert.js';
+import { earlyWarningEngine } from '../services/earlyWarningEngine.js';
 
 /**
  * Helper to compute score and rating based on mistakes if not explicitly provided
@@ -166,13 +170,120 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
         juz: computedJuz,
       };
 
-      // Check if student's memorized Juz count should be updated
-      // If student was at Juz 29 and passed Amma (Juz 30), or similar milestone
-      if (computedJuz > (student.memorizedJuzCount || 0)) {
-        student.memorizedJuzCount = computedJuz;
-      }
-
+      // NOTE: Being at Surah An-Naba (juzStart 30) does NOT mean the student completed 30 Juz!
+      // Many students begin from the end (Juz Amma / Juz 30) as it is easier.
+      // Therefore, memorizedJuzCount represents actual completed parts count (0 to 30),
+      // and must NEVER be set directly to computedJuz.
       await student.save();
+    }
+
+    // 1. Bi-directional 100% Weekly Plan Sync:
+    // When student passes a recitation, link and mark the matching daily target as COMPLETED
+    if (finalPassed) {
+      try {
+        let activePlan = null;
+        if (payload.weeklyPlanId && mongoose.Types.ObjectId.isValid(payload.weeklyPlanId)) {
+          activePlan = await WeeklyPlan.findById(payload.weeklyPlanId);
+        }
+        if (!activePlan) {
+          activePlan = await WeeklyPlan.findOne({
+            student: student._id,
+            status: PlanStatus.ACTIVE,
+          });
+        }
+
+        if (activePlan && activePlan.dailyTargets && activePlan.dailyTargets.length > 0) {
+          const sessionDateStr = session.sessionDate.toISOString().split('T')[0];
+          const dayNames = [
+            DayOfWeek.SUNDAY,
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY,
+            DayOfWeek.SATURDAY,
+          ];
+          const todayEnum = dayNames[session.sessionDate.getDay()];
+
+          // Priority 1: Match by explicit plan target day
+          let target = null;
+          if (payload.planTargetDay) {
+            target = activePlan.dailyTargets.find((t) => t.dayOfWeek === payload.planTargetDay);
+          }
+
+          // Priority 2: Match by Surah name in target
+          if (!target) {
+            const cleanRecitedSurah = session.toSurah.replace(/^سورة\s+/, '').trim();
+            target = activePlan.dailyTargets.find(
+              (t) =>
+                t.status === DailyTargetStatus.PENDING &&
+                ((t.newMemorization?.surahName && cleanRecitedSurah.includes(t.newMemorization.surahName.replace(/^سورة\s+/, '').trim())) ||
+                 (t.minorReview?.surahName && cleanRecitedSurah.includes(t.minorReview.surahName.replace(/^سورة\s+/, '').trim())))
+            );
+          }
+
+          // Priority 3: Match by date or day of week
+          if (!target) {
+            target = activePlan.dailyTargets.find(
+              (t) =>
+                (t.date && t.date.toISOString().split('T')[0] === sessionDateStr) ||
+                (t.dayOfWeek === todayEnum && t.status === DailyTargetStatus.PENDING)
+            );
+          }
+
+          // Priority 4: First pending target in the active plan
+          if (!target) {
+            target = activePlan.dailyTargets.find((t) => t.status === DailyTargetStatus.PENDING);
+          }
+
+          if (target) {
+            target.status = DailyTargetStatus.COMPLETED;
+            target.verifiedAt = new Date();
+            target.verifiedBy = new mongoose.Types.ObjectId(resolvedTeacherId);
+            target.recitationSession = session._id;
+            target.score = score;
+            const linkNote = `أتم التسميع بنجاح بدرجة ${score}% (${rating})`;
+            target.notes = target.notes ? `${target.notes} • ${linkNote}` : linkNote;
+
+            await activePlan.save(); // pre('save') re-calculates overallCompletionRate
+
+            // Link session back to weekly plan
+            session.weeklyPlan = activePlan._id;
+            session.planTargetDay = target.dayOfWeek;
+            session.planTargetType = session.sessionType;
+            await session.save();
+          }
+        }
+      } catch (planErr) {
+        console.warn('[WeeklyPlan Recitation Sync Warning]:', planErr);
+      }
+    }
+
+    // 2. Real-time Reactive Early Warning Sync:
+    try {
+      if (!finalPassed || score < 75) {
+        // Trigger background early warning scan for this student
+        earlyWarningEngine.scanStudent(student._id.toString()).catch((err) => {
+          console.warn('[Early Warning Scan Recitation Warning]:', err);
+        });
+      } else if (score >= 85) {
+        // Auto-resolve any open RECITATION_FAILURE alert if student achieved high score
+        PerformanceAlert.updateMany(
+          {
+            student: student._id,
+            type: AlertType.RECITATION_FAILURE,
+            status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+          },
+          {
+            status: AlertStatus.RESOLVED,
+            resolutionNotes: `تم تجاوز التعثر تلقائياً بنجاح بعد إحراز درجة ${score}% في تسميع سورة ${session.toSurah}`,
+            resolvedBy: resolvedTeacherId,
+            resolvedAt: new Date(),
+          }
+        ).exec().catch(() => {});
+      }
+    } catch (alertErr) {
+      console.warn('[Alert Recitation Sync Warning]:', alertErr);
     }
 
     const populatedSession = await RecitationSession.findById(session._id)
@@ -181,7 +292,8 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
         populate: { path: 'user', select: 'name email phone' },
       })
       .populate('halaqah', 'name level room')
-      .populate('teacher', 'name phone email');
+      .populate('teacher', 'name phone email')
+      .populate('weeklyPlan', 'title weekStartDate weekEndDate overallCompletionRate');
 
     res.status(201).json({
       success: true,
@@ -220,7 +332,23 @@ export const getRecitations = async (req: Request, res: Response): Promise<void>
 
     const query: any = {};
 
-    if (studentId && mongoose.Types.ObjectId.isValid(studentId as string)) {
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'STUDENT') {
+      const studentDoc = await Student.findOne({ user: currentUserId }).select('_id');
+      query.student = studentDoc ? studentDoc._id : new mongoose.Types.ObjectId();
+    } else if (currentUserRole === 'PARENT') {
+      const parentStudents = await Student.find({ parent: currentUserId }).select('_id');
+      const studentIds = parentStudents.map((s) => s._id);
+      query.student = { $in: studentIds };
+    } else if (currentUserRole === 'TEACHER') {
+      if (!teacherId && !halaqahId) {
+        query.teacher = currentUserId;
+      }
+    }
+
+    if (studentId && mongoose.Types.ObjectId.isValid(studentId as string) && currentUserRole !== 'STUDENT') {
       query.student = studentId;
     }
 
@@ -269,6 +397,7 @@ export const getRecitations = async (req: Request, res: Response): Promise<void>
         })
         .populate('halaqah', 'name level')
         .populate('teacher', 'name')
+        .populate('weeklyPlan', 'title weekStartDate weekEndDate overallCompletionRate')
         .sort({ sessionDate: -1, createdAt: -1 })
         .skip(skip)
         .limit(limitNum),
@@ -298,6 +427,15 @@ export const getRecitations = async (req: Request, res: Response): Promise<void>
             name: (s.teacher as any).name,
           }
         : null,
+      weeklyPlan: s.weeklyPlan
+        ? {
+            id: (s.weeklyPlan as any)._id?.toString() || s.weeklyPlan.toString(),
+            title: (s.weeklyPlan as any).title,
+            completionRate: (s.weeklyPlan as any).overallCompletionRate,
+          }
+        : null,
+      planTargetDay: s.planTargetDay,
+      planTargetType: s.planTargetType,
       sessionType: s.sessionType,
       fromSurah: s.fromSurah,
       fromAyah: s.fromAyah,
@@ -398,6 +536,17 @@ export const updateRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER' && session.teacher.toString() !== currentUserId) {
+      res.status(403).json({
+        success: false,
+        message: 'غير مصرح لك بتعديل جلسة تسميع قام بتوثيقها معلم آخر',
+      });
+      return;
+    }
+
     if (payload.sessionType) session.sessionType = payload.sessionType;
     if (payload.fromSurah) session.fromSurah = payload.fromSurah.trim();
     if (payload.fromAyah) session.fromAyah = Number(payload.fromAyah);
@@ -464,11 +613,24 @@ export const deleteRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    const session = await RecitationSession.findByIdAndDelete(id);
+    const session = await RecitationSession.findById(id);
     if (!session) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على جلسة التسميع' });
       return;
     }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER' && session.teacher.toString() !== currentUserId) {
+      res.status(403).json({
+        success: false,
+        message: 'غير مصرح لك بحذف جلسة تسميع قام بتوثيقها معلم آخر',
+      });
+      return;
+    }
+
+    await RecitationSession.findByIdAndDelete(id);
 
     res.json({
       success: true,

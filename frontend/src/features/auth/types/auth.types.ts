@@ -8,6 +8,8 @@ export interface AuthUser {
   phone?: string;
   isActive: boolean;
   mustChangePassword?: boolean;
+  halaqahId?: string;
+  halaqahName?: string;
 }
 
 export interface LoginCredentials {

@@ -19,7 +19,29 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
   onLogout,
 }) => {
   const pathname = usePathname();
-  const isUsersPage = pathname.includes('/users');
+  const isTeacher = user?.role === 'TEACHER';
+
+  const getPageTitle = () => {
+    if (isTeacher) {
+      if (pathname === '/dashboard') return 'لوحة مؤشرات حلقتي';
+      if (pathname.includes('/halaqat')) return 'حلقتي القرآنية';
+      if (pathname.includes('/attendance')) return 'حضور حلقتي';
+      if (pathname.includes('/recitations')) return 'جلسات تسميع حلقتي';
+      if (pathname.includes('/plans')) return 'خطط حفظ حلقتي';
+      if (pathname.includes('/students')) return 'طلاب حلقتي';
+      if (pathname.includes('/alerts')) return 'إنذارات طلابي';
+      if (pathname.includes('/reports')) return 'تقارير أداء حلقتي';
+    }
+    if (pathname.includes('/users')) return 'إدارة الكادر والمستخدمين';
+    if (pathname.includes('/halaqat')) return 'إدارة الحلقات القرآنية';
+    if (pathname.includes('/attendance')) return 'نظام الحضور والغياب';
+    if (pathname.includes('/recitations')) return 'جلسات التسميع وتصنيف الأخطاء';
+    if (pathname.includes('/plans')) return 'خطط الحفظ الأسبوعية';
+    if (pathname.includes('/students')) return 'إدارة شؤون الطلاب';
+    if (pathname.includes('/alerts')) return 'محرك الإنذار المبكر';
+    if (pathname.includes('/reports')) return 'مركز التقارير والتحليلات';
+    return 'لوحة الإحصائيات والمؤشرات';
+  };
 
   return (
     <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
@@ -43,7 +65,7 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
           </Link>
           <span className="text-slate-300">/</span>
           <span className="text-bayan-olive-950 font-bold">
-            {isUsersPage ? 'إدارة الكادر والمستخدمين' : 'لوحة الإحصائيات والمؤشرات'}
+            {getPageTitle()}
           </span>
         </nav>
       </div>

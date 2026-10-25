@@ -100,9 +100,19 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                       >
                         {student.user?.name || 'غير معروف'}
                       </Link>
-                      <span className="text-[11px] text-slate-400 block dir-ltr text-right">
-                        {student.user?.email}
-                      </span>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {(student.user?.studentPin || student.studentPin) && (
+                          <span className="inline-flex items-center gap-1 font-mono font-black text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-1.5 py-0.5 rounded-md">
+                            <span>PIN:</span>
+                            <span>{student.user?.studentPin || student.studentPin}</span>
+                          </span>
+                        )}
+                        {student.emergencyPhone && (
+                          <span className="text-[11px] text-slate-400 dir-ltr">
+                            {student.emergencyPhone}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </td>

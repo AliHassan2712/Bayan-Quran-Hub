@@ -129,7 +129,9 @@ export interface Halaqah {
 export interface HalaqatMetrics {
   totalHalaqat: number;
   activeHalaqat: number;
-  levelCounts: Record<string, number>;
+  maleHalaqat?: number;
+  femaleHalaqat?: number;
+  levelCounts?: Record<string, number>;
 }
 
 export interface PaginatedHalaqatResponse extends PaginatedResult<Halaqah> {

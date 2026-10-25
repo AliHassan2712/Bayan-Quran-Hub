@@ -17,6 +17,7 @@ import {
 import { UpdateHalaqahFormData } from '../schemas/halaqah.schema';
 import { EditHalaqahModal } from '../components/EditHalaqahModal';
 import { DeleteHalaqahModal } from '../components/DeleteHalaqahModal';
+import { AssignStudentsModal } from '../components/AssignStudentsModal';
 import { useAuthSession } from '@/features/auth';
 import { userService, ManagedUser } from '@/features/users';
 import {
@@ -82,6 +83,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
   const [enrolledStudents, setEnrolledStudents] = useState<StudentItem[]>([]);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [availableStudents, setAvailableStudents] = useState<AvailableStudentUser[]>([]);
   const [parents, setParents] = useState<ManagedUser[]>([]);
   const [allHalaqat, setAllHalaqat] = useState<Halaqah[]>([]);
@@ -91,6 +93,8 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
   const canManage =
     currentSessionUser?.role === UserRole.ADMIN ||
     currentSessionUser?.role === UserRole.REGISTRAR;
+
+  const isTeacher = currentSessionUser?.role === UserRole.TEACHER;
 
   const canRecite =
     currentSessionUser?.role === UserRole.ADMIN ||
@@ -125,6 +129,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
   }, [halaqahId]);
 
   const loadEnrollAuxData = useCallback(async () => {
+    if (!canManage) return;
     try {
       const [availRes, parentsRes, halaqatRes] = await Promise.all([
         studentService.getAvailableStudents().catch(() => []),
@@ -143,7 +148,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
     } catch (err) {
       console.error('Failed to load aux data for enroll modal:', err);
     }
-  }, []);
+  }, [canManage]);
 
   const [teacherAssignments, setTeacherAssignments] = useState<
     Record<string, { halaqahId: string; halaqahName: string }>
@@ -151,17 +156,18 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
 
   // Load teachers list for editing modal
   const fetchTeachers = useCallback(async () => {
+    if (!canManage) return;
     try {
       const [teacherList, assignments] = await Promise.all([
-        userService.getTeachers(),
+        userService.getTeachers().catch(() => []),
         halaqahService.getTeacherAssignments().catch(() => ({})),
       ]);
-      setTeachers(teacherList);
-      setTeacherAssignments(assignments);
+      setTeachers(teacherList || []);
+      setTeacherAssignments(assignments || {});
     } catch (err) {
       console.error('Failed to load teachers for edit modal:', err);
     }
-  }, []);
+  }, [canManage]);
 
   useEffect(() => {
     fetchHalaqahDetails();
@@ -301,25 +307,36 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
             الرئيسية
           </Link>
           <span>/</span>
-          <Link
-            href="/dashboard/halaqat"
-            className="hover:text-bayan-olive-800 transition-colors"
-          >
-            إدارة الحلقات القرآنية
-          </Link>
-          <span>/</span>
+          {!isTeacher ? (
+            <>
+              <Link
+                href="/dashboard/halaqat"
+                className="hover:text-bayan-olive-800 transition-colors"
+              >
+                إدارة الحلقات القرآنية
+              </Link>
+              <span>/</span>
+            </>
+          ) : (
+            <>
+              <span className="text-slate-600 font-bold">حلقتي القرآنية</span>
+              <span>/</span>
+            </>
+          )}
           <span className="text-slate-900 font-bold truncate max-w-[200px]">
             {halaqah.name}
           </span>
         </div>
 
-        <Link
-          href="/dashboard/halaqat"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all font-bold text-xs shadow-2xs"
-        >
-          <ArrowRight className="w-3.5 h-3.5" />
-          <span>العودة لقائمة الحلقات</span>
-        </Link>
+        {!isTeacher && (
+          <Link
+            href="/dashboard/halaqat"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all font-bold text-xs shadow-2xs"
+          >
+            <ArrowRight className="w-3.5 h-3.5" />
+            <span>العودة لقائمة الحلقات</span>
+          </Link>
+        )}
       </div>
 
       {/* Notifications */}
@@ -442,12 +459,18 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
 
           {halaqah.teacher ? (
             <div className="space-y-2">
-              <Link
-                href={`/dashboard/users/${halaqah.teacher.id}`}
-                className="text-sm font-black text-slate-900 hover:text-bayan-olive-800 transition-colors block truncate"
-              >
-                {halaqah.teacher.name}
-              </Link>
+              {canManage ? (
+                <Link
+                  href={`/dashboard/users/${halaqah.teacher.id}`}
+                  className="text-sm font-black text-slate-900 hover:text-bayan-olive-800 transition-colors block truncate"
+                >
+                  {halaqah.teacher.name}
+                </Link>
+              ) : (
+                <span className="text-sm font-black text-slate-900 block truncate">
+                  {halaqah.teacher.name}
+                </span>
+              )}
               <div className="space-y-1 text-xs text-slate-500">
                 <div className="flex items-center gap-1.5 truncate">
                   <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -597,7 +620,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
             {canManage && remainingSeats > 0 && (
               <button
                 type="button"
-                onClick={() => setIsEnrollModalOpen(true)}
+                onClick={() => setIsAssignModalOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bayan-olive text-white rounded-xl text-xs font-bold hover:bg-bayan-olive-900 transition-colors shadow-2xs cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
@@ -761,6 +784,21 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
           isOpen={isDeleteModalOpen}
           onClose={() => setIsDeleteModalOpen(false)}
           onConfirm={handleDelete}
+        />
+      )}
+
+      {/* Assign Existing Students to this Halaqah Modal (Choosing students by criteria) */}
+      {isAssignModalOpen && halaqah && (
+        <AssignStudentsModal
+          isOpen={isAssignModalOpen}
+          onClose={() => setIsAssignModalOpen(false)}
+          halaqah={halaqah}
+          onSuccess={() => {
+            fetchHalaqahDetails();
+            fetchEnrolledStudents();
+            setSuccessMessage('تم إلحاق وتسكين الطلاب بنجاح في الحلقة');
+          }}
+          onOpenCreateStudent={() => setIsEnrollModalOpen(true)}
         />
       )}
 

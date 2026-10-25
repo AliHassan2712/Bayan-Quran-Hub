@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { Halaqah } from '../models/Halaqah.js';
 import { JWTPayload, UserRole, AuthenticatedUser } from '../types/auth.js';
 
 // Extend Express Request to include user
@@ -54,6 +55,20 @@ export const authenticate = async (
       return;
     }
 
+    let teacherHalaqahInfo: { halaqahId?: string; halaqahName?: string } = {};
+    if (user.role === UserRole.TEACHER) {
+      const myHalaqah = await Halaqah.findOne({
+        teacher: user._id,
+        status: { $ne: 'COMPLETED' },
+      }).select('_id name');
+      if (myHalaqah) {
+        teacherHalaqahInfo = {
+          halaqahId: myHalaqah._id.toString(),
+          halaqahName: myHalaqah.name,
+        };
+      }
+    }
+
     req.user = {
       id: user._id.toString(),
       name: user.name,
@@ -62,6 +77,7 @@ export const authenticate = async (
       phone: user.phone,
       isActive: user.isActive,
       mustChangePassword: user.mustChangePassword,
+      ...teacherHalaqahInfo,
     };
 
     next();

@@ -7,6 +7,7 @@ import {
   AttendanceRosterStudent,
   ATTENDANCE_STATUS_CONFIG,
 } from '../types/attendance.types';
+import { formatStudentQuranLevel, formatMemorizedCount } from '@/shared';
 import {
   Users,
   ExternalLink,
@@ -122,13 +123,13 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
                         <div className="flex items-center gap-2 mt-1">
                           {item.student.currentLevel && (
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
-                              {item.student.currentLevel}
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                              {formatStudentQuranLevel(item.student.currentLevel)}
                             </span>
                           )}
                           {typeof item.student.memorizedJuzCount === 'number' && (
                             <span className="text-[11px] font-bold text-slate-500">
-                              {item.student.memorizedJuzCount} أجزاء محفوظة
+                              {formatMemorizedCount(item.student.memorizedJuzCount, item.student.currentLevel)}
                             </span>
                           )}
                         </div>

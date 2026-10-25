@@ -24,6 +24,13 @@ import {
   Award,
   BookOpen,
   ArrowRightLeft,
+  KeyRound,
+  Dice5,
+  Copy,
+  Check,
+  RotateCcw,
+  Sparkles,
+  UserCheck,
 } from 'lucide-react';
 
 interface EditStudentModalProps {
@@ -43,6 +50,10 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
   parents,
   onSuccess,
 }) => {
+  const [name, setName] = useState('');
+  const [originalPin, setOriginalPin] = useState('');
+  const [studentPin, setStudentPin] = useState('');
+  const [copied, setCopied] = useState(false);
   const [halaqahId, setHalaqahId] = useState('');
   const [parentId, setParentId] = useState('');
   const [gender, setGender] = useState<StudentGender>(StudentGender.MALE);
@@ -66,6 +77,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
 
   useEffect(() => {
     if (student) {
+      setName(student.user?.name || '');
+      const currentPin = student.user?.studentPin || student.studentPin || '';
+      setOriginalPin(currentPin);
+      setStudentPin(currentPin);
+      setCopied(false);
       setHalaqahId(student.halaqah?.id || '');
       setParentId(student.parent?.id || '');
       setGender(student.gender || StudentGender.MALE);
@@ -75,7 +91,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       setAyah(student.currentProgress?.ayah || 1);
       setJuz(student.currentProgress?.juz || 1);
       setEnrollmentStatus(student.enrollmentStatus || EnrollmentStatus.ACTIVE);
-      setEmergencyPhone(student.emergencyPhone || '');
+      setEmergencyPhone(student.emergencyPhone || student.user?.phone || '');
       setAddress(student.address || '');
       setNotes(student.notes || '');
       setTransferReason('');
@@ -92,9 +108,50 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     targetHalaqah &&
     targetHalaqah.currentEnrolledCount >= targetHalaqah.capacity;
 
+  // Filter halaqat matching student's gender
+  const genderMatchedHalaqat = activeHalaqat.filter((h) => {
+    if (!h.gender) return true;
+    return h.gender === (gender === StudentGender.FEMALE ? 'FEMALE' : 'MALE');
+  });
+
+  const handleGenderChange = (newGender: StudentGender) => {
+    setGender(newGender);
+    if (halaqahId) {
+      const curHalaqah = activeHalaqat.find((h) => h.id === halaqahId);
+      const expectedGender = newGender === StudentGender.FEMALE ? 'FEMALE' : 'MALE';
+      if (curHalaqah && curHalaqah.gender && curHalaqah.gender !== expectedGender) {
+        setHalaqahId(''); // clear halaqah if incompatible with new gender
+      }
+    }
+  };
+
+  const generateNewPin = () => {
+    const randomPin = Math.floor(1000 + Math.random() * 9000).toString();
+    setStudentPin(randomPin);
+  };
+
+  const handleCopyPin = (pinToCopy: string) => {
+    if (!pinToCopy) return;
+    navigator.clipboard.writeText(pinToCopy);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const isPinChanged = studentPin !== originalPin;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+
+    if (!name || name.trim().length < 2) {
+      setFormError('يرجى إدخال اسم الطالب');
+      return;
+    }
+
+    if (studentPin && !/^\d{4}$/.test(studentPin.trim())) {
+      setFormError('رمز الـ PIN يجب أن يتكون من 4 أرقام عددية');
+      return;
+    }
 
     if (isTransferring && isTargetHalaqahFull) {
       setFormError(
@@ -106,6 +163,8 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     setIsLoading(true);
     try {
       await onSuccess(student.id, {
+        name: name.trim() !== student.user?.name ? name.trim() : undefined,
+        studentPin: isPinChanged ? studentPin.trim() : undefined,
         halaqahId: isTransferring ? halaqahId : undefined,
         parentId: parentId || null,
         gender,
@@ -125,7 +184,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       onClose();
     } catch (err: any) {
       setFormError(
-        err.response?.data?.message || err.message || 'فشل في تحديث بيانات الطالب'
+        err.response?.data?.message || err.message || 'حدث خطأ أثناء تحديث بيانات الطالب'
       );
     } finally {
       setIsLoading(false);
@@ -137,18 +196,92 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={`تعديل الملف الأكاديمي: ${student.user?.name || ''}`}
-      description="تحديث مستوى الطالب القرآني، موضع التسميع الحالي، أو نقله إلى حلقة قرآنية أخرى."
+      description="تحديث بيانات الطالب، رمز PIN السريع، موضع التسميع الحالي، أو نقله إلى حلقة قرآنية أخرى."
       maxWidth="2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {formError && (
-          <div className="bg-red-50 text-red-700 p-3.5 rounded-xl text-xs flex items-center gap-2 border border-red-200">
+          <div className="bg-red-50 text-red-700 p-3.5 rounded-2xl text-xs flex items-center gap-2 border border-red-200">
             <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
             <span className="font-medium">{formError}</span>
           </div>
         )}
 
-        {/* 1. Halaqah & Transfer Notice */}
+        {/* 1. Student Name & Quick PIN Management */}
+        <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100/90 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2 space-y-1.5">
+              <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-bayan-olive" />
+                اسم الطالب الكامل <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive"
+                required
+              />
+            </div>
+
+            {/* PIN editor */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                  <KeyRound className="w-3.5 h-3.5 text-bayan-olive" />
+                  رمز الـ PIN للدخول
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={generateNewPin}
+                    className="text-[10px] text-bayan-olive font-bold hover:underline flex items-center gap-0.5 cursor-pointer"
+                  >
+                    <Dice5 className="w-3 h-3" />
+                    توليد جديد
+                  </button>
+                  {isPinChanged && originalPin && (
+                    <button
+                      type="button"
+                      onClick={() => setStudentPin(originalPin)}
+                      title="استعادة الرمز الأصلي"
+                      className="text-[10px] text-slate-500 hover:text-slate-800 flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="relative flex items-center">
+                <input
+                  type="text"
+                  maxLength={4}
+                  value={studentPin}
+                  onChange={(e) => setStudentPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  className="w-full text-center font-mono font-black text-sm tracking-widest bg-white border border-slate-200 rounded-xl px-2 py-2 text-emerald-800 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleCopyPin(studentPin)}
+                  className="absolute left-2 text-slate-400 hover:text-emerald-700 transition-colors p-1"
+                  title="نسخ الـ PIN"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {isPinChanged && (
+            <div className="text-[11px] text-amber-800 bg-amber-100/70 px-3 py-1.5 rounded-lg flex items-center justify-between">
+              <span>سيتم تحديث رمز الدخول للطالب من <strong>{originalPin || 'غير محدد'}</strong> إلى <strong>{studentPin}</strong></span>
+              <span className="font-bold text-amber-900">تغيير معلّق للحفظ</span>
+            </div>
+          )}
+        </div>
+
+        {/* 2. Halaqah & Transfer Notice */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <GraduationCap className="w-3.5 h-3.5 text-bayan-olive" />
@@ -158,9 +291,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             value={halaqahId}
             onChange={(e) => setHalaqahId(e.target.value)}
             className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all"
-            required
           >
-            {activeHalaqat.map((h) => {
+            <option value="">بدون حلقة حالياً</option>
+            {genderMatchedHalaqat.map((h) => {
               const isFull =
                 h.id !== student.halaqah?.id &&
                 h.currentEnrolledCount >= h.capacity;
@@ -173,6 +306,11 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               );
             })}
           </select>
+          {genderMatchedHalaqat.length === 0 && (
+            <p className="text-[10px] text-amber-700 font-bold mt-1">
+              لا توجد حلقات متاحة لفئة {gender === StudentGender.FEMALE ? 'البنات' : 'البنين'} حالياً.
+            </p>
+          )}
 
           {isTransferring && (
             <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2 text-xs text-amber-900">
@@ -194,7 +332,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           )}
         </div>
 
-        {/* 2. Enrollment Status & Parent */}
+        {/* 3. Enrollment Status & Parent */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700">
@@ -233,8 +371,25 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 3. Level & Gender */}
+        {/* 4. Gender & Quran Level */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700">
+              الفئة / الجنس
+            </label>
+            <select
+              value={gender}
+              onChange={(e) => handleGenderChange(e.target.value as StudentGender)}
+              className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5"
+            >
+              {Object.entries(STUDENT_GENDER_LABELS).map(([val, label]) => (
+                <option key={val} value={val}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-bayan-olive" />
@@ -252,34 +407,19 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               ))}
             </select>
           </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">الفئة / الجنس</label>
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value as StudentGender)}
-              className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5"
-            >
-              {Object.entries(STUDENT_GENDER_LABELS).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
-        {/* 4. Memorized Progress */}
+        {/* 5. Memorized Juz & Current Progress */}
         <div className="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/80 space-y-3">
           <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <BookOpen className="w-4 h-4 text-bayan-olive" />
-            تحديث موضع التسميع والمحفوظ
+            المحفوظ والموضع القرآني المعتمد
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-slate-600">
-                عدد الأجزاء (0 - 30)
+                عدد الأجزاء
               </label>
               <input
                 type="number"
@@ -292,7 +432,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             </div>
 
             <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] font-bold text-slate-600">السورة</label>
+              <label className="text-[11px] font-bold text-slate-600">
+                السورة الحالية
+              </label>
               <input
                 type="text"
                 list="quran-surahs-edit"
@@ -311,7 +453,9 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-600">الآية</label>
+              <label className="text-[11px] font-bold text-slate-600">
+                رقم الآية
+              </label>
               <input
                 type="number"
                 min="1"
@@ -323,17 +467,18 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 5. Contact & Notes */}
+        {/* 6. Emergency Phone & Address */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-bayan-olive" />
-              هاتف الطوارئ
+              هاتف التواصل / الطوارئ
             </label>
             <input
               type="text"
               value={emergencyPhone}
               onChange={(e) => setEmergencyPhone(e.target.value)}
+              placeholder="059xxxxxxx"
               className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 dir-ltr text-right"
             />
           </div>
@@ -341,17 +486,19 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-bayan-olive" />
-              العنوان
+              العنوان السكني
             </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
+              placeholder="المدينة - الحي"
               className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5"
             />
           </div>
         </div>
 
+        {/* 7. Notes */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-bayan-olive" />
@@ -361,6 +508,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
+            placeholder="ملاحظات حول مستوى الطالب أو سلوكه أو مواعيده..."
             className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl p-3 resize-none"
           />
         </div>

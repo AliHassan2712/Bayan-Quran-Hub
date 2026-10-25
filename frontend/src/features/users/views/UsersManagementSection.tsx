@@ -72,7 +72,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
             <span>إدارة الكادر والمستخدمين</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            إدارة الحسابات المعتمدة والصلاحيات للمشايخ، المشرفين، الطلاب، وأولياء الأمور
+            إدارة الحسابات المعتمدة والصلاحيات للمشايخ، المشرفين، الإدارة، وأولياء الأمور
           </p>
         </div>
 

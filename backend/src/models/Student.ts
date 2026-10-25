@@ -71,7 +71,7 @@ const studentSchema = new Schema<IStudent>(
     currentHalaqah: {
       type: Schema.Types.ObjectId,
       ref: 'Halaqah',
-      required: [true, 'الحلقة القرآنية الحالية مطلوبة'],
+      required: false,
       index: true,
     },
     gender: {

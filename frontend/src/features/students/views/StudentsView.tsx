@@ -35,6 +35,7 @@ import {
 
 export const StudentsView: React.FC = () => {
   const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
   const canManage =
     user?.role === UserRole.ADMIN || user?.role === UserRole.REGISTRAR;
 
@@ -103,10 +104,12 @@ export const StudentsView: React.FC = () => {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
             <GraduationCap className="w-7 h-7 text-bayan-olive" />
-            <span>إدارة شؤون الطلاب والملف الأكاديمي</span>
+            <span>{isTeacher ? 'طلاب حلقتي القرآنية' : 'إدارة شؤون الطلاب والملف الأكاديمي'}</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            متابعة الطلاب المسجلين، توثيق مستويات الحفظ، إلحاقهم بالحلقات ومتابعة أولياء الأمور.
+            {isTeacher
+              ? `متابعة طلاب ${user?.halaqahName || 'حلقتك القرآنية'}، مستويات حفظهم، وتقدمهم في السور والأجزاء`
+              : 'متابعة الطلاب المسجلين، توثيق مستويات الحفظ، إلحاقهم بالحلقات ومتابعة أولياء الأمور.'}
           </p>
         </div>
 
@@ -117,7 +120,7 @@ export const StudentsView: React.FC = () => {
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-bayan-olive text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-bayan-olive-900 transition-all shadow-xs shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>إلحاق طالب بالحلقة</span>
+            <span>تسجيل طالب جديد</span>
           </button>
         )}
       </div>
@@ -242,24 +245,26 @@ export const StudentsView: React.FC = () => {
               </select>
             </div>
 
-            {/* Halaqah Filter */}
-            <div className="flex items-center gap-2">
-              <select
-                value={selectedHalaqah}
-                onChange={(e) => {
-                  setSelectedHalaqah(e.target.value);
-                  setPage(1);
-                }}
-                className="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 max-w-[180px] truncate"
-              >
-                <option value="ALL">كافة الحلقات</option>
-                {activeHalaqat.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Halaqah Filter (Admins/Supervisors only) */}
+            {!isTeacher && (
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedHalaqah}
+                  onChange={(e) => {
+                    setSelectedHalaqah(e.target.value);
+                    setPage(1);
+                  }}
+                  className="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 max-w-[180px] truncate"
+                >
+                  <option value="ALL">كافة الحلقات</option>
+                  {activeHalaqat.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* View Mode Switcher */}
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">

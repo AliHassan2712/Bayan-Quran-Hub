@@ -5,6 +5,8 @@ import { z } from 'zod';
 import crypto from 'crypto';
 import { User } from '../models/User.js';
 import { Student } from '../models/Student.js';
+import { Halaqah } from '../models/Halaqah.js';
+import { StudentQuranLevel, StudentGender } from '../types/student.js';
 import { UserRole } from '../types/auth.js';
 import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
 
@@ -17,10 +19,12 @@ const loginSchema = z.object({
 
 const createUserSchema = z.object({
   name: z.string().min(3, 'الاسم يجب أن لا يقل عن 3 أحرف'),
-  email: z.string().email('البريد الإلكتروني غير صحيح'),
-  password: z.string().min(6, 'كلمة المرور يجب أن لا تقل عن 6 أحرف'),
+  email: z.string().email('البريد الإلكتروني غير صحيح').optional().or(z.literal('')),
+  password: z.string().optional().or(z.literal('')),
+  studentPin: z.string().regex(/^\d{4}$/, 'رمز الدخول (PIN) يجب أن يتكون من 4 أرقام').optional().or(z.literal('')),
+  parentId: z.string().optional().or(z.literal('')),
   role: z.nativeEnum(UserRole, { errorMap: () => ({ message: 'الدور المحدد غير صالح' }) }),
-  phone: z.string().optional(),
+  phone: z.string().optional().or(z.literal('')),
 });
 
 const changePasswordSchema = z.object({
@@ -100,6 +104,20 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       path: '/',
     });
 
+    let teacherHalaqahInfo: { halaqahId?: string; halaqahName?: string } = {};
+    if (user.role === UserRole.TEACHER) {
+      const myHalaqah = await Halaqah.findOne({
+        teacher: user._id,
+        status: { $ne: 'COMPLETED' },
+      }).select('_id name');
+      if (myHalaqah) {
+        teacherHalaqahInfo = {
+          halaqahId: myHalaqah._id.toString(),
+          halaqahName: myHalaqah.name,
+        };
+      }
+    }
+
     res.json({
       success: true,
       message: 'تم تسجيل الدخول بنجاح',
@@ -113,6 +131,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
           phone: user.phone,
           isActive: user.isActive,
           mustChangePassword: user.mustChangePassword,
+          ...teacherHalaqahInfo,
         },
       },
     });
@@ -151,6 +170,20 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
       return;
     }
 
+    // Rate limiting: max 5 failed attempts per IP per 5 minutes
+    const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const attemptRecord = (global as any).__pinRateLimits?.get(clientIp);
+
+    if (attemptRecord && attemptRecord.blockedUntil > now) {
+      const waitSec = Math.ceil((attemptRecord.blockedUntil - now) / 1000);
+      res.status(429).json({
+        success: false,
+        message: `تم حظر المحاولات مؤقتاً بسبب تكرار إدخال رمز خاطئ. يرجى الانتظار ${waitSec} ثانية`,
+      });
+      return;
+    }
+
     let user: any = null;
 
     // 1. Direct search by unique 4-digit studentPin
@@ -159,21 +192,7 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
       studentPin: cleanPin,
     });
 
-    // 2. Fallback: if studentPin wasn't populated yet, check student whose password matches cleanPin
-    if (!user) {
-      const activeStudents = await User.find({ role: UserRole.STUDENT, isActive: true });
-      for (const stUser of activeStudents) {
-        if (await stUser.comparePassword(cleanPin)) {
-          user = stUser;
-          // Auto-migrate & persist studentPin for future instant lookups
-          user.studentPin = cleanPin;
-          await user.save();
-          break;
-        }
-      }
-    }
-
-    // 3. Optional fallback if identifier was also provided
+    // 2. If not found by PIN alone, but identifier was provided (email, phone, name), check matching student
     if (!user && identifier) {
       const cleanIdentifier = String(identifier).trim();
       const candidateUser = await User.findOne({
@@ -184,19 +203,39 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
           { name: cleanIdentifier },
         ],
       });
-      if (candidateUser && (await candidateUser.comparePassword(cleanPin))) {
-        user = candidateUser;
-        user.studentPin = cleanPin;
-        await user.save();
+      if (candidateUser) {
+        if (candidateUser.studentPin === cleanPin || (await candidateUser.comparePassword(cleanPin))) {
+          user = candidateUser;
+          if (!user.studentPin) {
+            user.studentPin = cleanPin;
+            await user.save();
+          }
+        }
       }
     }
 
     if (!user) {
+      // Record failed attempt
+      if (!(global as any).__pinRateLimits) {
+        (global as any).__pinRateLimits = new Map<string, { count: number; blockedUntil: number }>();
+      }
+      const existing = (global as any).__pinRateLimits.get(clientIp) || { count: 0, blockedUntil: 0 };
+      existing.count += 1;
+      if (existing.count >= 5) {
+        existing.blockedUntil = now + 15 * 60 * 1000; // 15 minutes block
+      }
+      (global as any).__pinRateLimits.set(clientIp, existing);
+
       res.status(401).json({
         success: false,
         message: 'رمز الدخول (PIN) غير صحيح أو غير مسجل لطالب في الحلقات',
       });
       return;
+    }
+
+    // Reset rate limit on success
+    if ((global as any).__pinRateLimits) {
+      (global as any).__pinRateLimits.delete(clientIp);
     }
 
     if (!user.isActive) {
@@ -270,41 +309,129 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    const { name, email, password, role, phone } = parseResult.data;
+    const { name, email, password, role, phone, studentPin, parentId } = parseResult.data;
 
-    // Check if email already exists
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
-    if (existingUser) {
-      res.status(409).json({
-        success: false,
-        message: 'البريد الإلكتروني مسجل بالفعل لمستخدم آخر',
-      });
-      return;
+    let finalEmail = email?.trim() || '';
+    let finalPin = studentPin?.trim() || '';
+    let passwordToHash = password?.trim() || '';
+
+    // Specialized flow for Student accounts
+    if (role === UserRole.STUDENT) {
+      // 1. Resolve student 4-digit PIN
+      if (finalPin) {
+        const existingPinUser = await User.findOne({ studentPin: finalPin });
+        if (existingPinUser) {
+          res.status(409).json({
+            success: false,
+            message: `رمز الدخول (PIN: ${finalPin}) مستخدم بالفعل لطالب آخر، يرجى اختيار رمز آخر`,
+          });
+          return;
+        }
+      } else {
+        // Auto-generate a unique 4-digit PIN
+        let generatedPin = '';
+        let isUnique = false;
+        let attempts = 0;
+        while (!isUnique && attempts < 10) {
+          generatedPin = Math.floor(1000 + Math.random() * 9000).toString();
+          const existing = await User.findOne({ studentPin: generatedPin });
+          if (!existing) {
+            isUnique = true;
+          }
+          attempts++;
+        }
+        finalPin = generatedPin || '1234';
+      }
+
+      // 2. Resolve email (auto-generate internal identity if not provided)
+      if (!finalEmail) {
+        finalEmail = `student_${Date.now().toString().slice(-6)}_${Math.floor(100 + Math.random() * 900)}@bayan.local`;
+      } else {
+        const existingEmailUser = await User.findOne({ email: finalEmail.toLowerCase() });
+        if (existingEmailUser) {
+          res.status(409).json({
+            success: false,
+            message: 'البريد الإلكتروني مسجل بالفعل لمستخدم آخر',
+          });
+          return;
+        }
+      }
+
+      // 3. Password: Use PIN as default password credential for students
+      passwordToHash = passwordToHash || finalPin;
+    } else {
+      // Flow for Staff/Parents
+      if (!finalEmail) {
+        res.status(400).json({
+          success: false,
+          message: 'البريد الإلكتروني مطلوب لكادر المركز وأولياء الأمور',
+        });
+        return;
+      }
+
+      const existingUser = await User.findOne({ email: finalEmail.toLowerCase() });
+      if (existingUser) {
+        res.status(409).json({
+          success: false,
+          message: 'البريد الإلكتروني مسجل بالفعل لمستخدم آخر',
+        });
+        return;
+      }
+
+      if (!passwordToHash || passwordToHash.length < 6) {
+        res.status(400).json({
+          success: false,
+          message: 'كلمة المرور يجب أن لا تقل عن 6 أحرف',
+        });
+        return;
+      }
     }
 
     // Hash password
     const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    const passwordHash = await bcrypt.hash(passwordToHash, salt);
 
     const newUser = await User.create({
       name,
-      email: email.toLowerCase(),
+      email: finalEmail.toLowerCase(),
       passwordHash,
       role,
-      phone,
+      phone: phone || undefined,
+      studentPin: role === UserRole.STUDENT ? finalPin : undefined,
+      parent: role === UserRole.STUDENT && parentId ? parentId : undefined,
       isActive: true,
-      mustChangePassword: true,
+      mustChangePassword: role !== UserRole.STUDENT,
     });
+
+    if (newUser.role === UserRole.STUDENT) {
+      const defaultHalaqah =
+        (await Halaqah.findOne({ status: 'ACTIVE' })) || (await Halaqah.findOne());
+      await Student.create({
+        user: newUser._id,
+        parent: newUser.parent || undefined,
+        currentHalaqah: defaultHalaqah?._id || undefined,
+        gender: StudentGender.MALE,
+        currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
+      }).catch((err) => console.error('[Auto Student Profile Error]:', err));
+    }
+
+    if (newUser.parent) {
+      await newUser.populate('parent', 'name email phone');
+    }
 
     res.status(201).json({
       success: true,
-      message: 'تم إنشاء المستخدم بنجاح',
+      message: role === UserRole.STUDENT 
+        ? `تم إنشاء حساب الطالب بنجاح! رمز الـ PIN هو: ${finalPin}`
+        : 'تم إنشاء المستخدم بنجاح',
       data: {
         id: newUser._id.toString(),
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
         phone: newUser.phone,
+        studentPin: newUser.studentPin,
+        parent: newUser.parent ? { id: ((newUser.parent as any)._id || newUser.parent).toString(), name: (newUser.parent as any).name, phone: (newUser.parent as any).phone } : undefined,
         isActive: newUser.isActive,
         mustChangePassword: newUser.mustChangePassword,
       },
@@ -321,13 +448,17 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
 // 4. List Users with Pagination, Search, and Filters
 export const getUsers = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { role, isActive } = req.query;
+    const { role, isActive, includeStudents } = req.query;
     const { page, limit, search } = parsePaginationParams(req.query);
 
     const filter: any = {};
     if (role && role !== 'ALL' && Object.values(UserRole).includes(role as UserRole)) {
       filter.role = role;
+    } else if (includeStudents !== 'true') {
+      // Exclude students from general staff & accounts view
+      filter.role = { $ne: UserRole.STUDENT };
     }
+
     if (isActive !== undefined && isActive !== '') {
       filter.isActive = isActive === 'true';
     }
@@ -335,7 +466,7 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
     // Role counts & active counts for summary cards and tabs
     const [roleCountsGroup, totalActiveCount] = await Promise.all([
       User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
-      User.countDocuments({ isActive: true }),
+      User.countDocuments(filter.role ? { isActive: true, role: filter.role } : { isActive: true, role: { $ne: UserRole.STUDENT } }),
     ]);
 
     const roleCounts: Record<string, number> = {
@@ -348,14 +479,16 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
       [UserRole.REGISTRAR]: 0,
     };
 
-    let allCount = 0;
+    let allStaffCount = 0;
     roleCountsGroup.forEach((item: { _id: string; count: number }) => {
       if (item._id && roleCounts[item._id] !== undefined) {
         roleCounts[item._id] = item.count;
       }
-      allCount += item.count;
+      if (item._id !== UserRole.STUDENT) {
+        allStaffCount += item.count;
+      }
     });
-    roleCounts.ALL = allCount;
+    roleCounts.ALL = allStaffCount;
 
     // Use universal paginateModel utility
     const paginatedResult = await paginateModel(User, {
@@ -365,17 +498,34 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
       searchFields: ['name', 'email', 'phone'],
       filters: filter,
       select: '-passwordHash',
+      populate: [{ path: 'parent', select: 'name email phone' }],
       itemKey: 'users',
-      transform: (u) => ({
-        id: u._id.toString(),
-        name: u.name,
-        email: u.email,
-        role: u.role,
-        phone: u.phone,
-        isActive: u.isActive,
-        mustChangePassword: u.mustChangePassword,
-        createdAt: u.createdAt,
-      }),
+      transform: (u: any) => {
+        let pin = u.studentPin;
+        if (u.role === UserRole.STUDENT && (!pin || pin.trim() === '')) {
+          pin = Math.floor(1000 + Math.random() * 9000).toString();
+          User.updateOne({ _id: u._id }, { $set: { studentPin: pin } }).catch(() => {});
+        }
+
+        return {
+          id: u._id.toString(),
+          name: u.name,
+          email: u.email,
+          role: u.role,
+          phone: u.phone,
+          studentPin: pin,
+          parent: u.parent
+            ? {
+                id: ((u.parent as any)._id || u.parent).toString(),
+                name: (u.parent as any).name,
+                phone: (u.parent as any).phone,
+              }
+            : undefined,
+          isActive: u.isActive,
+          mustChangePassword: u.mustChangePassword,
+          createdAt: u.createdAt,
+        };
+      },
       extraData: {
         counts: {
           ...roleCounts,
@@ -401,7 +551,7 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
 export const getUserById = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const user = await User.findById(id).select('-passwordHash');
+    const user = await User.findById(id).select('-passwordHash').populate('parent', 'name email phone');
 
     if (!user) {
       res.status(404).json({
@@ -409,6 +559,13 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
         message: 'المستخدم غير موجود',
       });
       return;
+    }
+
+    let pin = user.studentPin;
+    if (user.role === UserRole.STUDENT && (!pin || pin.trim() === '')) {
+      pin = Math.floor(1000 + Math.random() * 9000).toString();
+      user.studentPin = pin;
+      await user.save();
     }
 
     res.json({
@@ -419,6 +576,14 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
         email: user.email,
         role: user.role,
         phone: user.phone,
+        studentPin: pin,
+        parent: user.parent
+          ? {
+              id: ((user.parent as any)._id || user.parent).toString(),
+              name: (user.parent as any).name,
+              phone: (user.parent as any).phone,
+            }
+          : undefined,
         isActive: user.isActive,
         mustChangePassword: user.mustChangePassword,
         createdAt: user.createdAt,
@@ -480,7 +645,7 @@ export const toggleUserStatus = async (req: Request, res: Response): Promise<voi
 export const updateUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
-    const { name, role, phone, email, resetPasswordToDefault } = req.body;
+    const { name, role, phone, email, studentPin, parentId, resetPasswordToDefault } = req.body;
 
     const user = await User.findById(id);
     if (!user) {
@@ -497,6 +662,58 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
     }
     if (phone !== undefined) user.phone = phone.trim();
 
+    // Student PIN update
+    if (user.role === UserRole.STUDENT && studentPin !== undefined && studentPin !== null) {
+      const cleanPin = String(studentPin).trim();
+      if (cleanPin) {
+        if (!/^\d{4}$/.test(cleanPin)) {
+          res.status(400).json({
+            success: false,
+            message: 'رمز الدخول (PIN) يجب أن يتكون من 4 أرقام عددية فقط (مثال: 1234)',
+          });
+          return;
+        }
+
+        const existingWithPin = await User.findOne({
+          studentPin: cleanPin,
+          _id: { $ne: id },
+        });
+
+        if (existingWithPin) {
+          res.status(409).json({
+            success: false,
+            message: `رمز الـ PIN (${cleanPin}) مسجل بالفعل لطالب آخر، يرجى اختيار رمز آخر`,
+          });
+          return;
+        }
+
+        user.studentPin = cleanPin;
+        const salt = await bcrypt.genSalt(10);
+        user.passwordHash = await bcrypt.hash(cleanPin, salt);
+        user.mustChangePassword = false;
+      }
+    }
+
+    // Student parent update
+    if (user.role === UserRole.STUDENT && parentId !== undefined) {
+      user.parent = parentId ? (parentId as any) : undefined;
+      const stDoc = await Student.findOne({ user: id });
+      if (stDoc) {
+        stDoc.parent = parentId ? (parentId as any) : undefined;
+        await stDoc.save();
+      } else {
+        const defaultHalaqah =
+          (await Halaqah.findOne({ status: 'ACTIVE' })) || (await Halaqah.findOne());
+        await Student.create({
+          user: id,
+          parent: parentId || undefined,
+          currentHalaqah: defaultHalaqah?._id || undefined,
+          gender: StudentGender.MALE,
+          currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
+        }).catch(() => {});
+      }
+    }
+
     if (email && email.toLowerCase() !== user.email) {
       const existing = await User.findOne({ email: email.toLowerCase(), _id: { $ne: id } });
       if (existing) {
@@ -509,14 +726,24 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
       user.email = email.toLowerCase().trim();
     }
 
-    // Reset password to default if requested by admin
+    // Reset password / credentials if requested by admin
     if (resetPasswordToDefault) {
       const salt = await bcrypt.genSalt(10);
-      user.passwordHash = await bcrypt.hash('Bayan@123456', salt);
-      user.mustChangePassword = true;
+      if (user.role === UserRole.STUDENT) {
+        const resetPin = user.studentPin || '1234';
+        user.studentPin = resetPin;
+        user.passwordHash = await bcrypt.hash(resetPin, salt);
+        user.mustChangePassword = false;
+      } else {
+        user.passwordHash = await bcrypt.hash('Bayan@123456', salt);
+        user.mustChangePassword = true;
+      }
     }
 
     await user.save();
+    if (user.parent) {
+      await user.populate('parent', 'name email phone');
+    }
 
     res.json({
       success: true,
@@ -527,6 +754,14 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
         email: user.email,
         role: user.role,
         phone: user.phone,
+        studentPin: user.studentPin,
+        parent: user.parent
+          ? {
+              id: ((user.parent as any)._id || user.parent).toString(),
+              name: (user.parent as any).name,
+              phone: (user.parent as any).phone,
+            }
+          : undefined,
         isActive: user.isActive,
         mustChangePassword: user.mustChangePassword,
       },

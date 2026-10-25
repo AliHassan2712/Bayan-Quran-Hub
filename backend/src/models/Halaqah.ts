@@ -58,7 +58,7 @@ const halaqahSchema = new Schema<IHalaqah>(
     level: {
       type: String,
       enum: Object.values(HalaqahLevel),
-      default: HalaqahLevel.INTERMEDIATE,
+      default: HalaqahLevel.COMPREHENSIVE,
       index: true,
     },
     gender: {

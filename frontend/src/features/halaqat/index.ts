@@ -17,6 +17,7 @@ export * from './components/HalaqatTable';
 export * from './components/CreateHalaqahModal';
 export * from './components/EditHalaqahModal';
 export * from './components/DeleteHalaqahModal';
+export * from './components/AssignStudentsModal';
 
 // Views
 export * from './views/HalaqatView';

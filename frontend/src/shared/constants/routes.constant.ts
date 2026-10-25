@@ -31,6 +31,8 @@ export const API_ROUTES = {
     UPDATE: (id: string) => `/api/halaqat/${id}`,
     DELETE: (id: string) => `/api/halaqat/${id}`,
     ASSIGNED_TEACHERS: '/api/halaqat/assigned-teachers',
+    ELIGIBLE_STUDENTS: (id: string) => `/api/halaqat/${id}/eligible-students`,
+    ASSIGN_STUDENTS: (id: string) => `/api/halaqat/${id}/assign-students`,
   },
   STUDENTS: {
     LIST: '/api/students',

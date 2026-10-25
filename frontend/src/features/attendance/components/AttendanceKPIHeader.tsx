@@ -35,6 +35,8 @@ interface AttendanceKPIHeaderProps {
   isSaving: boolean;
   hasUnsavedChanges: boolean;
   canManage: boolean;
+  isTeacher?: boolean;
+  teacherHalaqahName?: string;
 }
 
 export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
@@ -49,6 +51,8 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
   isSaving,
   hasUnsavedChanges,
   canManage,
+  isTeacher = false,
+  teacherHalaqahName,
 }) => {
   // Date navigation helpers
   const handleDateShift = (days: number) => {
@@ -96,28 +100,44 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
       {/* 1. Control Bar: Halaqah selector, Date controls, Primary actions */}
       <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          {/* Halaqah Dropdown */}
+          {/* Halaqah Dropdown or Locked Teacher Badge */}
           <div className="flex-1 min-w-[280px]">
             <label className="block text-xs font-black text-slate-700 mb-1.5">
-              الحلقة القرآنية المستهدفة
+              {isTeacher ? 'حلقتي القرآنية' : 'الحلقة القرآنية المستهدفة'}
             </label>
-            <div className="relative">
-              <select
-                value={selectedHalaqahId}
-                onChange={(e) => onSelectHalaqah(e.target.value)}
-                className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] focus:border-transparent transition-all cursor-pointer"
-              >
-                <option value="" disabled>
-                  -- اختر حلقة قرآنية --
-                </option>
-                {halaqat.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name} ({h.level})
+            {isTeacher ? (
+              <div className="h-11 px-4 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200 text-bayan-olive-950 text-sm font-black flex items-center justify-between shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-bayan-olive-800 shrink-0" />
+                  <span>
+                    {halaqat.find((h) => h.id === selectedHalaqahId)?.name ||
+                      teacherHalaqahName ||
+                      'حلقتي القرآنية'}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-bayan-olive-800 bg-white px-2.5 py-0.5 rounded-lg border border-bayan-olive-200">
+                  حلقتك المعتمدة
+                </span>
+              </div>
+            ) : (
+              <div className="relative">
+                <select
+                  value={selectedHalaqahId}
+                  onChange={(e) => onSelectHalaqah(e.target.value)}
+                  className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] focus:border-transparent transition-all cursor-pointer"
+                >
+                  <option value="" disabled>
+                    -- اختر حلقة قرآنية --
                   </option>
-                ))}
-              </select>
-              <BookOpen className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+                  {halaqat.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name} ({h.level})
+                    </option>
+                  ))}
+                </select>
+                <BookOpen className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            )}
           </div>
 
           {/* Date Picker & Navigator */}

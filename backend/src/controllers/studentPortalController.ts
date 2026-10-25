@@ -1,10 +1,12 @@
 import { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { Student } from '../models/Student.js';
 import { RecitationSession } from '../models/RecitationSession.js';
 import { AttendanceRecord } from '../models/AttendanceRecord.js';
 import { WeeklyPlan } from '../models/WeeklyPlan.js';
 import { PlanStatus, DailyTargetStatus, DayOfWeek } from '../types/weeklyPlan.js';
 import { AttendanceStatus } from '../types/attendance.js';
+import { formatStudentQuranLevel } from '../constants/quranData.js';
 
 // Arabic Juz names
 const JUZ_NAMES = [
@@ -82,22 +84,11 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
 
     const userRole = (req as any).user?.role;
 
-    // 1. If explicit studentId query is provided, check if authorized
     let student = null;
-    const requestedStudentId = (req.query.studentId as string) || (req as any).user?.studentId;
+    const requestedStudentId = req.query.studentId as string;
 
-    if (requestedStudentId) {
-      student = await Student.findById(requestedStudentId)
-        .populate('user', 'name email phone avatar')
-        .populate({
-          path: 'currentHalaqah',
-          select: 'name level schedule room teacher',
-          populate: { path: 'teacher', select: 'name phone email' },
-        });
-    }
-
-    // 2. If student not yet found, find by user ID (for STUDENT role)
-    if (!student) {
+    if (userRole === 'STUDENT') {
+      // Students can ONLY view their own journey
       student = await Student.findOne({ user: userId })
         .populate('user', 'name email phone avatar')
         .populate({
@@ -105,28 +96,46 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           select: 'name level schedule room teacher',
           populate: { path: 'teacher', select: 'name phone email' },
         });
-    }
-
-    // 3. If parent logged in without child selected, load their first child
-    if (!student && userRole === 'PARENT') {
-      student = await Student.findOne({ parent: userId })
-        .populate('user', 'name email phone avatar')
-        .populate({
-          path: 'currentHalaqah',
-          select: 'name level schedule room teacher',
-          populate: { path: 'teacher', select: 'name phone email' },
-        });
-    }
-
-    // 4. If admin, supervisor or teacher logged in for preview, load first active student in center
-    if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR' || userRole === 'TEACHER')) {
-      student = await Student.findOne()
-        .populate('user', 'name email phone avatar')
-        .populate({
-          path: 'currentHalaqah',
-          select: 'name level schedule room teacher',
-          populate: { path: 'teacher', select: 'name phone email' },
-        });
+    } else if (userRole === 'PARENT') {
+      // Parents can only view their own children
+      if (requestedStudentId && Types.ObjectId.isValid(requestedStudentId)) {
+        student = await Student.findOne({ _id: requestedStudentId, parent: userId })
+          .populate('user', 'name email phone avatar')
+          .populate({
+            path: 'currentHalaqah',
+            select: 'name level schedule room teacher',
+            populate: { path: 'teacher', select: 'name phone email' },
+          });
+      }
+      if (!student) {
+        student = await Student.findOne({ parent: userId })
+          .populate('user', 'name email phone avatar')
+          .populate({
+            path: 'currentHalaqah',
+            select: 'name level schedule room teacher',
+            populate: { path: 'teacher', select: 'name phone email' },
+          });
+      }
+    } else {
+      // Admin, Supervisor, Teacher preview
+      if (requestedStudentId && Types.ObjectId.isValid(requestedStudentId)) {
+        student = await Student.findById(requestedStudentId)
+          .populate('user', 'name email phone avatar')
+          .populate({
+            path: 'currentHalaqah',
+            select: 'name level schedule room teacher',
+            populate: { path: 'teacher', select: 'name phone email' },
+          });
+      }
+      if (!student) {
+        student = await Student.findOne()
+          .populate('user', 'name email phone avatar')
+          .populate({
+            path: 'currentHalaqah',
+            select: 'name level schedule room teacher',
+            populate: { path: 'teacher', select: 'name phone email' },
+          });
+      }
     }
 
     if (!student) {
@@ -162,7 +171,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       RecitationSession.find({ student: studentId })
         .sort({ sessionDate: -1 })
         .limit(5)
-        .select('score passed memorizationMistakes tajweedMistakes sessionDate surah fromAyah toAyah notes teacher')
+        .select('score passed memorizationMistakes tajweedMistakes sessionDate fromSurah toSurah fromAyah toAyah notes teacher')
         .populate('teacher', 'name'),
       RecitationSession.countDocuments({ student: studentId }),
     ]);
@@ -197,23 +206,59 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         ? Math.round((presentCount / recentAttendance.length) * 100)
         : 100;
 
-    // 3. 30-Juz Map calculation
-    const memorizedCount = Math.min(30, Math.max(0, student.memorizedJuzCount || 0));
+    // 3. 30-Juz Map calculation (Aware of reverse vs forward memorization path)
+    // Most students begin backwards from Juz 30 (Juz Amma) then Juz 29 (Tabarak)
+    const isReversePath =
+      student.currentLevel === 'TALQEEN_BEGINNER' ||
+      student.currentLevel === 'JUZ_AMMA_TABARAK' ||
+      (student.currentProgress?.juz && student.currentProgress.juz >= 20);
+
+    let memorizedCount = Math.min(30, Math.max(0, student.memorizedJuzCount || 0));
+
+    // Safety sanitize: if student is beginner (TALQEEN_BEGINNER), memorized cannot be 30!
+    if (student.currentLevel === 'TALQEEN_BEGINNER' && memorizedCount > 1) {
+      memorizedCount = 1;
+    } else if (student.currentLevel === 'JUZ_AMMA_TABARAK' && memorizedCount > 2) {
+      memorizedCount = 2;
+    }
+
     const juzMap = Array.from({ length: 30 }, (_, index) => {
       const juzNum = index + 1;
       let status: 'COMPLETED' | 'IN_PROGRESS' | 'LOCKED' = 'LOCKED';
-      if (juzNum <= memorizedCount) {
-        status = 'COMPLETED';
-      } else if (juzNum === memorizedCount + 1) {
-        status = 'IN_PROGRESS';
+
+      if (isReversePath) {
+        // Reverse path: Juz 30 is 1st part, Juz 29 is 2nd part, etc.
+        const reverseCompletedBoundary = 31 - memorizedCount;
+        const reverseInProgressJuz = Math.max(1, 30 - memorizedCount);
+
+        if (memorizedCount > 0 && juzNum >= reverseCompletedBoundary) {
+          status = 'COMPLETED';
+        } else if (juzNum === reverseInProgressJuz) {
+          status = 'IN_PROGRESS';
+        }
+      } else {
+        // Forward path: Juz 1..memorizedCount completed
+        if (juzNum <= memorizedCount) {
+          status = 'COMPLETED';
+        } else if (juzNum === memorizedCount + 1) {
+          status = 'IN_PROGRESS';
+        }
       }
 
       const isGolden = juzNum === 8 || juzNum === 15 || juzNum === 23 || juzNum === 30;
       let checkpointTitle: string | null = null;
-      if (juzNum === 8) checkpointTitle = 'ربع القرآن الكريم';
-      if (juzNum === 15) checkpointTitle = 'نصف القرآن الكريم';
-      if (juzNum === 23) checkpointTitle = 'ثلاثة أرباع القرآن';
-      if (juzNum === 30) checkpointTitle = 'تاج الختمة المباركة';
+      if (isReversePath) {
+        if (juzNum === 30) checkpointTitle = 'محطة الانطلاق (جزء عم المبارك)';
+        if (juzNum === 29) checkpointTitle = 'محطة جزء تبارك';
+        if (juzNum === 26) checkpointTitle = 'محطة 5 أجزاء';
+        if (juzNum === 15) checkpointTitle = 'نصف القرآن الكريم';
+        if (juzNum === 1) checkpointTitle = 'تاج الختمة المباركة';
+      } else {
+        if (juzNum === 8) checkpointTitle = 'ربع القرآن الكريم';
+        if (juzNum === 15) checkpointTitle = 'نصف القرآن الكريم';
+        if (juzNum === 23) checkpointTitle = 'ثلاثة أرباع القرآن';
+        if (juzNum === 30) checkpointTitle = 'تاج الختمة المباركة';
+      }
 
       return {
         juzNumber: juzNum,
@@ -314,6 +359,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           name: (student.user as any)?.name || 'طالب البيان',
           email: (student.user as any)?.email,
           currentLevel: student.currentLevel,
+          currentLevelDisplay: formatStudentQuranLevel(student.currentLevel),
           memorizedJuzCount: memorizedCount,
           currentProgress: student.currentProgress,
           currentHalaqah: student.currentHalaqah,
@@ -322,6 +368,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           totalAjza: 30,
           memorizedAjza: memorizedCount,
           completionPercentage: Math.round((memorizedCount / 30) * 100),
+          pathDirection: isReversePath ? 'REVERSE' : 'FORWARD',
           juzMap,
         },
         todayTarget: todayTarget
@@ -343,7 +390,20 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           attendanceRate,
           totalRecitations,
           recentAvgScore,
-          lastSession: recitations[0] || null,
+          lastSession: recitations[0]
+            ? {
+                score: recitations[0].score,
+                passed: recitations[0].passed,
+                sessionDate: recitations[0].sessionDate,
+                surah: recitations[0].toSurah || recitations[0].fromSurah,
+                fromSurah: recitations[0].fromSurah,
+                toSurah: recitations[0].toSurah,
+                fromAyah: recitations[0].fromAyah,
+                toAyah: recitations[0].toAyah,
+                notes: recitations[0].notes,
+                teacher: recitations[0].teacher,
+              }
+            : null,
         },
         badges,
         availableStudents,

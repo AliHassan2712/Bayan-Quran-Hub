@@ -64,9 +64,6 @@ const LoginContent: React.FC = () => {
             {/* Student PIN Login Portal Callout */}
             <div className="mt-4 p-3 bg-linear-to-r from-[#FAF5EB] to-[#F5EEDB] border border-[#C28E5C]/40 rounded-2xl flex items-center justify-between gap-3 shadow-2xs">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#C28E5C]/30 flex items-center justify-center text-lg shadow-2xs shrink-0">
-                  👦🌟
-                </div>
                 <div className="text-right">
                   <span className="block text-xs font-black text-[#1C4B33]">طالب في الحلقات؟</span>
                   <span className="block text-[11px] text-stone-600 font-medium">سجّل دخولك برمز PIN السريع</span>

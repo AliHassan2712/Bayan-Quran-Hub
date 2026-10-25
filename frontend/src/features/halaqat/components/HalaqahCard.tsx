@@ -4,8 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import {
   Halaqah,
-  HALAQAH_LEVEL_LABELS,
-  HALAQAH_LEVEL_BADGES,
+  HalaqahGender,
+  HALAQAH_GENDER_LABELS,
   SCHEDULE_DAY_LABELS,
   HalaqahStatus,
 } from '../types/halaqah.types';
@@ -35,11 +35,7 @@ export const HalaqahCard: React.FC<HalaqahCardProps> = ({
   onDelete,
   canManage = false,
 }) => {
-  const levelBadge = HALAQAH_LEVEL_BADGES[halaqah.level] || {
-    bg: 'bg-slate-100',
-    text: 'text-slate-800',
-    border: 'border-slate-300',
-  };
+  const isFemale = halaqah.gender === HalaqahGender.FEMALE;
 
   const occupancyRatio =
     halaqah.capacity > 0
@@ -51,11 +47,15 @@ export const HalaqahCard: React.FC<HalaqahCardProps> = ({
       {/* 1. Header: Badges & Title */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          {/* Level Badge */}
+          {/* Gender Badge (بنين / بنات) */}
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${levelBadge.bg} ${levelBadge.text} ${levelBadge.border}`}
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${
+              isFemale
+                ? 'bg-purple-50 text-purple-800 border-purple-200'
+                : 'bg-blue-50 text-blue-800 border-blue-200'
+            }`}
           >
-            {HALAQAH_LEVEL_LABELS[halaqah.level] || halaqah.level}
+            {HALAQAH_GENDER_LABELS[halaqah.gender] || (isFemale ? 'بنات' : 'بنين')}
           </span>
 
           {/* Status Badge */}

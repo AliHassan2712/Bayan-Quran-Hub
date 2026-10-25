@@ -86,6 +86,20 @@ export const earlyWarningEngine = {
         await alert.save();
         newAlerts.push(alert);
       }
+    } else if (consecutiveAbsences === 0) {
+      // Auto-resolve any active attendance alerts if student is attending regularly
+      await PerformanceAlert.updateMany(
+        {
+          student: studentId,
+          type: AlertType.ATTENDANCE_DROP,
+          status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+        },
+        {
+          status: AlertStatus.RESOLVED,
+          resolutionNotes: 'تم إغلاق التنبيه تلقائياً لانتظام الطالب في الحضور ومواظبته على جلسات الحلقة.',
+          resolvedAt: new Date(),
+        }
+      );
     }
 
     // 2. Fetch recent recitation sessions (last 6)
@@ -135,6 +149,20 @@ export const earlyWarningEngine = {
           await alert.save();
           newAlerts.push(alert);
         }
+      } else if (failedCount === 0 && lastTwoAvgScore >= 80) {
+        // Auto-resolve any recitation failure alert if performance recovered
+        await PerformanceAlert.updateMany(
+          {
+            student: studentId,
+            type: AlertType.RECITATION_FAILURE,
+            status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+          },
+          {
+            status: AlertStatus.RESOLVED,
+            resolutionNotes: `تم إغلاق التنبيه تلقائياً لتجاوز التعثر وارتفاع متوسط التسميع إلى ${lastTwoAvgScore}%.`,
+            resolvedAt: new Date(),
+          }
+        );
       }
     }
 

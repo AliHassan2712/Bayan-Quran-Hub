@@ -8,6 +8,11 @@ export interface StudentReportContext {
   halaqahName: string;
   teacherName: string;
   monthName?: string;
+  currentProgress?: {
+    surah: string;
+    ayah?: number;
+    juz?: number;
+  };
   recitationSummary: {
     totalSessions: number;
     passedSessions: number;
@@ -86,13 +91,14 @@ async function callGeminiForReport(
 - الحلقة: ${ctx.halaqahName} (المحفّظ: الشيخ ${ctx.teacherName})
 - المستوى القرآني: ${ctx.currentLevel}
 - عدد الأجزاء المحفوظة: ${ctx.memorizedJuzCount} جزء من 30
+- المحطة الحالية في المصحف: ${ctx.currentProgress?.surah || 'غير محدد'} (الآية ${ctx.currentProgress?.ayah || 1}، الجزء ${ctx.currentProgress?.juz || 1})
 - التسميع والإتقان الفعلي المسجل في النظام:
   * إجمالي جلسات التسميع الفعلية: ${ctx.recitationSummary.totalSessions} جلسة
   * نسبة الاجتياز الفعلية: ${ctx.recitationSummary.totalSessions > 0 ? `${ctx.recitationSummary.passRate}%` : 'لا توجد جلسات'}
   * متوسط الدرجات الفعلي: ${ctx.recitationSummary.totalSessions > 0 ? `${ctx.recitationSummary.averageScore}%` : 'لا يوجد تقييم بعد'}
   * إجمالي أخطاء الحفظ المسجلة: ${ctx.recitationSummary.totalMemorizationMistakes} خطأ
   * إجمالي أخطاء التجويد المسجلة: ${ctx.recitationSummary.totalTajweedMistakes} خطأ
-  * السور التي سُمّعت فعلياً: ${ctx.recitationSummary.surahsCovered.length > 0 ? ctx.recitationSummary.surahsCovered.slice(0, 5).join('، ') : 'لم يتم تسجيل سور بعد'}
+  * السور التي سُمّعت فعلياً: ${ctx.recitationSummary.surahsCovered.length > 0 ? ctx.recitationSummary.surahsCovered.slice(0, 5).join('، ') : (ctx.currentProgress?.surah ? `مقرر سورة ${ctx.currentProgress.surah}` : 'لم يتم تسجيل سور بعد')}
 - الحضور والانضباط الفعلي المسجل:
   * عدد أيام الحضور المسجلة: ${ctx.attendanceSummary.totalDays} يوم
   * نسبة الحضور: ${ctx.attendanceSummary.totalDays > 0 ? `${ctx.attendanceSummary.attendanceRate}%` : 'لم يرصد حضور بعد'} (حضور: ${ctx.attendanceSummary.presentDays}، غياب: ${ctx.attendanceSummary.absentDays}، تأخير: ${ctx.attendanceSummary.lateDays})
@@ -119,25 +125,35 @@ async function callGeminiForReport(
 }
 `;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+  const modelsToTry = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+  let json: any = null;
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.3,
-      },
-    }),
-  });
+  for (const model of modelsToTry) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.3,
+          },
+        }),
+      });
 
-  if (!res.ok) {
-    throw new Error(`Gemini API returned status ${res.status}`);
+      if (res.ok) {
+        json = await res.json();
+        break;
+      }
+    } catch {
+      continue;
+    }
   }
 
-  const json: any = await res.json();
+  if (!json) return null;
+
   const rawText: string | undefined = json.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) return null;
 

@@ -12,7 +12,7 @@ interface HalaqatGridProps {
   onDelete?: (halaqah: Halaqah) => void;
   canManage?: boolean;
   searchTerm?: string;
-  selectedLevel?: string;
+  selectedGender?: string;
 }
 
 export const HalaqatGrid: React.FC<HalaqatGridProps> = ({
@@ -22,7 +22,7 @@ export const HalaqatGrid: React.FC<HalaqatGridProps> = ({
   onDelete,
   canManage = false,
   searchTerm = '',
-  selectedLevel = 'ALL',
+  selectedGender = 'ALL',
 }) => {
   if (halaqat.length === 0) {
     return (
@@ -31,14 +31,14 @@ export const HalaqatGrid: React.FC<HalaqatGridProps> = ({
           <BookOpen className="w-7 h-7 text-slate-400" />
         </div>
         <span className="font-bold text-slate-900 text-base">
-          {searchTerm || selectedLevel !== 'ALL'
-            ? 'لا توجد حلقات مطابقة للبحث أو الفلتر المحدد'
+          {searchTerm || selectedGender !== 'ALL'
+            ? 'لا توجد حلقات مطابقة للبحث أو الفئة المحددة'
             : 'لا توجد حلقات قرآنية مسجلة حالياً'}
         </span>
         <span className="text-xs text-slate-500 max-w-sm">
-          {searchTerm || selectedLevel !== 'ALL'
-            ? 'جرّب كتابة اسم آخر أو اختيار مستوى قرآني مختلف'
-            : 'استخدم زر "إضافة حلقة قرآنية" لافتتاح أول حلقة في المركز'}
+          {searchTerm || selectedGender !== 'ALL'
+            ? 'جرّب كتابة اسم آخر أو اختيار فئة مختلفة (بنين / بنات)'
+            : 'استخدم زر "افتتاح حلقة جديدة" لافتتاح أول حلقة في المركز'}
         </span>
       </div>
     );

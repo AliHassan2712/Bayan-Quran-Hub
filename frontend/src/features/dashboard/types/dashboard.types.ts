@@ -12,6 +12,7 @@ export interface DashboardOverviewStats {
   availableTeachers: number;
   totalParents: number;
   totalUsers: number;
+  recitationsCount?: number;
 }
 
 export interface MemorizationTierStat {

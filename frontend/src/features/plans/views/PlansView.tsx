@@ -18,7 +18,7 @@ import { planService } from '../services/plan.service';
 import { halaqahService } from '@/features/halaqat';
 import { studentService } from '@/features/students';
 import { useAuthSession } from '@/features/auth';
-import { UserRole } from '@/shared';
+import { UserRole, formatStudentQuranLevel } from '@/shared';
 import { AdaptivePlanModal, StudentOption } from '../components/AdaptivePlanModal';
 import {
   CalendarRange,
@@ -52,6 +52,7 @@ export const PlansView: React.FC = () => {
   const initialHalaqahId = searchParams.get('halaqahId') || '';
 
   const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
 
   const canManage =
     user?.role === UserRole.ADMIN ||
@@ -60,8 +61,19 @@ export const PlansView: React.FC = () => {
     user?.role === UserRole.TEACHER;
 
   // Selected filters
-  const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>(initialHalaqahId);
+  const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>(() => {
+    if (initialHalaqahId) return initialHalaqahId;
+    if (user?.role === UserRole.TEACHER && user?.halaqahId) return user.halaqahId;
+    return '';
+  });
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
+
+  // Keep selectedHalaqahId in sync if teacher's halaqahId loads later
+  useEffect(() => {
+    if (isTeacher && user?.halaqahId && !selectedHalaqahId) {
+      setSelectedHalaqahId(user.halaqahId);
+    }
+  }, [isTeacher, user?.halaqahId, selectedHalaqahId]);
 
   // Halaqat & Students lists
   const [halaqat, setHalaqat] = useState<HalaqahOption[]>([]);
@@ -225,10 +237,12 @@ export const PlansView: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              جدول خطط الحفظ الأسبوعية
+              {isTeacher ? 'خطط حفظ حلقتي القرآنية' : 'جدول خطط الحفظ الأسبوعية'}
             </h1>
             <p className="text-xs text-slate-500 font-medium">
-              متابعة ورد كل طالب، رصد إنجاز الأيام، واعتماد الخطط التكيفية
+              {isTeacher
+                ? `متابعة أوراد طلاب ${user?.halaqahName || 'حلقتك'}، رصد إنجاز الأيام، واعتماد الخطط التكيفية بالذكاء الاصطناعي`
+                : 'متابعة ورد كل طالب، رصد إنجاز الأيام، واعتماد الخطط التكيفية'}
             </p>
           </div>
         </div>
@@ -252,25 +266,41 @@ export const PlansView: React.FC = () => {
       {/* 2. Control Bar: Halaqah and Status Filters */}
       <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          {/* Halaqah Selector */}
+          {/* Halaqah Selector or Locked Teacher Badge */}
           <div className="flex-1 min-w-[280px]">
             <label className="block text-xs font-black text-slate-700 mb-1.5">
-              الحلقة القرآنية
+              {isTeacher ? 'حلقتي القرآنية' : 'الحلقة القرآنية'}
             </label>
-            <div className="relative">
-              <select
-                value={selectedHalaqahId}
-                onChange={(e) => setSelectedHalaqahId(e.target.value)}
-                className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] transition-all cursor-pointer"
-              >
-                {halaqat.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name} ({h.level})
-                  </option>
-                ))}
-              </select>
-              <BookOpen className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
+            {isTeacher ? (
+              <div className="h-11 px-4 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200 text-bayan-olive-950 text-sm font-black flex items-center justify-between shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-bayan-olive-800 shrink-0" />
+                  <span>
+                    {halaqat.find((h) => h.id === selectedHalaqahId)?.name ||
+                      user?.halaqahName ||
+                      'حلقتي القرآنية'}
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-bayan-olive-800 bg-white px-2.5 py-0.5 rounded-lg border border-bayan-olive-200">
+                  حلقتك المعتمدة
+                </span>
+              </div>
+            ) : (
+              <div className="relative">
+                <select
+                  value={selectedHalaqahId}
+                  onChange={(e) => setSelectedHalaqahId(e.target.value)}
+                  className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] transition-all cursor-pointer"
+                >
+                  {halaqat.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name} ({h.level})
+                    </option>
+                  ))}
+                </select>
+                <BookOpen className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            )}
           </div>
 
           {/* Status Filter Tabs */}
@@ -479,7 +509,7 @@ export const PlansView: React.FC = () => {
                           </Link>
                           {student.currentLevel && (
                             <span className="text-[11px] font-bold text-slate-500 mt-0.5">
-                              {student.currentLevel}
+                              {formatStudentQuranLevel(student.currentLevel)}
                             </span>
                           )}
                         </div>

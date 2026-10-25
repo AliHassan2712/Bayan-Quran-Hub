@@ -112,6 +112,13 @@ export const studentService = {
     return list.map((s: any) => ({
       ...s,
       id: s.id || s._id,
+      halaqah: s.halaqah || s.currentHalaqah || null,
+      user: s.user
+        ? {
+            ...s.user,
+            id: s.user.id || s.user._id,
+          }
+        : null,
     }));
   },
 

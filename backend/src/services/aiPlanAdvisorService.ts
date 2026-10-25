@@ -4,6 +4,9 @@ interface StudentContextForAI {
   studentName: string;
   currentLevel: string;
   memorizedJuzCount: number;
+  currentSurah?: string;
+  currentAyah?: number;
+  startSurahName?: string;
   recentSessions: Array<{
     score: number;
     memorizationMistakes: number;
@@ -45,6 +48,7 @@ async function callGeminiAPI(
   context: StudentContextForAI,
   apiKey: string
 ): Promise<AIPlanAdvice | null> {
+  const targetSurah = context.startSurahName || context.currentSurah || 'السورة المحددة';
   const prompt = `
 أنت خبير ومستشار تربوي متخصص في مراكز تحفيظ القرآن الكريم («منصة بَيَان»).
 المطلوب منك تحليل السجل الأكاديمي للطالب التالي واقتراح خطة الحفظ الأسبوعية التكيفية الأنسب له:
@@ -53,44 +57,56 @@ async function callGeminiAPI(
 - اسم الطالب: ${context.studentName}
 - المستوى القرآني: ${context.currentLevel}
 - عدد الأجزاء المحفوظة: ${context.memorizedJuzCount} جزء
+- المحطة الحالية للحفظ: ${context.currentSurah || targetSurah} (الآية ${context.currentAyah || 1})
+- السورة المحددة كنقطة انطلاق لهذا الأسبوع: ${targetSurah} (آية ${context.currentAyah || 1})
 - نسبة الحضور والالتزام: ${context.attendanceRate}%
 - آخر جلسات تسميع:
-${context.recentSessions
+${context.recentSessions.length > 0 ? context.recentSessions
   .map(
     (s, i) =>
       `  جلسة ${i + 1}: درجة ${s.score}%، أخطاء حفظ: ${s.memorizationMistakes}، أخطاء تجويد: ${s.tajweedMistakes}، اجتاز: ${s.passed ? 'نعم' : 'لا'}`
   )
-  .join('\n')}
+  .join('\n') : '  (طالب جديد لم يسجل جلسات تسميع سابقة بعد)'}
 
 المطلوب: أجب فقط بكائن JSON صالح بالبنية التالية دون أي نصوص إضافية:
 {
   "learningVelocity": "HIGH" | "STEADY" | "STRUGGLING",
   "recommendedPace": "QUARTER_PAGE" | "HALF_PAGE" | "ONE_PAGE" | "TWO_PAGES" | "HALF_HIZB" | "ONE_HIZB",
-  "primaryFocus": "عبارة موجزة توضح التركيز الأساسي لهذا الأسبوع",
-  "pedagogicalAdvice": "نصيحة تربوية وتوجيهية موجهة للشيخ المحفّظ داخل الحلقة لتسديد مسار الطالب (2-3 أسطر باللغة العربية الفصحى)",
+  "primaryFocus": "عبارة موجزة توضح التركيز الأساسي لهذا الأسبوع مع ذكر ${targetSurah}",
+  "pedagogicalAdvice": "نصيحة تربوية وتوجيهية موجهة للشيخ المحفّظ داخل الحلقة لتسديد مسار الطالب في حفظ ${targetSurah} (2-3 أسطر باللغة العربية الفصحى)",
   "parentAdvice": "رسالة تحفيزية وتوجيهية مختصرة لولي الأمر للمتابعة والتشجيع في المنزل"
 }
 `;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+  const modelsToTry = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+  let json: any = null;
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.2,
-      },
-    }),
-  });
+  for (const model of modelsToTry) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.2,
+          },
+        }),
+      });
 
-  if (!res.ok) {
-    throw new Error(`Gemini API responded with status ${res.status}`);
+      if (res.ok) {
+        json = await res.json();
+        break;
+      }
+    } catch {
+      continue;
+    }
   }
 
-  const json: any = await res.json();
+  if (!json) return null;
+
   const rawText: string | undefined = json.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!rawText) return null;
 
@@ -131,36 +147,38 @@ function generateInternalPedagogicalAdvice(
   const totalTajweedMistakes = sessions.reduce((acc, s) => acc + s.tajweedMistakes, 0);
   const failedCount = sessions.filter((s) => !s.passed).length;
 
+  const surahLabel = context.startSurahName || context.currentSurah || 'المقرر المحدد';
+
   let velocity: 'HIGH' | 'STEADY' | 'STRUGGLING' = 'STEADY';
   let recommendedPace: TargetPace = TargetPace.ONE_PAGE;
-  let primaryFocus = 'حفظ جديد متوازن مع مراجعة تثبيتية';
+  let primaryFocus = `إتقان ${surahLabel} بتدرج متوازن مع مراجعة تثبيتية`;
   let pedagogicalAdvice = '';
   let parentAdvice = '';
 
   if (avgScore >= 95 && failedCount === 0 && context.attendanceRate >= 90) {
     velocity = 'HIGH';
     recommendedPace = TargetPace.TWO_PAGES;
-    primaryFocus = 'تكثيف الحفظ الجديد ورفع وتيرة الإنجاز';
-    pedagogicalAdvice = `الطالب ${context.studentName} يُظهر استيعاباً فائقاً وإتقاناً في الضبط والتجويد (متوسط ${avgScore}%). نوصي برفع الوتيرة إلى صفحتين ومكافأته معنوياً في الحلقة لتعزيز شعلة التميز.`;
-    parentAdvice = `ما شاء الله تبارك الله، ابنكم متفوق ومتميز جداً في حلقته القرآنية. استمروا في تشجيعه وإشعاره بالفخر بما يُنجز.`;
+    primaryFocus = `تكثيف إنجاز ${surahLabel} ورفع وتيرة الحفظ`;
+    pedagogicalAdvice = `الطالب ${context.studentName} يُظهر استيعاباً فائقاً وإتقاناً في ضبط ${surahLabel} وتجويدها (متوسط ${avgScore}%). نوصي برفع الوتيرة إلى صفحتين ومكافأته معنوياً في الحلقة لتعزيز شعلة التميز.`;
+    parentAdvice = `ما شاء الله تبارك الله، ابنكم متفوق ومتميز جداً في حلقته القرآنية أثناء تسميع ${surahLabel}. استمروا في تشجيعه وإشعاره بالفخر بما يُنجز.`;
   } else if (avgScore < 75 || failedCount >= 2 || totalMemMistakes > totalTajweedMistakes * 2) {
     velocity = 'STRUGGLING';
     recommendedPace = TargetPace.HALF_PAGE;
-    primaryFocus = 'خفض الوتيرة لتدارك التعثر وتكثيف المراجعة الصغرى';
-    pedagogicalAdvice = `يُلاحظ تكرار التردد وتفلت أواخر الآيات في الجلسات الأخيرة (متوسط ${avgScore}%). نوصي بخفض وتيرة الحفظ الجديد إلى نصف وجه لتخفيف الضغط، وتخصيص ربع ساعة إضافية للمراجعة الثنائية مع زميل متميز.`;
-    parentAdvice = `يرجى مساعدة الطالب في المنزل عبر الاستماع لورده اليومي لمدة 10 دقائق بعد صلاة العصر، وحثه على التكرار دون توبيخ أو مقارنة بالآخرين.`;
+    primaryFocus = `تثبيت ${surahLabel} وتدارك التعثر وتكثيف المراجعة`;
+    pedagogicalAdvice = `يُلاحظ تكرار التردد في ضبط أواخر آيات ${surahLabel} (متوسط ${avgScore}%). نوصي بخفض وتيرة الحفظ الجديد إلى نصف وجه لتخفيف الضغط، وتخصيص ربع ساعة إضافية للمراجعة الثنائية مع زميل متميز.`;
+    parentAdvice = `يرجى مساعدة الطالب في المنزل عبر الاستماع لورده اليومي من ${surahLabel} لمدة 10 دقائق بعد صلاة العصر، وحثه على التكرار دون توبيخ أو مقارنة بالآخرين.`;
   } else if (totalTajweedMistakes > totalMemMistakes) {
     velocity = 'STEADY';
     recommendedPace = TargetPace.ONE_PAGE;
-    primaryFocus = 'التركيز على أحكام التجويد ومخارج الحروف مع حفظ متزن';
-    pedagogicalAdvice = `حفظ الطالب جيد ومتصل، لكن يُلحظ تساهل في تطبيق أحكام المدود والغدد. نوصي باستماع الطالب لتلاوة الشيخ الحصري أو المنشاوي المرتل قبل التسميع المباشر.`;
-    parentAdvice = `الابن يحفظ باجتهاد، ومطلوب في البيت تشغيل المصحف المرتل برواية حفص بصوت واضح أثناء مراجعته لتثبيت النطق الصحيح.`;
+    primaryFocus = `التركيز على أحكام التجويد ومخارج الحروف في ${surahLabel}`;
+    pedagogicalAdvice = `حفظ الطالب لـ ${surahLabel} جيد ومتصل، لكن يُلحظ تساهل في تطبيق أحكام المدود والغدد. نوصي باستماع الطالب لتلاوة الشيخ الحصري أو المنشاوي المرتل لنفس السورة قبل التسميع المباشر.`;
+    parentAdvice = `الابن يحفظ باجتهاد في ${surahLabel}، ومطلوب في البيت تشغيل المصحف المرتل برواية حفص بصوت واضح أثناء مراجعته لتثبيت النطق الصحيح.`;
   } else {
     velocity = 'STEADY';
     recommendedPace = TargetPace.ONE_PAGE;
-    primaryFocus = 'تدرج مستقر ومتوازن بين الحفظ الجديد ومراجعة القديم';
-    pedagogicalAdvice = `أداء الطالب منتظم ومستقر في حلقة التحفيظ. استمر على وتيرة الوجه الواحد يومياً مع الحرص على ربط أول الوجه بآخره قبل الانتقال لما بعده.`;
-    parentAdvice = `جهودكم مع الابن مباركة، الاستمرار على هذا النمط من الحضور والمتابعة سيمكنه من إتمام ورده الأسبوعي بإتقان.`;
+    primaryFocus = `تدرج مستقر ومتوازن في حفظ ${surahLabel} مع مراجعة القديم`;
+    pedagogicalAdvice = `أداء الطالب منتظم ومستقر في حلقة التحفيظ. استمر على وتيرة الوجه الواحد يومياً في ${surahLabel} مع الحرص على ربط أول الوجه بآخره قبل الانتقال لما بعده.`;
+    parentAdvice = `جهودكم مع الابن مباركة، الاستمرار على هذا النمط من الحضور ومتابعة حفظ ${surahLabel} سيمكنه من إتمام ورده الأسبوعي بإتقان.`;
   }
 
   return {
@@ -169,6 +187,6 @@ function generateInternalPedagogicalAdvice(
     recommendedPace,
     pedagogicalAdvice,
     parentAdvice,
-    generatedByAI: Boolean(process.env.GEMINI_API_KEY),
+    generatedByAI: false,
   };
 }

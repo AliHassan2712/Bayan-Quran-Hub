@@ -31,6 +31,7 @@ import {
 
 export const AlertsView: React.FC = () => {
   const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
   const canManage =
     user?.role === UserRole.ADMIN ||
     user?.role === UserRole.SUPERVISOR ||
@@ -100,7 +101,9 @@ export const AlertsView: React.FC = () => {
   // Run live Early Warning Scan on the selected halaqah (or first halaqah)
   const handleTriggerScan = async () => {
     const targetHalaqahId =
-      selectedHalaqahId !== 'ALL'
+      isTeacher && user?.halaqahId
+        ? user.halaqahId
+        : selectedHalaqahId !== 'ALL'
         ? selectedHalaqahId
         : halaqat.length > 0
         ? halaqat[0].id
@@ -133,10 +136,12 @@ export const AlertsView: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              محرك الإنذار المبكر ورصد التعثر الأكاديمي
+              {isTeacher ? 'إنذارات التعثر والتدخل لطلابي' : 'محرك الإنذار المبكر ورصد التعثر الأكاديمي'}
             </h1>
             <p className="text-xs text-slate-500 font-medium">
-              كشف استباقي لتراجع التسميع، تكرار الغياب، وتفويت الأوراد مع اقتراح التدخل العلاجي بالذكاء الاصطناعي
+              {isTeacher
+                ? `كشف استباقي لتراجع تسميع طلاب ${user?.halaqahName || 'حلقتك'}، تكرار الغياب، وتفويت الأوراد مع اقتراح التدخل العلاجي الذكي`
+                : 'كشف استباقي لتراجع التسميع، تكرار الغياب، وتفويت الأوراد مع اقتراح التدخل العلاجي بالذكاء الاصطناعي'}
             </p>
           </div>
         </div>
@@ -144,7 +149,7 @@ export const AlertsView: React.FC = () => {
         {canManage && (
           <button
             type="button"
-            disabled={isScanning || halaqat.length === 0}
+            disabled={isScanning || (!isTeacher && halaqat.length === 0)}
             onClick={handleTriggerScan}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white text-xs sm:text-sm font-black transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-50"
           >
@@ -156,7 +161,7 @@ export const AlertsView: React.FC = () => {
             ) : (
               <>
                 <Zap className="w-4 h-4 text-[#C28E5C]" />
-                <span>فحص فوري بالإنذار المبكر ⚡</span>
+                <span>{isTeacher ? 'فحص فوري لطلاب حلقتي ⚡' : 'فحص فوري بالإنذار المبكر ⚡'}</span>
               </>
             )}
           </button>
@@ -186,24 +191,26 @@ export const AlertsView: React.FC = () => {
       <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3 flex-1">
-            {/* Halaqah Filter */}
-            <div className="min-w-[200px] flex-1 sm:flex-initial">
-              <label className="block text-[11px] font-bold text-slate-500 mb-1">
-                الحلقة القرآنية
-              </label>
-              <select
-                value={selectedHalaqahId}
-                onChange={(e) => setSelectedHalaqahId(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33]"
-              >
-                <option value="ALL">جميع الحلقات القرآنية</option>
-                {halaqat.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Halaqah Filter (Admins/Supervisors only) */}
+            {!isTeacher && (
+              <div className="min-w-[200px] flex-1 sm:flex-initial">
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                  الحلقة القرآنية
+                </label>
+                <select
+                  value={selectedHalaqahId}
+                  onChange={(e) => setSelectedHalaqahId(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33]"
+                >
+                  <option value="ALL">جميع الحلقات القرآنية</option>
+                  {halaqat.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Severity Filter */}
             <div className="min-w-[150px] flex-1 sm:flex-initial">

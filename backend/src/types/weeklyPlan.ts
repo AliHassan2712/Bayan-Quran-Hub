@@ -52,6 +52,8 @@ export interface IDailyPlanTarget {
   notes?: string;
   verifiedAt?: Date;
   verifiedBy?: Types.ObjectId;
+  recitationSession?: Types.ObjectId;
+  score?: number;
 }
 
 export interface AIPlanAdvice {

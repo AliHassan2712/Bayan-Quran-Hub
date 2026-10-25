@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Star, MessageSquareHeart, GraduationCap, Clock, MapPin } from 'lucide-react';
+import { Star, MessageSquareHeart, GraduationCap, Clock, MapPin, Award, CheckCircle2, Heart } from 'lucide-react';
 import { StudentStats } from '../types/student-portal.types';
 
 interface TeacherFeedbackCardProps {
@@ -52,42 +52,48 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
       ? halaqah.room
       : typeof halaqah?.schedule?.room === 'string'
       ? halaqah.schedule.room
-      : null;
+      : 'القاعة الرئيسية';
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {/* 1. Last Recitation Evaluation */}
-      <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {/* 1. Last Recitation Evaluation Showcase */}
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
         <div>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <MessageSquareHeart className="w-5 h-5 text-[#1C4B33]" />
-              <h3 className="text-sm sm:text-base font-black text-[#1C4B33]">
-                آخر تقييم من الشيخ المحفّظ
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-black">
+                <Star className="w-5 h-5 text-amber-600 fill-amber-500" />
+              </div>
+              <h3 className="text-base font-black text-slate-900">
+                آخر تقييم وإشادة من الشيخ المحفّظ
               </h3>
             </div>
+
             {lastSession && (
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-[#FAF5EB] text-[#8A633B] border border-[#C28E5C]/35">
-                {score}%
+              <span className="text-xs font-mono font-black px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">
+                درجة الإتقان: {score}%
               </span>
             )}
           </div>
 
           {lastSession ? (
-            <div>
-              {/* Stars */}
-              <div className="flex items-center gap-1 mb-2.5">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-5 h-5 ${
-                      i < starCount
-                        ? 'text-[#C28E5C] fill-[#C28E5C]'
-                        : 'text-stone-200'
-                    }`}
-                  />
-                ))}
-                <span className="text-xs font-bold text-stone-700 mr-2">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50/60 via-white to-emerald-50/40 border border-amber-200/80 space-y-3">
+              {/* Star Rating */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-5 h-5 ${
+                        i < starCount
+                          ? 'text-amber-500 fill-amber-400'
+                          : 'text-slate-200 fill-slate-100'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <span className="text-xs font-black text-amber-900 bg-amber-100/80 px-2.5 py-0.5 rounded-lg">
                   {score >= 90
                     ? 'ممتاز جداً 🌟'
                     : score >= 80
@@ -98,82 +104,104 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
                 </span>
               </div>
 
-              <div className="text-sm font-black text-stone-800 mb-1">
-                تسميع {lastSession.surah} (الآيات {lastSession.fromAyah} -{' '}
-                {lastSession.toAyah})
+              {/* Recitation Content */}
+              <div className="pt-1">
+                <div className="text-sm sm:text-base font-black text-slate-900">
+                  سورة {lastSession.surah}
+                </div>
+                <div className="text-xs text-slate-600 font-bold mt-0.5">
+                  الآيات المقروءة: من {lastSession.fromAyah} إلى {lastSession.toAyah}
+                </div>
               </div>
 
-              {lastSession.notes && (
-                <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border-r-4 border-r-[#C28E5C] border border-[#EADBCA] text-xs text-stone-900 font-medium leading-relaxed mt-3">
-                  <span className="font-bold text-[#8A633B]">توجيه الشيخ: </span>
-                  {lastSession.notes}
+              {/* Teacher's Note */}
+              {lastSession.notes ? (
+                <div className="bg-white/90 p-3 rounded-xl border border-amber-200 text-xs text-slate-700 leading-relaxed font-medium">
+                  «{lastSession.notes}»
+                </div>
+              ) : (
+                <div className="text-xs text-slate-500 italic">
+                  «أحسنت يا بني، قراءة طيبة ومخارج متقنة، واصل هذا التميز!»
                 </div>
               )}
             </div>
           ) : (
-            <div className="text-xs text-stone-600 font-semibold py-6 text-center">
-              لا توجد جلسات تسميع موثقة حتى الآن
+            <div className="py-10 text-center text-slate-400 text-xs">
+              لا توجد جلسات تسميع مسجلة بعد، شارك في الحلقة القادمة لبدء سجلك الذهبي!
             </div>
           )}
         </div>
 
-        <div className="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between text-xs text-stone-700 font-medium">
-          <span>متوسط درجاتك الأخير: <strong className="text-stone-900 font-mono font-black">{stats.recentAvgScore}%</strong></span>
-          <span>إجمالي التسميعات: <strong className="text-stone-900 font-mono font-black">{stats.totalRecitations}</strong></span>
+        {/* Footer date */}
+        <div className="text-xs text-slate-400 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span>التاريخ:</span>
+          <span className="font-medium text-slate-600">
+            {lastSession?.sessionDate ? new Date(lastSession.sessionDate).toLocaleDateString('ar-EG') : '—'}
+          </span>
         </div>
       </div>
 
-      {/* 2. Halaqah Info Card */}
-      <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+      {/* 2. Halaqah & Teacher Profile Card */}
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <GraduationCap className="w-5 h-5 text-[#C28E5C]" />
-            <h3 className="text-sm sm:text-base font-black text-[#1C4B33]">
-              بيانات حلقتك القرآنية
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black">
+              <GraduationCap className="w-5 h-5 text-emerald-700" />
+            </div>
+            <h3 className="text-base font-black text-slate-900">
+              بيانات حلقتك القرآنية والشيخ المحفّظ
             </h3>
           </div>
 
-          <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200/90">
-              <span className="text-stone-700 font-bold">اسم الحلقة:</span>
-              <strong className="text-stone-900 font-black">
-                {halaqah?.name || 'حلقة البيان'}
-              </strong>
+          <div className="space-y-3">
+            {/* Halaqah Name */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-bold text-slate-400 block">اسم الحلقة:</span>
+                <span className="text-sm font-black text-slate-900">
+                  {halaqah?.name || 'حلقة عامة جامعة'}
+                </span>
+              </div>
+              <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                حلقة شاملة
+              </span>
             </div>
 
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF7F2] border border-stone-200/90">
-              <span className="text-stone-700 font-bold">الشيخ المحفّظ:</span>
-              <div className="flex items-center gap-2">
-                <strong className="text-stone-900 font-black">
-                  {halaqah?.teacher?.name || 'شيخ الحلقة'}
-                </strong>
-                {halaqah?.teacher?.phone && (
-                  <span className="text-xs text-[#1C4B33] font-mono font-bold">
-                    ({halaqah.teacher.phone})
-                  </span>
-                )}
+            {/* Teacher Details */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-bold text-slate-400 block">الشيخ المحفّظ:</span>
+                <span className="text-sm font-black text-slate-900">
+                  {halaqah?.teacher?.name || 'الشيخ المحفّظ'}
+                </span>
               </div>
+              {halaqah?.teacher?.phone && (
+                <span className="text-xs font-mono font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200" dir="ltr">
+                  {halaqah.teacher.phone}
+                </span>
+              )}
             </div>
 
-            {scheduleText && (
-              <div className="flex items-center gap-2 text-stone-800 font-semibold px-1 pt-1">
-                <Clock className="w-3.5 h-3.5 text-[#C28E5C] shrink-0" />
-                <span>الموعد: {scheduleText}</span>
+            {/* Room & Time */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span className="font-bold text-slate-800 truncate">{roomText}</span>
               </div>
-            )}
 
-            {roomText && (
-              <div className="flex items-center gap-2 text-stone-800 font-semibold px-1">
-                <MapPin className="w-3.5 h-3.5 text-[#C28E5C] shrink-0" />
-                <span>القاعة: {roomText}</span>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span className="font-bold text-slate-800 truncate">
+                  {scheduleText || 'أيام الحلقة المعتمدة'}
+                </span>
               </div>
-            )}
+            </div>
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between text-xs text-stone-700 font-medium">
-          <span>سلسلة الالتزام الحالية:</span>
-          <span className="font-bold text-[#8A633B] font-mono">🔥 {stats.streakDays} أيام متواصلة</span>
+        {/* Spiritual encouragement */}
+        <div className="bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200/80 text-xs text-emerald-900 font-medium leading-relaxed">
+          💡 <strong>نصيحة الشيخ لك:</strong> احرص دائماً على الحضور مبكراً للوضوء والجلوس بأدب وتوقير في حلقة القرآن؛ فإن الملائكة تحف مجالس الذكر وتغشاها السكينة.
         </div>
       </div>
     </div>

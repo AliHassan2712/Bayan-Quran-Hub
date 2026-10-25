@@ -23,13 +23,13 @@ export enum StudentGender {
 }
 
 export const STUDENT_QURAN_LEVEL_LABELS: Record<StudentQuranLevel, string> = {
-  [StudentQuranLevel.TALQEEN_BEGINNER]: 'تلقين وبراعم (جزء عم)',
-  [StudentQuranLevel.JUZ_AMMA_TABARAK]: 'عم وتبارك (جزئين)',
-  [StudentQuranLevel.FIVE_AJZAA]: 'خمسة أجزاء',
-  [StudentQuranLevel.TEN_AJZAA]: 'عشرة أجزاء',
-  [StudentQuranLevel.FIFTEEN_AJZAA]: 'خمسة عشر جزءاً',
-  [StudentQuranLevel.TWENTY_AJZAA]: 'عشرون جزءاً',
-  [StudentQuranLevel.KHATMAH]: 'خاتم للقرآن الكريم',
+  [StudentQuranLevel.TALQEEN_BEGINNER]: 'جزء عم',
+  [StudentQuranLevel.JUZ_AMMA_TABARAK]: 'جزء تبارك وعم',
+  [StudentQuranLevel.FIVE_AJZAA]: '5 أجزاء',
+  [StudentQuranLevel.TEN_AJZAA]: '10 أجزاء',
+  [StudentQuranLevel.FIFTEEN_AJZAA]: '15 جزءاً',
+  [StudentQuranLevel.TWENTY_AJZAA]: '20 جزءاً',
+  [StudentQuranLevel.KHATMAH]: 'خاتم للقرآن الكريم (30 جزءاً)',
   [StudentQuranLevel.IJAZAH_SEEKER]: 'تأهيل وإجازة بالسند',
 };
 
@@ -132,11 +132,13 @@ export interface IPreviousHalaqahItem {
 export interface StudentItem {
   id: string;
   userId?: string;
+  studentPin?: string;
   user: {
     id: string;
     name: string;
     email: string;
     phone?: string;
+    studentPin?: string;
     isActive: boolean;
   } | null;
   parent?: {
@@ -202,8 +204,10 @@ export interface AvailableStudentUser {
 }
 
 export interface EnrollStudentPayload {
-  userId: string;
-  halaqahId: string;
+  name?: string;
+  studentPin?: string;
+  userId?: string;
+  halaqahId?: string | null;
   parentId?: string | null;
   gender: StudentGender;
   birthDate?: string | null;
@@ -216,7 +220,9 @@ export interface EnrollStudentPayload {
 }
 
 export interface UpdateStudentPayload {
-  halaqahId?: string;
+  name?: string;
+  studentPin?: string;
+  halaqahId?: string | null;
   parentId?: string | null;
   gender?: StudentGender;
   birthDate?: string | null;

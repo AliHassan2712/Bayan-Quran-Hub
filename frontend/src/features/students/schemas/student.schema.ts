@@ -6,8 +6,10 @@ import {
 } from '../types/student.types';
 
 export const enrollStudentSchema = z.object({
-  userId: z.string().min(1, 'يرجى اختيار حساب الطالب'),
-  halaqahId: z.string().min(1, 'يرجى اختيار الحلقة القرآنية المراد إلحاق الطالب بها'),
+  name: z.string().min(2, 'يرجى إدخال اسم الطالب ثلاثياً أو ثنائياً على الأقل'),
+  studentPin: z.string().regex(/^\d{4}$/, 'رمز الـ PIN يجب أن يتكون من 4 أرقام').optional().or(z.literal('')),
+  userId: z.string().optional().nullable(),
+  halaqahId: z.string().optional().nullable(),
   parentId: z.string().optional().nullable(),
   gender: z.nativeEnum(StudentGender, {
     errorMap: () => ({ message: 'يرجى تحديد جنس الطالب' }),
@@ -31,7 +33,9 @@ export const enrollStudentSchema = z.object({
 export type EnrollStudentFormValues = z.infer<typeof enrollStudentSchema>;
 
 export const editStudentSchema = z.object({
-  halaqahId: z.string().min(1, 'يرجى اختيار الحلقة القرآنية'),
+  name: z.string().min(2, 'يرجى إدخال اسم الطالب').optional(),
+  studentPin: z.string().regex(/^\d{4}$/, 'رمز الـ PIN يجب أن يتكون من 4 أرقام').optional().or(z.literal('')),
+  halaqahId: z.string().optional().nullable(),
   parentId: z.string().optional().nullable(),
   gender: z.nativeEnum(StudentGender),
   birthDate: z.string().optional().nullable(),

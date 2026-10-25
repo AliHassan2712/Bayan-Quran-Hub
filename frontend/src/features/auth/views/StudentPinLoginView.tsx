@@ -127,9 +127,6 @@ export const StudentPinLoginView: React.FC = () => {
           <div className="absolute top-0 right-0 left-0 h-1.5 bg-linear-to-r from-[#1C4B33] via-[#C28E5C] to-[#1C4B33]" />
 
           {/* Cheerful Avatar Emblem */}
-          <div className="w-16 h-16 rounded-2xl bg-linear-to-b from-[#FAF5EB] to-[#F5EEDB] border border-[#C28E5C]/35 text-3xl flex items-center justify-center mx-auto mb-3 shadow-2xs">
-            👦🌟
-          </div>
 
           <h1 className="text-xl sm:text-2xl font-black text-[#1C4B33] tracking-tight mb-1">
             روضة القرآن — دخول الأبطال
@@ -166,7 +163,7 @@ export const StudentPinLoginView: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex items-center justify-center gap-4 py-4 px-6 bg-[#FAF7F2] rounded-2xl border border-stone-200 shadow-inner">
+            <div className="flex items-center justify-center gap-4 py-4 px-6 bg-[#FAF7F2] rounded-2xl border border-stone-200 shadow-inner" dir="ltr">
               {[0, 1, 2, 3].map((idx) => {
                 const filled = pin.length > idx;
                 return (
@@ -188,7 +185,7 @@ export const StudentPinLoginView: React.FC = () => {
           </div>
 
           {/* Tactile Kid-Friendly Numeric Keypad */}
-          <div className="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto mb-4">
+          <div className="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto mb-4" dir="ltr">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
               <button
                 key={digit}

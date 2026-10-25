@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { Halaqah } from '../models/Halaqah.js';
 import { User } from '../models/User.js';
+import { Student } from '../models/Student.js';
+import { EnrollmentStatus } from '../types/student.js';
 import {
   HalaqahLevel,
   HalaqahStatus,
@@ -23,7 +25,7 @@ const createHalaqahSchema = z.object({
   name: z.string().min(3, 'اسم الحلقة يجب ألا يقل عن 3 أحرف'),
   teacherId: z.string().min(1, 'يجب تحديد الشيخ المحفّظ المعين للحلقة'),
   supervisorId: z.string().optional().nullable(),
-  level: z.nativeEnum(HalaqahLevel, { errorMap: () => ({ message: 'المستوى المحدد غير صالح' }) }).default(HalaqahLevel.INTERMEDIATE),
+  level: z.nativeEnum(HalaqahLevel, { errorMap: () => ({ message: 'المستوى المحدد غير صالح' }) }).default(HalaqahLevel.COMPREHENSIVE),
   gender: z.nativeEnum(HalaqahGender, { errorMap: () => ({ message: 'الفئة المحددة غير صالحة' }) }).default(HalaqahGender.MALE),
   capacity: z.number().min(1, 'الطاقة الاستيعابية يجب ألا تقل عن طالب واحد').max(50, 'الحد الأقصى للطاقة الاستيعابية 50 طالباً').default(15),
   schedule: scheduleSchema,
@@ -39,6 +41,9 @@ export const getHalaqat = async (req: Request, res: Response): Promise<void> => 
     const { status, level, gender, teacherId } = req.query;
     const { page, limit, search } = parsePaginationParams(req.query);
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
     const filter: any = {};
     if (status && status !== 'ALL' && Object.values(HalaqahStatus).includes(status as HalaqahStatus)) {
       filter.status = status;
@@ -49,15 +54,28 @@ export const getHalaqat = async (req: Request, res: Response): Promise<void> => 
     if (gender && gender !== 'ALL' && Object.values(HalaqahGender).includes(gender as HalaqahGender)) {
       filter.gender = gender;
     }
-    if (teacherId && typeof teacherId === 'string' && teacherId.trim() !== '') {
+    if (currentUserRole === UserRole.TEACHER) {
+      filter.teacher = currentUserId;
+    } else if (teacherId && typeof teacherId === 'string' && teacherId.trim() !== '') {
       filter.teacher = teacherId;
     }
 
+    // Base filter for metrics scoping: teachers only see their own metrics
+    const baseMetricFilter: any = {};
+    if (currentUserRole === UserRole.TEACHER) {
+      baseMetricFilter.teacher = currentUserId;
+    }
+
     // Compute quick metrics concurrently
-    const [totalHalaqat, activeHalaqat, halaqatByLevel] = await Promise.all([
-      Halaqah.countDocuments(),
-      Halaqah.countDocuments({ status: HalaqahStatus.ACTIVE }),
-      Halaqah.aggregate([{ $group: { _id: '$level', count: { $sum: 1 } } }]),
+    const [totalHalaqat, activeHalaqat, maleHalaqat, femaleHalaqat, halaqatByLevel] = await Promise.all([
+      Halaqah.countDocuments(baseMetricFilter),
+      Halaqah.countDocuments({ ...baseMetricFilter, status: HalaqahStatus.ACTIVE }),
+      Halaqah.countDocuments({ ...baseMetricFilter, gender: HalaqahGender.MALE }),
+      Halaqah.countDocuments({ ...baseMetricFilter, gender: HalaqahGender.FEMALE }),
+      Halaqah.aggregate([
+        ...(Object.keys(baseMetricFilter).length > 0 ? [{ $match: baseMetricFilter }] : []),
+        { $group: { _id: '$level', count: { $sum: 1 } } },
+      ]),
     ]);
 
     const levelCounts: Record<string, number> = {
@@ -117,6 +135,8 @@ export const getHalaqat = async (req: Request, res: Response): Promise<void> => 
         metrics: {
           totalHalaqat,
           activeHalaqat,
+          maleHalaqat,
+          femaleHalaqat,
           levelCounts,
         },
       },
@@ -149,6 +169,22 @@ export const getHalaqahById = async (req: Request, res: Response): Promise<void>
         message: 'الحلقة القرآنية غير موجودة',
       });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === UserRole.TEACHER) {
+      const isMyHalaqah =
+        halaqah.teacher &&
+        ((halaqah.teacher as any)._id?.toString() || (halaqah.teacher as any).toString()) === currentUserId;
+      if (!isMyHalaqah) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك باستعراض بيانات حلقة تتبع معلماً آخر',
+        });
+        return;
+      }
     }
 
     res.json({
@@ -430,10 +466,18 @@ export const deleteHalaqah = async (req: Request, res: Response): Promise<void> 
 // 6. Get Teacher Assignments (Teacher to Halaqah 1:1 mapping)
 export const getTeacherAssignments = async (req: Request, res: Response): Promise<void> => {
   try {
-    const activeHalaqat = await Halaqah.find({
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    const halaqahQuery: any = {
       status: { $ne: HalaqahStatus.COMPLETED },
       teacher: { $exists: true, $ne: null },
-    }).select('name teacher');
+    };
+    if (currentUserRole === UserRole.TEACHER) {
+      halaqahQuery.teacher = currentUserId;
+    }
+
+    const activeHalaqat = await Halaqah.find(halaqahQuery).select('name teacher');
 
     const assignments: Record<string, { halaqahId: string; halaqahName: string }> = {};
     activeHalaqat.forEach((h) => {
@@ -458,5 +502,166 @@ export const getTeacherAssignments = async (req: Request, res: Response): Promis
       success: false,
       message: 'فشل جلب ارتباطات المعلمين بالحلقات',
     });
+  }
+};
+
+// 7. Get Eligible Students For Halaqah (Strict Gender Match & Active Status)
+export const getEligibleStudentsForHalaqah = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const halaqah = await Halaqah.findById(id);
+    if (!halaqah) {
+      res.status(404).json({ success: false, message: 'الحلقة القرآنية غير موجودة' });
+      return;
+    }
+
+    // STRICT GENDER MATCH:
+    // Male halaqah -> ONLY MALE students
+    // Female halaqah -> ONLY FEMALE students
+    const targetGender = halaqah.gender || HalaqahGender.MALE;
+
+    // Fetch students of matching gender who are either unassigned or from other halaqat (for transfer)
+    const students = await Student.find({
+      enrollmentStatus: EnrollmentStatus.ACTIVE,
+      gender: targetGender,
+      $or: [
+        { currentHalaqah: { $exists: false } },
+        { currentHalaqah: null },
+        { currentHalaqah: { $ne: halaqah._id } },
+      ],
+    })
+      .populate('user', 'name email phone studentPin')
+      .populate('parent', 'name phone')
+      .populate('currentHalaqah', 'name gender')
+      .sort({ createdAt: -1 });
+
+    const currentCount = await Student.countDocuments({
+      currentHalaqah: halaqah._id,
+      enrollmentStatus: EnrollmentStatus.ACTIVE,
+    });
+    const remainingSeats = Math.max(0, halaqah.capacity - currentCount);
+
+    const halaqahData = {
+      id: halaqah._id,
+      name: halaqah.name,
+      gender: halaqah.gender,
+      capacity: halaqah.capacity,
+      currentEnrolledCount: currentCount,
+      remainingSeats,
+    };
+
+    res.json({
+      success: true,
+      data: {
+        halaqah: halaqahData,
+        students,
+      },
+      halaqah: halaqahData,
+      students,
+    });
+  } catch (error: any) {
+    console.error('[GetEligibleStudentsForHalaqah Error]:', error);
+    res.status(500).json({ success: false, message: 'فشل في جلب قائمة الطلاب المؤهلين' });
+  }
+};
+
+// 8. Assign/Enroll Existing Students into Halaqah (Batch or Single)
+const assignStudentsSchema = z.object({
+  studentIds: z.array(z.string().min(1)).min(1, 'يرجى تحديد طالب واحد على الأقل للإلحاق بالحلقة'),
+});
+
+export const assignStudentsToHalaqah = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const parseResult = assignStudentsSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        message: 'البيانات غير صالحة',
+        errors: parseResult.error.flatten().fieldErrors,
+      });
+      return;
+    }
+
+    const halaqah = await Halaqah.findById(id);
+    if (!halaqah) {
+      res.status(404).json({ success: false, message: 'الحلقة القرآنية غير موجودة' });
+      return;
+    }
+
+    const { studentIds } = parseResult.data;
+
+    // Recalculate true active count in DB
+    const currentActiveCount = await Student.countDocuments({
+      currentHalaqah: halaqah._id,
+      enrollmentStatus: EnrollmentStatus.ACTIVE,
+    });
+
+    const remainingSeats = halaqah.capacity - currentActiveCount;
+    if (studentIds.length > remainingSeats) {
+      res.status(400).json({
+        success: false,
+        message: `لا يمكن إضافة ${studentIds.length} طلاب، المقاعد المتبقية في الحلقة هي ${remainingSeats} فقط (السعة: ${halaqah.capacity})`,
+      });
+      return;
+    }
+
+    // Verify all students exist and strictly match the halaqah gender
+    const studentsToAssign = await Student.find({ _id: { $in: studentIds } }).populate('user', 'name');
+    if (studentsToAssign.length !== studentIds.length) {
+      res.status(404).json({ success: false, message: 'بعض الطلاب المحددين غير موجودين في النظام' });
+      return;
+    }
+
+    const targetHalaqahGender = (halaqah.gender as string) || HalaqahGender.MALE;
+    for (const student of studentsToAssign) {
+      if ((student.gender as string) !== targetHalaqahGender) {
+        const studentName = (student.user as any)?.name || 'طالب';
+        res.status(400).json({
+          success: false,
+          message:
+            targetHalaqahGender === HalaqahGender.MALE
+              ? `لا يمكن إضافة الطالبة "${studentName}" إلى حلقة مخصصة للبنين`
+              : `لا يمكن إضافة الطالب "${studentName}" إلى حلقة مخصصة للبنات`,
+        });
+        return;
+      }
+    }
+
+    // Process assignment / transfer
+    for (const student of studentsToAssign) {
+      const oldHalaqahId = student.currentHalaqah ? student.currentHalaqah.toString() : '';
+      if (oldHalaqahId && oldHalaqahId !== halaqah._id.toString()) {
+        student.previousHalaqat.push({
+          halaqah: student.currentHalaqah as any,
+          joinedAt: student.enrollmentDate,
+          leftAt: new Date(),
+          reason: 'نقل وإلحاق بحلقة جديدة',
+        });
+        // Decrement old halaqah
+        await Halaqah.findByIdAndUpdate(oldHalaqahId, { $inc: { currentEnrolledCount: -1 } });
+      }
+
+      student.currentHalaqah = halaqah._id as any;
+      student.enrollmentStatus = EnrollmentStatus.ACTIVE;
+      await student.save();
+    }
+
+    // Recalculate true halaqah enrolled count
+    const updatedActiveCount = await Student.countDocuments({
+      currentHalaqah: halaqah._id,
+      enrollmentStatus: EnrollmentStatus.ACTIVE,
+    });
+    halaqah.currentEnrolledCount = updatedActiveCount;
+    await halaqah.save();
+
+    res.json({
+      success: true,
+      message: `تم إلحاق ${studentsToAssign.length} ${studentsToAssign.length === 1 ? 'طالب بنجاح' : 'طلاب بنجاح'} بالحلقة`,
+      enrolledCount: updatedActiveCount,
+    });
+  } catch (error: any) {
+    console.error('[AssignStudentsToHalaqah Error]:', error);
+    res.status(500).json({ success: false, message: 'فشل إلحاق الطلاب بالحلقة' });
   }
 };

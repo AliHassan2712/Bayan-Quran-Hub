@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
-  HalaqahLevel,
-  HALAQAH_LEVEL_LABELS,
+  HalaqahGender,
+  HALAQAH_GENDER_LABELS,
 } from '../types/halaqah.types';
 import { useHalaqatManagement } from '../hooks/useHalaqatManagement';
 import { HalaqatGrid } from '../components/HalaqatGrid';
@@ -28,13 +29,16 @@ import {
   Users,
   Award,
   Sparkles,
+  Loader2,
 } from 'lucide-react';
 
 export const HalaqatView: React.FC = () => {
+  const router = useRouter();
   const { user } = useAuthSession();
   const isAdmin = user?.role === UserRole.ADMIN;
   const canManage =
     user?.role === UserRole.ADMIN || user?.role === UserRole.REGISTRAR;
+  const isTeacher = user?.role === UserRole.TEACHER;
 
   const {
     halaqat,
@@ -48,8 +52,8 @@ export const HalaqatView: React.FC = () => {
     // Search & Filter
     searchTerm,
     setSearchTerm,
-    selectedLevel,
-    setSelectedLevel,
+    selectedGender,
+    setSelectedGender,
     setPage,
     // View Switcher
     viewMode,
@@ -69,42 +73,47 @@ export const HalaqatView: React.FC = () => {
     onDeleteHalaqah,
   } = useHalaqatManagement(true);
 
-  // Level tabs with counts from backend metrics
-  const levelTabs = [
-    { label: 'الكل', value: 'ALL', count: metrics?.totalHalaqat },
+  // If user is a teacher, redirect directly to their halaqah details page!
+  useEffect(() => {
+    if (isTeacher) {
+      if (user?.halaqahId) {
+        router.replace(`/dashboard/halaqat/${user.halaqahId}`);
+      } else if (halaqat.length > 0) {
+        router.replace(`/dashboard/halaqat/${halaqat[0].id}`);
+      }
+    }
+  }, [isTeacher, user?.halaqahId, halaqat, router]);
+
+  if (isTeacher) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-slate-500">
+        <Loader2 className="w-9 h-9 animate-spin text-bayan-olive-900 mb-3" />
+        <p className="text-sm font-black text-slate-800">
+          جاري نقلك مباشرة إلى تفاصيل حلقتك القرآنية...
+        </p>
+      </div>
+    );
+  }
+
+  // Gender tabs: Boys, Girls, All (in alignment with Gaza Quran centers reality)
+  const genderTabs = [
+    { label: 'كافة الحلقات', value: 'ALL', count: metrics?.totalHalaqat },
     {
-      label: 'شاملة لجميع المستويات',
-      value: HalaqahLevel.COMPREHENSIVE,
-      count: metrics?.levelCounts?.[HalaqahLevel.COMPREHENSIVE],
+      label: 'حلقات البنين (ذكور)',
+      value: HalaqahGender.MALE,
+      count: metrics?.maleHalaqat,
     },
     {
-      label: HALAQAH_LEVEL_LABELS[HalaqahLevel.BEGINNER],
-      value: HalaqahLevel.BEGINNER,
-      count: metrics?.levelCounts?.[HalaqahLevel.BEGINNER],
-    },
-    {
-      label: HALAQAH_LEVEL_LABELS[HalaqahLevel.INTERMEDIATE],
-      value: HalaqahLevel.INTERMEDIATE,
-      count: metrics?.levelCounts?.[HalaqahLevel.INTERMEDIATE],
-    },
-    {
-      label: HALAQAH_LEVEL_LABELS[HalaqahLevel.ADVANCED],
-      value: HalaqahLevel.ADVANCED,
-      count: metrics?.levelCounts?.[HalaqahLevel.ADVANCED],
-    },
-    {
-      label: HALAQAH_LEVEL_LABELS[HalaqahLevel.IJAZAH],
-      value: HalaqahLevel.IJAZAH,
-      count: metrics?.levelCounts?.[HalaqahLevel.IJAZAH],
+      label: 'حلقات البنات (إناث)',
+      value: HalaqahGender.FEMALE,
+      count: metrics?.femaleHalaqat,
     },
   ];
 
   const totalCount = metrics?.totalHalaqat ?? pagination.totalItems;
   const activeCount = metrics?.activeHalaqat ?? 0;
-  const beginnerCount = metrics?.levelCounts?.[HalaqahLevel.BEGINNER] ?? 0;
-  const advancedCount =
-    (metrics?.levelCounts?.[HalaqahLevel.ADVANCED] ?? 0) +
-    (metrics?.levelCounts?.[HalaqahLevel.IJAZAH] ?? 0);
+  const maleCount = metrics?.maleHalaqat ?? halaqat.filter((h) => h.gender === HalaqahGender.MALE).length;
+  const femaleCount = metrics?.femaleHalaqat ?? halaqat.filter((h) => h.gender === HalaqahGender.FEMALE).length;
 
   return (
     <div className="space-y-6">
@@ -175,30 +184,30 @@ export const HalaqatView: React.FC = () => {
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">المشايخ المحفّظون</span>
-            <div className="w-8 h-8 rounded-xl bg-bayan-olive-50 text-bayan-olive-800 flex items-center justify-center">
+            <span className="text-xs font-bold text-slate-500">حلقات البنين (ذكور)</span>
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-bayan-olive-900 font-sans tracking-tight">
-            {teachers.length}
+          <div className="text-2xl font-black text-blue-800 font-sans tracking-tight">
+            {maleCount}
           </div>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">حلقات شاملة</span>
-            <div className="w-8 h-8 rounded-xl bg-bayan-gold-50 text-bayan-gold-700 flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
+            <span className="text-xs font-bold text-slate-500">حلقات البنات (إناث)</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+              <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-slate-900 font-sans tracking-tight">
-            {metrics?.levelCounts?.[HalaqahLevel.COMPREHENSIVE] ?? 0}
+          <div className="text-2xl font-black text-purple-800 font-sans tracking-tight">
+            {femaleCount}
           </div>
         </div>
       </div>
 
-      {/* 3. Toolbar: Search, Level Tabs, and View Switcher */}
+      {/* 3. Toolbar: Search, Gender Tabs (Boys/Girls), and View Switcher */}
       <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs space-y-5">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Universal SearchBar */}
@@ -210,11 +219,11 @@ export const HalaqatView: React.FC = () => {
           />
 
           <div className="flex items-center justify-between lg:justify-end gap-3">
-            {/* Universal FilterTabs */}
+            {/* Universal FilterTabs for Boys / Girls */}
             <FilterTabs
-              tabs={levelTabs}
-              selected={selectedLevel}
-              onChange={setSelectedLevel}
+              tabs={genderTabs}
+              selected={selectedGender}
+              onChange={setSelectedGender}
             />
 
             {/* View Mode Toggle */}
@@ -256,7 +265,7 @@ export const HalaqatView: React.FC = () => {
             onDelete={isAdmin ? openDeleteModal : undefined}
             canManage={canManage}
             searchTerm={searchTerm}
-            selectedLevel={selectedLevel}
+            selectedGender={selectedGender}
           />
         ) : (
           <HalaqatTable

@@ -35,6 +35,7 @@ import {
 
 export const RecitationsView: React.FC = () => {
   const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
 
   const [sessions, setSessions] = useState<RecitationSessionItem[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
@@ -184,19 +185,21 @@ export const RecitationsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-bayan-olive mb-1">
-            <span>العملية القرآنية</span>
+            <span>{isTeacher ? 'شؤون حلقتي والتعليم' : 'العملية القرآنية'}</span>
             <span>/</span>
-            <span>جلسات التسميع وتصنيف الأخطاء</span>
+            <span>{isTeacher ? 'جلسات تسميع حلقتي' : 'جلسات التسميع وتصنيف الأخطاء'}</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-bayan-olive" />
-            <span>سجل التسميع اليومي وتصنيف الأخطاء</span>
+            <span>{isTeacher ? 'جلسات تسميع طلاب حلقتي' : 'سجل التسميع اليومي وتصنيف الأخطاء'}</span>
             <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-bayan-olive-100 text-bayan-olive-900 border border-bayan-olive-200">
               {pagination.totalItems} جلسة مسجلة
             </span>
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            منظومة توثيق تلاوة الطلاب ورصد أخطاء الحفظ والتجويد والتنبيهات بدقة أكاديمية
+            {isTeacher
+              ? `منظومة توثيق تلاوة طلاب ${user?.halaqahName || 'حلقتك القرآنية'} ورصد أخطاء الحفظ والتجويد والتنبيهات بدقة`
+              : 'منظومة توثيق تلاوة الطلاب ورصد أخطاء الحفظ والتجويد والتنبيهات بدقة أكاديمية'}
           </p>
         </div>
 
@@ -305,22 +308,24 @@ export const RecitationsView: React.FC = () => {
 
           {/* Filter Dropdowns */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Halaqah */}
-            <select
-              value={selectedHalaqahId}
-              onChange={(e) => {
-                setSelectedHalaqahId(e.target.value);
-                setPagination((prev) => ({ ...prev, currentPage: 1 }));
-              }}
-              className="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1C4B33] cursor-pointer"
-            >
-              <option value="ALL">كل الحلقات</option>
-              {halaqatList.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name}
-                </option>
-              ))}
-            </select>
+            {/* Halaqah (Admins/Supervisors only) */}
+            {!isTeacher && (
+              <select
+                value={selectedHalaqahId}
+                onChange={(e) => {
+                  setSelectedHalaqahId(e.target.value);
+                  setPagination((prev) => ({ ...prev, currentPage: 1 }));
+                }}
+                className="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1C4B33] cursor-pointer"
+              >
+                <option value="ALL">كل الحلقات</option>
+                {halaqatList.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {/* Session Type */}
             <select
@@ -399,6 +404,7 @@ export const RecitationsView: React.FC = () => {
           onSuccess={handleCreateSession}
           studentsList={studentsList}
           halaqatList={halaqatList}
+          preselectedHalaqahId={isTeacher && user?.halaqahId ? user.halaqahId : undefined}
         />
       )}
 

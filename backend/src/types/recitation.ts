@@ -32,6 +32,9 @@ export interface IRecitationSession extends Document {
   student: Types.ObjectId;
   halaqah: Types.ObjectId;
   teacher: Types.ObjectId;
+  weeklyPlan?: Types.ObjectId;
+  planTargetDay?: string;
+  planTargetType?: string;
   sessionType: RecitationType;
   fromSurah: string;
   fromAyah: number;
@@ -54,6 +57,9 @@ export interface CreateRecitationPayload {
   studentId: string;
   halaqahId: string;
   teacherId?: string;
+  weeklyPlanId?: string;
+  planTargetDay?: string;
+  planTargetType?: string;
   sessionType: RecitationType;
   fromSurah: string;
   fromAyah: number;

@@ -90,11 +90,15 @@ export const useUsersManagement = (enabled: boolean = true) => {
     }
   };
 
-  const handleUserCreated = (userName: string, role: UserRole) => {
-    setSuccessMessage(`تم إصدار حساب جديد بنجاح: ${userName} (${ROLE_LABELS[role]})`);
+  const handleUserCreated = (userName: string, role: UserRole, studentPin?: string) => {
+    if (role === UserRole.STUDENT && studentPin) {
+      setSuccessMessage(`تم إنشاء حساب الطالب بنجاح: "${userName}" — رمز الدخول السريع (PIN): ${studentPin}`);
+    } else {
+      setSuccessMessage(`تم إصدار حساب جديد بنجاح: ${userName} (${ROLE_LABELS[role]})`);
+    }
     setPage(1);
     refetch();
-    setTimeout(() => setSuccessMessage(null), 4000);
+    setTimeout(() => setSuccessMessage(null), 5000);
   };
 
   return {

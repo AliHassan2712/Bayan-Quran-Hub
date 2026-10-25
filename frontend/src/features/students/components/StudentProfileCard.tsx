@@ -11,6 +11,7 @@ import {
   STUDENT_GENDER_LABELS,
   EnrollmentStatus,
 } from '../types/student.types';
+import { formatStudentQuranLevel, formatMemorizedCount, getJuzDisplayName } from '@/shared';
 import {
   BookOpen,
   GraduationCap,
@@ -79,7 +80,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
                 <span
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${levelBadge.bg} ${levelBadge.text} ${levelBadge.border}`}
                 >
-                  {STUDENT_QURAN_LEVEL_LABELS[student.currentLevel] || student.currentLevel}
+                  {formatStudentQuranLevel(student.currentLevel)}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${statusBadge.bg} ${statusBadge.text} ${statusBadge.border}`}
@@ -123,8 +124,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
             <span className="text-bayan-gold-darker font-black">{memorizationPercent}%</span>
           </div>
           <div className="text-lg font-black text-slate-900">
-            {student.memorizedJuzCount || 0}{' '}
-            <span className="text-xs font-normal text-slate-500">من 30 جزءاً</span>
+            {formatMemorizedCount(student.memorizedJuzCount || 0, student.currentLevel)}
           </div>
           <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
             <div
@@ -144,8 +144,8 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
             {student.currentProgress?.surah || 'سورة الفاتحة'}
           </div>
           <p className="text-xs text-slate-500">
-            الآية: {student.currentProgress?.ayah || 1} — الجزء:{' '}
-            {student.currentProgress?.juz || 1}
+            الآية: {student.currentProgress?.ayah || 1} —{' '}
+            {getJuzDisplayName(student.currentProgress?.juz || 1)}
           </p>
         </div>
 

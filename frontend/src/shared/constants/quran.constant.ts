@@ -129,3 +129,177 @@ export const QURAN_SURAHS: QuranSurah[] = [
   { number: 113, name: 'الفلق', englishName: 'Al-Falaq', totalAyahs: 5 },
   { number: 114, name: 'الناس', englishName: 'An-Naas', totalAyahs: 6 },
 ];
+
+export const toArabicNumerals = (num: number | string): string => {
+  const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return String(num).replace(/[0-9]/g, (d) => arabicDigits[Number(d)]);
+};
+
+export const normalizeArabicText = (text: string): string => {
+  if (!text) return '';
+  return text
+    .trim()
+    .replace(/^سورة\s+/, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u064B-\u065F\u0670]/g, '');
+};
+
+export const findSurahByName = (name: string): QuranSurah | undefined => {
+  if (!name) return undefined;
+  const clean = normalizeArabicText(name);
+  return (
+    QURAN_SURAHS.find(
+      (s) =>
+        normalizeArabicText(s.name) === clean ||
+        s.englishName.toLowerCase() === name.toLowerCase() ||
+        s.name.includes(clean)
+    ) || QURAN_SURAHS[0]
+  );
+};
+
+export const getSurahByNumber = (num: number): QuranSurah | undefined => {
+  return QURAN_SURAHS.find((s) => s.number === num);
+};
+
+/**
+ * Traditional Quranic Juz Names in Arabic
+ */
+export const ARABIC_JUZ_NAMES: Record<number, string> = {
+  1: 'الجزء الأول (الم)',
+  2: 'الجزء الثاني (سيقول)',
+  3: 'الجزء الثالث (تلك الرسل)',
+  4: 'الجزء الرابع (لن تنالوا)',
+  5: 'الجزء الخامس (والمحصنات)',
+  6: 'الجزء السادس (لا يحب الله)',
+  7: 'الجزء السابع (وإذا سمعوا)',
+  8: 'الجزء الثامن (ولو أننا)',
+  9: 'الجزء التاسع (قال الملأ)',
+  10: 'الجزء العاشر (واعلموا)',
+  11: 'الجزء الحادي عشر (يعتذرون)',
+  12: 'الجزء الثاني عشر (وما من دابة)',
+  13: 'الجزء الثالث عشر (وما أبرئ)',
+  14: 'الجزء الرابع عشر (ربما)',
+  15: 'الجزء الخامس عشر (سبحان)',
+  16: 'الجزء السادس عشر (قال ألم)',
+  17: 'الجزء السابع عشر (اقترب)',
+  18: 'الجزء الثامن عشر (قد أفلح)',
+  19: 'الجزء التاسع عشر (وقال الذين)',
+  20: 'الجزء العشرون (أمن خلق)',
+  21: 'الجزء الحادي والعشرون (اتل ما أوحي)',
+  22: 'الجزء الثاني والعشرون (ومن يقنت)',
+  23: 'الجزء الثالث والعشرون (وما لي)',
+  24: 'الجزء الرابع والعشرون (فمن أظلم)',
+  25: 'الجزء الخامس والعشرون (إليه يرد)',
+  26: 'الجزء السادس والعشرون (حم)',
+  27: 'الجزء السابع والعشرون (قال فما خطبكم)',
+  28: 'الجزء الثامن والعشرون (قد سمع)',
+  29: 'جزء تبارك (التاسع والعشرون)',
+  30: 'جزء عم (الثلاثون)',
+};
+
+/**
+ * Get display name for a Juz number (e.g. 30 -> 'جزء عم', 29 -> 'جزء تبارك')
+ */
+export const getJuzDisplayName = (juzNumber: number): string => {
+  if (juzNumber === 30) return 'جزء عم';
+  if (juzNumber === 29) return 'جزء تبارك';
+  if (juzNumber === 28) return 'جزء قد سمع';
+  return ARABIC_JUZ_NAMES[juzNumber] || `الجزء ${juzNumber}`;
+};
+
+/**
+ * Robust formatter for Student Quran Level to ensure no raw enum strings like
+ * 'TALQEEN_BEGINNER' or 'JUSA_AMM' or 'JUZ_AMMA_TABARAK' are ever displayed to users.
+ */
+export const formatStudentQuranLevel = (level?: string | null): string => {
+  if (!level) return 'جزء عم (مبتدئ)';
+  const clean = String(level).trim().toUpperCase();
+
+  if (
+    clean === 'TALQEEN_BEGINNER' ||
+    clean.includes('AMMA') ||
+    clean.includes('AMM') ||
+    clean === 'JUSA_AMM' ||
+    clean === 'JUZ_30' ||
+    clean === 'JUZ30'
+  ) {
+    return 'جزء عم';
+  }
+
+  if (
+    clean === 'JUZ_AMMA_TABARAK' ||
+    clean.includes('TABARAK') ||
+    clean === 'JUZ_29_30'
+  ) {
+    return 'جزء تبارك وعم';
+  }
+
+  if (clean === 'FIVE_AJZAA' || clean === '5_AJZAA' || clean === '5') {
+    return '5 أجزاء';
+  }
+
+  if (clean === 'TEN_AJZAA' || clean === '10_AJZAA' || clean === '10') {
+    return '10 أجزاء';
+  }
+
+  if (clean === 'FIFTEEN_AJZAA' || clean === '15_AJZAA' || clean === '15') {
+    return '15 جزءاً';
+  }
+
+  if (clean === 'TWENTY_AJZAA' || clean === '20_AJZAA' || clean === '20') {
+    return '20 جزءاً';
+  }
+
+  if (clean === 'KHATMAH' || clean === '30_AJZAA' || clean === '30') {
+    return 'خاتم للقرآن الكريم';
+  }
+
+  if (clean === 'IJAZAH_SEEKER' || clean === 'IJAZAH') {
+    return 'تأهيل وإجازة بالسند';
+  }
+
+  return level;
+};
+
+/**
+ * Human-friendly Halaqah level formatter
+ */
+export const formatHalaqahLevel = (level?: string | null): string => {
+  if (!level) return '';
+  const clean = String(level).trim().toUpperCase();
+  switch (clean) {
+    case 'BEGINNER':
+      return 'مبتدئ (جزء عم)';
+    case 'INTERMEDIATE':
+      return 'متوسط (5 - 10 أجزاء)';
+    case 'ADVANCED':
+      return 'متقدم (15 - 20 جزءاً)';
+    case 'IJAZAH':
+      return 'خاتمون وإجازة بالسند';
+    case 'COMPREHENSIVE':
+      return 'حلقة شاملة لكافة المستويات';
+    default:
+      return level;
+  }
+};
+
+/**
+ * Format count of memorized Juz with authentic Arabic phrasing
+ */
+export const formatMemorizedCount = (count: number, currentLevel?: string): string => {
+  const safeCount = Math.max(0, Math.min(30, Number(count) || 0));
+
+  if (safeCount === 0) {
+    if (currentLevel?.includes('TALQEEN') || currentLevel?.includes('AMM')) {
+      return 'قيد الحفظ (جزء عم)';
+    }
+    return '0 أجزاء';
+  }
+  if (safeCount === 1) return 'جزء واحد (جزء عم)';
+  if (safeCount === 2) return 'جزئين (عم وتبارك)';
+  if (safeCount >= 3 && safeCount <= 10) return `${safeCount} أجزاء`;
+  if (safeCount > 10 && safeCount < 30) return `${safeCount} جزءاً`;
+  return 'القرآن كاملاً (30 جزءاً)';
+};
+

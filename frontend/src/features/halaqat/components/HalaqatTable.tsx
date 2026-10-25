@@ -4,8 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import {
   Halaqah,
-  HALAQAH_LEVEL_LABELS,
-  HALAQAH_LEVEL_BADGES,
+  HalaqahGender,
+  HALAQAH_GENDER_LABELS,
   SCHEDULE_DAY_LABELS,
   HalaqahStatus,
 } from '../types/halaqah.types';
@@ -51,7 +51,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
           <tr className="bg-slate-50/80 text-slate-600 border-b border-slate-200 text-xs font-bold">
             <th className="py-4 px-4 font-bold">الحلقة القرآنية</th>
             <th className="py-4 px-4 font-bold">الشيخ المحفّظ</th>
-            <th className="py-4 px-4 font-bold">المستوى</th>
+            <th className="py-4 px-4 font-bold">الفئة</th>
             <th className="py-4 px-4 font-bold">المواعيد والقاعة</th>
             <th className="py-4 px-4 font-bold">الطلاب المسجلون</th>
             <th className="py-4 px-4 font-bold">الحالة</th>
@@ -65,11 +65,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
           }`}
         >
           {halaqat.map((h) => {
-            const levelBadge = HALAQAH_LEVEL_BADGES[h.level] || {
-              bg: 'bg-slate-100',
-              text: 'text-slate-800',
-              border: 'border-slate-300',
-            };
+            const isFemale = h.gender === HalaqahGender.FEMALE;
 
             return (
               <tr
@@ -104,12 +100,16 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                   </div>
                 </td>
 
-                {/* Level */}
+                {/* Gender (بنين / بنات) */}
                 <td className="py-3.5 px-4">
                   <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${levelBadge.bg} ${levelBadge.text} ${levelBadge.border}`}
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold border ${
+                      isFemale
+                        ? 'bg-purple-50 text-purple-800 border-purple-200'
+                        : 'bg-blue-50 text-blue-800 border-blue-200'
+                    }`}
                   >
-                    {HALAQAH_LEVEL_LABELS[h.level] || h.level}
+                    {HALAQAH_GENDER_LABELS[h.gender] || (isFemale ? 'بنات' : 'بنين')}
                   </span>
                 </td>
 

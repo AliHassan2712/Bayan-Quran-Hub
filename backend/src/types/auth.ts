@@ -22,4 +22,6 @@ export interface AuthenticatedUser {
   phone?: string;
   isActive: boolean;
   mustChangePassword?: boolean;
+  halaqahId?: string;
+  halaqahName?: string;
 }

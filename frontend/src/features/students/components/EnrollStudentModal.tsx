@@ -11,7 +11,7 @@ import {
 } from '../types/student.types';
 import { Halaqah } from '@/features/halaqat';
 import { ManagedUser } from '@/features/users';
-import { Modal, Input, Button, QURAN_SURAHS } from '@/shared';
+import { Modal, Button, QURAN_SURAHS } from '@/shared';
 import {
   UserPlus,
   BookOpen,
@@ -22,6 +22,12 @@ import {
   MapPin,
   FileText,
   Award,
+  KeyRound,
+  Dice5,
+  Sparkles,
+  Check,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 interface EnrollStudentModalProps {
@@ -43,7 +49,13 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
   parents,
   preselectedHalaqahId,
 }) => {
+  // Mode: direct creation vs existing user link
+  const [useExistingAccount, setUseExistingAccount] = useState(false);
   const [userId, setUserId] = useState('');
+
+  // Primary fields
+  const [name, setName] = useState('');
+  const [studentPin, setStudentPin] = useState('');
   const [halaqahId, setHalaqahId] = useState(preselectedHalaqahId || '');
   const [parentId, setParentId] = useState('');
   const [gender, setGender] = useState<StudentGender>(StudentGender.MALE);
@@ -62,22 +74,60 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Sync preselected halaqah or first valid halaqah
-  useEffect(() => {
-    if (preselectedHalaqahId) {
-      setHalaqahId(preselectedHalaqahId);
-    } else if (activeHalaqat.length > 0 && !halaqahId) {
-      const available = activeHalaqat.find((h) => h.currentEnrolledCount < h.capacity);
-      if (available) setHalaqahId(available.id);
-    }
-  }, [preselectedHalaqahId, activeHalaqat, halaqahId]);
+  // Helper to generate 4-digit PIN
+  const generatePin = () => {
+    const pin = Math.floor(1000 + Math.random() * 9000).toString();
+    setStudentPin(pin);
+  };
 
-  // Sync first available student
+  // Reset form when modal opens
   useEffect(() => {
-    if (availableUsers.length > 0 && !userId) {
-      setUserId(availableUsers[0].id);
+    if (isOpen) {
+      setName('');
+      generatePin();
+      const initialHalaqahId = preselectedHalaqahId || '';
+      setHalaqahId(initialHalaqahId);
+      setParentId('');
+
+      // Auto-set student gender according to preselected halaqah
+      const preHalaqah = activeHalaqat.find((h) => h.id === initialHalaqahId);
+      if (preHalaqah && preHalaqah.gender === 'FEMALE') {
+        setGender(StudentGender.FEMALE);
+      } else {
+        setGender(StudentGender.MALE);
+      }
+
+      setBirthDate('');
+      setCurrentLevel(StudentQuranLevel.TALQEEN_BEGINNER);
+      setMemorizedJuzCount(0);
+      setSurah('سورة الفاتحة');
+      setAyah(1);
+      setJuz(1);
+      setEmergencyPhone('');
+      setAddress('');
+      setNotes('');
+      setFormError(null);
+      setUseExistingAccount(false);
+      setUserId(availableUsers[0]?.id || '');
     }
-  }, [availableUsers, userId]);
+  }, [isOpen, preselectedHalaqahId, availableUsers, activeHalaqat]);
+
+  // Strictly filter halaqat by the selected gender (Bنين in Male halaqat, البنات in Female halaqat)
+  const genderMatchedHalaqat = activeHalaqat.filter((h) => {
+    if (!h.gender) return true;
+    return h.gender === (gender === StudentGender.FEMALE ? 'FEMALE' : 'MALE');
+  });
+
+  const handleGenderChange = (newGender: StudentGender) => {
+    setGender(newGender);
+    if (halaqahId) {
+      const curHalaqah = activeHalaqat.find((h) => h.id === halaqahId);
+      const expectedGender = newGender === StudentGender.FEMALE ? 'FEMALE' : 'MALE';
+      if (curHalaqah && curHalaqah.gender && curHalaqah.gender !== expectedGender) {
+        setHalaqahId('');
+      }
+    }
+  };
 
   const selectedHalaqah = activeHalaqat.find((h) => h.id === halaqahId);
   const isHalaqahFull =
@@ -88,17 +138,22 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
     e.preventDefault();
     setFormError(null);
 
-    if (!userId) {
-      setFormError('يرجى اختيار حساب الطالب');
+    if (useExistingAccount && !userId) {
+      setFormError('يرجى اختيار حساب الطالب المستهدف');
       return;
     }
 
-    if (!halaqahId) {
-      setFormError('يرجى اختيار الحلقة القرآنية');
+    if (!useExistingAccount && (!name || name.trim().length < 2)) {
+      setFormError('يرجى إدخال اسم الطالب ثنائياً أو ثلاثياً على الأقل');
       return;
     }
 
-    if (isHalaqahFull) {
+    if (!studentPin || !/^\d{4}$/.test(studentPin.trim())) {
+      setFormError('رمز الدخول السريع (PIN) يجب أن يتكون من 4 أرقام عددية');
+      return;
+    }
+
+    if (halaqahId && isHalaqahFull) {
       setFormError(
         `عذراً، حلقة "${selectedHalaqah?.name}" مكتملة الاستيعاب (${selectedHalaqah?.currentEnrolledCount}/${selectedHalaqah?.capacity})`
       );
@@ -108,8 +163,10 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
     setIsLoading(true);
     try {
       await onSuccess({
-        userId,
-        halaqahId,
+        name: useExistingAccount ? undefined : name.trim(),
+        studentPin: studentPin.trim(),
+        userId: useExistingAccount ? userId : undefined,
+        halaqahId: halaqahId || null,
         parentId: parentId || null,
         gender,
         birthDate: birthDate || null,
@@ -127,7 +184,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
       onClose();
     } catch (err: any) {
       setFormError(
-        err.response?.data?.message || err.message || 'حدث خطأ أثناء إلحاق الطالب بالحلقة'
+        err.response?.data?.message || err.message || 'حدث خطأ أثناء تسجيل الطالب'
       );
     } finally {
       setIsLoading(false);
@@ -138,35 +195,84 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="إلحاق طالب بالحلقة وإنشاء ملفه الأكاديمي"
-      description="تسجيل الطالب وربطه بحلقته القرآنية مع توثيق مستواه الحالي وولي أمره وفق النموذج المعتمد."
+      title="تسجيل طالب جديد في المركز"
+      description="إنشاء ملف أكاديمي متكامل للطالب مع رمز PIN السريع، وتعيين ولي الأمر والحلقة القرآنية."
       maxWidth="2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         {formError && (
-          <div className="bg-red-50 text-red-700 p-3.5 rounded-xl text-xs flex items-center gap-2 border border-red-200">
+          <div className="bg-red-50 text-red-700 p-3.5 rounded-2xl text-xs flex items-center gap-2 border border-red-200">
             <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
             <span className="font-medium">{formError}</span>
           </div>
         )}
 
-        {/* 1. Student User Account Selection */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <UserPlus className="w-3.5 h-3.5 text-bayan-olive" />
-              حساب الطالب المستهدف <span className="text-red-500">*</span>
-            </span>
-            <span className="text-[11px] font-normal text-slate-400">
-              (الطلاب غير الملحقين بحلقات بعد)
-            </span>
-          </label>
+        {/* 1. Student Name & Quick PIN */}
+        {!useExistingAccount ? (
+          <div className="space-y-4 bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100/80">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-2 space-y-1.5">
+                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <UserPlus className="w-3.5 h-3.5 text-bayan-olive" />
+                  اسم الطالب الكامل <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="مثال: يوسف أحمد رضوان"
+                  className="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all"
+                  required
+                />
+              </div>
 
-          {availableUsers.length > 0 ? (
+              {/* 4-digit PIN */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                    <KeyRound className="w-3.5 h-3.5 text-bayan-olive" />
+                    رمز PIN للدخول <span className="text-red-500">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={generatePin}
+                    className="text-[10px] text-bayan-olive font-bold hover:underline flex items-center gap-0.5 cursor-pointer"
+                  >
+                    <Dice5 className="w-3 h-3" />
+                    توليد
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type="text"
+                    maxLength={4}
+                    value={studentPin}
+                    onChange={(e) => setStudentPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="1234"
+                    className="w-full text-center font-mono font-black text-sm tracking-widest bg-white border border-slate-200 rounded-xl px-2 py-2 text-emerald-800 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-emerald-800/80 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-bayan-gold shrink-0" />
+              <span>يسجل الطالب دخوله للمركز باستخدام رمز الـ PIN المكون من 4 أرقام دون الحاجة لبريد إلكتروني أو كلمة سر معقدة.</span>
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-1.5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
+              <span className="flex items-center gap-1.5">
+                <UserPlus className="w-3.5 h-3.5 text-bayan-olive" />
+                اختيار حساب طالب مسجل مسبقاً <span className="text-red-500">*</span>
+              </span>
+            </label>
             <select
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
-              className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all"
+              className="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-3 py-2.5"
               required
             >
               {availableUsers.map((u) => (
@@ -175,31 +281,38 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
                 </option>
               ))}
             </select>
-          ) : (
-            <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-800">
-              لا يوجد حالياً حسابات طلاب غير ملحقين بحلقات. يمكنك إنشاء حساب مستخدم طالب
-              جديد أولاً من صفحة إدارة المستخدمين.
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {/* Optional toggle for pre-existing unassigned accounts */}
+        {availableUsers.length > 0 && (
+          <div className="text-left">
+            <button
+              type="button"
+              onClick={() => setUseExistingAccount(!useExistingAccount)}
+              className="text-[11px] text-slate-500 hover:text-bayan-olive font-semibold transition-colors cursor-pointer"
+            >
+              {useExistingAccount
+                ? '← أو أنشئ حساب طالب جديد مباشرة'
+                : '← أو اختر من حسابات الطلاب المسجلة مسبقاً غير الملحقة'}
+            </button>
+          </div>
+        )}
 
         {/* 2. Target Halaqah & Parent */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <GraduationCap className="w-3.5 h-3.5 text-bayan-olive" />
-              الحلقة القرآنية <span className="text-red-500">*</span>
+              الحلقة القرآنية (اختياري)
             </label>
             <select
               value={halaqahId}
               onChange={(e) => setHalaqahId(e.target.value)}
               className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all"
-              required
             >
-              <option value="" disabled>
-                اختر الحلقة القرآنية...
-              </option>
-              {activeHalaqat.map((h) => {
+              <option value="">بدون حلقة حالياً (تسجيل أولي)</option>
+              {genderMatchedHalaqat.map((h) => {
                 const isFull = h.currentEnrolledCount >= h.capacity;
                 return (
                   <option key={h.id} value={h.id} disabled={isFull}>
@@ -209,6 +322,11 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
                 );
               })}
             </select>
+            {genderMatchedHalaqat.length === 0 && (
+              <p className="text-[10px] text-amber-700 font-bold mt-1">
+                لا توجد حلقات متاحة لفئة {gender === StudentGender.FEMALE ? 'البنات' : 'البنين'} حالياً.
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -234,20 +352,47 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
         {/* 3. Gender & Quran Level */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">
-              الفئة / الجنس <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={gender}
-              onChange={(e) => setGender(e.target.value as StudentGender)}
-              className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all"
-            >
-              {Object.entries(STUDENT_GENDER_LABELS).map(([val, label]) => (
-                <option key={val} value={val}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-slate-700">
+                الفئة / الجنس <span className="text-red-500">*</span>
+              </label>
+              {preselectedHalaqahId && (
+                <span className="text-[10px] text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                  مثبتة حسب الحلقة
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={!!preselectedHalaqahId}
+                onClick={() => handleGenderChange(StudentGender.MALE)}
+                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  gender === StudentGender.MALE
+                    ? 'bg-bayan-olive text-white border-bayan-olive shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed'
+                }`}
+              >
+                ذكر (بنين)
+              </button>
+              <button
+                type="button"
+                disabled={!!preselectedHalaqahId}
+                onClick={() => handleGenderChange(StudentGender.FEMALE)}
+                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  gender === StudentGender.FEMALE
+                    ? 'bg-purple-700 text-white border-purple-700 shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed'
+                }`}
+              >
+                أنثى (بنات)
+              </button>
+            </div>
+            {preselectedHalaqahId && (
+              <p className="text-[10px] text-slate-400">
+                تم تثبيت الفئة تلقائياً لتناسب جنس الحلقة ({gender === StudentGender.FEMALE ? 'بنات' : 'بنين'}).
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -279,7 +424,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-slate-600">
-                عدد الأجزاء المحفوظة
+                الأجزاء المحفوظة
               </label>
               <input
                 type="number"
@@ -332,7 +477,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <Phone className="w-3.5 h-3.5 text-bayan-olive" />
-              هاتف الطوارئ / التواصل الإضافي
+              هاتف التواصل / الطوارئ
             </label>
             <input
               type="text"
@@ -368,7 +513,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
-            placeholder="أي تفاصيل خاصة بتسميع الطالب أو مواعيده..."
+            placeholder="أي تفاصيل خاصة بالطالب أو مواعيد حضوره..."
             className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all resize-none"
           />
         </div>
@@ -390,9 +535,9 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
             variant="primary"
             size="sm"
             isLoading={isLoading}
-            disabled={availableUsers.length === 0 || isHalaqahFull}
+            disabled={halaqahId ? isHalaqahFull : false}
           >
-            إلحاق الطالب الآن
+            تسجيل الطالب وحفظ الملف
           </Button>
         </div>
       </form>

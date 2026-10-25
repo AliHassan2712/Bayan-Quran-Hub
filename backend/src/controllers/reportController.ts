@@ -49,6 +49,22 @@ export const generateStudentMonthlyReport = async (
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'STUDENT' && (student.user as any)?._id?.toString() !== currentUserId) {
+      res.status(403).json({ success: false, message: 'غير مصرح لك بتوليد تقرير لطالب آخر' });
+      return;
+    }
+
+    if (currentUserRole === 'PARENT') {
+      const isParent = student.parent && student.parent.toString() === currentUserId;
+      if (!isParent) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بتوليد تقرير لطالب غير مسجل تحت حسابك' });
+        return;
+      }
+    }
+
     const studentUser: any = student.user;
     const halaqah: any = student.currentHalaqah;
     const teacher: any = halaqah?.teacher;
@@ -126,6 +142,7 @@ export const generateStudentMonthlyReport = async (
       halaqahName: halaqah?.name || 'الحلقة القرآنية',
       teacherName: teacher?.name || 'محفّظ الحلقة',
       monthName: month || 'الشهر الحالي',
+      currentProgress: student.currentProgress,
       recitationSummary: {
         totalSessions,
         passedSessions,
@@ -179,14 +196,32 @@ export const generateStudentMonthlyReport = async (
  * 2. GET /api/reports/analytics-overview
  * System-wide institutional analytics for managers, supervisors, and teachers
  */
-export const getAnalyticsOverview = async (_req: Request, res: Response): Promise<void> => {
+export const getAnalyticsOverview = async (req: Request, res: Response): Promise<void> => {
   try {
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    let recitationFilter: any = {};
+    let studentFilter: any = {};
+    let attendanceFilter: any = {};
+    let alertFilter: any = {};
+
+    if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+      recitationFilter = { teacher: currentUserId };
+      studentFilter = { currentHalaqah: { $in: myHalaqahIds } };
+      attendanceFilter = { halaqah: { $in: myHalaqahIds } };
+      alertFilter = { halaqah: { $in: myHalaqahIds } };
+    }
+
     // 1. Recitation progression across last 6 weeks
     const now = new Date();
     const sixWeeksAgo = new Date();
     sixWeeksAgo.setDate(now.getDate() - 42);
 
     const recentRecitations = await RecitationSession.find({
+      ...recitationFilter,
       sessionDate: { $gte: sixWeeksAgo },
     }).sort({ sessionDate: 1 });
 
@@ -214,14 +249,14 @@ export const getAnalyticsOverview = async (_req: Request, res: Response): Promis
       const passedCount = bucketItems.filter((r) => r.passed).length;
       const avg =
         count > 0 ? Math.round(bucketItems.reduce((acc, r) => acc + (r.score || 0), 0) / count) : 0;
-      const passRate = count > 0 ? Math.round((passedCount / count) * 100) : 100;
+      const passRate = count > 0 ? Math.round((passedCount / count) * 100) : 0;
       const memMistakes = bucketItems.reduce((acc, r) => acc + (r.memorizationMistakes || 0), 0);
       const tajMistakes = bucketItems.reduce((acc, r) => acc + (r.tajweedMistakes || 0), 0);
 
       weeklyBuckets.push({
         weekLabel: `الأسبوع ${6 - i}`,
         totalSessions: count,
-        averageScore: avg || (count === 0 ? 88 : avg),
+        averageScore: avg,
         passRate,
         memorizationMistakes: memMistakes,
         tajweedMistakes: tajMistakes,
@@ -230,10 +265,11 @@ export const getAnalyticsOverview = async (_req: Request, res: Response): Promis
 
     // 2. Quran Levels distribution
     const levelCounts = await Student.aggregate([
+      ...(Object.keys(studentFilter).length > 0 ? [{ $match: studentFilter }] : []),
       { $group: { _id: '$currentLevel', count: { $sum: 1 } } },
     ]);
 
-    const totalStudents = await Student.countDocuments();
+    const totalStudents = await Student.countDocuments(studentFilter);
     const levelDistribution = levelCounts.map((lc) => ({
       level: lc._id || 'غير محدد',
       count: lc.count,
@@ -242,6 +278,7 @@ export const getAnalyticsOverview = async (_req: Request, res: Response): Promis
 
     // 3. Attendance distribution across all records
     const attendanceStats = await AttendanceRecord.aggregate([
+      ...(Object.keys(attendanceFilter).length > 0 ? [{ $match: attendanceFilter }] : []),
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
 
@@ -271,8 +308,9 @@ export const getAnalyticsOverview = async (_req: Request, res: Response): Promis
         : 100;
 
     // 4. Mistake ratios
-    const allRecitationsCount = await RecitationSession.countDocuments();
+    const allRecitationsCount = await RecitationSession.countDocuments(recitationFilter);
     const mistakeSums = await RecitationSession.aggregate([
+      ...(Object.keys(recitationFilter).length > 0 ? [{ $match: recitationFilter }] : []),
       {
         $group: {
           _id: null,
@@ -296,9 +334,13 @@ export const getAnalyticsOverview = async (_req: Request, res: Response): Promis
     // 5. Open vs Resolved alerts
     const [openAlerts, resolvedAlerts] = await Promise.all([
       PerformanceAlert.countDocuments({
+        ...alertFilter,
         status: { $in: [AlertStatus.OPEN, AlertStatus.IN_PROGRESS] },
       }),
-      PerformanceAlert.countDocuments({ status: AlertStatus.RESOLVED }),
+      PerformanceAlert.countDocuments({
+        ...alertFilter,
+        status: AlertStatus.RESOLVED,
+      }),
     ]);
 
     res.json({
@@ -332,10 +374,25 @@ export const getAnalyticsOverview = async (_req: Request, res: Response): Promis
  * 3. GET /api/reports/students-list
  * Helper endpoint returning list of active students for dropdown selection
  */
-export const getStudentsForReports = async (_req: Request, res: Response): Promise<void> => {
+export const getStudentsForReports = async (req: Request, res: Response): Promise<void> => {
   try {
-    const students = await Student.find()
-      .populate('user', 'name email phone studentPin')
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    const filter: any = {};
+
+    if (currentUserRole === 'STUDENT') {
+      filter.user = currentUserId;
+    } else if (currentUserRole === 'PARENT') {
+      filter.parent = currentUserId;
+    } else if (currentUserRole === 'TEACHER') {
+      const teacherHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const halaqahIds = teacherHalaqat.map((h) => h._id);
+      filter.currentHalaqah = { $in: halaqahIds };
+    }
+
+    const students = await Student.find(filter)
+      .populate('user', 'name email phone')
       .populate('currentHalaqah', 'name')
       .sort({ createdAt: -1 });
 
@@ -344,7 +401,6 @@ export const getStudentsForReports = async (_req: Request, res: Response): Promi
       name: (s.user as any)?.name || 'طالب',
       email: (s.user as any)?.email,
       phone: (s.user as any)?.phone,
-      studentPin: (s.user as any)?.studentPin,
       currentLevel: s.currentLevel,
       memorizedJuzCount: s.memorizedJuzCount || 0,
       halaqahName: (s.currentHalaqah as any)?.name || 'غير محدد',

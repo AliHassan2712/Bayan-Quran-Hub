@@ -61,6 +61,15 @@ const DailyPlanTargetSchema = new Schema(
       ref: 'User',
       default: null,
     },
+    recitationSession: {
+      type: Schema.Types.ObjectId,
+      ref: 'RecitationSession',
+      default: null,
+    },
+    score: {
+      type: Number,
+      default: null,
+    },
   },
   { _id: false }
 );

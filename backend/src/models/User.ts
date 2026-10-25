@@ -9,6 +9,7 @@ export interface IUser extends Document {
   role: UserRole;
   phone?: string;
   studentPin?: string;
+  parent?: mongoose.Types.ObjectId;
   isActive: boolean;
   mustChangePassword: boolean;
   resetPasswordOtp?: string;
@@ -55,6 +56,11 @@ const userSchema = new Schema<IUser>(
       unique: true,
       sparse: true,
       trim: true,
+      index: true,
+    },
+    parent: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
       index: true,
     },
     isActive: {

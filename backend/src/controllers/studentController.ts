@@ -1,9 +1,14 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { Types } from 'mongoose';
+import bcrypt from 'bcryptjs';
 import { Student } from '../models/Student.js';
 import { Halaqah } from '../models/Halaqah.js';
 import { User } from '../models/User.js';
+import { RecitationSession } from '../models/RecitationSession.js';
+import { AttendanceRecord } from '../models/AttendanceRecord.js';
+import { WeeklyPlan } from '../models/WeeklyPlan.js';
+import { PerformanceAlert } from '../models/PerformanceAlert.js';
 import {
   StudentQuranLevel,
   EnrollmentStatus,
@@ -20,8 +25,10 @@ const currentProgressSchema = z.object({
 });
 
 const enrollStudentSchema = z.object({
-  userId: z.string().min(1, 'حساب الطالب مطلوب'),
-  halaqahId: z.string().min(1, 'الحلقة القرآنية مطلوبة'),
+  name: z.string().min(2, 'اسم الطالب مطلوب على الأقل من حرفين').optional(),
+  studentPin: z.string().regex(/^\d{4}$/, 'رمز الدخول PIN يجب أن يتكون من 4 أرقام').optional(),
+  userId: z.string().optional(),
+  halaqahId: z.string().optional().nullable(),
   parentId: z.string().optional().nullable(),
   gender: z.nativeEnum(StudentGender).default(StudentGender.MALE),
   birthDate: z.string().optional().nullable(),
@@ -34,7 +41,9 @@ const enrollStudentSchema = z.object({
 });
 
 const updateStudentSchema = z.object({
-  halaqahId: z.string().optional(),
+  name: z.string().min(2, 'اسم الطالب مطلوب على الأقل من حرفين').optional(),
+  studentPin: z.string().regex(/^\d{4}$/, 'رمز الدخول PIN يجب أن يتكون من 4 أرقام').optional(),
+  halaqahId: z.string().optional().nullable(),
   parentId: z.string().optional().nullable(),
   gender: z.nativeEnum(StudentGender).optional(),
   birthDate: z.string().optional().nullable(),
@@ -88,6 +97,25 @@ export const getStudents = async (req: Request, res: Response): Promise<void> =>
       filter.parent = parentId;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+    const canSeePin = currentUserRole === UserRole.ADMIN || currentUserRole === UserRole.REGISTRAR;
+
+    // Teachers can only view students enrolled in their own halaqat
+    let baseTeacherFilter: any = {};
+    if (currentUserRole === UserRole.TEACHER) {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      if (filter.currentHalaqah) {
+        if (!myHalaqahIds.includes(filter.currentHalaqah.toString())) {
+          filter.currentHalaqah = { $in: [] };
+        }
+      } else {
+        filter.currentHalaqah = { $in: myHalaqahIds };
+      }
+      baseTeacherFilter = { currentHalaqah: { $in: myHalaqahIds } };
+    }
+
     // Search across User model fields (name, email, phone) or Student fields (emergencyPhone, address, notes)
     if (search && search.trim() !== '') {
       const cleanSearch = search.trim();
@@ -110,13 +138,16 @@ export const getStudents = async (req: Request, res: Response): Promise<void> =>
       ];
     }
 
-    // Concurrent summary metrics
+    // Concurrent summary metrics scoped by role
     const [totalStudents, activeStudents, graduatedStudents, studentsByLevel] =
       await Promise.all([
-        Student.countDocuments(),
-        Student.countDocuments({ enrollmentStatus: EnrollmentStatus.ACTIVE }),
-        Student.countDocuments({ enrollmentStatus: EnrollmentStatus.GRADUATED }),
-        Student.aggregate([{ $group: { _id: '$currentLevel', count: { $sum: 1 } } }]),
+        Student.countDocuments(baseTeacherFilter),
+        Student.countDocuments({ ...baseTeacherFilter, enrollmentStatus: EnrollmentStatus.ACTIVE }),
+        Student.countDocuments({ ...baseTeacherFilter, enrollmentStatus: EnrollmentStatus.GRADUATED }),
+        Student.aggregate([
+          ...(Object.keys(baseTeacherFilter).length > 0 ? [{ $match: baseTeacherFilter }] : []),
+          { $group: { _id: '$currentLevel', count: { $sum: 1 } } },
+        ]),
       ]);
 
     const levelCounts: Record<string, number> = {
@@ -142,7 +173,7 @@ export const getStudents = async (req: Request, res: Response): Promise<void> =>
       limit,
       filters: filter,
       populate: [
-        { path: 'user', select: 'name email phone role isActive createdAt' },
+        { path: 'user', select: 'name email phone role studentPin isActive createdAt' },
         { path: 'parent', select: 'name email phone' },
         {
           path: 'currentHalaqah',
@@ -154,12 +185,14 @@ export const getStudents = async (req: Request, res: Response): Promise<void> =>
       transform: (s) => ({
         id: s._id.toString(),
         userId: s.user?._id?.toString() || s.user?.id,
+        studentPin: canSeePin ? s.user?.studentPin : undefined,
         user: s.user
           ? {
               id: s.user._id?.toString() || s.user.id,
               name: s.user.name,
               email: s.user.email,
               phone: s.user.phone,
+              studentPin: canSeePin ? s.user.studentPin : undefined,
               isActive: s.user.isActive,
             }
           : null,
@@ -258,6 +291,31 @@ export const getStudentById = async (req: Request, res: Response): Promise<void>
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'STUDENT' && (student.user as any)?._id?.toString() !== currentUserId) {
+      res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على الملف الأكاديمي لطالب آخر' });
+      return;
+    }
+
+    if (currentUserRole === 'PARENT') {
+      const isParent = student.parent && (student.parent as any)?._id?.toString() === currentUserId;
+      if (!isParent) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على ملف طالب غير مسجل تحت حسابك' });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'TEACHER') {
+      const halaqahObj = student.currentHalaqah as any;
+      const teacherId = halaqahObj?.teacher?._id?.toString() || halaqahObj?.teacher?.toString();
+      if (teacherId !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على ملف طالب خارج حلقتك' });
+        return;
+      }
+    }
+
     res.json({
       success: true,
       data: student,
@@ -283,6 +341,14 @@ export const getStudentByUserId = async (req: Request, res: Response): Promise<v
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'STUDENT' && userId !== currentUserId) {
+      res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على بيانات هذا الحساب' });
+      return;
+    }
+
     const student = await Student.findOne({ user: userId })
       .populate('user', 'name email phone role isActive createdAt')
       .populate('parent', 'name email phone')
@@ -302,6 +368,23 @@ export const getStudentByUserId = async (req: Request, res: Response): Promise<v
         message: 'لا يوجد ملف أكاديمي مسجل لهذا المستخدم حتى الآن',
       });
       return;
+    }
+
+    if (currentUserRole === 'PARENT') {
+      const isParent = student.parent && (student.parent as any)?._id?.toString() === currentUserId;
+      if (!isParent) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على ملف طالب غير مسجل تحت حسابك' });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'TEACHER') {
+      const halaqahObj = student.currentHalaqah as any;
+      const teacherId = halaqahObj?.teacher?._id?.toString() || halaqahObj?.teacher?.toString();
+      if (teacherId !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على ملف طالب خارج حلقتك' });
+        return;
+      }
     }
 
     res.json({
@@ -363,8 +446,43 @@ export const getStudentsByParent = async (req: Request, res: Response): Promise<
       return;
     }
 
-    const students = await Student.find({ parent: parentId })
-      .populate('user', 'name email phone isActive')
+    // 1. Auto-sync any student user linked to this parent (from User.parent -> Student.parent)
+    const linkedChildUsers = await User.find({
+      role: UserRole.STUDENT,
+      parent: parentId,
+    });
+
+    const defaultHalaqah =
+      (await Halaqah.findOne({ status: 'ACTIVE' })) || (await Halaqah.findOne());
+
+    for (const childUser of linkedChildUsers) {
+      let stDoc = await Student.findOne({ user: childUser._id });
+      if (!stDoc) {
+        await Student.create({
+          user: childUser._id,
+          parent: parentId,
+          currentHalaqah: defaultHalaqah?._id || undefined,
+          gender: StudentGender.MALE,
+          currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
+        });
+        if (defaultHalaqah) {
+          await Halaqah.updateOne({ _id: defaultHalaqah._id }, { $inc: { currentEnrolledCount: 1 } });
+        }
+      } else if (stDoc && (!stDoc.parent || stDoc.parent.toString() !== parentId.toString())) {
+        stDoc.parent = parentId as any;
+        await stDoc.save();
+      }
+    }
+
+    // 2. Query all students where parent is parentId OR user is in linkedChildUsers
+    const childUserIds = linkedChildUsers.map((u) => u._id);
+    const students = await Student.find({
+      $or: [
+        { parent: parentId },
+        { user: { $in: childUserIds } },
+      ],
+    })
+      .populate('user', 'name email phone studentPin isActive')
       .populate({
         path: 'currentHalaqah',
         select: 'name level gender schedule capacity currentEnrolledCount status',
@@ -432,7 +550,7 @@ export const getAvailableStudents = async (_req: Request, res: Response): Promis
   }
 };
 
-// 6. Enroll New Student (Enforce 1:1 Student-to-Halaqah & Capacity Safeguard)
+// 6. Enroll / Register New Student (With direct account creation & PIN)
 export const enrollStudent = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = enrollStudentSchema.safeParse(req.body);
@@ -446,6 +564,8 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
     }
 
     const {
+      name,
+      studentPin,
       userId,
       halaqahId,
       parentId,
@@ -459,19 +579,7 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
       notes,
     } = parseResult.data;
 
-    // Check user existence and role
-    const userDoc = await User.findById(userId);
-    if (!userDoc) {
-      res.status(404).json({ success: false, message: 'حساب الطالب المحدد غير موجود' });
-      return;
-    }
-    if (userDoc.role !== UserRole.STUDENT) {
-      res.status(400).json({
-        success: false,
-        message: 'المستخدم المحدد ليس لديه دور طالب في النظام',
-      });
-      return;
-    }
+    let targetUserId = userId;
 
     // Check parent if provided
     if (parentId) {
@@ -485,8 +593,83 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
       }
     }
 
+    // If userId not provided, create user account directly
+    if (!targetUserId) {
+      if (!name || name.trim().length < 2) {
+        res.status(400).json({ success: false, message: 'اسم الطالب مطلوب على الأقل من حرفين' });
+        return;
+      }
+
+      // Check / Generate unique 4-digit PIN
+      let pin = studentPin?.trim();
+      if (!pin) {
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const candidate = Math.floor(1000 + Math.random() * 9000).toString();
+          const existing = await User.findOne({ studentPin: candidate });
+          if (!existing) {
+            pin = candidate;
+            break;
+          }
+        }
+        if (!pin) {
+          pin = Math.floor(1000 + Math.random() * 9000).toString();
+        }
+      } else {
+        const existingPinUser = await User.findOne({ studentPin: pin });
+        if (existingPinUser) {
+          res.status(400).json({
+            success: false,
+            message: `رمز الـ PIN (${pin}) مستخدم بالفعل لطالب آخر، يرجى اختيار رمز آخر أو الضغط على توليد`,
+          });
+          return;
+        }
+      }
+
+      const internalEmail = `student_${Date.now()}_${Math.floor(100 + Math.random() * 900)}@bayan.local`;
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(`Student@${pin}`, salt);
+
+      const createdUser = await User.create({
+        name: name.trim(),
+        email: internalEmail,
+        passwordHash: hashedPassword,
+        role: UserRole.STUDENT,
+        studentPin: pin,
+        phone: emergencyPhone || '',
+        parent: parentId ? new Types.ObjectId(parentId) : undefined,
+        isActive: true,
+        mustChangePassword: false,
+      });
+
+      targetUserId = createdUser._id.toString();
+    } else {
+      // Check existing user
+      const userDoc = await User.findById(targetUserId);
+      if (!userDoc) {
+        res.status(404).json({ success: false, message: 'حساب الطالب المحدد غير موجود' });
+        return;
+      }
+      if (userDoc.role !== UserRole.STUDENT) {
+        res.status(400).json({
+          success: false,
+          message: 'المستخدم المحدد ليس لديه دور طالب في النظام',
+        });
+        return;
+      }
+
+      // Update PIN or parent if provided
+      if (studentPin && userDoc.studentPin !== studentPin) {
+        userDoc.studentPin = studentPin;
+        await userDoc.save();
+      }
+      if (parentId && (!userDoc.parent || userDoc.parent.toString() !== parentId.toString())) {
+        userDoc.parent = new Types.ObjectId(parentId) as any;
+        await userDoc.save();
+      }
+    }
+
     // Check if student profile already exists
-    const existingStudent = await Student.findOne({ user: userId });
+    const existingStudent = await Student.findOne({ user: targetUserId });
     if (existingStudent) {
       res.status(409).json({
         success: false,
@@ -495,32 +678,48 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Check target halaqah and its capacity
-    const halaqah = await Halaqah.findById(halaqahId);
-    if (!halaqah) {
-      res.status(404).json({ success: false, message: 'الحلقة القرآنية المحددة غير موجودة' });
-      return;
-    }
+    // Handle halaqah if provided
+    let targetHalaqah: any = null;
+    let actualActiveCount = 0;
+    if (halaqahId && halaqahId.trim() !== '') {
+      targetHalaqah = await Halaqah.findById(halaqahId);
+      if (!targetHalaqah) {
+        res.status(404).json({ success: false, message: 'الحلقة القرآنية المحددة غير موجودة' });
+        return;
+      }
 
-    // Recalculate true active enrolled count in DB to prevent drift
-    const actualActiveCount = await Student.countDocuments({
-      currentHalaqah: halaqah._id,
-      enrollmentStatus: EnrollmentStatus.ACTIVE,
-    });
-
-    if (actualActiveCount >= halaqah.capacity) {
-      res.status(400).json({
-        success: false,
-        message: `عذراً، حلقة "${halaqah.name}" مكتملة العدد (${actualActiveCount}/${halaqah.capacity}) ولا تتسع لطلاب جدد`,
+      // Recalculate true active enrolled count in DB to prevent drift
+      actualActiveCount = await Student.countDocuments({
+        currentHalaqah: targetHalaqah._id,
+        enrollmentStatus: EnrollmentStatus.ACTIVE,
       });
-      return;
+
+      if (actualActiveCount >= targetHalaqah.capacity) {
+        res.status(400).json({
+          success: false,
+          message: `عذراً، حلقة "${targetHalaqah.name}" مكتملة العدد (${actualActiveCount}/${targetHalaqah.capacity}) ولا تتسع لطلاب جدد`,
+        });
+        return;
+      }
+
+      // Verify gender compatibility: Male halaqah for male students, Female halaqah for female students
+      if (targetHalaqah.gender && (targetHalaqah.gender as string) !== (gender as string)) {
+        res.status(400).json({
+          success: false,
+          message:
+            targetHalaqah.gender === 'MALE'
+              ? 'لا يمكن تسجيل طالبة (أنثى) في حلقة مخصصة للبنين (ذكور)'
+              : 'لا يمكن تسجيل طالب (ذكر) في حلقة مخصصة للبنات (إناث)',
+        });
+        return;
+      }
     }
 
     // Create student document
     const newStudent = await Student.create({
-      user: userId,
-      parent: parentId || null,
-      currentHalaqah: halaqahId,
+      user: targetUserId,
+      parent: parentId ? new Types.ObjectId(parentId) : undefined,
+      currentHalaqah: targetHalaqah ? targetHalaqah._id : undefined,
       gender,
       birthDate: birthDate ? new Date(birthDate) : undefined,
       currentLevel,
@@ -537,13 +736,15 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
       notes,
     });
 
-    // Increment and sync halaqah count
-    halaqah.currentEnrolledCount = actualActiveCount + 1;
-    await halaqah.save();
+    // Increment halaqah count if enrolled
+    if (targetHalaqah) {
+      targetHalaqah.currentEnrolledCount = actualActiveCount + 1;
+      await targetHalaqah.save();
+    }
 
     // Populate for response
     const populated = await Student.findById(newStudent._id)
-      .populate('user', 'name email phone role isActive')
+      .populate('user', 'name email phone role studentPin isActive')
       .populate('parent', 'name email phone')
       .populate({
         path: 'currentHalaqah',
@@ -553,7 +754,9 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
 
     res.status(201).json({
       success: true,
-      message: `تم إلحاق الطالب بنجاح في حلقة "${halaqah.name}"`,
+      message: targetHalaqah
+        ? `تم تسجيل الطالب بنجاح وإلحاقه في حلقة "${targetHalaqah.name}"`
+        : 'تم تسجيل الطالب بنجاح وإنشاء ملفه الأكاديمي',
       data: populated,
       student: populated,
     });
@@ -561,7 +764,7 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
     console.error('[Enroll Student Error]:', error);
     res.status(500).json({
       success: false,
-      message: 'فشل في إلحاق الطالب بالحلقة',
+      message: error?.message || 'فشل في تسجيل الطالب وإلحاقه بالحلقة',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
@@ -593,8 +796,33 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === UserRole.TEACHER) {
+      const teacherHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const teacherHalaqahIds = teacherHalaqat.map((h) => h._id.toString());
+      const studentHalaqahId = student.currentHalaqah ? student.currentHalaqah.toString() : '';
+
+      if (!studentHalaqahId || !teacherHalaqahIds.includes(studentHalaqahId)) {
+        res.status(403).json({
+          success: false,
+          message: 'ليس لديك صلاحية لتعديل بيانات طالب لا يتبع حلقتك القرآنية',
+        });
+        return;
+      }
+
+      if (parseResult.data.halaqahId && parseResult.data.halaqahId !== studentHalaqahId) {
+        res.status(403).json({
+          success: false,
+          message: 'نقل الطالب إلى حلقة أخرى من صلاحيات إدارة المركز ومسجل الشؤون فقط',
+        });
+        return;
+      }
+    }
+
     const updateData = parseResult.data;
-    const oldHalaqahId = student.currentHalaqah.toString();
+    const oldHalaqahId = student.currentHalaqah ? student.currentHalaqah.toString() : '';
     const oldStatus = student.enrollmentStatus;
 
     // Handle Halaqah Transfer
@@ -618,18 +846,33 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
         return;
       }
 
-      // Record previous halaqah history
-      student.previousHalaqat.push({
-        halaqah: new Types.ObjectId(oldHalaqahId),
-        joinedAt: student.enrollmentDate,
-        leftAt: new Date(),
-        reason: updateData.transferReason || 'نقل إداري إلى حلقة أخرى',
-      });
+      // Verify gender compatibility when transferring halaqat
+      const targetGender = updateData.gender || student.gender;
+      if (newHalaqah.gender && (newHalaqah.gender as string) !== (targetGender as string)) {
+        res.status(400).json({
+          success: false,
+          message:
+            newHalaqah.gender === 'MALE'
+              ? 'لا يمكن نقل طالبة (أنثى) إلى حلقة مخصصة للبنين (ذكور)'
+              : 'لا يمكن نقل طالب (ذكر) إلى حلقة مخصصة للبنات (إناث)',
+        });
+        return;
+      }
+
+      // Record previous halaqah history if had one
+      if (oldHalaqahId) {
+        student.previousHalaqat.push({
+          halaqah: new Types.ObjectId(oldHalaqahId),
+          joinedAt: student.enrollmentDate,
+          leftAt: new Date(),
+          reason: updateData.transferReason || 'نقل إداري إلى حلقة أخرى',
+        });
+      }
 
       student.currentHalaqah = new Types.ObjectId(updateData.halaqahId);
 
-      // Decrement old halaqah count if student was ACTIVE
-      if (oldStatus === EnrollmentStatus.ACTIVE) {
+      // Decrement old halaqah count if student was ACTIVE and old halaqah existed
+      if (oldHalaqahId && oldStatus === EnrollmentStatus.ACTIVE) {
         await Halaqah.findByIdAndUpdate(oldHalaqahId, {
           $inc: { currentEnrolledCount: -1 },
         });
@@ -644,34 +887,36 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
     if (updateData.enrollmentStatus && updateData.enrollmentStatus !== oldStatus) {
       const targetHalaqahId = student.currentHalaqah;
 
-      if (
-        oldStatus === EnrollmentStatus.ACTIVE &&
-        updateData.enrollmentStatus !== EnrollmentStatus.ACTIVE
-      ) {
-        // Decrement halaqah count
-        await Halaqah.findByIdAndUpdate(targetHalaqahId, {
-          $inc: { currentEnrolledCount: -1 },
-        });
-      } else if (
-        oldStatus !== EnrollmentStatus.ACTIVE &&
-        updateData.enrollmentStatus === EnrollmentStatus.ACTIVE
-      ) {
-        // Increment halaqah count if room allows
-        const currentCount = await Student.countDocuments({
-          currentHalaqah: targetHalaqahId,
-          enrollmentStatus: EnrollmentStatus.ACTIVE,
-        });
-        const h = await Halaqah.findById(targetHalaqahId);
-        if (h && currentCount >= h.capacity) {
-          res.status(400).json({
-            success: false,
-            message: 'لا يمكن إعادة تفعيل الطالب لأن الحلقة الحالية أصبحت مكتملة العدد',
+      if (targetHalaqahId) {
+        if (
+          oldStatus === EnrollmentStatus.ACTIVE &&
+          updateData.enrollmentStatus !== EnrollmentStatus.ACTIVE
+        ) {
+          // Decrement halaqah count
+          await Halaqah.findByIdAndUpdate(targetHalaqahId, {
+            $inc: { currentEnrolledCount: -1 },
           });
-          return;
+        } else if (
+          oldStatus !== EnrollmentStatus.ACTIVE &&
+          updateData.enrollmentStatus === EnrollmentStatus.ACTIVE
+        ) {
+          // Increment halaqah count if room allows
+          const currentCount = await Student.countDocuments({
+            currentHalaqah: targetHalaqahId,
+            enrollmentStatus: EnrollmentStatus.ACTIVE,
+          });
+          const h = await Halaqah.findById(targetHalaqahId);
+          if (h && currentCount >= h.capacity) {
+            res.status(400).json({
+              success: false,
+              message: 'لا يمكن إعادة تفعيل الطالب لأن الحلقة الحالية أصبحت مكتملة العدد',
+            });
+            return;
+          }
+          await Halaqah.findByIdAndUpdate(targetHalaqahId, {
+            $inc: { currentEnrolledCount: 1 },
+          });
         }
-        await Halaqah.findByIdAndUpdate(targetHalaqahId, {
-          $inc: { currentEnrolledCount: 1 },
-        });
       }
       student.enrollmentStatus = updateData.enrollmentStatus;
     }
@@ -680,7 +925,19 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
     if (updateData.parentId !== undefined) {
       student.parent = updateData.parentId ? new Types.ObjectId(updateData.parentId) : undefined;
     }
-    if (updateData.gender) student.gender = updateData.gender;
+    if (updateData.gender) {
+      if (updateData.gender !== student.gender && !updateData.halaqahId && student.currentHalaqah) {
+        const curHalaqah = await Halaqah.findById(student.currentHalaqah);
+        if (curHalaqah && curHalaqah.gender && (curHalaqah.gender as string) !== (updateData.gender as string)) {
+          res.status(400).json({
+            success: false,
+            message: `لا يمكن تحويل جنس الطالب إلى (${updateData.gender === 'MALE' ? 'ذكر' : 'أنثى'}) وهو مقيد حالياً في حلقة مخصصة لـ (${curHalaqah.gender === 'MALE' ? 'البنين' : 'البنات'}). يرجى نقله أولاً لحلقة مناسبة.`,
+          });
+          return;
+        }
+      }
+      student.gender = updateData.gender;
+    }
     if (updateData.birthDate !== undefined) {
       student.birthDate = updateData.birthDate ? new Date(updateData.birthDate) : undefined;
     }
@@ -697,10 +954,28 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
     if (updateData.address !== undefined) student.address = updateData.address;
     if (updateData.notes !== undefined) student.notes = updateData.notes;
 
+    // Sync User fields (name, studentPin, parent, emergencyPhone)
+    const userUpdates: any = {};
+    if (updateData.name && updateData.name.trim().length >= 2) {
+      userUpdates.name = updateData.name.trim();
+    }
+    if (updateData.studentPin) {
+      userUpdates.studentPin = updateData.studentPin;
+    }
+    if (updateData.parentId !== undefined) {
+      userUpdates.parent = updateData.parentId ? new Types.ObjectId(updateData.parentId) : null;
+    }
+    if (updateData.emergencyPhone) {
+      userUpdates.phone = updateData.emergencyPhone;
+    }
+    if (Object.keys(userUpdates).length > 0 && student.user) {
+      await User.findByIdAndUpdate(student.user, userUpdates);
+    }
+
     await student.save();
 
     const updated = await Student.findById(id)
-      .populate('user', 'name email phone role isActive')
+      .populate('user', 'name email phone role studentPin isActive')
       .populate('parent', 'name email phone')
       .populate({
         path: 'currentHalaqah',
@@ -714,7 +989,7 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
 
     res.json({
       success: true,
-      message: 'تم تحديث بيانات الطالب الأكاديمية بنجاح',
+      message: 'تم تحديث بيانات الطالب بنجاح',
       data: updated,
       student: updated,
     });
@@ -744,18 +1019,36 @@ export const deleteStudent = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // If active, decrement halaqah enrolled count
-    if (student.enrollmentStatus === EnrollmentStatus.ACTIVE && student.currentHalaqah) {
-      await Halaqah.findByIdAndUpdate(student.currentHalaqah, {
-        $inc: { currentEnrolledCount: -1 },
+    // If student was enrolled in a halaqah, recalculate the actual active count
+    if (student.currentHalaqah) {
+      const activeCount = await Student.countDocuments({
+        currentHalaqah: student.currentHalaqah,
+        _id: { $ne: student._id },
+        enrollmentStatus: EnrollmentStatus.ACTIVE,
       });
+      await Halaqah.findByIdAndUpdate(student.currentHalaqah, {
+        currentEnrolledCount: activeCount,
+      });
+    }
+
+    // Cascade delete all dependent child documents
+    await Promise.all([
+      RecitationSession.deleteMany({ student: id }),
+      AttendanceRecord.deleteMany({ student: id }),
+      WeeklyPlan.deleteMany({ student: id }),
+      PerformanceAlert.deleteMany({ student: id }),
+    ]);
+
+    // Delete linked user account if exists
+    if (student.user) {
+      await User.findByIdAndDelete(student.user);
     }
 
     await Student.findByIdAndDelete(id);
 
     res.json({
       success: true,
-      message: 'تم حذف السجل الأكاديمي للطالب بنجاح وتحديث سعة الحلقة',
+      message: 'تم حذف السجل الأكاديمي وحساب الطالب وجميع سجلاته المرتبطة بنجاح',
     });
   } catch (error: any) {
     console.error('[Delete Student Error]:', error);

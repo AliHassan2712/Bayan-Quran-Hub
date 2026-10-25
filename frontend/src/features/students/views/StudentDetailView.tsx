@@ -316,6 +316,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
             name: student.user?.name || 'الطالب',
             halaqahId: student.halaqah?.id,
             halaqahName: student.halaqah?.name,
+            currentLevel: student.currentLevel,
             currentProgress: student.currentProgress,
           }}
           preselectedHalaqahId={student.halaqah?.id}

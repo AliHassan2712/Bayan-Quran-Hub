@@ -48,12 +48,17 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 }) => {
   const pathname = usePathname();
 
+  const isTeacher = user?.role === UserRole.TEACHER;
+  const teacherHalaqahHref = isTeacher && user.halaqahId ? `/dashboard/halaqat/${user.halaqahId}` : '/dashboard/halaqat';
+  const teacherAttendanceHref = isTeacher && user.halaqahId ? `/dashboard/attendance?halaqahId=${user.halaqahId}` : '/dashboard/attendance';
+  const teacherPlansHref = isTeacher && user.halaqahId ? `/dashboard/plans?halaqahId=${user.halaqahId}` : '/dashboard/plans';
+
   const navGroups: NavGroup[] = [
     {
-      label: 'الرئيسية والمؤشرات',
+      label: isTeacher ? 'مؤشرات حلقتي' : 'الرئيسية والمؤشرات',
       items: [
         {
-          title: 'لوحة الإحصائيات العامة',
+          title: isTeacher ? 'لوحة مؤشرات حلقتي' : 'لوحة الإحصائيات العامة',
           href: APP_ROUTES.DASHBOARD,
           icon: LayoutDashboard,
           roles: [
@@ -83,11 +88,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       ],
     },
     {
-      label: 'العملية القرآنية',
+      label: isTeacher ? 'شؤون حلقتي والتعليم' : 'العملية القرآنية',
       items: [
         {
-          title: 'الحلقات القرآنية',
-          href: '/dashboard/halaqat',
+          title: isTeacher ? 'حلقتي القرآنية' : 'الحلقات القرآنية',
+          href: teacherHalaqahHref,
           icon: BookOpen,
           roles: [
             UserRole.ADMIN,
@@ -97,25 +102,25 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           ],
         },
         {
-          title: 'جلسات التسميع',
+          title: isTeacher ? 'حضور حلقتي' : 'حضور الحلقات',
+          href: teacherAttendanceHref,
+          icon: CalendarCheck2,
+          roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
+        },
+        {
+          title: isTeacher ? 'جلسات تسميع حلقتي' : 'جلسات التسميع',
           href: '/dashboard/recitations',
           icon: FileCheck2,
           roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
         },
         {
-          title: 'حضور الحلقات',
-          href: '/dashboard/attendance',
-          icon: CalendarCheck2,
-          roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
-        },
-        {
-          title: 'خطط الحفظ الأسبوعية',
-          href: '/dashboard/plans',
+          title: isTeacher ? 'خطط حفظ حلقتي' : 'خطط الحفظ الأسبوعية',
+          href: teacherPlansHref,
           icon: CalendarRange,
           roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],
         },
         {
-          title: 'إنذارات التعثر والتدخل',
+          title: isTeacher ? 'إنذارات طلابي' : 'إنذارات التعثر والتدخل',
           href: '/dashboard/alerts',
           icon: ShieldAlert,
           roles: [
@@ -128,10 +133,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       ],
     },
     {
-      label: 'إدارة المركز والشؤون',
+      label: isTeacher ? 'طلابي والتقارير' : 'إدارة المركز والشؤون',
       items: [
         {
-          title: 'شؤون الطلاب',
+          title: isTeacher ? 'طلاب حلقتي' : 'شؤون الطلاب',
           href: '/dashboard/students',
           icon: GraduationCap,
           roles: [
@@ -148,7 +153,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           roles: [UserRole.ADMIN, UserRole.REGISTRAR],
         },
         {
-          title: 'التقارير والتحليلات الذكية',
+          title: isTeacher ? 'تقارير أداء حلقتي' : 'التقارير والتحليلات الذكية',
           href: '/dashboard/reports',
           icon: BarChart3,
           roles: [UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER],

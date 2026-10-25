@@ -11,6 +11,7 @@ import { CreateHalaqahFormData, UpdateHalaqahFormData } from '../schemas/halaqah
 import { useDataTable } from '@/shared';
 import { userService, ManagedUser } from '@/features/users';
 import { UserRole } from '@/shared';
+import { useAuthSession } from '@/features/auth';
 
 const INITIAL_FILTERS = {
   status: 'ALL',
@@ -20,6 +21,9 @@ const INITIAL_FILTERS = {
 };
 
 export const useHalaqatManagement = (enabled: boolean = true) => {
+  const { user } = useAuthSession();
+  const canManage = user?.role === UserRole.ADMIN || user?.role === UserRole.REGISTRAR;
+
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [teachers, setTeachers] = useState<ManagedUser[]>([]);
   const [isLoadingTeachers, setIsLoadingTeachers] = useState(false);
@@ -57,6 +61,9 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     enabled,
   });
 
+  const selectedGender = filters.gender || 'ALL';
+  const setSelectedGender = (gender: string) => setFilter('gender', gender);
+
   const selectedLevel = filters.level || 'ALL';
   const setSelectedLevel = (level: string) => setFilter('level', level);
 
@@ -69,23 +76,23 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     Record<string, { halaqahId: string; halaqahName: string }>
   >({});
 
-  // Load teachers list for dropdowns
+  // Load teachers list for dropdowns (only for managers)
   const fetchTeachers = useCallback(async () => {
-    if (!enabled) return;
+    if (!enabled || !canManage) return;
     setIsLoadingTeachers(true);
     try {
       const [teacherList, assignments] = await Promise.all([
-        userService.getTeachers(),
+        userService.getTeachers().catch(() => []),
         halaqahService.getTeacherAssignments().catch(() => ({})),
       ]);
-      setTeachers(teacherList);
-      setTeacherAssignments(assignments);
+      setTeachers(teacherList || []);
+      setTeacherAssignments(assignments || {});
     } catch (err) {
       console.error('Failed to load teachers for halaqat assignment:', err);
     } finally {
       setIsLoadingTeachers(false);
     }
-  }, [enabled]);
+  }, [enabled, canManage]);
 
   useEffect(() => {
     fetchTeachers();
@@ -147,6 +154,8 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     // Search, Filter, Pagination
     searchTerm,
     setSearchTerm,
+    selectedGender,
+    setSelectedGender,
     selectedLevel,
     setSelectedLevel,
     selectedStatus,

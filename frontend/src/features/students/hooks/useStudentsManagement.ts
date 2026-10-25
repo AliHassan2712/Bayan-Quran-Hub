@@ -13,6 +13,7 @@ import { studentService } from '../services/student.service';
 import { halaqahService, Halaqah } from '@/features/halaqat';
 import { userService, ManagedUser } from '@/features/users';
 import { useDataTable, UserRole } from '@/shared';
+import { useAuthSession } from '@/features/auth';
 
 const INITIAL_FILTERS = {
   enrollmentStatus: 'ALL',
@@ -22,6 +23,9 @@ const INITIAL_FILTERS = {
 };
 
 export const useStudentsManagement = (enabled: boolean = true) => {
+  const { user } = useAuthSession();
+  const canManage = user?.role === UserRole.ADMIN || user?.role === UserRole.REGISTRAR;
+
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
 
@@ -77,27 +81,33 @@ export const useStudentsManagement = (enabled: boolean = true) => {
     if (!enabled) return;
     setIsLoadingAuxData(true);
     try {
-      const [availStudentsRes, halaqatRes, parentsRes] = await Promise.all([
-        studentService.getAvailableStudents().catch(() => []),
-        halaqahService
-          .getHalaqat({ status: 'ACTIVE', limit: 100 })
-          .then((res) => res.items || [])
-          .catch(() => []),
-        userService
-          .getUsers({ role: UserRole.PARENT, limit: 100 })
-          .then((res) => res.users || [])
-          .catch(() => []),
-      ]);
+      const halaqatPromise = halaqahService
+        .getHalaqat({ status: 'ACTIVE', limit: 100 })
+        .then((res) => res.items || res.halaqat || [])
+        .catch(() => []);
 
-      setAvailableUsers(availStudentsRes);
-      setActiveHalaqat(halaqatRes);
-      setParents(parentsRes);
+      if (canManage) {
+        const [availStudentsRes, halaqatRes, parentsRes] = await Promise.all([
+          studentService.getAvailableStudents().catch(() => []),
+          halaqatPromise,
+          userService
+            .getUsers({ role: UserRole.PARENT, limit: 100 })
+            .then((res) => res.users || [])
+            .catch(() => []),
+        ]);
+        setAvailableUsers(availStudentsRes);
+        setActiveHalaqat(halaqatRes);
+        setParents(parentsRes);
+      } else {
+        const halaqatRes = await halaqatPromise;
+        setActiveHalaqat(halaqatRes);
+      }
     } catch (err) {
       console.error('Failed to load auxiliary data for student management:', err);
     } finally {
       setIsLoadingAuxData(false);
     }
-  }, [enabled]);
+  }, [enabled, canManage]);
 
   useEffect(() => {
     loadAuxData();
@@ -108,7 +118,11 @@ export const useStudentsManagement = (enabled: boolean = true) => {
     try {
       const enrolled = await studentService.enrollStudent(payload);
       setIsEnrollModalOpen(false);
-      setSuccessMessage(`تم إلحاق الطالب بنجاح في حلقة "${enrolled.halaqah?.name || ''}"`);
+      setSuccessMessage(
+        enrolled.halaqah?.name
+          ? `تم تسجيل الطالب بنجاح وإلحاقه في حلقة "${enrolled.halaqah.name}"`
+          : 'تم تسجيل الطالب بنجاح وحفظ ملفه الأكاديمي'
+      );
       setPage(1);
       refetch();
       loadAuxData();

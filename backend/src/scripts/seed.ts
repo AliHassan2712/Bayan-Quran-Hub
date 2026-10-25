@@ -111,6 +111,7 @@ const seedUsers = async () => {
         passwordHash: userPassword,
         role: UserRole.STUDENT,
         phone: '0599000004',
+        studentPin: '1234',
         isActive: true,
       },
       {
@@ -119,6 +120,7 @@ const seedUsers = async () => {
         passwordHash: userPassword,
         role: UserRole.STUDENT,
         phone: '0599000021',
+        studentPin: '5678',
         isActive: true,
       },
       {

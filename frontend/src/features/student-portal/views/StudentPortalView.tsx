@@ -10,6 +10,9 @@ import {
   Loader2,
   Heart,
   UserCheck,
+  Crown,
+  Star,
+  BookOpen,
 } from 'lucide-react';
 import { StudentJourneyData } from '../types/student-portal.types';
 import { studentPortalService } from '../services/student-portal.service';
@@ -55,30 +58,36 @@ export const StudentPortalView: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-28 bg-white rounded-3xl border border-stone-200/80 shadow-xs">
-        <Loader2 className="w-10 h-10 text-[#1C4B33] animate-spin mb-3" />
-        <p className="text-base font-black text-stone-800">
-          جاري فتح مصحفك ورحلتك القرآنية...
+      <div className="flex flex-col items-center justify-center py-28 bg-white rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="relative mb-4">
+          <div className="w-16 h-16 rounded-3xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+            <Loader2 className="w-8 h-8 text-emerald-700 animate-spin" />
+          </div>
+        </div>
+        <p className="text-base font-black text-slate-800">
+          جاري فتح مصحفك الشريف ورحلتك القرآنية...
         </p>
-        <span className="text-xs text-stone-400 mt-1">«بَيَان» رفيقك في إتقان كتاب الله</span>
+        <span className="text-xs text-slate-400 mt-1">«بَيَان» رفيقك في إتقان كتاب الله وحفظه</span>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="p-8 rounded-3xl bg-[#FAF5EB] border border-[#C28E5C]/30 text-center">
-        <AlertCircle className="w-10 h-10 text-[#8A633B] mx-auto mb-3" />
-        <h3 className="text-base font-black text-stone-800 mb-1">
-          تعذر فتح واجهة الطالب
+      <div className="p-8 sm:p-10 rounded-3xl bg-amber-50/70 border border-amber-200/80 text-center max-w-xl mx-auto shadow-xs">
+        <div className="w-14 h-14 rounded-2xl bg-white text-amber-700 flex items-center justify-center mx-auto mb-3 shadow-2xs border border-amber-200">
+          <AlertCircle className="w-7 h-7" />
+        </div>
+        <h3 className="text-lg font-black text-slate-900 mb-1">
+          تعذر فتح واجهة الطالب (روضة القرآن)
         </h3>
-        <p className="text-xs text-stone-600 max-w-md mx-auto mb-4">
-          {error || 'يرجى التأكد من تسجيل دخولك بحساب طالب مفعل'}
+        <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
+          {error || 'يرجى التأكد من تسجيل دخولك بحساب طالب مفعل أو اختيار ابن ملحق بحلقة'}
         </p>
         <button
           type="button"
           onClick={() => loadJourney()}
-          className="px-5 py-2.5 bg-[#1C4B33] text-white rounded-xl text-xs font-bold hover:bg-[#153826] transition-colors cursor-pointer"
+          className="px-6 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer"
         >
           إعادة المحاولة
         </button>
@@ -89,14 +98,14 @@ export const StudentPortalView: React.FC = () => {
   const { student, journey, todayTarget, stats, badges, availableStudents } = data;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* Student Switcher Bar (for Preview by Admin, Supervisor or Parents with multiple children) */}
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Student Switcher Bar (for Parent or Supervisor multi-student review) */}
       {availableStudents && availableStudents.length > 0 && (
-        <div className="bg-[#FAF5EB] border border-[#C28E5C]/35 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-gradient-to-r from-amber-50/90 via-white to-emerald-50/70 border border-amber-200/70 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-[#8A633B]" />
-            <span className="text-xs font-bold text-[#5C4321]">
-              معاينة حساب الطالب النشط:
+            <UserCheck className="w-4 h-4 text-emerald-800" />
+            <span className="text-xs font-bold text-slate-800">
+              معاينة حساب الطالب الحالي:
             </span>
           </div>
 
@@ -104,7 +113,7 @@ export const StudentPortalView: React.FC = () => {
             <select
               value={selectedStudentId || student.id}
               onChange={(e) => handleStudentSwitch(e.target.value)}
-              className="bg-white border border-[#C28E5C]/40 text-stone-800 text-xs font-bold py-1.5 px-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1C4B33] cursor-pointer"
+              className="bg-white border border-amber-300 text-slate-900 text-xs font-bold py-1.5 px-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 shadow-2xs cursor-pointer"
             >
               {availableStudents.map((st) => (
                 <option key={st.id} value={st.id}>
@@ -116,106 +125,106 @@ export const StudentPortalView: React.FC = () => {
         </div>
       )}
 
-      {/* Hero Welcome Banner */}
-      <div className="bg-linear-to-l from-[#163826] via-[#1C4B33] to-[#255C3E] text-white rounded-3xl p-6 sm:p-8 shadow-md relative overflow-hidden">
-        {/* Subtle decorative circles */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#C28E5C]/15 rounded-full blur-2xl -ml-16 -mb-16 pointer-events-none" />
+      {/* Hero Welcome Banner: "روضة القرآن الكريم" */}
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0E291C] via-[#163E2B] to-[#1C4B33] text-white p-6 sm:p-8 lg:p-10 shadow-lg border border-emerald-900/40">
+        {/* Decorative Golden / Emerald Ambient Glows */}
+        <div className="absolute top-0 right-0 w-[420px] h-[420px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-24 -mt-24" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-400/10 rounded-full blur-2xl pointer-events-none -ml-20 -mb-20" />
 
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-[#F5DEB3] text-xs font-bold mb-3 border border-[#C28E5C]/30 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#C28E5C]" />
-              <span>مرحباً بك في روضة القرآن الكريم</span>
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-white/10">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-amber-200 text-xs font-bold border border-amber-400/25 shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+              <span>رَوْضَةُ القُرْآنِ الكَرِيمِ • مِنَصَّةُ البَطَلِ القُرْآنِيِّ</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white">
-              أهلاً بك يا بطل القرآن، {student.name}! 🌟
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
+              أَهْلاً بِكَ يَا بَطَلَ القُرْآنِ، {student.name.split(' ')[0]}! 🌟
             </h1>
 
-            <p className="text-xs sm:text-sm text-white font-medium mt-2 max-w-xl leading-relaxed">
-              «خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ» — واصل همتك العالية في التسميع والمراجعة اليومية لتصل إلى تاج الختمة المباركة.
+            <p className="text-xs sm:text-sm text-emerald-100/90 font-medium leading-relaxed">
+              «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» — واصل همتك العالية اليوم، فكل آية تحفظها وترتلها ترتقي بها درجات في الجنة!
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
             <button
               type="button"
               onClick={() => loadJourney(selectedStudentId, true)}
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white/20 hover:bg-white/25 active:scale-98 text-white rounded-2xl text-xs font-bold backdrop-blur-xs transition-all border border-white/30 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-2xl text-xs sm:text-sm font-bold backdrop-blur-md transition-all border border-white/20 shadow-xs cursor-pointer disabled:opacity-50"
             >
-              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-              <span>تحديث</span>
+              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-amber-300' : ''}`} />
+              <span>{refreshing ? 'جاري التحديث...' : 'تحديث رحلتي'}</span>
             </button>
           </div>
         </div>
 
-        {/* Gamified Metric Badges Strip */}
-        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-white/20">
-          {/* Streak Counter */}
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/15 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C28E5C]/30 text-[#F5DEB3] flex items-center justify-center shrink-0">
-              <Flame className="w-5 h-5 fill-[#C28E5C]" />
+        {/* 4 Gamified Metric Badges Strip */}
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-6">
+          {/* Badge 1: Streak Counter */}
+          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-3.5 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
+              <Flame className="w-6 h-6 fill-amber-400" />
             </div>
             <div>
-              <div className="text-lg font-black font-mono text-[#F5DEB3]">
-                {stats.streakDays} أيام
+              <div className="text-xl sm:text-2xl font-black font-sans text-amber-200 tracking-tight">
+                {stats.streakDays} <span className="text-xs font-bold text-amber-100/80">أيام</span>
               </div>
-              <div className="text-xs text-white font-bold">
-                سلسلة الالتزام
+              <div className="text-xs font-bold text-emerald-100/90 mt-0.5">
+                سلسلة الالتزام المستمر 🔥
               </div>
             </div>
           </div>
 
-          {/* Memorized Ajza */}
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/15 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/15 text-emerald-300 flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5" />
+          {/* Badge 2: Memorized Ajza */}
+          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-3.5 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0">
+              <Crown className="w-6 h-6 text-emerald-300" />
             </div>
             <div>
-              <div className="text-lg font-black font-mono text-white">
-                {journey.memorizedAjza} من 30
+              <div className="text-xl sm:text-2xl font-black font-sans text-white tracking-tight">
+                {journey.memorizedAjza} <span className="text-xs font-bold text-emerald-200/80">من 30</span>
               </div>
-              <div className="text-xs text-white font-bold">
-                أجزاء محفوظة
+              <div className="text-xs font-bold text-emerald-100/90 mt-0.5">
+                أجزاء محفوظة ومتقنة 👑
               </div>
             </div>
           </div>
 
-          {/* Attendance Rate */}
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/15 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
-              <Heart className="w-5 h-5 fill-emerald-300" />
+          {/* Badge 3: Attendance Rate */}
+          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-3.5 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-2xl bg-rose-500/20 text-rose-300 border border-rose-400/30 flex items-center justify-center shrink-0">
+              <Heart className="w-6 h-6 fill-rose-300" />
             </div>
             <div>
-              <div className="text-lg font-black font-mono text-white">
+              <div className="text-xl sm:text-2xl font-black font-sans text-white tracking-tight">
                 {stats.attendanceRate}%
               </div>
-              <div className="text-xs text-white font-bold">
-                نسبة المواظبة
+              <div className="text-xs font-bold text-emerald-100/90 mt-0.5">
+                نسبة المواظبة والحضور ❤️
               </div>
             </div>
           </div>
 
-          {/* Recent Average Score */}
-          <div className="p-3 rounded-2xl bg-black/30 border border-white/15 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C28E5C]/30 text-[#F5DEB3] flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 text-[#F5DEB3]" />
+          {/* Badge 4: Recent Average Recitation Score */}
+          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-3.5 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
+              <Star className="w-6 h-6 fill-amber-300 text-amber-300" />
             </div>
             <div>
-              <div className="text-lg font-black font-mono text-[#F5DEB3]">
+              <div className="text-xl sm:text-2xl font-black font-sans text-amber-200 tracking-tight">
                 {stats.recentAvgScore}%
               </div>
-              <div className="text-xs text-white font-bold">
-                متوسط التسميع
+              <div className="text-xs font-bold text-emerald-100/90 mt-0.5">
+                متوسط درجات التسميع ⭐
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 1. Today's Quran Target Card */}
+      {/* 1. Today's Quran Mission Card */}
       <TodayTargetCard
         target={todayTarget}
         onRefresh={() => loadJourney(selectedStudentId, true)}

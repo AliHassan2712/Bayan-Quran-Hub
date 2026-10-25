@@ -1,7 +1,5 @@
 import { Request, Response } from 'express';
-import mongoose from 'express';
-import mongoosePackage from 'mongoose';
-const { Types } = mongoosePackage;
+import mongoose, { Types } from 'mongoose';
 import { AttendanceRecord } from '../models/AttendanceRecord.js';
 import { Halaqah } from '../models/Halaqah.js';
 import { Student } from '../models/Student.js';
@@ -10,15 +8,24 @@ import {
   BulkAttendancePayload,
   UpdateAttendancePayload,
 } from '../types/attendance.js';
+import { earlyWarningEngine } from '../services/earlyWarningEngine.js';
 
 /**
  * Helper to normalize a date string or Date object to the start of day in UTC (00:00:00.000Z)
  */
 export const normalizeToStartOfDay = (dateInput?: string | Date): Date => {
-  const d = dateInput ? new Date(dateInput) : new Date();
-  // Clear time components
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
+  if (!dateInput) {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0));
+  }
+  if (typeof dateInput === 'string') {
+    const match = dateInput.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match) {
+      return new Date(Date.UTC(parseInt(match[1], 10), parseInt(match[2], 10) - 1, parseInt(match[3], 10), 0, 0, 0, 0));
+    }
+  }
+  const d = new Date(dateInput);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 0, 0, 0, 0));
 };
 
 /**
@@ -93,6 +100,19 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
 
     if (bulkOperations.length > 0) {
       await AttendanceRecord.bulkWrite(bulkOperations);
+
+      // Reactive Integration: Trigger Early Warning Engine scan in background for absent students
+      const absentStudentIds = payload.records
+        .filter((entry) => entry.status === AttendanceStatus.ABSENT)
+        .map((entry) => entry.studentId);
+
+      if (absentStudentIds.length > 0) {
+        Promise.allSettled(
+          absentStudentIds.map((sid) => earlyWarningEngine.scanStudent(sid))
+        ).catch((err) => {
+          console.error('[Attendance Early Warning Scan Error]:', err);
+        });
+      }
     }
 
     // Fetch the updated records populated with student info
@@ -139,6 +159,22 @@ export const getHalaqahAttendance = async (req: Request, res: Response): Promise
     if (!halaqah) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على الحلقة' });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const isMyHalaqah =
+        halaqah.teacher &&
+        ((halaqah.teacher as any)._id?.toString() || (halaqah.teacher as any).toString()) === currentUserId;
+      if (!isMyHalaqah) {
+        res.status(403).json({
+          success: false,
+          message: 'ليس لديك صلاحية استعراض كشف حضور لحلقة معلم آخر',
+        });
+        return;
+      }
     }
 
     const targetDate = normalizeToStartOfDay(date as string);
@@ -276,6 +312,40 @@ export const getStudentAttendance = async (req: Request, res: Response): Promise
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    const studentDoc = await Student.findById(studentId);
+    if (!studentDoc) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    // Role-based IDOR checks
+    if (currentUserRole === 'STUDENT' && studentDoc.user.toString() !== currentUserId) {
+      res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجلات حضور طالب آخر' });
+      return;
+    }
+
+    if (currentUserRole === 'PARENT') {
+      const isParentOfStudent = studentDoc.parent && studentDoc.parent.toString() === currentUserId;
+      if (!isParentOfStudent) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجلات حضور طالب غير مرتبط بحسابك' });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'TEACHER') {
+      const teacherHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const teacherHalaqahIds = teacherHalaqat.map((h) => h._id.toString());
+      const isStudentInTeacherHalaqah =
+        studentDoc.currentHalaqah && teacherHalaqahIds.includes(studentDoc.currentHalaqah.toString());
+      if (!isStudentInTeacherHalaqah) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجلات حضور طالب خارج حلقتك' });
+        return;
+      }
+    }
+
     const query: any = { student: studentId };
 
     if (startDate || endDate) {
@@ -403,6 +473,13 @@ export const updateAttendanceRecord = async (
 
     await record.save();
 
+    // Reactive Integration: Trigger Early Warning scan if updated to ABSENT
+    if (record.status === AttendanceStatus.ABSENT && record.student) {
+      earlyWarningEngine.scanStudent(record.student.toString()).catch((err) => {
+        console.error('[Update Attendance Early Warning Scan Error]:', err);
+      });
+    }
+
     res.json({
       success: true,
       message: 'تم تحديث حالة الحضور بنجاح',
@@ -430,10 +507,25 @@ export const getAttendanceOverviewStats = async (
     const { date } = req.query;
     const targetDate = normalizeToStartOfDay(date as string);
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    let halaqahFilter: any = { status: 'ACTIVE' };
+    let studentFilter: any = { enrollmentStatus: 'ACTIVE' };
+    let recordFilter: any = { date: targetDate };
+
+    if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+      halaqahFilter = { _id: { $in: myHalaqahIds }, status: 'ACTIVE' };
+      studentFilter = { currentHalaqah: { $in: myHalaqahIds }, enrollmentStatus: 'ACTIVE' };
+      recordFilter = { halaqah: { $in: myHalaqahIds }, date: targetDate };
+    }
+
     const [records, totalHalaqat, activeStudentsCount] = await Promise.all([
-      AttendanceRecord.find({ date: targetDate }),
-      Halaqah.countDocuments({ status: 'ACTIVE' }),
-      Student.countDocuments({ enrollmentStatus: 'ACTIVE' }),
+      AttendanceRecord.find(recordFilter),
+      Halaqah.countDocuments(halaqahFilter),
+      Student.countDocuments(studentFilter),
     ]);
 
     let present = 0;
