@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, Home, LogOut } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { APP_ROUTES } from '@/shared';
+import { NotificationBell } from './NotificationBell';
 
 interface DashboardNavbarProps {
   user: AuthUser;
@@ -73,8 +74,11 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
         </nav>
       </div>
 
-      {/* Left: Clean Avatar & Logout Button Only */}
+      {/* Left: Notifications, Avatar & Logout Button */}
       <div className="flex items-center gap-3">
+        {/* Real-time In-App Notification Bell */}
+        <NotificationBell />
+
         {/* User Initial Avatar */}
         <div
           title={user.name}

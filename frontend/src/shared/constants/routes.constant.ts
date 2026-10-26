@@ -113,6 +113,11 @@ export const API_ROUTES = {
   LEADERBOARD: {
     GET: '/api/reports/leaderboard',
   },
+  NOTIFICATIONS: {
+    LIST: '/api/notifications',
+    MARK_READ: (id: string) => `/api/notifications/${id}/read`,
+    MARK_ALL_READ: '/api/notifications/read-all',
+  },
 } as const;
 
 export const APP_ROUTES = {

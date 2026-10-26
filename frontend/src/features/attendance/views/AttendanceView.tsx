@@ -17,6 +17,7 @@ import {
   HalaqahOption,
 } from '../components/AttendanceKPIHeader';
 import { AttendanceRosterTable } from '../components/AttendanceRosterTable';
+import { PrintableAttendanceSheetModal } from '../components/PrintableAttendanceSheetModal';
 import {
   CalendarCheck2,
   Building2,
@@ -26,6 +27,7 @@ import {
   Info,
   ChevronDown,
   ChevronUp,
+  Printer,
 } from 'lucide-react';
 
 export const AttendanceView: React.FC = () => {
@@ -70,6 +72,7 @@ export const AttendanceView: React.FC = () => {
   // Center overview stats
   const [centerStats, setCenterStats] = useState<CenterAttendanceOverviewStats | null>(null);
   const [showCenterOverview, setShowCenterOverview] = useState<boolean>(false);
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
 
   // Messages
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -302,22 +305,34 @@ export const AttendanceView: React.FC = () => {
           </div>
         </div>
 
-        {/* Toggle Center Overview Button (Hidden for teachers) */}
-        {!isTeacher && centerStats && (
+        <div className="flex items-center gap-2">
+          {/* Print Monthly Sheet Button */}
           <button
             type="button"
-            onClick={() => setShowCenterOverview((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            onClick={() => setIsPrintModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold transition-all shadow-2xs cursor-pointer"
           >
-            <Building2 className="w-4 h-4 text-[#C28E5C]" />
-            <span>مؤشرات المركز العامة</span>
-            {showCenterOverview ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
-            )}
+            <Printer className="w-4 h-4 text-bayan-olive-900" />
+            <span>طباعة كشف الحضور الشهري</span>
           </button>
-        )}
+
+          {/* Toggle Center Overview Button (Hidden for teachers) */}
+          {!isTeacher && centerStats && (
+            <button
+              type="button"
+              onClick={() => setShowCenterOverview((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            >
+              <Building2 className="w-4 h-4 text-[#C28E5C]" />
+              <span>مؤشرات المركز العامة</span>
+              {showCenterOverview ? (
+                <ChevronUp className="w-4 h-4 text-slate-400" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-slate-400" />
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 2. Messages (Success / Error) */}
@@ -421,6 +436,22 @@ export const AttendanceView: React.FC = () => {
         onStatusChange={handleStatusChange}
         onNotesChange={handleNotesChange}
         canManage={canManage}
+      />
+
+      {/* Printable Monthly Attendance Sheet Modal */}
+      <PrintableAttendanceSheetModal
+        isOpen={isPrintModalOpen}
+        onClose={() => setIsPrintModalOpen(false)}
+        halaqahName={
+          halaqat.find((h) => h.id === selectedHalaqahId)?.name ||
+          user?.halaqahName ||
+          'حلقة القرآن الكريم'
+        }
+        teacherName={user?.name || 'الشيخ المشرف'}
+        students={roster.map((s) => ({
+          id: s.student.id,
+          name: s.student.name,
+        }))}
       />
     </div>
   );

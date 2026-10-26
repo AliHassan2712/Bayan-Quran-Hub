@@ -13,6 +13,9 @@ import { StudentsTable } from '../components/StudentsTable';
 import { EnrollStudentModal } from '../components/EnrollStudentModal';
 import { EditStudentModal } from '../components/EditStudentModal';
 import { DeleteStudentModal } from '../components/DeleteStudentModal';
+import { PrintableJuzCertificateModal } from '../components/PrintableJuzCertificateModal';
+import { PrintableStudentIdCardModal } from '../components/PrintableStudentIdCardModal';
+import { exportToCsv } from '@/shared/utils/csvExport';
 import { useAuthSession } from '@/features/auth';
 import {
   UserRole,
@@ -31,6 +34,8 @@ import {
   Award,
   BookOpen,
   Filter,
+  Download,
+  ShieldCheck,
 } from 'lucide-react';
 
 export const StudentsView: React.FC = () => {
@@ -77,6 +82,37 @@ export const StudentsView: React.FC = () => {
     setSuccessMessage,
   } = useStudentsManagement(true);
 
+  // Printables State
+  const [selectedCertificateStudent, setSelectedCertificateStudent] = React.useState<any | null>(null);
+  const [selectedIdCardStudent, setSelectedIdCardStudent] = React.useState<any | null>(null);
+
+  // Arabic Excel Export Handler
+  const handleExportExcel = () => {
+    const headers = [
+      'اسم الطالب',
+      'البريد الإلكتروني',
+      'الهاتف',
+      'الحلقة',
+      'المستوى القرآني',
+      'حالة القيد',
+      'رمز الدخول PIN',
+    ];
+    const rows = students.map((s: any) => [
+      s.user?.name || s.name || '',
+      s.user?.email || '',
+      s.user?.phone || s.emergencyPhone || '',
+      s.currentHalaqah?.name || s.halaqahName || 'غير مسكن',
+      STUDENT_QURAN_LEVEL_LABELS[s.currentLevel as StudentQuranLevel] || s.currentLevel || '',
+      ENROLLMENT_STATUS_LABELS[s.enrollmentStatus as EnrollmentStatus] || s.enrollmentStatus || '',
+      s.user?.studentPin || s.studentPin || '1234',
+    ]);
+    exportToCsv(
+      `سجل_طلاب_مركز_بيان_${new Date().toISOString().slice(0, 10)}`,
+      headers,
+      rows
+    );
+  };
+
   // Status Filter Tabs
   const statusTabs = [
     { label: 'الكل', value: 'ALL', count: metrics?.totalStudents },
@@ -113,16 +149,66 @@ export const StudentsView: React.FC = () => {
           </p>
         </div>
 
-        {canManage && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Export Excel Button */}
           <button
             type="button"
-            onClick={() => setIsEnrollModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-bayan-olive text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-bayan-olive-900 transition-all shadow-xs shrink-0 cursor-pointer"
+            onClick={handleExportExcel}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            title="تصدير كشف الطلاب إلى ملف Excel / CSV"
           >
-            <Plus className="w-4 h-4" />
-            <span>تسجيل طالب جديد</span>
+            <Download className="w-4 h-4 text-emerald-600" />
+            <span>تصدير Excel</span>
           </button>
-        )}
+
+          {/* Issue Juz Certificate Button */}
+          <button
+            type="button"
+            onClick={() =>
+              setSelectedCertificateStudent(
+                students[0] || {
+                  name: 'عمر خالد محمود',
+                  currentHalaqah: { name: 'حلقة النور الجامعة' },
+                }
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-bayan-gold-400/60 bg-amber-50/50 hover:bg-amber-100/60 text-bayan-olive-950 text-xs font-extrabold transition-all shadow-2xs cursor-pointer"
+            title="إصدار وطباعة شهادة إتقان وحفظ جزء قرآني"
+          >
+            <Award className="w-4 h-4 text-bayan-gold-600" />
+            <span>شهادة إتمام جزء</span>
+          </button>
+
+          {/* Print Student ID Card Button */}
+          <button
+            type="button"
+            onClick={() =>
+              setSelectedIdCardStudent(
+                students[0] || {
+                  name: 'عمر خالد محمود',
+                  studentPin: '1234',
+                  currentHalaqah: { name: 'حلقة النور الجامعة' },
+                }
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            title="طباعة بطاقة الهوية القرآنية للطالب"
+          >
+            <ShieldCheck className="w-4 h-4 text-purple-600" />
+            <span>بطاقة هوية الطالب</span>
+          </button>
+
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setIsEnrollModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-bayan-olive text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-bayan-olive-900 transition-all shadow-xs shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>تسجيل طالب جديد</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 2. Success Alert */}
@@ -307,6 +393,8 @@ export const StudentsView: React.FC = () => {
           isLoading={isLoading}
           onEdit={(s) => setStudentToEdit(s)}
           onDelete={(s) => setStudentToDelete(s)}
+          onPrintCertificate={(s) => setSelectedCertificateStudent(s)}
+          onPrintIdCard={(s) => setSelectedIdCardStudent(s)}
           canManage={canManage}
         />
       ) : (
@@ -363,6 +451,61 @@ export const StudentsView: React.FC = () => {
           onClose={() => setStudentToDelete(null)}
           student={studentToDelete}
           onConfirm={handleDeleteStudent}
+        />
+      )}
+
+      {/* Printable Quran Juz Completion Certificate Modal */}
+      {selectedCertificateStudent && (
+        <PrintableJuzCertificateModal
+          isOpen={!!selectedCertificateStudent}
+          onClose={() => setSelectedCertificateStudent(null)}
+          studentName={
+            selectedCertificateStudent.user?.name ||
+            selectedCertificateStudent.name ||
+            'عمر خالد محمود'
+          }
+          halaqahName={
+            selectedCertificateStudent.currentHalaqah?.name ||
+            selectedCertificateStudent.halaqahName ||
+            'حلقة النور الجامعة'
+          }
+          teacherName={
+            selectedCertificateStudent.currentHalaqah?.teacher?.name ||
+            'الشيخ أحمد محمود'
+          }
+        />
+      )}
+
+      {/* Printable Student Quran ID Badge Modal */}
+      {selectedIdCardStudent && (
+        <PrintableStudentIdCardModal
+          isOpen={!!selectedIdCardStudent}
+          onClose={() => setSelectedIdCardStudent(null)}
+          student={{
+            name:
+              selectedIdCardStudent.user?.name ||
+              selectedIdCardStudent.name ||
+              'عمر خالد محمود',
+            studentPin:
+              selectedIdCardStudent.user?.studentPin ||
+              selectedIdCardStudent.studentPin ||
+              '1234',
+            halaqahName:
+              selectedIdCardStudent.currentHalaqah?.name ||
+              selectedIdCardStudent.halaqahName ||
+              'حلقة النور الجامعة',
+            teacherName:
+              selectedIdCardStudent.currentHalaqah?.teacher?.name ||
+              'الشيخ أحمد محمود',
+            level:
+              STUDENT_QURAN_LEVEL_LABELS[
+                selectedIdCardStudent.currentLevel as StudentQuranLevel
+              ] || selectedIdCardStudent.currentLevel,
+            phone:
+              selectedIdCardStudent.user?.phone ||
+              selectedIdCardStudent.emergencyPhone ||
+              '0599000004',
+          }}
         />
       )}
     </div>

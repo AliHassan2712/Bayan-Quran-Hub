@@ -8,6 +8,9 @@ import {
   ExpenseCategory,
   PaymentMethod,
 } from '../types/finance.js';
+import { dispatchNotification } from './notificationController.js';
+import { NotificationType } from '../types/notification.js';
+import { UserRole } from '../types/auth.js';
 
 /**
  * 1. POST /api/finance/donations
@@ -59,6 +62,16 @@ export const recordDonation = async (req: Request, res: Response): Promise<void>
     const populated = await FinancialTransaction.findById(transaction._id)
       .populate('targetHalaqah', 'name level')
       .populate('recordedBy', 'name email');
+
+    // Notify Admins and Accountants of the new donation
+    dispatchNotification({
+      targetRole: UserRole.ADMIN,
+      title: 'سند تبرع جديد للمسجد',
+      message: `تم قيد تبرع جديد بقيمة ${numAmount} ش.ج من (${donorName?.trim() || 'فاعل خير'}) برقم سند ${receiptNumber}`,
+      type: NotificationType.FINANCE,
+      link: '/dashboard/finance',
+      metadata: { transactionId: transaction._id, receiptNumber, amount: numAmount },
+    }).catch((e) => console.error('[Finance Notification Dispatch Error]:', e));
 
     res.status(201).json({
       success: true,

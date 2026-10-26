@@ -9,7 +9,9 @@ import {
   Building2,
   Calendar,
   Filter,
+  Download,
 } from 'lucide-react';
+import { exportToCsv } from '@/shared/utils/csvExport';
 import {
   FinancialTransactionItem,
   TransactionType,
@@ -58,6 +60,40 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
       return true;
     });
   }, [transactions, filterType, selectedHalaqahId, searchTerm]);
+
+  const handleExportExcel = () => {
+    const headers = [
+      'رقم السند',
+      'نوع المعاملة',
+      'التصنيف',
+      'المبلغ (ش.ج)',
+      'المتبرع / المستفيد',
+      'الحلقة المستهدفة',
+      'طريقة الدفع',
+      'التاريخ',
+      'البيان',
+    ];
+    const rows = filteredTransactions.map((tx) => [
+      tx.receiptNumber,
+      tx.type === 'INCOME' ? 'تبرع / وقف وارد' : 'مصروف تشغيلي',
+      tx.type === 'INCOME'
+        ? (tx.incomeCategory && (INCOME_CATEGORY_LABELS as any)[tx.incomeCategory]) || tx.incomeCategory || 'تبرع عام'
+        : (tx.expenseCategory && (EXPENSE_CATEGORY_LABELS as any)[tx.expenseCategory]) || tx.expenseCategory || 'مصروف تشغيلي',
+      tx.amount,
+      tx.type === 'INCOME'
+        ? tx.donorName || 'فاعل خير'
+        : tx.beneficiaryName || 'مستفيد',
+      tx.targetHalaqah?.name || 'صندوق المسجد العام',
+      (PAYMENT_METHOD_LABELS as any)[tx.paymentMethod] || tx.paymentMethod,
+      new Date(tx.transactionDate).toLocaleDateString('ar-EG'),
+      tx.notes || '',
+    ]);
+    exportToCsv(
+      `سجل_مالية_مسجد_بيان_${new Date().toISOString().slice(0, 10)}`,
+      headers,
+      rows
+    );
+  };
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
@@ -132,6 +168,17 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
               className="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-bayan-olive-900/30"
             />
           </div>
+
+          {/* Export Excel Button */}
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
+            title="تصدير كشف المعاملات المالية إلى Excel / CSV"
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-600" />
+            <span>تصدير Excel</span>
+          </button>
         </div>
       </div>
 

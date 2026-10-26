@@ -34,6 +34,8 @@ import {
   ExpenseCategory,
   PaymentMethod,
 } from '../types/finance.js';
+import { Notification } from '../models/Notification.js';
+import { NotificationType } from '../types/notification.js';
 
 dotenv.config();
 
@@ -738,6 +740,58 @@ const seedUsers = async () => {
           console.log(`[Created]: Financial Transaction ${ft.receiptNumber} (${ft.type}: ${ft.amount})`);
         }
       }
+    }
+
+    // 10. Seed Sample System & Role Notifications
+    const existingNotificationCount = await Notification.countDocuments();
+    if (existingNotificationCount === 0) {
+      const sampleNotifications = [
+        {
+          title: 'إنذار تعثر ذكي (تراجع في الإتقان)',
+          message: 'رصد محرك الذكاء الاصطناعي تراجعاً في نسبة إتقان الطالب عمر خالد إلى 68%، يُرجى الاطلاع على خطة الاستدراك.',
+          type: NotificationType.ALERT,
+          targetRole: UserRole.ADMIN,
+          link: '/dashboard/alerts',
+          isRead: false,
+          readBy: [],
+          createdAt: new Date(Date.now() - 15 * 60 * 1000), // 15 mins ago
+        },
+        {
+          title: 'عذر غياب مقدم من ولي أمر',
+          message: 'قدّم ولي أمر الطالب زياد النجار عذراً مسبقاً لغيابه عن جلسة الغد بسبب موعد طبي.',
+          type: NotificationType.ATTENDANCE,
+          targetRole: UserRole.TEACHER,
+          link: '/dashboard/attendance',
+          isRead: false,
+          readBy: [],
+          createdAt: new Date(Date.now() - 45 * 60 * 1000), // 45 mins ago
+        },
+        {
+          title: 'قيد تبرع جديد لصندوق الحلقات',
+          message: 'تم قيد تبرع كريم بقيمة 5,000 شيكل لكفالة حلقة الفجر المباركة برقم سند DON-2026-0002.',
+          type: NotificationType.FINANCE,
+          targetRole: UserRole.ACCOUNTANT,
+          link: '/dashboard/finance',
+          isRead: false,
+          readBy: [],
+          createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+        },
+        {
+          title: 'اعتماد خطة حفظ أسبوعية جديدة',
+          message: 'تم توليد خطة حفظ مخصصة جديدة للطالب يوسف المصري (بمعدل صفحتين أسبوعياً) وهي بانتظار المراجعة.',
+          type: NotificationType.SYSTEM,
+          targetRole: UserRole.TEACHER,
+          link: '/dashboard/plans',
+          isRead: true,
+          readBy: [],
+          createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
+        },
+      ];
+
+      for (const notif of sampleNotifications) {
+        await Notification.create(notif);
+      }
+      console.log(`[Created]: Seeded ${sampleNotifications.length} interactive notifications for bell testing.`);
     }
 
     console.log('\n[Seeding Complete]: All initial roles, halaqat, and student profiles are seeded successfully!');

@@ -11,6 +11,9 @@ import {
 } from '../types/alert.js';
 import { AttendanceStatus } from '../types/attendance.js';
 import { DailyTargetStatus, PlanStatus } from '../types/weeklyPlan.js';
+import { dispatchNotification } from '../controllers/notificationController.js';
+import { NotificationType } from '../types/notification.js';
+import { UserRole } from '../types/auth.js';
 
 interface ScanResult {
   studentId: string;
@@ -250,6 +253,19 @@ export const earlyWarningEngine = {
           newAlerts.push(alert);
         }
       }
+    }
+
+    // Reactive Notification Dispatch: Alert teachers and admins immediately
+    for (const a of newAlerts) {
+      dispatchNotification({
+        targetRole: UserRole.ADMIN,
+        title: `إنذار تعثر: ${a.title}`,
+        message: a.description,
+        type: NotificationType.ALERT,
+        link: '/dashboard/alerts',
+        recipient: teacherId,
+        metadata: { studentId, alertId: a._id },
+      }).catch((e) => console.error('[Alert Notification Dispatch Error]:', e));
     }
 
     return newAlerts;

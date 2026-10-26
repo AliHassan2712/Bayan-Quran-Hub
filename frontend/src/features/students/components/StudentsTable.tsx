@@ -18,6 +18,7 @@ import {
   Trash2,
   GraduationCap,
   Award,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface StudentsTableProps {
@@ -25,6 +26,8 @@ interface StudentsTableProps {
   isLoading: boolean;
   onEdit?: (student: StudentItem) => void;
   onDelete?: (student: StudentItem) => void;
+  onPrintCertificate?: (student: StudentItem) => void;
+  onPrintIdCard?: (student: StudentItem) => void;
   canManage?: boolean;
 }
 
@@ -33,6 +36,8 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
   isLoading,
   onEdit,
   onDelete,
+  onPrintCertificate,
+  onPrintIdCard,
   canManage = false,
 }) => {
   if (students.length === 0) {
@@ -221,6 +226,28 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                     >
                       <Eye className="w-4 h-4" />
                     </Link>
+
+                    {onPrintCertificate && (
+                      <button
+                        type="button"
+                        onClick={() => onPrintCertificate(student)}
+                        className="p-1.5 text-bayan-gold-600 hover:text-bayan-gold-700 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
+                        title="طباعة شهادة إتمام جزء قرآني"
+                      >
+                        <Award className="w-4 h-4" />
+                      </button>
+                    )}
+
+                    {onPrintIdCard && (
+                      <button
+                        type="button"
+                        onClick={() => onPrintIdCard(student)}
+                        className="p-1.5 text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition-colors cursor-pointer"
+                        title="طباعة بطاقة الهوية القرآنية للطالب"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                      </button>
+                    )}
 
                     {canManage && (
                       <>

@@ -37,3 +37,21 @@ export interface DashboardStatsResponse {
   memorizationTiers: MemorizationTierStat[];
   topHalaqat: TopHalaqahStat[];
 }
+
+export type NotificationType = 'ALERT' | 'ATTENDANCE' | 'FINANCE' | 'STUDENT' | 'SYSTEM';
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  type: NotificationType;
+  link?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  notifications: AppNotification[];
+  unreadCount: number;
+}
+

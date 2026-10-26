@@ -15,6 +15,8 @@ import { AttendanceStatus } from '../types/attendance.js';
 import { AlertStatus, AlertType } from '../types/alert.js';
 import { UserRole } from '../types/auth.js';
 import { StudentQuranLevel, StudentGender } from '../types/student.js';
+import { dispatchNotification } from './notificationController.js';
+import { NotificationType } from '../types/notification.js';
 
 /**
  * 1. GET /api/parent/children
@@ -429,6 +431,18 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
         },
       }
     );
+
+    // Notify teacher and admin of the submitted excuse
+    const studentUser = await User.findById(student.user);
+    const studentName = studentUser?.name || 'طالب';
+    dispatchNotification({
+      targetRole: UserRole.TEACHER,
+      title: 'عذر غياب جديد من ولي أمر',
+      message: `قدّم ولي أمر الطالب (${studentName}) عذر غياب لتاريخ ${date}: "${reason.trim()}"`,
+      type: NotificationType.ATTENDANCE,
+      link: '/dashboard/attendance',
+      metadata: { studentId, date },
+    }).catch((e) => console.error('[Excuse Notification Dispatch Error]:', e));
 
     res.json({
       success: true,
