@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose, { Types } from 'mongoose';
 import { Student } from '../models/Student.js';
 import { RecitationSession } from '../models/RecitationSession.js';
 import { AttendanceRecord } from '../models/AttendanceRecord.js';
@@ -428,12 +429,17 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
   try {
     const gender = (req.query.gender as string) || 'MALE';
     const period = (req.query.period as string) || 'MONTHLY';
+    const halaqahId = req.query.halaqahId as string;
     const limit = Number(req.query.limit) || 10;
 
     const studentFilter: any = {
       enrollmentStatus: 'ACTIVE',
       gender,
     };
+
+    if (halaqahId && halaqahId !== 'ALL' && Types.ObjectId.isValid(halaqahId)) {
+      studentFilter.currentHalaqah = new Types.ObjectId(halaqahId);
+    }
 
     const students = await Student.find(studentFilter)
       .populate('user', 'name')
@@ -506,6 +512,7 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
           currentLevel: st.currentLevel,
           memorizedJuzCount: st.memorizedJuzCount || 0,
           currentProgress: st.currentProgress,
+          halaqahId: halaqahObj?._id?.toString() || halaqahObj?.id,
           halaqahName: halaqahObj?.name || 'غير محدد',
           teacherName: teacherObj?.name || 'محفّظ الحلقة',
           averageScore: avgScore,

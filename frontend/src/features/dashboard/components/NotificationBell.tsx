@@ -15,13 +15,26 @@ import {
 } from 'lucide-react';
 import { notificationService } from '../services/notification.service';
 import { AppNotification, NotificationType } from '../types/dashboard.types';
+import { SendNotificationModal } from './SendNotificationModal';
+import { useAuthSession } from '@/features/auth';
+import { UserRole } from '@/shared';
+import { Send } from 'lucide-react';
 
 export const NotificationBell: React.FC = () => {
+  const { user } = useAuthSession();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const canSend =
+    user?.role === UserRole.ADMIN ||
+    user?.role === UserRole.SUPERVISOR ||
+    user?.role === UserRole.TEACHER ||
+    user?.role === UserRole.ACCOUNTANT ||
+    user?.role === UserRole.REGISTRAR;
 
   const fetchNotifications = async () => {
     try {
@@ -154,7 +167,7 @@ export const NotificationBell: React.FC = () => {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute left-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Header */}
           <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -186,6 +199,26 @@ export const NotificationBell: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {/* Quick Staff Action: Send Notification */}
+          {canSend && (
+            <div className="px-4 py-2 bg-gradient-to-r from-bayan-olive/10 to-amber-50/60 border-b border-slate-100 flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-700">
+                إرسال إشعار موجه لطالب أو ولي أمر أو للإدارة:
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setIsSendModalOpen(true);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-bayan-olive hover:bg-bayan-olive-900 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer"
+              >
+                <Send className="w-3 h-3" />
+                <span>إشعار جديد</span>
+              </button>
+            </div>
+          )}
 
           {/* Notifications List */}
           <div className="max-h-96 overflow-y-auto divide-y divide-slate-100/80">
@@ -262,13 +295,30 @@ export const NotificationBell: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 text-center">
-            <span className="text-[10px] text-slate-400 font-medium">
-              تحديث تلقائي كل 30 ثانية • منصة بَيَان
-            </span>
+          <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-medium">
+            <span>تحديث تلقائي • منصة بَيَان</span>
+            {canSend && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  setIsSendModalOpen(true);
+                }}
+                className="text-bayan-olive font-bold hover:underline cursor-pointer"
+              >
+                + إنشاء إشعار
+              </button>
+            )}
           </div>
         </div>
       )}
+
+      {/* Send Custom Notification Modal */}
+      <SendNotificationModal
+        isOpen={isSendModalOpen}
+        onClose={() => setIsSendModalOpen(false)}
+        onSuccess={fetchNotifications}
+      />
     </div>
   );
 };

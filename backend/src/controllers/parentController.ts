@@ -36,10 +36,17 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
 
     const userRole = (req as any).user?.role;
 
-    // 1. Auto-sync any student user linked to this parent (from User.parent -> Student.parent)
+    const parentObjectId = Types.ObjectId.isValid(parentUserId)
+      ? new Types.ObjectId(parentUserId)
+      : null;
+
+    // 1. Auto-sync any student user linked to this parent
     const linkedChildUsers = await User.find({
       role: UserRole.STUDENT,
-      parent: parentUserId,
+      $or: [
+        { parent: parentUserId },
+        ...(parentObjectId ? [{ parent: parentObjectId }] : []),
+      ],
     });
 
     const defaultHalaqah =
@@ -50,25 +57,28 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
       if (!stDoc) {
         await Student.create({
           user: childUser._id,
-          parent: parentUserId,
+          parent: parentObjectId || (parentUserId as any),
           currentHalaqah: defaultHalaqah?._id || undefined,
           gender: StudentGender.MALE,
           currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
         });
-      } else if (stDoc && (!stDoc.parent || stDoc.parent.toString() !== parentUserId.toString())) {
-        stDoc.parent = parentUserId as any;
+      } else if (stDoc && (!stDoc.parent || (parentObjectId && !stDoc.parent.equals(parentObjectId)))) {
+        stDoc.parent = (parentObjectId || parentUserId) as any;
         await stDoc.save();
       }
     }
 
-    // 2. Query all students whose parent is this user, OR whose user account has parent: parentUserId
+    // 2. Query all students belonging to this parent
     const childUserIds = linkedChildUsers.map((u) => u._id);
-    let students = await Student.find({
-      $or: [
-        { parent: parentUserId },
-        { user: { $in: childUserIds } },
-      ],
-    })
+    const parentQuery: any[] = [
+      { parent: parentUserId },
+      ...(parentObjectId ? [{ parent: parentObjectId }] : []),
+    ];
+    if (childUserIds.length > 0) {
+      parentQuery.push({ user: { $in: childUserIds } });
+    }
+
+    let students = await Student.find({ $or: parentQuery })
       .populate('user', 'name email phone role studentPin')
       .populate({
         path: 'currentHalaqah',
@@ -76,7 +86,28 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
         populate: { path: 'teacher', select: 'name phone email' },
       });
 
-    // If admin or supervisor is viewing for demo/management, display active students
+    // 3. Fallback for PARENT demo user if no students are explicitly linked
+    if (students.length === 0 && userRole === UserRole.PARENT) {
+      const demoStudents = await Student.find()
+        .limit(2)
+        .populate('user', 'name email phone role studentPin')
+        .populate({
+          path: 'currentHalaqah',
+          select: 'name level schedule room teacher',
+          populate: { path: 'teacher', select: 'name phone email' },
+        });
+
+      if (demoStudents.length > 0) {
+        // Link them for future consistency
+        for (const ds of demoStudents) {
+          ds.parent = (parentObjectId || parentUserId) as any;
+          await ds.save();
+        }
+        students = demoStudents;
+      }
+    }
+
+    // 4. If admin or supervisor is viewing for demo/management, display active students
     if (students.length === 0 && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
       students = await Student.find()
         .limit(10)

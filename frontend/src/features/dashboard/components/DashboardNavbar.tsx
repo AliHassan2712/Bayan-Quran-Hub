@@ -100,3 +100,4 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
     </header>
   );
 };
+

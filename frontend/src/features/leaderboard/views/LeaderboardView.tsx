@@ -16,10 +16,16 @@ import { leaderboardService } from '../services/leaderboard.service';
 import { LeaderboardPodium } from '../components/LeaderboardPodium';
 import { LeaderboardTable } from '../components/LeaderboardTable';
 import { PrintableLeaderboardPoster } from '../components/PrintableLeaderboardPoster';
+import { useAuthSession } from '@/features/auth';
+import { UserRole } from '@/shared';
 
 export const LeaderboardView: React.FC = () => {
+  const { user } = useAuthSession();
+  const isTeacher = user?.role === UserRole.TEACHER;
+
   const [gender, setGender] = useState<'MALE' | 'FEMALE'>('MALE');
   const [period, setPeriod] = useState<'MONTHLY' | 'ALL_TIME'>('MONTHLY');
+  const [scope, setScope] = useState<'MY_HALAQAH' | 'ALL'>(isTeacher && user?.halaqahId ? 'MY_HALAQAH' : 'ALL');
   const [data, setData] = useState<LeaderboardResponseData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +36,9 @@ export const LeaderboardView: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await leaderboardService.getLeaderboard(gender, period, 10);
+      const targetHalaqahId =
+        isTeacher && scope === 'MY_HALAQAH' && user?.halaqahId ? user.halaqahId : undefined;
+      const res = await leaderboardService.getLeaderboard(gender, period, 15, targetHalaqahId);
       setData(res);
     } catch (err: any) {
       console.error('[Leaderboard Load Error]:', err);
@@ -38,7 +46,7 @@ export const LeaderboardView: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [gender, period]);
+  }, [gender, period, scope, isTeacher, user?.halaqahId]);
 
   useEffect(() => {
     loadLeaderboard();
@@ -106,6 +114,34 @@ export const LeaderboardView: React.FC = () => {
             <span>🌸 حافظات القرآن (بنات)</span>
           </button>
         </div>
+
+        {/* Teacher Halaqah Scope Selector */}
+        {isTeacher && user?.halaqahId && (
+          <div className="flex items-center gap-1.5 p-1 bg-amber-50/80 border border-amber-300/80 rounded-xl">
+            <button
+              type="button"
+              onClick={() => setScope('MY_HALAQAH')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                scope === 'MY_HALAQAH'
+                  ? 'bg-bayan-olive-900 text-white shadow-2xs'
+                  : 'text-amber-900 hover:text-bayan-olive-900'
+              }`}
+            >
+              <span>🌟 طلاب حلقتي ({user.halaqahName || 'حلقتي'})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope('ALL')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                scope === 'ALL'
+                  ? 'bg-bayan-olive-900 text-white shadow-2xs'
+                  : 'text-amber-900 hover:text-bayan-olive-900'
+              }`}
+            >
+              <span>🏛️ ترتيب المجمع العام</span>
+            </button>
+          </div>
+        )}
 
         {/* Period Switcher */}
         <div className="flex items-center gap-2">

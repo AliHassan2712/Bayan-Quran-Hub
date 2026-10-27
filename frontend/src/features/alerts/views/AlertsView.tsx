@@ -12,6 +12,7 @@ import {
 } from '../types/alert.types';
 import { alertService } from '../services/alert.service';
 import { AlertCard } from '../components/AlertCard';
+import { PerformanceAlertsTable } from '../components/PerformanceAlertsTable';
 import { AlertStatsOverview } from '../components/AlertStatsOverview';
 import { halaqahService, Halaqah } from '@/features/halaqat';
 import { useAuthSession } from '@/features/auth';
@@ -27,6 +28,8 @@ import {
   BookOpen,
   Calendar,
   RefreshCw,
+  Table as TableIcon,
+  LayoutGrid,
 } from 'lucide-react';
 
 export const AlertsView: React.FC = () => {
@@ -55,6 +58,7 @@ export const AlertsView: React.FC = () => {
   const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>('ALL');
   const [selectedSeverity, setSelectedSeverity] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ACTIVE');
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
 
   // Halaqat
   const [halaqat, setHalaqat] = useState<Halaqah[]>([]);
@@ -251,6 +255,36 @@ export const AlertsView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 justify-end">
+            {/* View Mode Toggle */}
+            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+                title="عرض الجدول المنسق"
+              >
+                <TableIcon className="w-3.5 h-3.5" />
+                <span>جدول</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'cards'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+                title="عرض البطاقات التفصيلية"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>بطاقات</span>
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={loadAlerts}
@@ -263,7 +297,7 @@ export const AlertsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Alerts List */}
+      {/* 4. Alerts Content */}
       {isLoading ? (
         <div className="py-20 text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-bayan-olive mx-auto" />
@@ -281,6 +315,12 @@ export const AlertsView: React.FC = () => {
             مؤشرات الطلاب مستقرة، والتسميع والحضور يسيران بصورة منتظمة دون تجاوز حدود الخطورة.
           </p>
         </div>
+      ) : viewMode === 'table' ? (
+        <PerformanceAlertsTable
+          alerts={alerts}
+          canManage={canManage}
+          onAlertUpdated={() => loadAlerts()}
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {alerts.map((alert) => (

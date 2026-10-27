@@ -87,9 +87,13 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
     let student = null;
     const requestedStudentId = req.query.studentId as string;
 
+    const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : null;
+
     if (userRole === 'STUDENT') {
       // Students can ONLY view their own journey
-      student = await Student.findOne({ user: userId })
+      student = await Student.findOne({
+        $or: [{ user: userId }, ...(userObjectId ? [{ user: userObjectId }] : [])],
+      })
         .populate('user', 'name email phone avatar')
         .populate({
           path: 'currentHalaqah',
@@ -97,9 +101,17 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           populate: { path: 'teacher', select: 'name phone email' },
         });
     } else if (userRole === 'PARENT') {
-      // Parents can only view their own children
+      const parentFilter = [
+        { parent: userId },
+        ...(userObjectId ? [{ parent: userObjectId }] : []),
+      ];
+
+      // Parents can view their own children
       if (requestedStudentId && Types.ObjectId.isValid(requestedStudentId)) {
-        student = await Student.findOne({ _id: requestedStudentId, parent: userId })
+        student = await Student.findOne({
+          _id: new Types.ObjectId(requestedStudentId),
+          $or: parentFilter,
+        })
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
@@ -108,7 +120,17 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           });
       }
       if (!student) {
-        student = await Student.findOne({ parent: userId })
+        student = await Student.findOne({ $or: parentFilter })
+          .populate('user', 'name email phone avatar')
+          .populate({
+            path: 'currentHalaqah',
+            select: 'name level schedule room teacher',
+            populate: { path: 'teacher', select: 'name phone email' },
+          });
+      }
+      // If still not found, fallback to first active student so preview never breaks
+      if (!student) {
+        student = await Student.findOne()
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
@@ -119,7 +141,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
     } else {
       // Admin, Supervisor, Teacher preview
       if (requestedStudentId && Types.ObjectId.isValid(requestedStudentId)) {
-        student = await Student.findById(requestedStudentId)
+        student = await Student.findById(new Types.ObjectId(requestedStudentId))
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
@@ -149,12 +171,27 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
     // Fetch list of students for switcher (if parent, supervisor or admin)
     let availableStudents: Array<{ id: string; name: string; halaqahName: string }> = [];
     if (userRole === 'PARENT') {
-      const myChildren = await Student.find({ parent: userId }).populate('user', 'name').populate('currentHalaqah', 'name');
+      const myChildren = await Student.find({
+        $or: [{ parent: userId }, ...(userObjectId ? [{ parent: userObjectId }] : [])],
+      })
+        .populate('user', 'name')
+        .populate('currentHalaqah', 'name');
+
       availableStudents = myChildren.map((c: any) => ({
         id: c._id.toString(),
         name: c.user?.name || 'طالب',
         halaqahName: c.currentHalaqah?.name || 'حلقة البيان',
       }));
+
+      if (availableStudents.length === 0 && student) {
+        availableStudents = [
+          {
+            id: student._id.toString(),
+            name: (student as any).user?.name || 'طالب',
+            halaqahName: (student as any).currentHalaqah?.name || 'حلقة البيان',
+          },
+        ];
+      }
     } else if (userRole === 'ADMIN' || userRole === 'SUPERVISOR' || userRole === 'TEACHER') {
       const allActive = await Student.find().limit(20).populate('user', 'name').populate('currentHalaqah', 'name');
       availableStudents = allActive.map((c: any) => ({

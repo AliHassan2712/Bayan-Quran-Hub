@@ -839,9 +839,18 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
             halaqahId: halaqah.id,
             halaqahName: halaqah.name,
             currentProgress: selectedStudentForRecitation.currentProgress,
+            currentLevel: selectedStudentForRecitation.currentLevel,
           }}
           preselectedHalaqahId={halaqah.id}
           halaqatList={[halaqah]}
+          studentsList={enrolledStudents.map((s) => ({
+            id: s.id,
+            name: s.user?.name || 'طالب',
+            halaqahId: halaqah.id,
+            halaqahName: halaqah.name,
+            currentProgress: s.currentProgress,
+            currentLevel: s.currentLevel,
+          }))}
         />
       )}
     </div>

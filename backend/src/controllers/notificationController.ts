@@ -3,6 +3,8 @@ import mongoose, { Types } from 'mongoose';
 import { Notification } from '../models/Notification.js';
 import { NotificationType } from '../types/notification.js';
 import { UserRole } from '../types/auth.js';
+import { Student } from '../models/Student.js';
+import { User } from '../models/User.js';
 
 /**
  * Utility helper to dispatch notifications from any service/controller
@@ -192,3 +194,151 @@ export const markAllNotificationsAsRead = async (req: Request, res: Response): P
     });
   }
 };
+
+/**
+ * 4. POST /api/notifications/send
+ * Dispatch custom notification from staff (Admin, Supervisor, Teacher, Accountant, Registrar)
+ * to Student, Parent, or Administration
+ */
+export const sendCustomNotification = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const sender = (req as any).user;
+    if (!sender) {
+      res.status(401).json({ success: false, message: 'غير مصرح بالدخول' });
+      return;
+    }
+
+    const allowedRoles = [
+      UserRole.ADMIN,
+      UserRole.SUPERVISOR,
+      UserRole.TEACHER,
+      UserRole.ACCOUNTANT,
+      UserRole.REGISTRAR,
+    ];
+
+    if (!allowedRoles.includes(sender.role)) {
+      res.status(403).json({
+        success: false,
+        message: 'غير مصرح لرتبتك بإرسال إشعارات مخصصة',
+      });
+      return;
+    }
+
+    const { targetType, recipientId, title, message, type, link } = req.body;
+
+    if (!title || !title.trim() || !message || !message.trim()) {
+      res.status(400).json({
+        success: false,
+        message: 'عنوان الإشعار ونصه مطلوبان',
+      });
+      return;
+    }
+
+    const notifType =
+      type && Object.values(NotificationType).includes(type)
+        ? (type as NotificationType)
+        : NotificationType.SYSTEM;
+
+    const senderMeta = {
+      senderId: sender.id,
+      senderName: sender.name,
+      senderRole: sender.role,
+      sentAt: new Date(),
+    };
+
+    const createdNotifications = [];
+
+    if (targetType === 'ADMINISTRATION') {
+      // Notify Admin and Supervisor roles
+      const notif = await Notification.create({
+        targetRole: UserRole.ADMIN,
+        title: `[رسالة من ${sender.name}]: ${title.trim()}`,
+        message: message.trim(),
+        type: notifType,
+        link: link || '',
+        metadata: { ...senderMeta, target: 'ADMINISTRATION' },
+        isRead: false,
+        readBy: [],
+      });
+      createdNotifications.push(notif);
+    } else if (targetType === 'STUDENT') {
+      if (!recipientId) {
+        res.status(400).json({ success: false, message: 'يجب تحديد الطالب المستهدف' });
+        return;
+      }
+      let targetUser = await User.findById(recipientId);
+      if (!targetUser) {
+        const studentDoc = await Student.findById(recipientId);
+        if (studentDoc && studentDoc.user) {
+          targetUser = await User.findById(studentDoc.user);
+        }
+      }
+
+      if (!targetUser) {
+        res.status(404).json({ success: false, message: 'لم يتم العثور على حساب الطالب' });
+        return;
+      }
+
+      const notif = await Notification.create({
+        recipient: targetUser._id,
+        title: title.trim(),
+        message: message.trim(),
+        type: notifType,
+        link: link || '',
+        metadata: { ...senderMeta, target: 'STUDENT', studentName: targetUser.name },
+        isRead: false,
+        readBy: [],
+      });
+      createdNotifications.push(notif);
+    } else if (targetType === 'PARENT') {
+      if (!recipientId) {
+        res.status(400).json({ success: false, message: 'يجب تحديد ولي الأمر المستهدف' });
+        return;
+      }
+      let targetUser = await User.findById(recipientId);
+      if (!targetUser) {
+        const studentDoc = await Student.findById(recipientId).populate('parent');
+        if (studentDoc && studentDoc.parent) {
+          targetUser = studentDoc.parent as any;
+        }
+      }
+
+      if (!targetUser) {
+        res.status(404).json({ success: false, message: 'لم يتم العثور على حساب ولي الأمر' });
+        return;
+      }
+
+      const notif = await Notification.create({
+        recipient: targetUser._id,
+        title: title.trim(),
+        message: message.trim(),
+        type: notifType,
+        link: link || '',
+        metadata: { ...senderMeta, target: 'PARENT', parentName: targetUser.name },
+        isRead: false,
+        readBy: [],
+      });
+      createdNotifications.push(notif);
+    } else {
+      res.status(400).json({
+        success: false,
+        message: 'نوع الوجهة غير صالح (يجب أن يكون STUDENT أو PARENT أو ADMINISTRATION)',
+      });
+      return;
+    }
+
+    res.json({
+      success: true,
+      message: 'تم إرسال وتوجيه الإشعار بنجاح',
+      data: createdNotifications,
+    });
+  } catch (error: any) {
+    console.error('[Send Custom Notification Error]:', error);
+    res.status(500).json({
+      success: false,
+      message: 'فشل في إرسال الإشعار',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+    });
+  }
+};
+

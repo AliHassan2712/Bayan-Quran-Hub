@@ -60,17 +60,17 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto"
       >
         {/* Controls Header (Hidden in Print) */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between print:hidden">
+        <div className="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-bayan-gold-500/20 text-bayan-gold-400 flex items-center justify-center border border-bayan-gold-500/30">
+            <div className="w-10 h-10 rounded-xl bg-bayan-gold-500/20 text-bayan-gold-400 flex items-center justify-center border border-bayan-gold-500/30">
               <CalendarCheck2 className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-extrabold text-sm text-bayan-gold-300">
-                كشف الحضور والغياب الشهري للحلقة (A4 Landscape)
+                كشف الحضور والغياب الشهري للحلقة (A4 أفقي)
               </h3>
               <p className="text-xs text-slate-400">
-                مسودة ورقية رسمية مجهزة لطباعة كشف الحلقة وتسجيل الحضور الميداني
+                مجهز للطباعة الورقية الرسمية بمقاس A4 أفقي وأعلى درجات الوضوح
               </p>
             </div>
           </div>
@@ -80,7 +80,8 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
               type="text"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-white text-xs focus:outline-none"
+              placeholder="الشهر والسنة"
+              className="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-white text-xs focus:outline-none focus:border-bayan-gold-500"
             />
             <button
               onClick={handlePrint}
@@ -98,112 +99,149 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
           </div>
         </div>
 
+        {/* Printable Styles for A4 Landscape */}
+        <style dangerouslySetInnerHTML={{ __html: `
+          @media print {
+            @page {
+              size: A4 landscape;
+              margin: 8mm;
+            }
+            body * {
+              visibility: hidden !important;
+            }
+            #printable-attendance-sheet, #printable-attendance-sheet * {
+              visibility: visible !important;
+            }
+            #printable-attendance-sheet {
+              position: absolute !important;
+              left: 0 !important;
+              top: 0 !important;
+              width: 100% !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              background: white !important;
+              color: black !important;
+              box-shadow: none !important;
+            }
+            .print\\:hidden {
+              display: none !important;
+            }
+          }
+        `}} />
+
         {/* Printable Sheet Canvas */}
-        <div className="p-4 sm:p-8 bg-white overflow-x-auto print:p-0">
-          <div className="w-full min-w-[950px] border-2 border-slate-900 p-6 rounded-lg text-slate-900">
+        <div className="p-4 sm:p-6 bg-white overflow-x-auto print:p-0">
+          <div
+            id="printable-attendance-sheet"
+            className="w-full min-w-[980px] border-2 border-slate-900 p-5 rounded-lg text-slate-900 bg-white"
+          >
             {/* Header */}
-            <div className="flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-4">
-              <div>
-                <h1 className="text-xl font-black tracking-tight text-bayan-olive-950">
+            <div className="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-3">
+              <div className="text-right">
+                <div className="text-xs text-slate-500 font-bold mb-0.5">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                <h1 className="text-lg font-black tracking-tight text-bayan-olive-950">
                   مَسْجِدُ وَمَرْكَزُ بَيَانٍ لِتَعْلِيمِ القُرْآنِ الكَرِيمِ
                 </h1>
-                <p className="text-xs font-bold text-slate-600 mt-0.5">
-                  إدارة الشؤون التعليمية وحلقات الإتقان القرآني
+                <p className="text-[11px] font-bold text-slate-600">
+                  إدارة الشؤون التعليمية • سجل متابعة الحضور والغياب الميداني
                 </p>
               </div>
 
-              <div className="text-center px-4 py-1.5 border-2 border-slate-800 rounded-lg bg-slate-50">
-                <h2 className="text-base font-extrabold text-slate-900">
+              <div className="text-center px-5 py-2 border-2 border-slate-900 rounded-xl bg-slate-50 shadow-xs">
+                <h2 className="text-sm font-black text-slate-950">
                   كَشْفُ الحُضُورِ وَالغِيَابِ الشَّهْرِيِّ
                 </h2>
-                <span className="text-xs font-bold text-bayan-gold-800 block">
+                <span className="text-xs font-bold text-bayan-gold-900 block mt-0.5">
                   شهر: {selectedMonth}
                 </span>
               </div>
 
-              <div className="text-left text-xs font-bold text-slate-700 space-y-0.5">
-                <div>الحلقة: <span className="font-extrabold text-slate-900">{halaqahName}</span></div>
+              <div className="text-left text-xs font-bold text-slate-800 space-y-1 bg-slate-50 p-2.5 rounded-lg border border-slate-300">
+                <div>الحلقة: <span className="font-extrabold text-bayan-olive-900">{halaqahName}</span></div>
                 <div>المحفّظ: <span className="font-extrabold text-slate-900">{teacherName}</span></div>
-                <div>القاعة: <span className="font-normal text-slate-600">{roomName}</span></div>
+                <div>القاعة: <span className="font-medium text-slate-600">{roomName}</span></div>
               </div>
             </div>
 
             {/* Roster Grid */}
             <table className="w-full border-collapse border border-slate-800 text-center text-xs">
               <thead>
-                <tr className="bg-slate-100 font-bold border-b border-slate-800">
-                  <th className="border border-slate-800 py-1.5 px-2 w-8">#</th>
-                  <th className="border border-slate-800 py-1.5 px-3 text-right w-48">اسم الطالب</th>
+                <tr className="bg-slate-100 font-bold border-b border-slate-800 text-[11px]">
+                  <th className="border border-slate-800 py-1.5 px-1 w-7">#</th>
+                  <th className="border border-slate-800 py-1.5 px-3 text-right min-w-[150px]">اسم الطالب</th>
                   {daysInMonth.map((day) => (
-                    <th key={day} className="border border-slate-800 py-1 w-6 text-[10px]">
+                    <th key={day} className="border border-slate-800 py-1 w-[26px] text-[10px]">
                       {day}
                     </th>
                   ))}
-                  <th className="border border-slate-800 py-1.5 px-2 w-14">حضور</th>
-                  <th className="border border-slate-800 py-1.5 px-2 w-14">غياب</th>
-                  <th className="border border-slate-800 py-1.5 px-3 w-32">الملاحظات</th>
+                  <th className="border border-slate-800 py-1.5 px-1.5 w-12 bg-emerald-50 text-emerald-950">حضور</th>
+                  <th className="border border-slate-800 py-1.5 px-1.5 w-12 bg-rose-50 text-rose-950">غياب</th>
+                  <th className="border border-slate-800 py-1.5 px-1.5 w-12 bg-amber-50 text-amber-950">عذر</th>
+                  <th className="border border-slate-800 py-1.5 px-2 min-w-[100px]">الملاحظات</th>
                 </tr>
               </thead>
               <tbody>
                 {students.map((st, idx) => (
                   <tr key={st.id} className="border-b border-slate-400 hover:bg-slate-50">
-                    <td className="border border-slate-800 py-2 font-bold">{idx + 1}</td>
-                    <td className="border border-slate-800 py-2 px-3 text-right font-extrabold">
+                    <td className="border border-slate-800 py-1.5 font-bold text-[11px] bg-slate-50">{idx + 1}</td>
+                    <td className="border border-slate-800 py-1.5 px-2 text-right font-bold text-slate-900">
                       {st.name}
                     </td>
                     {daysInMonth.map((day) => (
-                      <td key={day} className="border border-slate-400 py-2">
+                      <td key={day} className="border border-slate-400 py-1.5 text-center">
                         {/* Empty cell for physical checkmark */}
                       </td>
                     ))}
-                    <td className="border border-slate-800 py-2 font-bold bg-slate-50"></td>
-                    <td className="border border-slate-800 py-2 font-bold bg-slate-50"></td>
-                    <td className="border border-slate-800 py-2"></td>
+                    <td className="border border-slate-800 py-1.5 font-bold bg-emerald-50/40"></td>
+                    <td className="border border-slate-800 py-1.5 font-bold bg-rose-50/40"></td>
+                    <td className="border border-slate-800 py-1.5 font-bold bg-amber-50/40"></td>
+                    <td className="border border-slate-800 py-1.5"></td>
                   </tr>
                 ))}
                 {/* Additional Blank Rows for Walk-in or newly enrolled students */}
                 {[1, 2, 3].map((extra) => (
                   <tr key={`extra-${extra}`} className="border-b border-slate-400">
-                    <td className="border border-slate-800 py-2 font-bold text-slate-400">
+                    <td className="border border-slate-800 py-1.5 font-bold text-slate-400 text-[11px]">
                       {students.length + extra}
                     </td>
-                    <td className="border border-slate-800 py-2 px-3 text-right text-slate-300">
+                    <td className="border border-slate-800 py-1.5 px-2 text-right text-slate-300">
                       ........................
                     </td>
                     {daysInMonth.map((day) => (
-                      <td key={day} className="border border-slate-400 py-2"></td>
+                      <td key={day} className="border border-slate-400 py-1.5"></td>
                     ))}
-                    <td className="border border-slate-800 py-2 bg-slate-50"></td>
-                    <td className="border border-slate-800 py-2 bg-slate-50"></td>
-                    <td className="border border-slate-800 py-2"></td>
+                    <td className="border border-slate-800 py-1.5 bg-slate-50"></td>
+                    <td className="border border-slate-800 py-1.5 bg-slate-50"></td>
+                    <td className="border border-slate-800 py-1.5 bg-slate-50"></td>
+                    <td className="border border-slate-800 py-1.5"></td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
             {/* Symbols Key & Signatures */}
-            <div className="mt-4 pt-4 border-t border-slate-400 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-4 text-[11px] text-slate-600 font-bold">
-                <span>مفتاح الرموز:</span>
-                <span className="flex items-center gap-1">✓ حاضر</span>
-                <span className="flex items-center gap-1">غ غائب</span>
-                <span className="flex items-center gap-1">ع معذور</span>
-                <span className="flex items-center gap-1">م متأخر</span>
+            <div className="mt-3 pt-3 border-t-2 border-slate-800 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-3 text-[11px] text-slate-700 font-bold bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-300">
+                <span className="text-slate-900">دليل الرموز:</span>
+                <span className="text-emerald-700">✓ حاضر</span>
+                <span className="text-rose-700">غ غائب</span>
+                <span className="text-amber-700">ع معذور</span>
+                <span className="text-blue-700">م متأخر</span>
               </div>
 
-              <div className="flex items-center gap-12 font-bold">
+              <div className="flex items-center gap-10 font-bold text-slate-900">
                 <div className="text-center">
-                  <span className="block mb-4">توقيع شيخ الحلقة:</span>
-                  <div className="w-28 border-b border-slate-600" />
+                  <span className="block mb-3 text-[11px]">توقيع شيخ الحلقة:</span>
+                  <div className="w-28 border-b-2 border-slate-700" />
                 </div>
                 <div className="text-center">
-                  <span className="block mb-4">توقيع المشرف التعليمي:</span>
-                  <div className="w-28 border-b border-slate-600" />
+                  <span className="block mb-3 text-[11px]">توقيع المشرف التعليمي:</span>
+                  <div className="w-28 border-b-2 border-slate-700" />
                 </div>
                 <div className="text-center">
-                  <span className="block mb-4">ختم المركز:</span>
-                  <div className="w-20 h-10 border border-dashed border-slate-400 rounded-lg flex items-center justify-center text-[10px] text-slate-400">
-                    ختم الاعتماد
+                  <span className="block mb-3 text-[11px]">اعتماد الإدارة والختم:</span>
+                  <div className="w-24 h-9 border border-dashed border-slate-500 rounded-lg flex items-center justify-center text-[10px] text-slate-400">
+                    ختم المركز
                   </div>
                 </div>
               </div>

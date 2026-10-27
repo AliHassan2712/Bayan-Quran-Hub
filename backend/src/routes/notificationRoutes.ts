@@ -4,6 +4,7 @@ import {
   getNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
+  sendCustomNotification,
 } from '../controllers/notificationController.js';
 
 const router = Router();
@@ -12,6 +13,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/', getNotifications);
+router.post('/send', sendCustomNotification);
 router.patch('/read-all', markAllNotificationsAsRead);
 router.patch('/:id/read', markNotificationAsRead);
 

@@ -16,4 +16,19 @@ export const notificationService = {
   async markAllAsRead(): Promise<void> {
     await apiClient.patch(API_ROUTES.NOTIFICATIONS.MARK_ALL_READ, {});
   },
+
+  async sendNotification(payload: {
+    targetType: 'STUDENT' | 'PARENT' | 'ADMINISTRATION';
+    recipientId?: string;
+    title: string;
+    message: string;
+    type?: string;
+    link?: string;
+  }): Promise<{ success: boolean; message: string }> {
+    const response = await apiClient.post<{ success: boolean; message: string }>(
+      API_ROUTES.NOTIFICATIONS.SEND,
+      payload
+    );
+    return response.data || (response as any);
+  },
 };

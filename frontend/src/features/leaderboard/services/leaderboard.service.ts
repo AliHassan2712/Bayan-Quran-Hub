@@ -9,13 +9,18 @@ export const leaderboardService = {
   async getLeaderboard(
     gender: 'MALE' | 'FEMALE' = 'MALE',
     period: 'MONTHLY' | 'ALL_TIME' = 'MONTHLY',
-    limit: number = 10
+    limit: number = 10,
+    halaqahId?: string
   ): Promise<LeaderboardResponseData> {
     const params = new URLSearchParams({
       gender,
       period,
       limit: String(limit),
     });
+
+    if (halaqahId && halaqahId !== 'ALL') {
+      params.append('halaqahId', halaqahId);
+    }
 
     const url = `${API_ROUTES.LEADERBOARD.GET}?${params.toString()}`;
     const response = await apiClient.get<LeaderboardResponseData>(url);

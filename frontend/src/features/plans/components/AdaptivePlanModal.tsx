@@ -261,6 +261,14 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     }
   };
 
+  // Ensure preselectedStudent is present in student options list
+  const combinedStudents = React.useMemo(() => {
+    if (preselectedStudent && !studentsList.some((s) => s.id === preselectedStudent.id)) {
+      return [preselectedStudent, ...studentsList];
+    }
+    return studentsList;
+  }, [studentsList, preselectedStudent]);
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="relative bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -316,7 +324,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                 onChange={(e) => setSelectedStudentId(e.target.value)}
                 className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] transition-all disabled:bg-slate-100 disabled:cursor-not-allowed cursor-pointer"
               >
-                {studentsList.map((st) => (
+                {combinedStudents.map((st) => (
                   <option key={st.id} value={st.id}>
                     {st.name} {st.halaqahName ? `(${st.halaqahName})` : ''}
                   </option>

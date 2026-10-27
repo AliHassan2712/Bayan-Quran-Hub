@@ -90,11 +90,15 @@ export const getStudents = async (req: Request, res: Response): Promise<void> =>
     }
 
     if (halaqahId && typeof halaqahId === 'string' && halaqahId.trim() !== '') {
-      filter.currentHalaqah = halaqahId;
+      filter.currentHalaqah = Types.ObjectId.isValid(halaqahId.trim())
+        ? new Types.ObjectId(halaqahId.trim())
+        : halaqahId.trim();
     }
 
     if (parentId && typeof parentId === 'string' && parentId.trim() !== '') {
-      filter.parent = parentId;
+      filter.parent = Types.ObjectId.isValid(parentId.trim())
+        ? new Types.ObjectId(parentId.trim())
+        : parentId.trim();
     }
 
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
@@ -105,15 +109,19 @@ export const getStudents = async (req: Request, res: Response): Promise<void> =>
     let baseTeacherFilter: any = {};
     if (currentUserRole === UserRole.TEACHER) {
       const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
-      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      const myHalaqahObjectIds = myHalaqat.map((h) => h._id);
+      const myHalaqahStringIds = myHalaqat.map((h) => h._id.toString());
       if (filter.currentHalaqah) {
-        if (!myHalaqahIds.includes(filter.currentHalaqah.toString())) {
+        const reqHalaqahStr = filter.currentHalaqah.toString();
+        if (!myHalaqahStringIds.includes(reqHalaqahStr)) {
           filter.currentHalaqah = { $in: [] };
+        } else {
+          filter.currentHalaqah = new Types.ObjectId(reqHalaqahStr);
         }
       } else {
-        filter.currentHalaqah = { $in: myHalaqahIds };
+        filter.currentHalaqah = { $in: myHalaqahObjectIds };
       }
-      baseTeacherFilter = { currentHalaqah: { $in: myHalaqahIds } };
+      baseTeacherFilter = { currentHalaqah: { $in: myHalaqahObjectIds } };
     }
 
     // Search across User model fields (name, email, phone) or Student fields (emergencyPhone, address, notes)

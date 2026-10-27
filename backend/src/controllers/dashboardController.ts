@@ -143,6 +143,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
       activeHalaqat,
       halaqatList,
       studentsList,
+      recitationsCount,
     ] = await Promise.all([
       User.countDocuments({ isActive: true }),
       User.countDocuments({ role: UserRole.TEACHER, isActive: true }),
@@ -159,6 +160,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
         .limit(5),
       Student.find({ enrollmentStatus: EnrollmentStatus.ACTIVE })
         .select('currentLevel memorizedJuzCount'),
+      RecitationSession.countDocuments(),
     ]);
 
     // Compute total capacity and enrolled counts across all active halaqat
@@ -251,6 +253,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
         availableTeachers,
         totalParents,
         totalUsers,
+        recitationsCount,
       },
       memorizationTiers,
       topHalaqat,

@@ -112,6 +112,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
   const [activePlan, setActivePlan] = useState<WeeklyPlanItem | null>(null);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [selectedPlanTargetDay, setSelectedPlanTargetDay] = useState<string | null>(null);
+  const [planPrefilledNotice, setPlanPrefilledNotice] = useState<string | null>(null);
 
   // Fetch active plan whenever selected student changes
   useEffect(() => {
@@ -147,6 +148,10 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
 
           if (matched) {
             setSelectedPlanTargetDay(matched.dayOfWeek);
+            applyPlanTarget(matched, RecitationType.NEW_MEMORIZATION);
+            setPlanPrefilledNotice(
+              `✨ تم تعيين مقرر التسميع تلقائياً وفق خطة الذكاء الاصطناعي ليوم (${DAY_OF_WEEK_LABELS[matched.dayOfWeek] || matched.dayOfWeek})`
+            );
           }
         }
       })
@@ -188,6 +193,9 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
         if (prev.includes('تسميع مقرر الخطة')) return prev;
         return prev ? `${prev} • ${planNote}` : planNote;
       });
+      setPlanPrefilledNotice(
+        `✨ تم ضبط المقرر تلقائياً: ${range.surahName} (الآيات ${range.fromAyah || 1} - ${range.toAyah || 1})`
+      );
     }
   };
 
@@ -211,9 +219,19 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
 
   // Compute filtered students list based on selected halaqah
   const availableStudents = useMemo(() => {
-    if (!selectedHalaqahId) return [];
-    return studentsList.filter((s) => s.halaqahId === selectedHalaqahId);
-  }, [studentsList, selectedHalaqahId]);
+    let list = [...studentsList];
+    if (preselectedStudent && !list.some((s) => s.id === preselectedStudent.id)) {
+      list = [preselectedStudent, ...list];
+    }
+    if (!selectedHalaqahId) return list;
+    return list.filter((s) => {
+      if (!s.halaqahId) return true;
+      return (
+        s.halaqahId.toString() === selectedHalaqahId.toString() ||
+        (preselectedStudent && s.id === preselectedStudent.id)
+      );
+    });
+  }, [studentsList, selectedHalaqahId, preselectedStudent]);
 
   // Find currently selected student object
   const currentStudent = useMemo(() => {
@@ -221,8 +239,8 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     if (preselectedStudent && preselectedStudent.id === selectedStudentId) {
       return preselectedStudent;
     }
-    return studentsList.find((s) => s.id === selectedStudentId) || null;
-  }, [selectedStudentId, preselectedStudent, studentsList]);
+    return availableStudents.find((s) => s.id === selectedStudentId) || studentsList.find((s) => s.id === selectedStudentId) || null;
+  }, [selectedStudentId, preselectedStudent, availableStudents, studentsList]);
 
   // Helper to prefill Quran range from a student's currentProgress
   const applyStudentProgress = (student: StudentOption) => {
@@ -578,6 +596,23 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* AI Plan Auto-fill Notice Banner */}
+        {planPrefilledNotice && (
+          <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-amber-500/15 border border-emerald-500/30 text-emerald-950 text-xs font-black flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-700 shrink-0 animate-pulse" />
+              <span>{planPrefilledNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPlanPrefilledNotice(null)}
+              className="text-emerald-800 hover:text-emerald-950 font-bold p-1 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         {/* 2. Session Type Segmentation */}
         <div className="space-y-1.5">

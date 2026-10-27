@@ -115,6 +115,7 @@ export const API_ROUTES = {
   },
   NOTIFICATIONS: {
     LIST: '/api/notifications',
+    SEND: '/api/notifications/send',
     MARK_READ: (id: string) => `/api/notifications/${id}/read`,
     MARK_ALL_READ: '/api/notifications/read-all',
   },
