@@ -6,6 +6,8 @@ export interface ApiResponse<T = any> {
   message?: string;
   data?: T;
   error?: string;
+  /** Machine-readable reason code (e.g. session rejection reasons on 401) */
+  code?: string;
 }
 
 /**

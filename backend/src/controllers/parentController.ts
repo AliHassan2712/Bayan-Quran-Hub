@@ -17,6 +17,7 @@ import { UserRole } from '../types/auth.js';
 import { StudentQuranLevel, StudentGender } from '../types/student.js';
 import { dispatchNotification } from './notificationController.js';
 import { NotificationType } from '../types/notification.js';
+import { envConfig } from '../config/env.js';
 
 /**
  * 1. GET /api/parent/children
@@ -62,7 +63,7 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
           gender: StudentGender.MALE,
           currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
         });
-      } else if (stDoc && (!stDoc.parent || (parentObjectId && !stDoc.parent.equals(parentObjectId)))) {
+      } else if (stDoc && !stDoc.parent) {
         stDoc.parent = (parentObjectId || parentUserId) as any;
         await stDoc.save();
       }
@@ -78,45 +79,21 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
       parentQuery.push({ user: { $in: childUserIds } });
     }
 
-    let students = await Student.find({ $or: parentQuery })
-      .populate('user', 'name email phone role studentPin')
+    const students = await Student.find({ $or: parentQuery })
+      .populate('user', 'name email phone role')
       .populate({
         path: 'currentHalaqah',
         select: 'name level schedule room teacher',
         populate: { path: 'teacher', select: 'name phone email' },
       });
 
-    // 3. Fallback for PARENT demo user if no students are explicitly linked
-    if (students.length === 0 && userRole === UserRole.PARENT) {
-      const demoStudents = await Student.find()
-        .limit(2)
-        .populate('user', 'name email phone role studentPin')
-        .populate({
-          path: 'currentHalaqah',
-          select: 'name level schedule room teacher',
-          populate: { path: 'teacher', select: 'name phone email' },
-        });
-
-      if (demoStudents.length > 0) {
-        // Link them for future consistency
-        for (const ds of demoStudents) {
-          ds.parent = (parentObjectId || parentUserId) as any;
-          await ds.save();
-        }
-        students = demoStudents;
-      }
-    }
-
-    // 4. If admin or supervisor is viewing for demo/management, display active students
-    if (students.length === 0 && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
-      students = await Student.find()
-        .limit(10)
-        .populate('user', 'name email phone role studentPin')
-        .populate({
-          path: 'currentHalaqah',
-          select: 'name level schedule room teacher',
-          populate: { path: 'teacher', select: 'name phone email' },
-        });
+    if (students.length === 0) {
+      res.status(200).json({
+        success: true,
+        data: [],
+        message: 'لا يوجد أبناء مرتبطون بحسابك بعد، يرجى مراجعة إدارة المركز',
+      });
+      return;
     }
 
     const enrichedChildren = await Promise.all(
@@ -270,7 +247,6 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
       childUser.mustChangePassword = false;
     }
 
-    const jwtSecret = process.env.JWT_SECRET || 'bayan_jwt_secret_key';
     const switchToken = jwt.sign(
       {
         id: childUser._id.toString(),
@@ -279,10 +255,25 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
         role: childUser.role,
         name: childUser.name,
         impersonatedByParent: parentUserId,
+        tokenVersion: childUser.tokenVersion || 0,
       },
-      jwtSecret,
-      { expiresIn: '8h' }
+      envConfig.jwtSecret,
+      { expiresIn: '8h', algorithm: 'HS256' }
     );
+
+    // Preserve the parent's own session in a short-lived return cookie so they
+    // can exit the child's session without re-entering credentials. Bounded to
+    // 30 minutes to limit how long the parent session stays re-enterable here.
+    const parentTokenMatch = req.headers.cookie?.match(/(?:^|;\s*)bayan_token=([^;]+)/);
+    if (parentTokenMatch) {
+      res.cookie('bayan_return_token', decodeURIComponent(parentTokenMatch[1]), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 30 * 60 * 1000,
+        path: '/',
+      });
+    }
 
     // Set HttpOnly cookie so child session activates immediately in the browser
     res.cookie('bayan_token', switchToken, {
@@ -326,6 +317,11 @@ export const updateChildQuickPin = async (req: Request, res: Response): Promise<
 
     const studentId = req.params.studentId as string;
     const { newPin } = req.body;
+
+    if (!Types.ObjectId.isValid(studentId)) {
+      res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+      return;
+    }
 
     if (!newPin || typeof newPin !== 'string' || !/^\d{4}$/.test(newPin.trim())) {
       res.status(400).json({
@@ -374,6 +370,7 @@ export const updateChildQuickPin = async (req: Request, res: Response): Promise<
       passwordHash,
       studentPin: cleanPin,
       mustChangePassword: false,
+      $inc: { tokenVersion: 1 },
     });
 
     res.json({
@@ -407,6 +404,11 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
     const studentId = req.params.studentId as string;
     const { date, reason } = req.body;
 
+    if (!Types.ObjectId.isValid(studentId)) {
+      res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+      return;
+    }
+
     if (!date || !reason || reason.trim() === '') {
       res.status(400).json({
         success: false,
@@ -415,8 +417,33 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
       return;
     }
 
+    const targetDate = new Date(date);
+    if (isNaN(targetDate.getTime())) {
+      res.status(400).json({ success: false, message: 'تاريخ الغياب غير صالح' });
+      return;
+    }
+
+    const now = new Date();
+    const minDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const maxDate = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    if (targetDate < minDate || targetDate > maxDate) {
+      res.status(400).json({
+        success: false,
+        message: 'تاريخ الغياب يجب أن يكون خلال الـ 30 يوماً الماضية أو الـ 14 يوماً القادمة',
+      });
+      return;
+    }
+
     const userRole = (req as any).user?.role;
-    let student = await Student.findOne({ _id: studentId, parent: parentUserId });
+    const parentChildUserIds = (await User.find({ parent: parentUserId }).select('_id')).map(u => u._id);
+    let student = await Student.findOne({
+      _id: studentId,
+      $or: [
+        { parent: parentUserId },
+        ...(Types.ObjectId.isValid(parentUserId) ? [{ parent: new Types.ObjectId(parentUserId) }] : []),
+        { user: { $in: parentChildUserIds } },
+      ],
+    });
     if (!student && (userRole === 'ADMIN' || userRole === 'SUPERVISOR')) {
       student = await Student.findById(studentId);
     }
@@ -425,7 +452,6 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
       return;
     }
 
-    const targetDate = new Date(date);
     targetDate.setUTCHours(0, 0, 0, 0);
 
     // Find attendance record for this student on this date

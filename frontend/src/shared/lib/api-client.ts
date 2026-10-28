@@ -7,7 +7,8 @@ export class ApiError extends Error {
   constructor(
     public override message: string,
     public status: number,
-    public details?: any
+    public details?: any,
+    public code?: string
   ) {
     super(message);
     this.name = 'ApiError';
@@ -72,7 +73,8 @@ async function request<T>(
       throw new ApiError(
         data.message || 'حدث خطأ أثناء معالجة الطلب في الخادم',
         response.status,
-        data.error
+        data.error,
+        data.code
       );
     }
 

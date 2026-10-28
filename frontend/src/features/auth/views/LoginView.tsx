@@ -2,6 +2,7 @@
 
 import React, { Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   BookOpen,
   ShieldCheck,
@@ -13,6 +14,8 @@ import { useLoginForm } from '../hooks/useLoginForm';
 
 const LoginContent: React.FC = () => {
   const loginForm = useLoginForm();
+  const searchParams = useSearchParams();
+  const sessionEndNotice = searchParams.get('notice');
 
   return (
     <main className="min-h-[100dvh] bg-[#FAF7F2] text-slate-900 [direction:rtl] selection:bg-bayan-gold-500 selection:text-white">
@@ -57,6 +60,19 @@ const LoginContent: React.FC = () => {
                 أدخل بيانات حسابك المعتمدة للمتابعة في المنصة
               </p>
             </div>
+
+            {/* Session-end notice forwarded by the dashboard (expired/disabled/invalidated) */}
+            {sessionEndNotice && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-3 shadow-xs"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" aria-hidden="true" />
+                <span className="text-xs font-bold text-amber-800 leading-relaxed">
+                  {sessionEndNotice}
+                </span>
+              </div>
+            )}
 
             {/* Login Form */}
             <LoginForm form={loginForm} />

@@ -16,18 +16,24 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
   children,
 }) => {
   const router = useRouter();
-  const { user, isLoading, logout, refreshUser } = useAuthSession();
+  const { user, isLoading, logout, refreshUser, sessionEndedNotice } = useAuthSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mustChangePassword, setMustChangePassword] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !user) {
-      router.push(APP_ROUTES.LOGIN);
+      // By now the 401 path in useAuthSession has already cleared the dead
+      // cookie server-side, so this push cannot oscillate with the middleware.
+      router.push(
+        sessionEndedNotice
+          ? `${APP_ROUTES.LOGIN}?notice=${encodeURIComponent(sessionEndedNotice)}`
+          : APP_ROUTES.LOGIN
+      );
     } else if (user) {
       // Students and child accounts are managed via PIN or parent and should not be forced into complex password changes
       setMustChangePassword(!!user.mustChangePassword && user.role !== 'STUDENT');
     }
-  }, [isLoading, user, router]);
+  }, [isLoading, user, router, sessionEndedNotice]);
 
   if (isLoading || !user) {
     return (

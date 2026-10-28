@@ -9,6 +9,7 @@ import { Halaqah } from '../models/Halaqah.js';
 import { StudentQuranLevel, StudentGender } from '../types/student.js';
 import { UserRole } from '../types/auth.js';
 import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
+import { envConfig } from '../config/env.js';
 
 
 // Input Validation Schemas
@@ -47,13 +48,62 @@ const adminResetPasswordSchema = z.object({
 });
 
 // Helper to sign JWT
-const generateToken = (userId: string, role: UserRole, email: string): string => {
-  const secret = process.env.JWT_SECRET || 'bayan_quran_hub_super_secret_jwt_key_2026_itqan_security';
-  const expiresIn: any = process.env.JWT_EXPIRES_IN || '7d';
-  return jwt.sign({ userId, role, email }, secret, { expiresIn });
+const generateToken = (userId: string, role: UserRole, email: string, tokenVersion: number = 0): string => {
+  return jwt.sign(
+    { userId, role, email, tokenVersion },
+    envConfig.jwtSecret,
+    { expiresIn: envConfig.jwtExpiresIn as any, algorithm: 'HS256' }
+  );
 };
 
 // 1. Login Controller
+// ---------------------------------------------------------------------------
+// Central session issuer — the single mechanism for starting or rotating a
+// session. Policy: any route that issues a session MUST go through these
+// helpers so cookie options never drift between paths.
+// ---------------------------------------------------------------------------
+const SESSION_COOKIE_NAME = 'bayan_token';
+const RETURN_COOKIE_NAME = 'bayan_return_token';
+const SESSION_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const RETURN_COOKIE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes
+
+const issueSessionCookie = (
+  res: Response,
+  token: string,
+  maxAgeMs: number = SESSION_COOKIE_MAX_AGE_MS
+): void => {
+  res.cookie(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: maxAgeMs,
+    path: '/',
+  });
+};
+
+const clearSessionCookie = (res: Response): void => {
+  res.clearCookie(SESSION_COOKIE_NAME, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  });
+};
+
+const clearReturnCookie = (res: Response): void => {
+  res.clearCookie(RETURN_COOKIE_NAME, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  });
+};
+
+const readCookie = (req: Request, cookieName: string): string | undefined => {
+  const match = req.headers.cookie?.match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]+)`));
+  return match ? decodeURIComponent(match[1]) : undefined;
+};
+
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = loginSchema.safeParse(req.body);
@@ -66,7 +116,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 
     const { email, password } = parseResult.data;
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
 
     if (!user) {
       res.status(401).json({
@@ -93,16 +143,9 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const token = generateToken(user._id.toString(), user.role, user.email);
+    const token = generateToken(user._id.toString(), user.role, user.email, user.tokenVersion || 0);
 
-    // Set HttpOnly Cookie for security
-    res.cookie('bayan_token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      path: '/',
-    });
+    issueSessionCookie(res, token);
 
     let teacherHalaqahInfo: { halaqahId?: string; halaqahName?: string } = {};
     if (user.role === UserRole.TEACHER) {
@@ -170,20 +213,6 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
       return;
     }
 
-    // Rate limiting: max 5 failed attempts per IP per 5 minutes
-    const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
-    const now = Date.now();
-    const attemptRecord = (global as any).__pinRateLimits?.get(clientIp);
-
-    if (attemptRecord && attemptRecord.blockedUntil > now) {
-      const waitSec = Math.ceil((attemptRecord.blockedUntil - now) / 1000);
-      res.status(429).json({
-        success: false,
-        message: `تم حظر المحاولات مؤقتاً بسبب تكرار إدخال رمز خاطئ. يرجى الانتظار ${waitSec} ثانية`,
-      });
-      return;
-    }
-
     let user: any = null;
 
     // 1. Direct search by unique 4-digit studentPin
@@ -192,7 +221,7 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
       studentPin: cleanPin,
     });
 
-    // 2. If not found by PIN alone, but identifier was provided (email, phone, name), check matching student
+    // 2. If not found by PIN alone, but identifier was provided (email, phone, name), verify student
     if (!user && identifier) {
       const cleanIdentifier = String(identifier).trim();
       const candidateUser = await User.findOne({
@@ -203,39 +232,17 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
           { name: cleanIdentifier },
         ],
       });
-      if (candidateUser) {
-        if (candidateUser.studentPin === cleanPin || (await candidateUser.comparePassword(cleanPin))) {
-          user = candidateUser;
-          if (!user.studentPin) {
-            user.studentPin = cleanPin;
-            await user.save();
-          }
-        }
+      if (candidateUser && candidateUser.studentPin === cleanPin) {
+        user = candidateUser;
       }
     }
 
     if (!user) {
-      // Record failed attempt
-      if (!(global as any).__pinRateLimits) {
-        (global as any).__pinRateLimits = new Map<string, { count: number; blockedUntil: number }>();
-      }
-      const existing = (global as any).__pinRateLimits.get(clientIp) || { count: 0, blockedUntil: 0 };
-      existing.count += 1;
-      if (existing.count >= 5) {
-        existing.blockedUntil = now + 15 * 60 * 1000; // 15 minutes block
-      }
-      (global as any).__pinRateLimits.set(clientIp, existing);
-
       res.status(401).json({
         success: false,
         message: 'رمز الدخول (PIN) غير صحيح أو غير مسجل لطالب في الحلقات',
       });
       return;
-    }
-
-    // Reset rate limit on success
-    if ((global as any).__pinRateLimits) {
-      (global as any).__pinRateLimits.delete(clientIp);
     }
 
     if (!user.isActive) {
@@ -246,15 +253,9 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
       return;
     }
 
-    const token = generateToken(user._id.toString(), user.role, user.email);
+    const token = generateToken(user._id.toString(), user.role, user.email, user.tokenVersion || 0);
 
-    res.cookie('bayan_token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-    });
+    issueSessionCookie(res, token);
 
     res.json({
       success: true,
@@ -328,24 +329,33 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
           return;
         }
       } else {
-        // Auto-generate a unique 4-digit PIN
+        // Auto-generate a unique 4-digit PIN using cryptographically secure random integers
         let generatedPin = '';
         let isUnique = false;
         let attempts = 0;
-        while (!isUnique && attempts < 10) {
-          generatedPin = Math.floor(1000 + Math.random() * 9000).toString();
+        while (!isUnique && attempts < 15) {
+          generatedPin = crypto.randomInt(1000, 10000).toString();
           const existing = await User.findOne({ studentPin: generatedPin });
           if (!existing) {
             isUnique = true;
           }
           attempts++;
         }
-        finalPin = generatedPin || '1234';
+
+        if (!isUnique) {
+          res.status(500).json({
+            success: false,
+            message: 'تعذر توليد رمز PIN فريد للطالب، يرجى إدخال رمز يدوياً',
+          });
+          return;
+        }
+
+        finalPin = generatedPin;
       }
 
       // 2. Resolve email (auto-generate internal identity if not provided)
       if (!finalEmail) {
-        finalEmail = `student_${Date.now().toString().slice(-6)}_${Math.floor(100 + Math.random() * 900)}@bayan.local`;
+        finalEmail = `student_${Date.now().toString().slice(-6)}_${crypto.randomInt(100, 1000)}@bayan.local`;
       } else {
         const existingEmailUser = await User.findOne({ email: finalEmail.toLowerCase() });
         if (existingEmailUser) {
@@ -501,19 +511,13 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
       populate: [{ path: 'parent', select: 'name email phone' }],
       itemKey: 'users',
       transform: (u: any) => {
-        let pin = u.studentPin;
-        if (u.role === UserRole.STUDENT && (!pin || pin.trim() === '')) {
-          pin = Math.floor(1000 + Math.random() * 9000).toString();
-          User.updateOne({ _id: u._id }, { $set: { studentPin: pin } }).catch(() => {});
-        }
-
         return {
           id: u._id.toString(),
           name: u.name,
           email: u.email,
           role: u.role,
           phone: u.phone,
-          studentPin: pin,
+          studentPin: u.studentPin || undefined,
           parent: u.parent
             ? {
                 id: ((u.parent as any)._id || u.parent).toString(),
@@ -561,13 +565,6 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
       return;
     }
 
-    let pin = user.studentPin;
-    if (user.role === UserRole.STUDENT && (!pin || pin.trim() === '')) {
-      pin = Math.floor(1000 + Math.random() * 9000).toString();
-      user.studentPin = pin;
-      await user.save();
-    }
-
     res.json({
       success: true,
       data: {
@@ -576,7 +573,7 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
         email: user.email,
         role: user.role,
         phone: user.phone,
-        studentPin: pin,
+        studentPin: user.studentPin || undefined,
         parent: user.parent
           ? {
               id: ((user.parent as any)._id || user.parent).toString(),
@@ -622,6 +619,13 @@ export const toggleUserStatus = async (req: Request, res: Response): Promise<voi
     }
 
     user.isActive = !user.isActive;
+
+    // Policy: deactivation ends existing sessions immediately; the bump also
+    // prevents old sessions from resurrecting if the account is reactivated.
+    if (!user.isActive) {
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+    }
+
     await user.save();
 
     res.json({
@@ -657,8 +661,12 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
     }
 
     if (name) user.name = name.trim();
-    if (role && Object.values(UserRole).includes(role as UserRole)) {
+    if (role && Object.values(UserRole).includes(role as UserRole) && user.role !== (role as UserRole)) {
       user.role = role as UserRole;
+
+      // Policy: role change forces a clean re-login so the UI matches the new
+      // permissions instead of fighting backend 403s with a stale token.
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
     }
     if (phone !== undefined) user.phone = phone.trim();
 
@@ -691,6 +699,10 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
         const salt = await bcrypt.genSalt(10);
         user.passwordHash = await bcrypt.hash(cleanPin, salt);
         user.mustChangePassword = false;
+
+        // Policy: admin credential reset invalidates the student's live sessions
+        // (same semantics as the parent quick-PIN reset).
+        user.tokenVersion = (user.tokenVersion || 0) + 1;
       }
     }
 
@@ -727,17 +739,23 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
     }
 
     // Reset password / credentials if requested by admin
+    let generatedTempPassword: string | undefined = undefined;
     if (resetPasswordToDefault) {
       const salt = await bcrypt.genSalt(10);
       if (user.role === UserRole.STUDENT) {
-        const resetPin = user.studentPin || '1234';
+        const resetPin = user.studentPin || crypto.randomInt(1000, 10000).toString();
         user.studentPin = resetPin;
         user.passwordHash = await bcrypt.hash(resetPin, salt);
         user.mustChangePassword = false;
+        generatedTempPassword = resetPin;
       } else {
-        user.passwordHash = await bcrypt.hash('Bayan@123456', salt);
+        generatedTempPassword = `Bayan@${crypto.randomInt(100000, 999999)}`;
+        user.passwordHash = await bcrypt.hash(generatedTempPassword, salt);
         user.mustChangePassword = true;
       }
+
+      // Policy: temp-password generation invalidates the user's live sessions.
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
     }
 
     await user.save();
@@ -755,6 +773,7 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
         role: user.role,
         phone: user.phone,
         studentPin: user.studentPin,
+        temporaryPassword: generatedTempPassword,
         parent: user.parent
           ? {
               id: ((user.parent as any)._id || user.parent).toString(),
@@ -834,7 +853,7 @@ export const firstTimeChangePassword = async (req: Request, res: Response): Prom
       return;
     }
 
-    const user = await User.findById(req.user?.id);
+    const user = await User.findById(req.user?.id).select('+passwordHash');
     if (!user) {
       res.status(404).json({
         success: false,
@@ -855,7 +874,12 @@ export const firstTimeChangePassword = async (req: Request, res: Response): Prom
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
     user.mustChangePassword = false;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
+
+    // Policy: rotate the session so the user stays logged in on this device,
+    // while every other device holding the old token is rejected (version bump).
+    issueSessionCookie(res, generateToken(user._id.toString(), user.role, user.email, user.tokenVersion || 0));
 
     res.json({
       success: true,
@@ -883,7 +907,7 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
     }
 
     const { currentPassword, newPassword } = parseResult.data;
-    const user = await User.findById(req.user?.id);
+    const user = await User.findById(req.user?.id).select('+passwordHash');
 
     if (!user) {
       res.status(404).json({
@@ -904,7 +928,11 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
 
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
+
+    // Policy: rotate the session — current device stays logged in, other devices die.
+    issueSessionCookie(res, generateToken(user._id.toString(), user.role, user.email, user.tokenVersion || 0));
 
     res.json({
       success: true,
@@ -920,13 +948,23 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
 };
 
 // 7. Logout (Clears HttpOnly Cookie)
-export const logout = async (_req: Request, res: Response): Promise<void> => {
-  res.clearCookie('bayan_token', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  });
+// If a parent-return cookie exists (parent was impersonating a child), logout
+// restores the parent's own session instead of ending it.
+export const logout = async (req: Request, res: Response): Promise<void> => {
+  const returnToken = readCookie(req, RETURN_COOKIE_NAME);
+
+  if (returnToken) {
+    issueSessionCookie(res, returnToken);
+    clearReturnCookie(res);
+    res.json({
+      success: true,
+      message: 'تمت العودة إلى حسابك بنجاح',
+      data: { restoredParentSession: true },
+    });
+    return;
+  }
+
+  clearSessionCookie(res);
   res.json({
     success: true,
     message: 'تم تسجيل الخروج بنجاح',
@@ -948,11 +986,15 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     const { email } = parseResult.data;
     const user = await User.findOne({ email: email.toLowerCase() });
 
-    // 1. Verify if email exists or not
+    // 1. Verify if email exists or not (prevent account enumeration)
     if (!user) {
-      res.status(404).json({
-        success: false,
-        message: 'البريد الإلكتروني المدخل غير مسجل في النظام',
+      res.json({
+        success: true,
+        message: 'إذا كان البريد الإلكتروني مسجلاً، فسيتم إرسال رمز التحقق بنجاح.',
+        data: {
+          email: email.toLowerCase(),
+          cooldownSeconds: 60,
+        },
       });
       return;
     }
@@ -972,8 +1014,8 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
       }
     }
 
-    // 3. Generate 6-digit numeric OTP code
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // 3. Generate cryptographically secure 6-digit numeric OTP code
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
     // Store OTP, reset attempts to 0, 10-minute expiration, and update lastSentAt
     user.resetPasswordOtp = otp;
@@ -982,10 +1024,9 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     user.resetPasswordOtpLastSentAt = new Date();
     await user.save();
 
-    console.log('\n=========================================');
-    console.log(`🔑 [AUTH OTP] رمز التحقق لحساب: ${user.email}`);
-    console.log(`👉 الرمز: ${otp}`);
-    console.log('=========================================\n');
+    if (envConfig.nodeEnv === 'development') {
+      console.log(`[AUTH OTP Dev]: OTP generated successfully for ${user.email}`);
+    }
 
     res.json({
       success: true,
@@ -1157,9 +1198,10 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Valid OTP! Hash new password and save
+    // Valid OTP! Hash new password and invalidate previous sessions
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
 
     // Clear OTP fields
     user.resetPasswordOtp = undefined;
@@ -1206,6 +1248,7 @@ export const adminResetPassword = async (req: Request, res: Response): Promise<v
     const { newPassword } = parseResult.data;
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
     res.json({

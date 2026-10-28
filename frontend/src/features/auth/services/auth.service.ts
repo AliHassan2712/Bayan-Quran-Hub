@@ -44,19 +44,21 @@ export const authService = {
   },
 
   async getMe(): Promise<AuthUser | null> {
-    try {
-      const response = await apiClient.get<AuthUser>(API_ROUTES.AUTH.ME);
-      return response.data ?? null;
-    } catch {
-      return null;
-    }
+    // Throws ApiError on failure — a 401 carries a reason code (error.code) so
+    // callers can distinguish "session ended" from any other error.
+    const response = await apiClient.get<AuthUser>(API_ROUTES.AUTH.ME);
+    return response.data ?? null;
   },
 
-  async logout(): Promise<void> {
+  async logout(): Promise<{ restoredParentSession?: boolean } | undefined> {
     try {
-      await apiClient.post(API_ROUTES.AUTH.LOGOUT);
+      const response = await apiClient.post<{ restoredParentSession?: boolean }>(
+        API_ROUTES.AUTH.LOGOUT
+      );
+      return response.data ?? undefined;
     } catch {
-      // Logout succeeds locally
+      // Logout succeeds locally even if the server is unreachable
+      return undefined;
     }
   },
 

@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 import { Halaqah } from '../models/Halaqah.js';
 import { JWTPayload, UserRole, AuthenticatedUser } from '../types/auth.js';
+import { envConfig } from '../config/env.js';
 
 // Extend Express Request to include user
 declare global {
@@ -38,21 +39,34 @@ export const authenticate = async (
     if (!token) {
       res.status(401).json({
         success: false,
+        code: 'NO_SESSION',
         message: 'يجب تسجيل الدخول للوصول إلى هذا الإجراء',
       });
       return;
     }
 
-    const secret = process.env.JWT_SECRET || 'bayan_quran_hub_super_secret_jwt_key_2026_itqan_security';
-    const decoded = jwt.verify(token, secret) as JWTPayload;
+    const decoded = jwt.verify(token, envConfig.jwtSecret, { algorithms: ['HS256'] }) as JWTPayload;
 
     const user = await User.findById(decoded.userId);
     if (!user || !user.isActive) {
       res.status(401).json({
         success: false,
+        code: 'ACCOUNT_DISABLED',
         message: 'الحساب غير موجود أو تم تعطيله',
       });
       return;
+    }
+
+    // Invalidate session if tokenVersion does not match current user state (e.g. password reset)
+    if (decoded.tokenVersion !== undefined && user.tokenVersion !== undefined) {
+      if (decoded.tokenVersion !== user.tokenVersion) {
+        res.status(401).json({
+          success: false,
+          code: 'SESSION_INVALIDATED',
+          message: 'انتهت صلاحية هذه الجلسة بسبب تغيير بيانات الحساب، يرجى تسجيل الدخول مجدداً',
+        });
+        return;
+      }
     }
 
     let teacherHalaqahInfo: { halaqahId?: string; halaqahName?: string } = {};
@@ -84,6 +98,7 @@ export const authenticate = async (
   } catch (error) {
     res.status(401).json({
       success: false,
+      code: 'SESSION_INVALID',
       message: 'رمز التحقق غير صالح أو منتهي الصلاحية',
     });
   }
