@@ -5,13 +5,9 @@ import {
   Sparkles,
   Flame,
   RotateCw,
-  Star,
   AlertCircle,
   Loader2,
-  Heart,
   UserCheck,
-  Crown,
-  BookOpen,
 } from 'lucide-react';
 import { StudentJourneyData } from '../types/student-portal.types';
 import { studentPortalService } from '../services/student-portal.service';
@@ -89,8 +85,10 @@ export const StudentPortalView: React.FC = () => {
     );
   }
 
-  const { student, journey, todayTarget, stats, availableStudents } = data;
+  const { student, todayTarget, stats, availableStudents } = data;
   const firstName = student.name ? student.name.split(' ')[0] : 'يا بطل';
+  const halaqahName = student.currentHalaqah?.name;
+  const teacherName = student.currentHalaqah?.teacher?.name;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 [direction:rtl]">
@@ -120,94 +118,79 @@ export const StudentPortalView: React.FC = () => {
         </div>
       )}
 
-      {/* Hero Welcome Banner: "روضة القرآن الكريم - ورد اليوم" */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#1C4B33] text-white p-6 sm:p-8 shadow-xs border border-[#143725]">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-white/10">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#C28E5C] text-xs font-semibold border border-white/10">
-              <Sparkles className="w-3.5 h-3.5 text-[#C28E5C]" />
-              <span>وِرْدُ اليَوْمِ وَالمُصْحَفُ الشَّرِيفُ</span>
+      {/* Luminous, Warm & Compact Child-Friendly Welcome Banner */}
+      <div className="bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/70 rounded-3xl p-5 sm:p-6 border border-emerald-100/90 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Greeting & Identity with Cheerful Quran Icon */}
+          <div className="flex items-center gap-4">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#1C4B33] to-[#286a48] text-[#C28E5C] flex items-center justify-center text-2xl shadow-xs shrink-0 border border-[#143725]">
+              🌿
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-              أَهْلاً بِكَ يَا بَطَلَ القُرْآنِ، {firstName}! 🌿
-            </h1>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 border border-emerald-200/60">
+                  روضة القرآن
+                </span>
+                <span className="text-[11px] font-semibold text-stone-500">
+                  {halaqahName ? `حلقة ${halaqahName}` : 'الحلقات القرآنية'}
+                </span>
+              </div>
 
-            <p className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed">
-              «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» • واصل همتك اليوم واقرأ وردك بتؤدة وإتقان واستعد للتسميع أمام شيخك.
-            </p>
+              <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
+                أَهْلاً بِكَ يَا بَطَلَ القُرْآنِ، {firstName}! 🌟
+              </h1>
+
+              <p className="text-xs text-stone-600 font-medium leading-relaxed">
+                {teacherName ? <span>مع الشيخ {teacherName} • </span> : null}
+                واصل همتك اليوم واقرأ وردك بتؤدة وإتقان واستعد للتسميع
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          {/* Gamified Streak & Indicators */}
+          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+            {/* Streak Badge */}
+            <div className="bg-white/95 border border-amber-200/80 shadow-2xs rounded-2xl py-2 px-3.5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 border border-amber-200/60 flex items-center justify-center shrink-0">
+                <Flame className="w-5 h-5 fill-amber-400 text-amber-500 animate-pulse" />
+              </div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-amber-900 leading-tight">
+                  {stats.streakDays} <span className="text-xs font-bold text-amber-700">أيام</span>
+                </div>
+                <div className="text-[10px] text-amber-600 font-bold">سلسلة المواظبة 🔥</div>
+              </div>
+            </div>
+
+            {/* Attendance Token */}
+            <div className="hidden sm:flex bg-white/95 border border-emerald-200/80 shadow-2xs rounded-2xl py-2 px-3.5 items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-emerald-900 leading-tight">
+                  {stats.attendanceRate}%
+                </div>
+                <div className="text-[10px] text-emerald-700 font-bold">نسبة الحضور</div>
+              </div>
+            </div>
+
+            {/* Silent Refresh Button */}
             <button
               type="button"
               onClick={() => loadJourney(selectedStudentId, true)}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-semibold backdrop-blur-md transition-all border border-white/15 cursor-pointer disabled:opacity-50"
+              className="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-400 hover:text-stone-700 hover:bg-stone-50 transition-all shadow-2xs cursor-pointer active:scale-95 disabled:opacity-50"
+              title="تحديث وردي"
             >
-              <RotateCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#C28E5C]' : ''}`} />
-              <span>{refreshing ? 'جاري التحديث...' : 'تحديث وردي'}</span>
+              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-emerald-700' : ''}`} />
             </button>
-          </div>
-        </div>
-
-        {/* 4 Encouraging Milestone Tokens */}
-        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 pt-5">
-          {/* Token 1: Streak */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-              <Flame className="w-4 h-4 fill-amber-400" />
-            </div>
-            <div>
-              <div className="text-lg sm:text-xl font-bold font-mono text-amber-200 tracking-tight">
-                {stats.streakDays} <span className="text-[11px] font-normal text-amber-100/80">أيام</span>
-              </div>
-              <div className="text-[11px] text-stone-200 font-medium">سلسلة المواظبة</div>
-            </div>
-          </div>
-
-          {/* Token 2: Memorized Ajza */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <Crown className="w-4 h-4 text-emerald-300" />
-            </div>
-            <div>
-              <div className="text-lg sm:text-xl font-bold font-mono text-white tracking-tight">
-                {journey.memorizedAjza} <span className="text-[11px] font-normal text-emerald-200/80">من 30</span>
-              </div>
-              <div className="text-[11px] text-stone-200 font-medium">أجزاء متقنة</div>
-            </div>
-          </div>
-
-          {/* Token 3: Attendance */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-rose-400/20 text-rose-300 border border-rose-400/30 flex items-center justify-center shrink-0">
-              <Heart className="w-4 h-4 fill-rose-300" />
-            </div>
-            <div>
-              <div className="text-lg sm:text-xl font-bold font-mono text-white tracking-tight">
-                {stats.attendanceRate}%
-              </div>
-              <div className="text-[11px] text-stone-200 font-medium">نسبة الحضور</div>
-            </div>
-          </div>
-
-          {/* Token 4: Score */}
-          <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-              <Star className="w-4 h-4 fill-amber-300 text-amber-300" />
-            </div>
-            <div>
-              <div className="text-lg sm:text-xl font-bold font-mono text-white tracking-tight">
-                {stats.recentAvgScore ? `${Math.round(stats.recentAvgScore)}%` : 'ممتاز'}
-              </div>
-              <div className="text-[11px] text-stone-200 font-medium">معدل التسميع</div>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Pure Focus on Today's Target & Quran Rehearsal (Zero in-page tabs) */}
+      {/* Pure Focus on Today's Target & Quran Rehearsal */}
       <div className="space-y-6">
         <TodayTargetCard
           target={todayTarget}
