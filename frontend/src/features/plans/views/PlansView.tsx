@@ -232,14 +232,14 @@ export const PlansView: React.FC = () => {
       {/* 1. Header Banner */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#1C4B33] text-white flex items-center justify-center shadow-sm">
-            <CalendarRange className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-2xl bg-[#1C4B33] text-white flex items-center justify-center shadow-xs">
+            <CalendarRange className="w-5 h-5 text-[#C28E5C]" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
               {isTeacher ? 'خطط حفظ حلقتي القرآنية' : 'جدول خطط الحفظ الأسبوعية'}
             </h1>
-            <p className="text-xs text-slate-500 font-medium">
+            <p className="text-xs text-stone-500 font-normal">
               {isTeacher
                 ? `متابعة أوراد طلاب ${user?.halaqahName || 'حلقتك'}، رصد إنجاز الأيام، واعتماد الخطط التكيفية بالذكاء الاصطناعي`
                 : 'متابعة ورد كل طالب، رصد إنجاز الأيام، واعتماد الخطط التكيفية'}
@@ -255,33 +255,33 @@ export const PlansView: React.FC = () => {
               setPreselectedStudentForModal(null);
               setIsCreateModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white text-xs sm:text-sm font-black transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#153a27] text-white text-xs sm:text-sm font-bold transition-all shadow-xs active:scale-[0.98] cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Sparkles className="w-4 h-4 text-[#C28E5C]" />
-            <span>توليد خطة جديدة بالـ AI ✨</span>
+            <span>توليد خطة جديدة بالـ AI</span>
           </button>
         )}
       </div>
 
       {/* 2. Control Bar: Halaqah and Status Filters */}
-      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
+      <div className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Halaqah Selector or Locked Teacher Badge */}
           <div className="flex-1 min-w-[280px]">
-            <label className="block text-xs font-black text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
               {isTeacher ? 'حلقتي القرآنية' : 'الحلقة القرآنية'}
             </label>
             {isTeacher ? (
-              <div className="h-11 px-4 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200 text-bayan-olive-950 text-sm font-black flex items-center justify-between shadow-2xs">
+              <div className="h-11 px-4 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-bold flex items-center justify-between shadow-xs">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-bayan-olive-800 shrink-0" />
+                  <BookOpen className="w-4 h-4 text-[#1C4B33] shrink-0" />
                   <span>
                     {halaqat.find((h) => h.id === selectedHalaqahId)?.name ||
                       user?.halaqahName ||
                       'حلقتي القرآنية'}
                   </span>
                 </div>
-                <span className="text-[11px] font-bold text-bayan-olive-800 bg-white px-2.5 py-0.5 rounded-lg border border-bayan-olive-200">
+                <span className="text-[11px] font-medium text-stone-600 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200">
                   حلقتك المعتمدة
                 </span>
               </div>
@@ -290,7 +290,7 @@ export const PlansView: React.FC = () => {
                 <select
                   value={selectedHalaqahId}
                   onChange={(e) => setSelectedHalaqahId(e.target.value)}
-                  className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] transition-all cursor-pointer"
+                  className="w-full h-11 px-4 pr-10 rounded-xl bg-stone-50/60 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1C4B33]/20 focus:border-[#1C4B33] transition-all cursor-pointer"
                 >
                   {halaqat.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -298,24 +298,24 @@ export const PlansView: React.FC = () => {
                     </option>
                   ))}
                 </select>
-                <BookOpen className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <BookOpen className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             )}
           </div>
 
           {/* Status Filter Tabs */}
           <div>
-            <label className="block text-xs font-black text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
               تصفية طلاب الحلقة
             </label>
-            <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <div className="flex flex-wrap items-center gap-1 bg-stone-100/80 p-1 rounded-2xl border border-stone-200/60">
               <button
                 type="button"
                 onClick={() => setSelectedStatus('ALL')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
                   selectedStatus === 'ALL'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-stone-900 shadow-xs font-bold border border-stone-200/50'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 الكل ({totalStudentsInHalaqah})
@@ -323,10 +323,10 @@ export const PlansView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedStatus(PlanStatus.ACTIVE)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
                   selectedStatus === PlanStatus.ACTIVE
-                    ? 'bg-emerald-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#1C4B33] text-white shadow-xs font-bold'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 سارية ({activePlansCount})
@@ -334,10 +334,10 @@ export const PlansView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedStatus('WITHOUT_PLAN')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
                   selectedStatus === 'WITHOUT_PLAN'
-                    ? 'bg-amber-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#C28E5C] text-white shadow-xs font-bold'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 بحاجة لخطة ({studentsWithoutPlanCount})
@@ -345,10 +345,10 @@ export const PlansView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedStatus(PlanStatus.COMPLETED)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
                   selectedStatus === PlanStatus.COMPLETED
-                    ? 'bg-blue-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-stone-800 text-white shadow-xs font-bold'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 مكتملة ({completedPlansCount})
@@ -360,28 +360,28 @@ export const PlansView: React.FC = () => {
 
       {/* 3. KPI Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-slate-500 mb-1">طلاب الحلقة المقيدون</span>
-          <span className="text-2xl font-black text-slate-900">{totalStudentsInHalaqah}</span>
-          <span className="text-[11px] text-slate-400 mt-1">طالب مسجل في الحلقة</span>
+        <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-semibold text-stone-500 mb-1">طلاب الحلقة المقيدون</span>
+          <span className="text-2xl font-bold font-mono text-stone-900">{totalStudentsInHalaqah}</span>
+          <span className="text-[11px] text-stone-400 mt-1">طالب مسجل في الحلقة</span>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-emerald-800 mb-1">الخطط السارية المعتمدة</span>
-          <span className="text-2xl font-black text-emerald-800">{activePlansCount}</span>
-          <span className="text-[11px] text-emerald-700 mt-1">قيد المتابعة والتنفيذ</span>
+        <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-semibold text-emerald-800 mb-1">الخطط السارية المعتمدة</span>
+          <span className="text-2xl font-bold font-mono text-emerald-800">{activePlansCount}</span>
+          <span className="text-[11px] text-stone-400 mt-1">قيد المتابعة والتنفيذ</span>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-amber-200 shadow-2xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-amber-800 mb-1">طلاب بحاجة لخطة</span>
-          <span className="text-2xl font-black text-amber-800">{studentsWithoutPlanCount}</span>
-          <span className="text-[11px] text-amber-700 mt-1">لم تعتمد خطتهم بعد</span>
+        <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-semibold text-[#875A34] mb-1">طلاب بحاجة لخطة</span>
+          <span className="text-2xl font-bold font-mono text-[#875A34]">{studentsWithoutPlanCount}</span>
+          <span className="text-[11px] text-stone-400 mt-1">لم تعتمد خطتهم بعد</span>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-bayan-gold/40 shadow-2xs flex flex-col justify-between">
-          <span className="text-xs font-bold text-slate-700 mb-1">متوسط إنجاز أوراد الحلقة</span>
-          <span className="text-2xl font-black text-slate-900">{averageCompletionRate}%</span>
-          <div className="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
+        <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+          <span className="text-xs font-semibold text-stone-700 mb-1">متوسط إنجاز الأوراد</span>
+          <span className="text-2xl font-bold font-mono text-stone-900">{averageCompletionRate}%</span>
+          <div className="w-full bg-stone-100 rounded-full h-1.5 mt-2 overflow-hidden">
             <div
               className="bg-[#1C4B33] h-full rounded-full transition-all duration-500"
               style={{ width: `${averageCompletionRate}%` }}

@@ -4,9 +4,9 @@
 
 **Blocked by:** 01: Global Shell, Navigation & Design Tokens Baseline
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Elevate `AttendanceRosterTable.tsx`: optimize table row padding, replace clashing colored pills with calm status tokens, and add keyboard/rapid tap flow for teachers.
-- [ ] Refine `AttendanceView.tsx`: clean date-picker bar, quick halaqah switch, and summary stat cards.
-- [ ] Redesign `PlansView.tsx` & `PlanCard.tsx`: clear weekly progress visualization, curriculum milestones, and clean student assignment lists.
-- [ ] Polish `PlanDetailModal.tsx`: structured week-by-week curriculum display with comfortable line spacing and clear recitation goals.
+- [x] Elevate `AttendanceRosterTable.tsx`: optimize table row padding, replace clashing colored pills with calm status tokens, and add keyboard/rapid tap flow for teachers.
+- [x] Refine `AttendanceView.tsx`: clean date-picker bar, quick halaqah switch, and summary stat cards.
+- [x] Redesign `PlansView.tsx` & `PlanCard.tsx`: clear weekly progress visualization, curriculum milestones, and clean student assignment lists.
+- [x] Polish `PlanDetailModal.tsx`: structured week-by-week curriculum display with comfortable line spacing and clear recitation goals.

@@ -90,32 +90,32 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
   const rate = summary?.attendanceRate ?? 100;
   const rateColor =
     rate >= 90
-      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+      ? 'text-emerald-800 bg-emerald-50 border-emerald-200/70'
       : rate >= 75
-      ? 'text-amber-700 bg-amber-50 border-amber-200'
-      : 'text-rose-700 bg-rose-50 border-rose-200';
+      ? 'text-[#875A34] bg-stone-100 border-stone-200/70'
+      : 'text-rose-800 bg-rose-50 border-rose-200/70';
 
   return (
     <div className="space-y-5">
       {/* 1. Control Bar: Halaqah selector, Date controls, Primary actions */}
-      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs space-y-4">
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Halaqah Dropdown or Locked Teacher Badge */}
           <div className="flex-1 min-w-[280px]">
-            <label className="block text-xs font-black text-slate-700 mb-1.5">
+            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
               {isTeacher ? 'حلقتي القرآنية' : 'الحلقة القرآنية المستهدفة'}
             </label>
             {isTeacher ? (
-              <div className="h-11 px-4 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200 text-bayan-olive-950 text-sm font-black flex items-center justify-between shadow-2xs">
+              <div className="h-11 px-4 rounded-xl bg-stone-50 border border-stone-200 text-stone-900 text-sm font-bold flex items-center justify-between shadow-xs">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-bayan-olive-800 shrink-0" />
+                  <BookOpen className="w-4 h-4 text-[#1C4B33] shrink-0" />
                   <span>
                     {halaqat.find((h) => h.id === selectedHalaqahId)?.name ||
                       teacherHalaqahName ||
                       'حلقتي القرآنية'}
                   </span>
                 </div>
-                <span className="text-[11px] font-bold text-bayan-olive-800 bg-white px-2.5 py-0.5 rounded-lg border border-bayan-olive-200">
+                <span className="text-[11px] font-medium text-stone-600 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200">
                   حلقتك المعتمدة
                 </span>
               </div>
@@ -124,10 +124,10 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                 <select
                   value={selectedHalaqahId}
                   onChange={(e) => onSelectHalaqah(e.target.value)}
-                  className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] focus:border-transparent transition-all cursor-pointer"
+                  className="w-full h-11 px-4 pr-10 rounded-xl bg-stone-50/60 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1C4B33]/20 focus:border-[#1C4B33] transition-all cursor-pointer"
                 >
                   <option value="" disabled>
-                    -- اختر حلقة قرآنية --
+                    اختر حلقة قرآنية
                   </option>
                   {halaqat.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -135,7 +135,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                     </option>
                   ))}
                 </select>
-                <BookOpen className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <BookOpen className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             )}
           </div>
@@ -143,7 +143,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
           {/* Date Picker & Navigator */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <div>
-              <label className="block text-xs font-black text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                 تاريخ الجلسة القرآنية
               </label>
               <div className="flex items-center gap-1.5">
@@ -152,7 +152,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                   type="button"
                   onClick={() => handleDateShift(-1)}
                   title="اليوم السابق"
-                  className="h-11 w-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all cursor-pointer shrink-0 border border-slate-300"
+                  className="h-11 w-11 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 flex items-center justify-center transition-all cursor-pointer shrink-0 border border-stone-200"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -162,7 +162,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                     type="date"
                     value={selectedDate}
                     onChange={(e) => onSelectDate(e.target.value)}
-                    className="h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#1C4B33] transition-all cursor-pointer"
+                    className="h-11 px-3.5 rounded-xl bg-stone-50/60 border border-stone-200 text-stone-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1C4B33]/20 focus:border-[#1C4B33] transition-all cursor-pointer"
                   />
                 </div>
 
@@ -171,7 +171,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                   type="button"
                   onClick={() => handleDateShift(1)}
                   title="اليوم التالي"
-                  className="h-11 w-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all cursor-pointer shrink-0 border border-slate-300"
+                  className="h-11 w-11 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 flex items-center justify-center transition-all cursor-pointer shrink-0 border border-stone-200"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -180,7 +180,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                   <button
                     type="button"
                     onClick={handleSetToday}
-                    className="h-11 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-black transition-all cursor-pointer whitespace-nowrap"
+                    className="h-11 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-800 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap border border-stone-200"
                   >
                     اليوم
                   </button>
@@ -196,9 +196,9 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                 type="button"
                 onClick={onMarkAllPresent}
                 disabled={!selectedHalaqahId || isSaving}
-                className="h-11 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-black text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs active:scale-95 whitespace-nowrap"
+                className="h-11 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200/80 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs active:scale-95 whitespace-nowrap"
               >
-                <CheckCheck className="w-4 h-4 text-emerald-700" />
+                <CheckCheck className="w-4 h-4 text-[#1C4B33]" />
                 <span>تحضير الكل كحاضرين</span>
               </button>
 
@@ -206,16 +206,12 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                 type="button"
                 onClick={onSave}
                 disabled={!selectedHalaqahId || isSaving}
-                className={`h-11 px-5 rounded-xl font-black text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-md active:scale-95 whitespace-nowrap ${
-                  hasUnsavedChanges
-                    ? 'bg-[#1C4B33] hover:bg-[#143725] text-white ring-2 ring-[#C28E5C]'
-                    : 'bg-[#1C4B33] hover:bg-[#143725] text-white'
-                }`}
+                className="h-11 px-5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs active:scale-[0.98] whitespace-nowrap bg-[#1C4B33] hover:bg-[#153a27] text-white"
               >
                 <Save className="w-4 h-4" />
                 <span>{isSaving ? 'جاري الاعتماد...' : 'حفظ واعتماد الكشف'}</span>
                 {hasUnsavedChanges && (
-                  <span className="w-2 h-2 rounded-full bg-[#C28E5C] animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-[#C28E5C]" />
                 )}
               </button>
             </div>
@@ -223,11 +219,11 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
         </div>
 
         {/* Date human subtitle */}
-        <div className="text-xs text-slate-500 font-medium flex items-center gap-2 pt-1 border-t border-slate-100">
-          <Calendar className="w-3.5 h-3.5 text-bayan-gold" />
+        <div className="text-xs text-stone-500 font-normal flex items-center gap-2 pt-1 border-t border-stone-100">
+          <Calendar className="w-3.5 h-3.5 text-[#C28E5C]" />
           <span>سجل دوام: {formattedDate}</span>
           {hasUnsavedChanges && (
-            <span className="text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+            <span className="text-[#875A34] font-medium bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
               يوجد تعديلات غير محفوظة
             </span>
           )}
@@ -238,31 +234,31 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {/* Total Students */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold">إجمالي الحلقة</span>
-              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-700">
+          <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-stone-500 mb-2">
+              <span className="text-xs font-semibold">إجمالي الحلقة</span>
+              <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center text-stone-700">
                 <Users className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-slate-900">
+            <div className="text-2xl font-bold font-mono text-stone-900">
               {summary.totalStudents}
             </div>
-            <span className="text-[11px] text-slate-400 font-medium mt-1">طالب مسجل</span>
+            <span className="text-[11px] text-stone-400 font-normal mt-1">طالب مسجل</span>
           </div>
 
           {/* Present */}
-          <div className="bg-white rounded-2xl p-4 border border-emerald-200 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-emerald-700 mb-2">
-              <span className="text-xs font-bold">الحاضرون</span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-800">
+          <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-emerald-800 mb-2">
+              <span className="text-xs font-semibold">الحاضرون</span>
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-800">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-emerald-800">
+            <div className="text-2xl font-bold font-mono text-emerald-800">
               {summary.presentCount}
             </div>
-            <span className="text-[11px] text-emerald-700/80 font-medium mt-1">
+            <span className="text-[11px] text-stone-400 font-normal mt-1">
               {summary.totalStudents > 0
                 ? Math.round((summary.presentCount / summary.totalStudents) * 100)
                 : 0}
@@ -271,55 +267,55 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
           </div>
 
           {/* Absent */}
-          <div className="bg-white rounded-2xl p-4 border border-rose-200 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-rose-700 mb-2">
-              <span className="text-xs font-bold">الغائبون</span>
-              <div className="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center text-rose-800">
+          <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-rose-800 mb-2">
+              <span className="text-xs font-semibold">الغائبون</span>
+              <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-800">
                 <XCircle className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-rose-800">
+            <div className="text-2xl font-bold font-mono text-rose-800">
               {summary.absentCount}
             </div>
-            <span className="text-[11px] text-rose-700/80 font-medium mt-1">غياب غير مبرر</span>
+            <span className="text-[11px] text-stone-400 font-normal mt-1">غياب غير مبرر</span>
           </div>
 
           {/* Late */}
-          <div className="bg-white rounded-2xl p-4 border border-amber-200 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-amber-700 mb-2">
-              <span className="text-xs font-bold">المتأخرون</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-800">
+          <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-amber-800 mb-2">
+              <span className="text-xs font-semibold">المتأخرون</span>
+              <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-800">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-amber-800">
+            <div className="text-2xl font-bold font-mono text-amber-800">
               {summary.lateCount}
             </div>
-            <span className="text-[11px] text-amber-700/80 font-medium mt-1">تأخر عن الموعد</span>
+            <span className="text-[11px] text-stone-400 font-normal mt-1">تأخر عن الموعد</span>
           </div>
 
           {/* Excused */}
-          <div className="bg-white rounded-2xl p-4 border border-blue-200 shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between text-blue-700 mb-2">
-              <span className="text-xs font-bold">المعذورون</span>
-              <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-800">
+          <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
+            <div className="flex items-center justify-between text-stone-700 mb-2">
+              <span className="text-xs font-semibold">المعذورون</span>
+              <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center text-stone-700">
                 <HelpCircle className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-blue-800">
+            <div className="text-2xl font-bold font-mono text-stone-800">
               {summary.excusedCount}
             </div>
-            <span className="text-[11px] text-blue-700/80 font-medium mt-1">غياب مبرر بعذر</span>
+            <span className="text-[11px] text-stone-400 font-normal mt-1">غياب مبرر بعذر</span>
           </div>
 
           {/* Attendance Rate */}
-          <div className={`rounded-2xl p-4 border shadow-2xs flex flex-col justify-between ${rateColor}`}>
+          <div className={`rounded-2xl p-4 border shadow-xs flex flex-col justify-between ${rateColor}`}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold">نسبة الحضور</span>
-              <Sparkles className="w-4 h-4" />
+              <span className="text-xs font-semibold">نسبة الحضور</span>
+              <Sparkles className="w-4 h-4 text-[#C28E5C]" />
             </div>
-            <div className="text-2xl font-black">{rate}%</div>
-            <div className="w-full bg-slate-200/60 rounded-full h-1.5 mt-2 overflow-hidden">
+            <div className="text-2xl font-bold font-mono">{rate}%</div>
+            <div className="w-full bg-stone-200/60 rounded-full h-1.5 mt-2 overflow-hidden">
               <div
                 className="bg-current h-full rounded-full transition-all duration-500"
                 style={{ width: `${Math.min(100, Math.max(0, rate))}%` }}

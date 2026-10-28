@@ -231,18 +231,18 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
 
       {/* AI Pedagogical Note Callout */}
       {isExpanded && currentPlan.aiRecommendation && (
-        <div className="mx-5 sm:mx-6 mt-5 p-4 rounded-2xl bg-gradient-to-r from-amber-50/90 via-orange-50/80 to-amber-50/90 border border-amber-200 text-xs space-y-2.5">
+        <div className="mx-5 sm:mx-6 mt-5 p-4 rounded-2xl bg-[#FAF7F2] border border-[#C28E5C]/30 text-xs space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-black text-amber-950 flex items-center gap-1.5">
-              <Bot className="w-4 h-4 text-emerald-700" />
+            <span className="font-bold text-stone-900 flex items-center gap-1.5">
+              <Bot className="w-4 h-4 text-[#1C4B33]" />
               <span>تشخيص وتوجيه المستشار التربوي الذكي (AI):</span>
             </span>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-black text-amber-900 bg-white/90 px-2.5 py-0.5 rounded-md border border-amber-200 shadow-3xs">
+              <span className="text-[11px] font-medium text-stone-700 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200 shadow-xs">
                 التركيز: {currentPlan.aiRecommendation.primaryFocus}
               </span>
               {currentPlan.aiRecommendation.learningVelocity && (
-                <span className="text-[11px] font-bold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                <span className="text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
                   سرعة التعلم:{' '}
                   {currentPlan.aiRecommendation.learningVelocity === 'HIGH'
                     ? 'سريعة ومتقدمة'
@@ -254,23 +254,23 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1 bg-white/80 p-3 rounded-xl border border-amber-200/80">
-            <span className="font-black text-[#1C4B33] flex items-center gap-1">
+          <div className="space-y-1 bg-white p-3 rounded-xl border border-stone-200/80">
+            <span className="font-bold text-[#1C4B33] flex items-center gap-1">
               <MessageSquareQuote className="w-3.5 h-3.5 text-[#1C4B33]" />
               توجيه المحفّظ داخل الحلقة:
             </span>
-            <p className="text-slate-700 font-medium leading-relaxed">
+            <p className="text-stone-700 font-normal leading-relaxed">
               {currentPlan.aiRecommendation.pedagogicalAdvice}
             </p>
           </div>
 
           {currentPlan.aiRecommendation.parentAdvice && (
-            <div className="space-y-1 bg-white/80 p-3 rounded-xl border border-amber-200/80">
-              <span className="font-black text-amber-900 flex items-center gap-1">
+            <div className="space-y-1 bg-white p-3 rounded-xl border border-stone-200/80">
+              <span className="font-bold text-[#875A34] flex items-center gap-1">
                 <MessageSquareQuote className="w-3.5 h-3.5 text-[#C28E5C]" />
                 رسالة المتابعة لولي الأمر:
               </span>
-              <p className="text-slate-700 font-medium leading-relaxed">
+              <p className="text-stone-700 font-normal leading-relaxed">
                 {currentPlan.aiRecommendation.parentAdvice}
               </p>
             </div>
