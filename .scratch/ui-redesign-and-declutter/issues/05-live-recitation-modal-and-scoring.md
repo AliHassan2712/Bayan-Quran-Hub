@@ -4,9 +4,9 @@
 
 **Blocked by:** 01: Global Shell, Navigation & Design Tokens Baseline
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Structure the modal header and student selector into a focused, tranquil header without competing visual boxes.
-- [ ] Redesign the weekly plan selector ribbon to highlight today's target cleanly with understated readiness markers.
-- [ ] Elevate mistake counter controls (+/- buttons) with tactile, Apple-style active press states and clear numeric readouts.
-- [ ] Calm the real-time score calculation card: remove garish color swings, keeping the grade and rating dignified and legible.
+- [x] Structure the modal header and student selector into a focused, tranquil header without competing visual boxes.
+- [x] Redesign the weekly plan selector ribbon to highlight today's target cleanly with understated readiness markers.
+- [x] Elevate mistake counter controls (+/- buttons) with tactile, Apple-style active press states and clear numeric readouts.
+- [x] Calm the real-time score calculation card: remove garish color swings, keeping the grade and rating dignified and legible.
