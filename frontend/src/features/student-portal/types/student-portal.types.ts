@@ -21,6 +21,8 @@ export interface TodayPlanTarget {
   minorReview?: DailyQuranRange | null;
   majorReview?: DailyQuranRange | null;
   status: string;
+  score?: number | null;
+  verifiedAt?: string | null;
   notes?: string;
   planTitle: string;
   planId?: string;

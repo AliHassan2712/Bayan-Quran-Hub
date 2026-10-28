@@ -175,6 +175,7 @@ export interface StudentItem {
   emergencyPhone?: string;
   address?: string;
   notes?: string;
+  isPreparedToday?: boolean;
   createdAt: string;
   updatedAt: string;
 }

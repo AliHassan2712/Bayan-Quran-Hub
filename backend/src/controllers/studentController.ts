@@ -15,6 +15,7 @@ import {
   EnrollmentStatus,
   StudentGender,
 } from '../types/student.js';
+import { HalaqahGender } from '../types/halaqah.js';
 import { UserRole } from '../types/auth.js';
 import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
 
@@ -450,11 +451,45 @@ export const getStudentsByHalaqah = async (req: Request, res: Response): Promise
       .populate('parent', 'name phone')
       .sort({ createdAt: 1 });
 
+    // Look up active plans to surface student home preparation readiness to the teacher
+    const studentIds = students.map((s) => s._id);
+    const activePlans = await WeeklyPlan.find({
+      student: { $in: studentIds },
+      status: 'ACTIVE',
+    });
+
+    const daysOrder = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const todayEnum = daysOrder[new Date().getDay()];
+
+    const preparedStudentIdSet = new Set<string>();
+    activePlans.forEach((plan) => {
+      const todayTarget =
+        plan.dailyTargets?.find((t) => t.dayOfWeek === todayEnum) ||
+        plan.dailyTargets?.find((t) => t.status === 'PENDING');
+      if (
+        todayTarget &&
+        todayTarget.status !== 'COMPLETED' &&
+        todayTarget.notes &&
+        todayTarget.notes.includes('[تم التحضير المنزلي من الطالب بنجاح]')
+      ) {
+        preparedStudentIdSet.add(plan.student.toString());
+      }
+    });
+
+    const formattedStudents = students.map((s) => {
+      const plain = (s as any).toObject ? (s as any).toObject() : s;
+      return {
+        ...plain,
+        id: s._id.toString(),
+        isPreparedToday: preparedStudentIdSet.has(s._id.toString()),
+      };
+    });
+
     res.json({
       success: true,
-      count: students.length,
-      data: students,
-      students,
+      count: formattedStudents.length,
+      data: formattedStudents,
+      students: formattedStudents,
     });
   } catch (error: any) {
     console.error('[Get Halaqah Roster Error]:', error);
@@ -743,7 +778,11 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
       }
 
       // Verify gender compatibility: Male halaqah for male students, Female halaqah for female students
-      if (targetHalaqah.gender && (targetHalaqah.gender as string) !== (gender as string)) {
+      if (
+        targetHalaqah.gender &&
+        targetHalaqah.gender !== HalaqahGender.MIXED &&
+        (targetHalaqah.gender as string) !== (gender as string)
+      ) {
         res.status(400).json({
           success: false,
           message:
@@ -968,7 +1007,12 @@ export const updateStudent = async (req: Request, res: Response): Promise<void> 
     if (updateData.gender) {
       if (updateData.gender !== student.gender && !updateData.halaqahId && student.currentHalaqah) {
         const curHalaqah = await Halaqah.findById(student.currentHalaqah);
-        if (curHalaqah && curHalaqah.gender && (curHalaqah.gender as string) !== (updateData.gender as string)) {
+        if (
+          curHalaqah &&
+          curHalaqah.gender &&
+          curHalaqah.gender !== HalaqahGender.MIXED &&
+          (curHalaqah.gender as string) !== (updateData.gender as string)
+        ) {
           res.status(400).json({
             success: false,
             message: `لا يمكن تحويل جنس الطالب إلى (${updateData.gender === 'MALE' ? 'ذكر' : 'أنثى'}) وهو مقيد حالياً في حلقة مخصصة لـ (${curHalaqah.gender === 'MALE' ? 'البنين' : 'البنات'}). يرجى نقله أولاً لحلقة مناسبة.`,

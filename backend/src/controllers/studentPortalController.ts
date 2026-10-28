@@ -487,6 +487,8 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
               minorReview: todayTarget.minorReview || null,
               majorReview: todayTarget.majorReview || null,
               status: todayTarget.status,
+              score: todayTarget.score ?? null,
+              verifiedAt: todayTarget.verifiedAt ?? null,
               notes: todayTarget.notes,
               planTitle: activePlan?.title || 'خطة الأسبوع',
               planId: activePlan?._id,

@@ -306,23 +306,31 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
       )}
 
       {/* 7. Live Recitation Modal */}
-      {isLiveRecitationOpen && student && (
-        <LiveRecitationModal
-          isOpen={isLiveRecitationOpen}
-          onClose={() => setIsLiveRecitationOpen(false)}
-          onSuccess={handleCreateRecitation}
-          preselectedStudent={{
-            id: student.id,
-            name: student.user?.name || 'الطالب',
-            halaqahId: student.halaqah?.id,
-            halaqahName: student.halaqah?.name,
-            currentLevel: student.currentLevel,
-            currentProgress: student.currentProgress,
-          }}
-          preselectedHalaqahId={student.halaqah?.id}
-          halaqatList={activeHalaqat.map((h) => ({ id: h.id, name: h.name }))}
-        />
-      )}
+      {isLiveRecitationOpen && student && (() => {
+        const studentHalaqah = student.halaqah || (student as any).currentHalaqah;
+        const halaqahId = studentHalaqah?.id || studentHalaqah?._id?.toString() || studentHalaqah?._id;
+        const halaqahName = studentHalaqah?.name;
+        const studentOption = {
+          id: student.id || (student as any)._id,
+          name: student.user?.name || (student as any).name || 'الطالب',
+          halaqahId: halaqahId,
+          halaqahName: halaqahName,
+          currentLevel: student.currentLevel,
+          currentProgress: student.currentProgress,
+        };
+
+        return (
+          <LiveRecitationModal
+            isOpen={isLiveRecitationOpen}
+            onClose={() => setIsLiveRecitationOpen(false)}
+            onSuccess={handleCreateRecitation}
+            preselectedStudent={studentOption}
+            preselectedHalaqahId={halaqahId}
+            halaqatList={activeHalaqat.map((h) => ({ id: h.id || (h as any)._id, name: h.name }))}
+            studentsList={[studentOption]}
+          />
+        );
+      })()}
     </div>
   );
 };

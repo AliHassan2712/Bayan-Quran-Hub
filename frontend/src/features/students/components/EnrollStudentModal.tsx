@@ -90,7 +90,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
       setParentId('');
 
       // Auto-set student gender according to preselected halaqah
-      const preHalaqah = activeHalaqat.find((h) => h.id === initialHalaqahId);
+      const preHalaqah = activeHalaqat.find((h) => (h.id || (h as any)._id) === initialHalaqahId);
       if (preHalaqah && preHalaqah.gender === 'FEMALE') {
         setGender(StudentGender.FEMALE);
       } else {
@@ -112,24 +112,29 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
     }
   }, [isOpen, preselectedHalaqahId, availableUsers, activeHalaqat]);
 
-  // Strictly filter halaqat by the selected gender (Bنين in Male halaqat, البنات in Female halaqat)
+  // Filter halaqat by the selected gender (بنين in Male halaqat, بنات in Female halaqat, or MIXED)
   const genderMatchedHalaqat = activeHalaqat.filter((h) => {
-    if (!h.gender) return true;
+    if (!h.gender || (h.gender as string) === 'MIXED') return true;
     return h.gender === (gender === StudentGender.FEMALE ? 'FEMALE' : 'MALE');
   });
 
   const handleGenderChange = (newGender: StudentGender) => {
     setGender(newGender);
     if (halaqahId) {
-      const curHalaqah = activeHalaqat.find((h) => h.id === halaqahId);
+      const curHalaqah = activeHalaqat.find((h) => (h.id || (h as any)._id) === halaqahId);
       const expectedGender = newGender === StudentGender.FEMALE ? 'FEMALE' : 'MALE';
-      if (curHalaqah && curHalaqah.gender && curHalaqah.gender !== expectedGender) {
+      if (
+        curHalaqah &&
+        curHalaqah.gender &&
+        (curHalaqah.gender as string) !== 'MIXED' &&
+        curHalaqah.gender !== expectedGender
+      ) {
         setHalaqahId('');
       }
     }
   };
 
-  const selectedHalaqah = activeHalaqat.find((h) => h.id === halaqahId);
+  const selectedHalaqah = activeHalaqat.find((h) => (h.id || (h as any)._id) === halaqahId);
   const isHalaqahFull =
     selectedHalaqah &&
     selectedHalaqah.currentEnrolledCount >= selectedHalaqah.capacity;
@@ -308,14 +313,24 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
             </label>
             <select
               value={halaqahId}
-              onChange={(e) => setHalaqahId(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setHalaqahId(val);
+                if (val) {
+                  const targetH = activeHalaqat.find((h) => (h.id || (h as any)._id) === val);
+                  if (targetH && targetH.gender && (targetH.gender as string) !== 'MIXED') {
+                    setGender(targetH.gender === 'FEMALE' ? StudentGender.FEMALE : StudentGender.MALE);
+                  }
+                }
+              }}
               className="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 focus:border-bayan-olive transition-all"
             >
               <option value="">بدون حلقة حالياً (تسجيل أولي)</option>
               {genderMatchedHalaqat.map((h) => {
+                const hId = h.id || (h as any)._id;
                 const isFull = h.currentEnrolledCount >= h.capacity;
                 return (
-                  <option key={h.id} value={h.id} disabled={isFull}>
+                  <option key={hId} value={hId} disabled={isFull}>
                     {h.name} ({h.currentEnrolledCount}/{h.capacity} طلاب)
                     {isFull ? ' — [مكتملة]' : ''}
                   </option>

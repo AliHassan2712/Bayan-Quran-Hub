@@ -203,12 +203,13 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    if (preselectedHalaqahId) {
-      setSelectedHalaqahId(preselectedHalaqahId);
-    } else if (preselectedStudent?.halaqahId) {
-      setSelectedHalaqahId(preselectedStudent.halaqahId);
-    } else if (halaqatList.length === 1) {
-      setSelectedHalaqahId(halaqatList[0].id);
+    const initialHalaqah =
+      preselectedHalaqahId ||
+      preselectedStudent?.halaqahId ||
+      (halaqatList.length === 1 ? halaqatList[0].id : '');
+
+    if (initialHalaqah) {
+      setSelectedHalaqahId(initialHalaqah);
     }
 
     if (preselectedStudent) {
@@ -242,6 +243,14 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     return availableStudents.find((s) => s.id === selectedStudentId) || studentsList.find((s) => s.id === selectedStudentId) || null;
   }, [selectedStudentId, preselectedStudent, availableStudents, studentsList]);
 
+  // Auto-select when only one student is available and no student is selected yet
+  useEffect(() => {
+    if (!selectedStudentId && availableStudents.length === 1) {
+      setSelectedStudentId(availableStudents[0].id);
+      applyStudentProgress(availableStudents[0]);
+    }
+  }, [availableStudents, selectedStudentId]);
+
   // Helper to prefill Quran range from a student's currentProgress
   const applyStudentProgress = (student: StudentOption) => {
     if (student.currentProgress?.surah) {
@@ -264,9 +273,14 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     setSelectedHalaqahId(hId);
     setError(null);
 
+    // Keep preselected student if applicable
+    if (preselectedStudent && preselectedStudent.id === selectedStudentId) {
+      return;
+    }
+
     // If current selected student is not in this new halaqah, reset student selection
-    const studentInHalaqah = studentsList.find(
-      (s) => s.id === selectedStudentId && s.halaqahId === hId
+    const studentInHalaqah = availableStudents.find(
+      (s) => s.id === selectedStudentId && (!s.halaqahId || s.halaqahId.toString() === hId.toString())
     );
     if (!studentInHalaqah) {
       setSelectedStudentId('');
@@ -430,15 +444,15 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
               <select
                 value={selectedStudentId}
                 onChange={(e) => handleStudentChange(e.target.value)}
-                disabled={!selectedHalaqahId || Boolean(preselectedStudent)}
+                disabled={Boolean(preselectedStudent) || (!selectedHalaqahId && availableStudents.length === 0)}
                 className={`w-full text-xs font-bold border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-bayan-olive transition-colors ${
-                  !selectedHalaqahId
+                  !selectedStudentId && !selectedHalaqahId
                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
                     : 'bg-white border-slate-200 text-slate-800 cursor-pointer'
                 }`}
                 required
               >
-                {!selectedHalaqahId ? (
+                {!selectedStudentId && !selectedHalaqahId ? (
                   <option value="">← اختر الحلقة أولاً لعرض طلابها</option>
                 ) : availableStudents.length === 0 ? (
                   <option value="">⚠️ لا يوجد طلاب مسجلون في هذه الحلقة</option>
@@ -497,6 +511,24 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                 </div>
               ) : activePlan && activePlan.dailyTargets && activePlan.dailyTargets.length > 0 ? (
                 <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/40 to-emerald-50 border border-emerald-200/90 space-y-2.5">
+                  {/* Home Preparation Notice Banner if student marked readiness */}
+                  {activePlan.dailyTargets.some(
+                    (t) =>
+                      t.notes &&
+                      t.notes.includes('[تم التحضير المنزلي من الطالب بنجاح]') &&
+                      t.status !== DailyTargetStatus.COMPLETED
+                  ) && (
+                    <div className="p-2.5 rounded-xl bg-emerald-600 text-white flex items-center justify-between text-xs font-black shadow-xs animate-pulse">
+                      <div className="flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                        <span>الطالب أتم التحضير المنزلي لورده ومستعد للتسميع في الحلقة بحمد الله</span>
+                      </div>
+                      <span className="bg-white/20 text-white px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0">
+                        جاهز للتسميع ⚡
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-black text-emerald-950">
                       <Sparkles className="w-4 h-4 text-emerald-700" />
@@ -515,6 +547,9 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                     {activePlan.dailyTargets.map((target) => {
                       const isTargetSelected = selectedPlanTargetDay === target.dayOfWeek;
                       const isCompleted = target.status === DailyTargetStatus.COMPLETED;
+                      const isHomePrepared =
+                        target.notes &&
+                        target.notes.includes('[تم التحضير المنزلي من الطالب بنجاح]');
 
                       return (
                         <div
@@ -527,19 +562,26 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                               : 'bg-white/90 border-slate-200/90 text-slate-800'
                           }`}
                         >
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between flex-wrap gap-1">
                             <span className="font-extrabold text-[11px] text-emerald-950">
                               {DAY_OF_WEEK_LABELS[target.dayOfWeek] || target.dayOfWeek}
                             </span>
-                            {isCompleted ? (
-                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
-                                مُنجز ✓
-                              </span>
-                            ) : (
-                              <span className="text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                                قيد التسميع
-                              </span>
-                            )}
+                            <div className="flex items-center gap-1">
+                              {isHomePrepared && !isCompleted && (
+                                <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 px-1 py-0.2 rounded border border-emerald-300">
+                                  ⚡ جاهز
+                                </span>
+                              )}
+                              {isCompleted ? (
+                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
+                                  مُنجز ✓
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                                  قيد التسميع
+                                </span>
+                              )}
+                            </div>
                           </div>
 
                           {target.newMemorization && (

@@ -690,11 +690,22 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                         </div>
                       </div>
 
-                      <span
-                        className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${sLevelBadge.bg} ${sLevelBadge.text} ${sLevelBadge.border}`}
-                      >
-                        {STUDENT_QURAN_LEVEL_LABELS[s.currentLevel] || s.currentLevel}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {s.isPreparedToday && (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-3xs animate-pulse"
+                            title="الطالب أتم التحضير المنزلي لورد اليوم ومستعد للتسميع في الحلقة"
+                          >
+                            <Sparkles className="w-3 h-3 text-emerald-600" />
+                            <span>جاهز ⚡</span>
+                          </span>
+                        )}
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${sLevelBadge.bg} ${sLevelBadge.text} ${sLevelBadge.border}`}
+                        >
+                          {STUDENT_QURAN_LEVEL_LABELS[s.currentLevel] || s.currentLevel}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="space-y-1 bg-white p-2 rounded-xl border border-slate-100 text-[11px]">
