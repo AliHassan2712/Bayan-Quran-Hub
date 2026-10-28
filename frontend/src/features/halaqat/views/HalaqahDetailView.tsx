@@ -446,38 +446,38 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         </div>
       </div>
 
-      {/* 3. Four Information Cards */}
+      {/* 3. Four Information Cards (Serene Row) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Card 1: الشيخ المحفّظ */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-2.5 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">الشيخ المحفّظ</span>
-            <div className="w-8 h-8 rounded-xl bg-bayan-olive-100 text-bayan-olive-900 flex items-center justify-center">
+            <span className="text-xs font-semibold text-slate-500">الشيخ المحفّظ</span>
+            <div className="w-8 h-8 rounded-xl bg-bayan-olive/8 text-bayan-olive flex items-center justify-center">
               <GraduationCap className="w-4 h-4" />
             </div>
           </div>
 
           {halaqah.teacher ? (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {canManage ? (
                 <Link
                   href={`/dashboard/users/${halaqah.teacher.id}`}
-                  className="text-sm font-black text-slate-900 hover:text-bayan-olive-800 transition-colors block truncate"
+                  className="text-sm font-bold text-slate-900 hover:text-bayan-olive transition-colors block truncate"
                 >
                   {halaqah.teacher.name}
                 </Link>
               ) : (
-                <span className="text-sm font-black text-slate-900 block truncate">
+                <span className="text-sm font-bold text-slate-900 block truncate">
                   {halaqah.teacher.name}
                 </span>
               )}
-              <div className="space-y-1 text-xs text-slate-500">
+              <div className="space-y-0.5 text-xs text-slate-500">
                 <div className="flex items-center gap-1.5 truncate">
                   <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="truncate">{halaqah.teacher.email}</span>
                 </div>
                 {halaqah.teacher.phone && (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px]">
                     <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span dir="ltr">{halaqah.teacher.phone}</span>
                   </div>
@@ -485,35 +485,35 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
               </div>
             </div>
           ) : (
-            <p className="text-xs text-slate-400 font-bold py-2">لم يتم تعيين محفّظ لهذه الحلقة بعد</p>
+            <p className="text-xs text-slate-400 py-1">لم يتم تعيين محفّظ بعد</p>
           )}
         </div>
 
         {/* Card 2: المواعيد والتوقيت */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-2.5 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">الجدول والمكان</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+            <span className="text-xs font-semibold text-slate-500">الجدول والمكان</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
 
-          <div className="space-y-2 text-xs">
-            <div className="flex items-center gap-1.5 text-slate-700 font-bold">
+          <div className="space-y-1.5 text-xs">
+            <div className="flex items-center gap-1.5 text-slate-800 font-semibold">
               <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span>{halaqah.schedule.room || 'غير محدد'}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-slate-600" dir="ltr">
+            <div className="flex items-center gap-1.5 text-slate-600 font-mono text-[11px]" dir="ltr">
               <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span>{halaqah.schedule.startTime} - {halaqah.schedule.endTime}</span>
             </div>
 
-            <div className="flex flex-wrap gap-1 pt-1">
+            <div className="flex flex-wrap gap-1 pt-0.5">
               {halaqah.schedule.days.map((day) => (
                 <span
                   key={day}
-                  className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-bold text-[11px]"
+                  className="bg-slate-100/80 text-slate-700 px-1.5 py-0.5 rounded-md font-medium text-xs"
                 >
                   {SCHEDULE_DAY_LABELS[day] || day}
                 </span>
@@ -523,17 +523,17 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         </div>
 
         {/* Card 3: المشرف الأكاديمي */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-2.5 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">المشرف الأكاديمي</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+            <span className="text-xs font-semibold text-slate-500">المشرف الأكاديمي</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
           </div>
 
           {halaqah.supervisor ? (
-            <div className="space-y-2">
-              <p className="text-sm font-black text-slate-900 truncate">
+            <div className="space-y-1.5">
+              <p className="text-sm font-bold text-slate-900 truncate">
                 {halaqah.supervisor.name}
               </p>
               <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
@@ -542,46 +542,46 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
               </div>
             </div>
           ) : (
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-700">الإدارة العامة للمركز</p>
-              <p className="text-[11px] text-slate-400">إشراف أكاديمي مباشر من الإدارة</p>
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-700">إدارة المركز</p>
+              <p className="text-xs text-slate-400">إشراف أكاديمي مباشر</p>
             </div>
           )}
         </div>
 
         {/* Card 4: الطاقة الاستيعابية والطلاب */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-2.5 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">نسبة الإشغال</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <span className="text-xs font-semibold text-slate-500">نسبة الإشغال</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-baseline justify-between">
-              <span className="text-xl font-black text-slate-900 font-mono">
+              <span className="text-xl font-extrabold text-slate-900 font-sans tracking-tight">
                 {halaqah.currentEnrolledCount} / {halaqah.capacity}
               </span>
-              <span className="text-xs font-bold text-slate-500">
+              <span className="text-xs text-slate-500">
                 {remainingSeats} مقعد متاح
               </span>
             </div>
 
-            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  occupancyRatio >= 90
+                  occupancyRatio >= 95
                     ? 'bg-rose-500'
-                    : occupancyRatio >= 70
+                    : occupancyRatio >= 80
                     ? 'bg-amber-500'
-                    : 'bg-bayan-olive-700'
+                    : 'bg-bayan-olive'
                 }`}
                 style={{ width: `${Math.min(occupancyRatio, 100)}%` }}
               />
             </div>
 
-            <span className="text-[11px] text-slate-400 font-bold block">
+            <span className="text-xs text-slate-400 font-sans block">
               نسبة امتلاء الحلقة: {occupancyRatio}%
             </span>
           </div>
@@ -664,11 +664,11 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                 return (
                   <div
                     key={studentId}
-                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-bayan-olive-300 transition-all flex flex-col justify-between space-y-3 group"
+                    className="p-4 rounded-2xl bg-white border border-slate-200/70 hover:border-slate-300 shadow-xs transition-all flex flex-col justify-between space-y-3 group"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200/50 flex items-center justify-center shrink-0 text-bayan-olive font-black text-xs">
+                        <div className="w-8 h-8 rounded-xl bg-bayan-olive/8 border border-bayan-olive/15 flex items-center justify-center shrink-0 text-bayan-olive font-bold text-xs select-none">
                           {s.user?.name
                             ? s.user.name
                                 .split(' ')
@@ -680,11 +680,11 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                         <div className="min-w-0">
                           <Link
                             href={`/dashboard/students/${studentId}`}
-                            className="text-xs font-black text-slate-900 group-hover:text-bayan-olive transition-colors block truncate"
+                            className="text-xs font-bold text-slate-900 group-hover:text-bayan-olive transition-colors block truncate"
                           >
                             {s.user?.name}
                           </Link>
-                          <span className="text-[10px] text-slate-400 block dir-ltr text-right truncate">
+                          <span className="text-xs text-slate-400 block dir-ltr text-right truncate">
                             {s.user?.email}
                           </span>
                         </div>
@@ -693,39 +693,41 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                       <div className="flex items-center gap-1.5 shrink-0">
                         {s.isPreparedToday && (
                           <span
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-3xs animate-pulse"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                             title="الطالب أتم التحضير المنزلي لورد اليوم ومستعد للتسميع في الحلقة"
                           >
-                            <Sparkles className="w-3 h-3 text-emerald-600" />
-                            <span>جاهز ⚡</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>جاهز</span>
                           </span>
                         )}
                         <span
-                          className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${sLevelBadge.bg} ${sLevelBadge.text} ${sLevelBadge.border}`}
+                          className="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-slate-100/80 text-slate-700 border border-slate-200/60 shrink-0"
                         >
                           {STUDENT_QURAN_LEVEL_LABELS[s.currentLevel] || s.currentLevel}
                         </span>
                       </div>
                     </div>
 
-                    <div className="space-y-1 bg-white p-2 rounded-xl border border-slate-100 text-[11px]">
+                    <div className="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
                       <div className="flex items-center justify-between text-slate-500">
-                        <span className="font-bold">
+                        <span className="font-medium text-slate-600">
                           المحفوظ: {s.memorizedJuzCount || 0} / 30
                         </span>
-                        <span className="text-bayan-gold-darker font-extrabold">
+                        <span className="font-bold text-slate-800 font-sans">
                           {memPct}%
                         </span>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-1 overflow-hidden">
+                      <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
                         <div
-                          className="bg-linear-to-l from-bayan-gold to-bayan-olive h-1 rounded-full"
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            memPct >= 100 ? 'bg-bayan-gold' : 'bg-bayan-olive'
+                          }`}
                           style={{ width: `${memPct}%` }}
                         />
                       </div>
                       {s.currentProgress && (
-                        <p className="text-[10px] text-slate-500 truncate pt-0.5">
-                          الموضع: {s.currentProgress.surah}
+                        <p className="text-xs text-slate-500 truncate pt-0.5">
+                          الموضع: <span className="text-slate-700 font-medium">{s.currentProgress.surah}</span>
                           {s.currentProgress.ayah
                             ? ` (آية ${s.currentProgress.ayah})`
                             : ''}
