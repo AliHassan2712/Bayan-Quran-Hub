@@ -197,29 +197,29 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-stone-900/25 backdrop-blur-xs lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-stone-900/30 backdrop-blur-xs lg:hidden transition-opacity duration-200"
           aria-hidden="true"
         />
       )}
 
       {/* Sidebar Shell */}
       <aside
-        className={`fixed top-0 bottom-0 right-0 z-50 w-68 bg-white text-stone-800 flex flex-col justify-between transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:z-auto border-l border-stone-200/80 shadow-lg lg:shadow-none ${
+        className={`fixed top-0 bottom-0 right-0 z-50 w-68 bg-white text-stone-800 flex flex-col justify-between transition-transform duration-200 ease-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:self-start lg:z-30 border-l border-stone-200/80 shadow-2xl lg:shadow-none ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full overflow-hidden">
           {/* Brand Header */}
-          <div className="h-18 px-5 flex items-center justify-between border-b border-stone-100">
+          <div className="h-16 shrink-0 px-4.5 flex items-center justify-between border-b border-stone-100">
             <Link href={APP_ROUTES.DASHBOARD} className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold shadow-xs border border-[#143725] group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold shadow-xs border border-[#143725] group-hover:scale-105 transition-transform duration-150 shrink-0">
                 <BookOpen className="w-4 h-4 text-[#C28E5C]" />
               </div>
-              <div>
-                <span className="font-bold text-base text-stone-900 block leading-tight tracking-tight">
+              <div className="min-w-0">
+                <span className="font-bold text-sm text-stone-900 block leading-tight tracking-tight">
                   بَيَانٌ
                 </span>
-                <span className="text-[10px] text-stone-400 font-medium block">
+                <span className="text-[10px] text-stone-400 font-medium block truncate">
                   وُضُوحُ المُتَابَعَةِ وَإِتْقَانُ التِّلَاوَةِ
                 </span>
               </div>
@@ -236,7 +236,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           </div>
 
           {/* Grouped Navigation Links */}
-          <nav className="flex-1 px-3.5 py-4 space-y-5 overflow-y-auto">
+          <nav className="flex-1 px-3 py-3.5 space-y-4 overflow-y-auto overscroll-contain focus:outline-hidden">
             {navGroups.map((group) => {
               const visibleItems = group.items.filter(
                 (item) => !item.roles || item.roles.includes(user.role)
@@ -246,9 +246,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
               return (
                 <div key={group.label} className="space-y-1">
-                  <span className="px-3 text-[11px] font-semibold text-stone-400 tracking-wider block">
-                    {group.label}
-                  </span>
+                  <div className="px-2.5 pt-1 pb-0.5">
+                    <span className="text-[10px] font-bold text-stone-400 tracking-wider uppercase block">
+                      {group.label}
+                    </span>
+                  </div>
 
                   <div className="space-y-0.5">
                     {visibleItems.map((item) => {
@@ -263,25 +265,25 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                           key={item.title}
                           href={item.href}
                           onClick={() => {
-                            if (window.innerWidth < 1024) onClose();
+                            if (typeof window !== 'undefined' && window.innerWidth < 1024) onClose();
                           }}
-                          className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all active:scale-[0.98] ${
+                          className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 active:scale-[0.98] ${
                             isActive
                               ? 'bg-[#1C4B33] text-white shadow-xs font-semibold'
                               : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
                           }`}
                         >
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
-                              className={`w-4 h-4 transition-colors ${
-                                isActive ? 'text-[#C28E5C]' : 'text-stone-400'
+                              className={`w-4 h-4 shrink-0 transition-colors ${
+                                isActive ? 'text-[#C28E5C]' : 'text-stone-400 group-hover:text-stone-600'
                               }`}
                             />
-                            <span>{item.title}</span>
+                            <span className="truncate">{item.title}</span>
                           </div>
 
                           {isActive && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#C28E5C]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C28E5C] shrink-0 shadow-xs" />
                           )}
                         </Link>
                       );
@@ -293,17 +295,17 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           </nav>
 
           {/* User Card & Logout Footer */}
-          <div className="p-3 border-t border-stone-100 bg-stone-50/50">
-            <div className="p-2.5 rounded-xl bg-white border border-stone-200/80 shadow-xs flex items-center justify-between">
+          <div className="shrink-0 p-3 border-t border-stone-100 bg-stone-50/70">
+            <div className="p-2.5 rounded-xl bg-white border border-stone-200/80 shadow-xs flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold text-xs shrink-0 ring-1 ring-[#143725]/20">
                   {user.name.charAt(0)}
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-stone-900 truncate">{user.name}</p>
-                  <p className="text-[11px] text-stone-500 font-normal truncate flex items-center gap-1">
+                  <p className="text-[10px] text-stone-500 font-normal truncate flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3 text-[#1C4B33] shrink-0" />
-                    <span>{ROLE_LABELS[user.role]}</span>
+                    <span className="truncate">{ROLE_LABELS[user.role]}</span>
                   </p>
                 </div>
               </div>

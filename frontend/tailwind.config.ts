@@ -34,6 +34,10 @@ const config: Config = {
       fontFamily: TYPOGRAPHY_TOKENS.fontFamily,
       borderRadius: ELEVATION_TOKENS.borderRadius,
       boxShadow: ELEVATION_TOKENS.boxShadow,
+      spacing: {
+        '18': '4.5rem',
+        '68': '17rem',
+      },
     },
   },
   plugins: [],
