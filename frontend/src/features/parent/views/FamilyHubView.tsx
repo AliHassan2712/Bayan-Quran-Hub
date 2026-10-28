@@ -20,6 +20,7 @@ import { ChildOverviewCard } from '../components/ChildOverviewCard';
 
 export const FamilyHubView: React.FC = () => {
   const [children, setChildren] = useState<EnrichedChild[]>([]);
+  const [selectedChildId, setSelectedChildId] = useState<string | 'all'>('all');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -182,9 +183,9 @@ export const FamilyHubView: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* Children Cards List */
-        <div className="space-y-5">
-          <div className="flex items-center justify-between px-1">
+        /* Children Section with Child Selector */
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
             <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
               <GraduationCap className="w-5 h-5 text-emerald-700" />
               <span>بطاقات المتابعة الأكاديمية للأبناء</span>
@@ -192,13 +193,53 @@ export const FamilyHubView: React.FC = () => {
                 {children.length}
               </span>
             </h2>
-            <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-              اضغط على بطاقة أي ابن لمشاهدة تفاصيل خطته ومستواه
-            </span>
+
+            {/* Child Selector Pills for multiple children */}
+            {children.length > 1 && (
+              <div className="bg-slate-100 p-1 rounded-2xl flex items-center gap-1 overflow-x-auto border border-slate-200/80">
+                <button
+                  type="button"
+                  onClick={() => setSelectedChildId('all')}
+                  className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-95 ${
+                    selectedChildId === 'all'
+                      ? 'bg-white text-emerald-950 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                  }`}
+                >
+                  <Users className={`w-3.5 h-3.5 ${selectedChildId === 'all' ? 'text-emerald-700' : 'text-slate-400'}`} />
+                  <span>الكل ({children.length})</span>
+                </button>
+                {children.map((c) => {
+                  const isSelected = selectedChildId === c.id;
+                  const isFemale = c.gender === 'FEMALE';
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedChildId(c.id)}
+                      className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-95 ${
+                        isSelected
+                          ? 'bg-white text-emerald-950 shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                      }`}
+                    >
+                      <span>{isFemale ? '👧' : '👦'}</span>
+                      <span>{c.user?.name || 'الابن'}</span>
+                      <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-slate-200/60 text-slate-700 font-mono">
+                        {c.memorizedJuzCount || 0} أجزاء
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-6">
-            {children.map((child) => (
+            {(selectedChildId === 'all'
+              ? children
+              : children.filter((c) => c.id === selectedChildId)
+            ).map((child) => (
               <ChildOverviewCard
                 key={child.id}
                 child={child}

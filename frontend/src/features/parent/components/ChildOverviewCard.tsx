@@ -34,6 +34,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
   child,
   onRefresh,
 }) => {
+  const [activeTab, setActiveTab] = useState<'plan' | 'recitation' | 'guidance'>('plan');
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [isExcuseModalOpen, setIsExcuseModalOpen] = useState(false);
   const [isSwitching, setIsSwitching] = useState(false);
@@ -161,194 +162,239 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
         )}
       </div>
 
-      {/* 2. Primary Progress Tracker (The 30 Juz Milestone Bar) */}
-      <div className="p-5 sm:p-6 bg-white border-b border-stone-100">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#1C4B33]" />
-            <span className="text-xs font-bold text-stone-800">
-              مسيرة حفظ القرآن الكريم (الأجزاء المحفوظة)
-            </span>
-          </div>
+      {/* 2. Sub-tabs Navigation */}
+      <div className="px-5 pt-3 border-b border-stone-100 bg-white flex items-center gap-1.5 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setActiveTab('plan')}
+          className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            activeTab === 'plan'
+              ? 'bg-[#1C4B33] text-white shadow-xs'
+              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
+          }`}
+        >
+          <BookOpen className={`w-3.5 h-3.5 ${activeTab === 'plan' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
+          <span>الخطة ومسيرة الحفظ</span>
+          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-100 text-stone-700 font-mono">
+            {memorizedPercentage}%
+          </span>
+        </button>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-stone-500 font-normal">تم إتقان:</span>
-            <span className="font-mono font-bold text-stone-900 text-sm">
-              {formatMemorizedCount(memorizedJuz, child.currentLevel)}
+        <button
+          type="button"
+          onClick={() => setActiveTab('recitation')}
+          className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            activeTab === 'recitation'
+              ? 'bg-[#1C4B33] text-white shadow-xs'
+              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
+          }`}
+        >
+          <Award className={`w-3.5 h-3.5 ${activeTab === 'recitation' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
+          <span>آخر جلسة تسميع</span>
+          {lastSession && (
+            <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-800 font-bold">
+              {recitationScore}%
             </span>
-            <span className="text-xs font-medium text-[#875A34] bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
-              {memorizedPercentage}%
-            </span>
-          </div>
-        </div>
+          )}
+        </button>
 
-        {/* Visual Progress Bar */}
-        <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-[#1C4B33] rounded-full transition-all duration-700 ease-out"
-            style={{ width: `${Math.max(3, memorizedPercentage)}%` }}
-          />
-        </div>
-
-        {/* Current position */}
-        {child.currentProgress && (
-          <div className="mt-2.5 flex items-center justify-between text-xs text-stone-600">
-            <span className="text-stone-400">
-              موضع التسميع والحفظ الحالي:
-            </span>
-            <span className="font-medium text-stone-800 bg-stone-50 px-2.5 py-0.5 rounded-lg border border-stone-200/60">
-              {child.currentProgress.surah} • آية {child.currentProgress.ayah} ({getJuzDisplayName(child.currentProgress.juz)})
-            </span>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => setActiveTab('guidance')}
+          className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+            activeTab === 'guidance'
+              ? 'bg-[#1C4B33] text-white shadow-xs'
+              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
+          }`}
+        >
+          <CalendarCheck className={`w-3.5 h-3.5 ${activeTab === 'guidance' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
+          <span>توجيهات الشيخ والحضور</span>
+          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-100 text-stone-700 font-mono">
+            {attendanceRate}%
+          </span>
+        </button>
       </div>
 
-      {/* 3. Three Rich Metric Cards: Attendance, Last Session, Weekly Plan */}
-      <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-3.5 bg-white">
-        {/* Card 1: Attendance & Regularity */}
-        <div className="p-3.5 rounded-2xl bg-stone-50/60 border border-stone-200/70 flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-stone-600 flex items-center gap-1.5">
-              <CalendarCheck className="w-3.5 h-3.5 text-[#1C4B33]" />
-              <span>حضور الحلقات</span>
-            </span>
-            <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${attendanceStatus.color}`}>
-              {attendanceStatus.text}
-            </span>
-          </div>
-
-          <div className="flex items-baseline justify-between pt-0.5">
-            <div className="text-2xl font-bold font-mono text-stone-900">
-              {attendanceRate}%
-            </div>
-            <div className="text-[11px] text-stone-400">
-              {child.attendanceMetrics?.recentAbsencesCount || 0} غياب مؤخراً
-            </div>
-          </div>
-
-          <div className="text-[11px] text-stone-400 border-t border-stone-200/60 pt-2 flex items-center justify-between">
-            <span>إجمالي أيام الحضور:</span>
-            <span className="font-bold text-stone-700 font-mono">
-              {child.attendanceMetrics?.totalDays || 0} يوم
-            </span>
-          </div>
-        </div>
-
-        {/* Card 2: Last Recitation Evaluation */}
-        <div className="p-3.5 rounded-2xl bg-stone-50/60 border border-stone-200/70 flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-stone-600 flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#C28E5C]" />
-              <span>آخر جلسة تسميع</span>
-            </span>
-            {lastSession && (
-              <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                {recitationScore}%
-              </span>
-            )}
-          </div>
-
-          {lastSession ? (
-            <div>
-              <div className="text-sm font-bold text-stone-900 truncate">
-                {lastSession.surah}
-              </div>
-              <div className="text-xs text-stone-500 mt-0.5">
-                الآيات من {lastSession.fromAyah} إلى {lastSession.toAyah}
+      {/* 3. Tab Panels */}
+      {/* Tab 1: Plan & Quran Progress */}
+      {activeTab === 'plan' && (
+        <div className="p-5 sm:p-6 space-y-4 bg-white animate-in fade-in duration-200">
+          {/* 30 Juz Milestone Bar */}
+          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#1C4B33]" />
+                <span className="text-xs font-bold text-stone-800">
+                  مسيرة حفظ القرآن الكريم (الأجزاء المحفوظة)
+                </span>
               </div>
 
-              {/* Star Rating */}
-              <div className="flex items-center gap-1 mt-1.5">
-                {Array.from({ length: 5 }, (_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-3.5 h-3.5 ${
-                      i < starCount
-                        ? 'text-amber-500 fill-amber-400'
-                        : 'text-stone-200 fill-stone-100'
-                    }`}
-                  />
-                ))}
-                <span className="text-[11px] font-medium text-stone-600 mr-1.5">
-                  {recitationScore >= 90 ? 'ممتاز' : recitationScore >= 80 ? 'جيد جداً' : 'مقبول'}
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-stone-500 font-normal">تم إتقان:</span>
+                <span className="font-mono font-bold text-stone-900 text-sm">
+                  {formatMemorizedCount(memorizedJuz, child.currentLevel)}
+                </span>
+                <span className="text-xs font-medium text-[#875A34] bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
+                  {memorizedPercentage}%
                 </span>
               </div>
             </div>
-          ) : (
-            <div className="text-xs text-stone-400 py-3 text-center">
-              بانتظار تسجيل أول جلسة تسميع
+
+            <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#1C4B33] rounded-full transition-all duration-700 ease-out"
+                style={{ width: `${Math.max(3, memorizedPercentage)}%` }}
+              />
             </div>
-          )}
 
-          <div className="text-[11px] text-stone-400 border-t border-stone-200/60 pt-2 flex items-center justify-between">
-            <span>تاريخ آخر تسميع:</span>
-            <span className="text-stone-600 font-medium">
-              {lastSession?.sessionDate ? new Date(lastSession.sessionDate).toLocaleDateString('ar-EG') : '—'}
-            </span>
-          </div>
-        </div>
-
-        {/* Card 3: Weekly Plan Status */}
-        <div className="p-3.5 rounded-2xl bg-stone-50/60 border border-stone-200/70 flex flex-col justify-between space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-stone-600 flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 text-[#1C4B33]" />
-              <span>الخطة الأسبوعية</span>
-            </span>
-            {child.activeWeeklyPlan && (
-              <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                {child.activeWeeklyPlan.overallCompletionRate}%
-              </span>
+            {child.currentProgress && (
+              <div className="flex items-center justify-between text-xs text-stone-600 pt-1">
+                <span className="text-stone-400">موضع التسميع والحفظ الحالي:</span>
+                <span className="font-semibold text-stone-800 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200">
+                  {child.currentProgress.surah} • آية {child.currentProgress.ayah} ({getJuzDisplayName(child.currentProgress.juz)})
+                </span>
+              </div>
             )}
           </div>
 
-          {child.activeWeeklyPlan ? (
-            <div>
-              <div className="text-sm font-bold text-stone-900 truncate">
-                {child.activeWeeklyPlan.title}
-              </div>
-              <div className="text-xs text-stone-400 mt-1">
-                نسبة إنجاز المهام القرآنية لهذا الأسبوع
-              </div>
-
-              <div className="w-full h-1.5 bg-stone-200 rounded-full mt-2 overflow-hidden">
-                <div
-                  className="h-full bg-[#1C4B33] rounded-full transition-all duration-500"
-                  style={{ width: `${child.activeWeeklyPlan.overallCompletionRate}%` }}
-                />
-              </div>
+          {/* Active Weekly Plan */}
+          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-[#1C4B33]" />
+                <span>الخطة الأسبوعية المعتمدة</span>
+              </span>
+              {child.activeWeeklyPlan && (
+                <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                  إنجاز {child.activeWeeklyPlan.overallCompletionRate}%
+                </span>
+              )}
             </div>
-          ) : (
-            <div className="text-xs text-stone-400 py-3 text-center">
-              بانتظار اعتماد الخطة الأسبوعية
-            </div>
-          )}
 
-          <div className="text-[11px] text-stone-400 border-t border-stone-200/60 pt-2 flex items-center justify-between">
-            <span>الحالة:</span>
-            <span className="font-semibold text-[#1C4B33]">
-              {child.activeWeeklyPlan ? 'نشطة ومستمرة' : 'قيد الإعداد'}
-            </span>
+            {child.activeWeeklyPlan ? (
+              <div className="space-y-2">
+                <div className="text-sm font-bold text-stone-900">
+                  {child.activeWeeklyPlan.title}
+                </div>
+                <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#1C4B33] rounded-full transition-all duration-500"
+                    style={{ width: `${child.activeWeeklyPlan.overallCompletionRate}%` }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-stone-400 py-2 text-center">
+                بانتظار اعتماد الخطة الأسبوعية من شيخ الحلقة
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* 4. Pedagogical Guidance from the Supervisor / Teacher */}
-      {child.activeWeeklyPlan?.aiRecommendation?.parentAdvice && (
-        <div className="px-5 sm:px-6 pb-4">
-          <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#C28E5C]/30 flex items-start gap-3">
-            <div className="w-7 h-7 rounded-lg bg-stone-100 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-3.5 h-3.5 text-[#1C4B33]" />
+      {/* Tab 2: Last Recitation Evaluation */}
+      {activeTab === 'recitation' && (
+        <div className="p-5 sm:p-6 bg-white animate-in fade-in duration-200">
+          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+                <Award className="w-4 h-4 text-[#C28E5C]" />
+                <span>تفاصيل آخر جلسة تسميع وتقييم الشيخ</span>
+              </span>
+              {lastSession && (
+                <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
+                  الدرجة: {recitationScore}%
+                </span>
+              )}
             </div>
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold text-stone-900">
-                توجيه المشرف التربوي للأسرة هذا الأسبوع:
+
+            {lastSession ? (
+              <div className="space-y-3">
+                <div className="flex items-start justify-between flex-wrap gap-2">
+                  <div>
+                    <div className="text-base font-bold text-stone-900">
+                      {lastSession.surah}
+                    </div>
+                    <div className="text-xs text-stone-500 mt-0.5">
+                      الآيات من {lastSession.fromAyah} إلى {lastSession.toAyah}
+                    </div>
+                  </div>
+
+                  {/* Star Rating */}
+                  <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-stone-200/60">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < starCount
+                            ? 'text-amber-500 fill-amber-400'
+                            : 'text-stone-200 fill-stone-100'
+                        }`}
+                      />
+                    ))}
+                    <span className="text-xs font-bold text-stone-700 mr-1.5">
+                      {recitationScore >= 90 ? 'ممتاز' : recitationScore >= 80 ? 'جيد جداً' : 'مقبول'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-xs text-stone-500 border-t border-stone-200/60 pt-2 flex items-center justify-between">
+                  <span>تاريخ جلسة التسميع:</span>
+                  <span className="text-stone-800 font-semibold">
+                    {lastSession?.sessionDate ? new Date(lastSession.sessionDate).toLocaleDateString('ar-EG') : '—'}
+                  </span>
+                </div>
               </div>
-              <p className="text-xs text-stone-700 leading-relaxed">
-                {child.activeWeeklyPlan.aiRecommendation.parentAdvice}
-              </p>
+            ) : (
+              <div className="text-xs text-stone-400 py-6 text-center">
+                بانتظار تسجيل أول جلسة تسميع في سجل الطالب
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3: Guidance & Attendance */}
+      {activeTab === 'guidance' && (
+        <div className="p-5 sm:p-6 space-y-4 bg-white animate-in fade-in duration-200">
+          {/* Attendance metrics */}
+          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+                <CalendarCheck className="w-4 h-4 text-[#1C4B33]" />
+                <span>سجل الحضور والمواظبة على الحلقة</span>
+              </span>
+              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${attendanceStatus.color}`}>
+                {attendanceStatus.text}
+              </span>
+            </div>
+
+            <div className="flex items-baseline justify-between">
+              <div className="text-2xl font-bold font-mono text-stone-900">
+                {attendanceRate}%
+              </div>
+              <div className="text-xs text-stone-500">
+                {child.attendanceMetrics?.recentAbsencesCount || 0} غياب مؤخراً • إجمالي {child.attendanceMetrics?.totalDays || 0} يوم حضور
+              </div>
             </div>
           </div>
+
+          {/* Supervisor / Teacher Advice */}
+          {child.activeWeeklyPlan?.aiRecommendation?.parentAdvice && (
+            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#C28E5C]/35 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-xl bg-white border border-[#C28E5C]/30 flex items-center justify-center shrink-0">
+                <GraduationCap className="w-4 h-4 text-[#1C4B33]" />
+              </div>
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-stone-900">
+                  توجيه الشيخ والمشرف التربوي للأسرة هذا الأسبوع:
+                </div>
+                <p className="text-xs text-stone-700 leading-relaxed">
+                  {child.activeWeeklyPlan.aiRecommendation.parentAdvice}
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
