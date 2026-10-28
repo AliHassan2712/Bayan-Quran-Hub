@@ -126,7 +126,9 @@ async function callGeminiForReport(
 }
 `;
 
-  const modelsToTry = [envConfig.geminiModel, 'gemini-2.0-flash'];
+  const modelsToTry = Array.from(
+    new Set([envConfig.geminiModel || 'gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
+  );
   let json: any = null;
 
   for (const model of modelsToTry) {

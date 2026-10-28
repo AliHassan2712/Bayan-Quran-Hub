@@ -79,7 +79,7 @@ export const SettingsView: React.FC = () => {
     setAiTestResult(null);
     setAiTestError(null);
     try {
-      const result = await settingsService.testAiConnection();
+      const result = await settingsService.testAiConnection(settings?.aiSettings?.modelName);
       setAiTestResult(result);
     } catch (err: any) {
       setAiTestError(err?.message || 'تعذر الاتصال بـ Google Gemini API');
@@ -442,15 +442,32 @@ export const SettingsView: React.FC = () => {
 
           {/* Model Status Card */}
           <div className="p-5 rounded-2xl bg-linear-to-r from-[#FAF5EB] to-white border border-[#C28E5C]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-              <span className="text-xs font-black text-[#1C4B33] flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#C28E5C]" />
-                <span>النموذج المعتمد:</span>
-                <span className="font-mono bg-white px-2.5 py-0.5 rounded-md border border-[#C28E5C]/30 text-stone-900">
-                  {settings.aiSettings.modelName}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-black text-[#1C4B33] flex items-center gap-1.5">
+                  <Zap className="w-4 h-4 text-[#C28E5C]" />
+                  <span>النموذج المعتمد:</span>
                 </span>
-              </span>
-              <p className="text-xs text-stone-600 mt-1">
+                <select
+                  value={settings.aiSettings.modelName || 'gemini-3.6-flash'}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      aiSettings: {
+                        ...settings.aiSettings,
+                        modelName: e.target.value,
+                      },
+                    })
+                  }
+                  className="text-xs font-mono font-bold bg-white px-3 py-1.5 rounded-xl border border-[#C28E5C]/35 text-stone-900 focus:outline-hidden focus:ring-2 focus:ring-[#1C4B33]/20"
+                >
+                  <option value="gemini-3.6-flash">gemini-3.6-flash (الموصى به — سرعة واستقرار)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash (مستقر وسريع)</option>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash (الأحدث لمهام الذكاء العالي)</option>
+                  <option value="gemini-flash-latest">gemini-flash-latest (تحديث تلقائي)</option>
+                </select>
+              </div>
+              <p className="text-xs text-stone-600 mt-1.5">
                 محرك التوليد السريع عالي الذكاء والمتخصص في المعالجة باللغة العربية
               </p>
             </div>
@@ -459,7 +476,7 @@ export const SettingsView: React.FC = () => {
               type="button"
               onClick={handleTestAi}
               disabled={testingAi}
-              className="flex items-center gap-1.5 px-4 py-2 bg-white border border-[#C28E5C]/40 hover:bg-[#FAF5EB] rounded-xl text-xs font-black text-[#1C4B33] shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-2 bg-white border border-[#C28E5C]/40 hover:bg-[#FAF5EB] rounded-xl text-xs font-black text-[#1C4B33] shadow-2xs transition-all cursor-pointer disabled:opacity-50 active:scale-95 shrink-0"
             >
               {testingAi ? (
                 <>

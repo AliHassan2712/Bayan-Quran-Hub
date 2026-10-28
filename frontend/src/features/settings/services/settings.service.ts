@@ -28,8 +28,8 @@ export const settingsService = {
     };
   },
 
-  async testAiConnection(): Promise<AiTestResult> {
-    const response = await apiClient.post<AiTestResult>(SETTINGS_ENDPOINTS.TEST_AI);
+  async testAiConnection(model?: string): Promise<AiTestResult> {
+    const response = await apiClient.post<AiTestResult>(SETTINGS_ENDPOINTS.TEST_AI, { model });
     if (!response.data) {
       throw new Error(response.message || 'فشل في فحص اتصال الذكاء الاصطناعي');
     }

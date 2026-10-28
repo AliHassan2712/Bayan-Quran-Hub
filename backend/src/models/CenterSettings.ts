@@ -88,7 +88,7 @@ const centerSettingsSchema = new Schema<ICenterSettings>(
     aiSettings: {
       modelName: {
         type: String,
-        default: 'gemini-3.8-flash',
+        default: 'gemini-3.6-flash',
       },
       enableAdaptivePlans: {
         type: Boolean,

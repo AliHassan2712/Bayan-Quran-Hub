@@ -373,7 +373,9 @@ async function generateRemedialIntervention(params: {
   "suggestedPlanAdjustment": "اقتراح تعديل وتيرة الخطة الأسبوعية (مثل: خفض الحفظ لنصف وجه، تكثيف المراجعة الثنائية)"
 }
 `;
-      const modelsToTry = [envConfig.geminiModel, 'gemini-2.0-flash'];
+      const modelsToTry = Array.from(
+        new Set([envConfig.geminiModel || 'gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
+      );
       for (const model of modelsToTry) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
         const controller = new AbortController();

@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { CenterSettings } from '../models/CenterSettings.js';
 import { envConfig } from '../config/env.js';
@@ -120,8 +121,7 @@ export const updateSettings = async (req: Request, res: Response): Promise<void>
  * 3. POST /api/settings/test-ai
  * Tests live connection to Google Gemini API
  */
-export const testAiConnection = async (_req: Request, res: Response): Promise<void> => {
-  let timeout: NodeJS.Timeout | undefined;
+export const testAiConnection = async (req: Request, res: Response): Promise<void> => {
   try {
     const apiKey = envConfig.geminiApiKey || process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -132,59 +132,91 @@ export const testAiConnection = async (_req: Request, res: Response): Promise<vo
       return;
     }
 
-    const model = envConfig.geminiModel || 'gemini-2.5-flash';
-    const startTime = Date.now();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-
-    const controller = new AbortController();
-    timeout = setTimeout(() => controller.abort(), 6000);
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: 'أجب بكلمة واحدة فقط: "متصل"',
-              },
-            ],
-          },
-        ],
-      }),
-    });
-
-    clearTimeout(timeout);
-    const latency = Date.now() - startTime;
-
-    if (!response.ok) {
-      res.status(response.status).json({
-        success: false,
-        message: `استجاب خادم Gemini برمز خطأ (${response.status})`,
-      });
-      return;
+    let settings: any = null;
+    try {
+      if (mongoose.connection.readyState === 1) {
+        settings = await CenterSettings.findOne();
+      }
+    } catch {
+      // Continue with requested model or fallback
     }
 
-    const json: any = await response.json();
-    const reply = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'متصل';
+    const requestedModel = req.body?.model || req.query?.model;
+    const targetModel =
+      (typeof requestedModel === 'string' && requestedModel.trim()) ||
+      settings?.aiSettings?.modelName ||
+      envConfig.geminiModel ||
+      'gemini-3.6-flash';
 
-    res.json({
-      success: true,
-      message: `الاتصال بمحرك الذكاء الاصطناعي (${model}) نشط ومستقر`,
-      data: {
-        status: 'CONNECTED',
-        model,
-        latencyMs: latency,
-        reply,
-      },
+    const modelsToTry = Array.from(
+      new Set([targetModel, 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
+    );
+
+    let lastErrorStatus = 500;
+    let lastErrorMessage = 'تعذر الاتصال بخدمة Google Gemini AI';
+
+    for (const model of modelsToTry) {
+      let timeout: NodeJS.Timeout | undefined;
+      try {
+        const startTime = Date.now();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+        const controller = new AbortController();
+        timeout = setTimeout(() => controller.abort(), 6000);
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  {
+                    text: 'أجب بكلمة واحدة فقط: "متصل"',
+                  },
+                ],
+              },
+            ],
+          }),
+        });
+
+        clearTimeout(timeout);
+        const latency = Date.now() - startTime;
+
+        if (response.ok) {
+          const json: any = await response.json();
+          const reply = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'متصل';
+
+          res.json({
+            success: true,
+            message: `الاتصال بمحرك الذكاء الاصطناعي (${model}) نشط ومستقر`,
+            data: {
+              status: 'CONNECTED',
+              model,
+              latencyMs: latency,
+              reply,
+            },
+          });
+          return;
+        }
+
+        lastErrorStatus = response.status;
+        lastErrorMessage = `استجاب خادم Gemini برمز خطأ (${response.status}) للنموذج ${model}`;
+      } catch (err: any) {
+        if (timeout) clearTimeout(timeout);
+        lastErrorMessage = err?.message || 'انتهت مهلة الاتصال بخادم Gemini';
+      }
+    }
+
+    res.status(lastErrorStatus).json({
+      success: false,
+      message: lastErrorMessage,
     });
   } catch (error: any) {
-    if (timeout) clearTimeout(timeout);
     console.error('[Test AI Connection Error]:', error);
     res.status(500).json({
       success: false,
