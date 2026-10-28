@@ -27,12 +27,15 @@ export const computeRecitationScoreAndRating = (
   explicitScore?: number,
   explicitRating?: RecitationRating
 ): { score: number; rating: RecitationRating; passed: boolean } => {
-  let score = explicitScore;
+  let score: number;
 
-  if (score === undefined || score === null) {
+  if (explicitScore === undefined || explicitScore === null || isNaN(explicitScore)) {
     // 3 points deducted per memorization mistake, 1.5 per tajweed mistake, 0.5 per alert
     const deductions = memorizationMistakes * 3 + tajweedMistakes * 1.5 + alertMistakes * 0.5;
     score = Math.max(0, Math.min(100, Math.round(100 - deductions)));
+  } else {
+    // Clamp explicit score strictly between 0 and 100
+    score = Math.max(0, Math.min(100, Math.round(Number(explicitScore))));
   }
 
   let rating = explicitRating;
@@ -68,12 +71,61 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    if (!payload.fromAyah || payload.fromAyah < 1 || !payload.toAyah || payload.toAyah < 1) {
+    // Authentic Quran Validation: Verify surahs against the 114 Surahs
+    const fromSurahMeta = getSurahByNameOrNumber(payload.fromSurah);
+    if (!fromSurahMeta) {
       res.status(400).json({
         success: false,
-        message: 'أرقام آيات البداية والنهاية يجب أن تكون أرقاماً موجبة (1 فما فوق)',
+        message: `سورة البداية "${payload.fromSurah}" غير صحيحة، يرجى اختيار سورة معتمدة من سور القرآن الكريم الـ 114`,
       });
       return;
+    }
+
+    const toSurahMeta = getSurahByNameOrNumber(payload.toSurah);
+    if (!toSurahMeta) {
+      res.status(400).json({
+        success: false,
+        message: `سورة النهاية "${payload.toSurah}" غير صحيحة، يرجى اختيار سورة معتمدة من سور القرآن الكريم الـ 114`,
+      });
+      return;
+    }
+
+    const fromAyahNum = Number(payload.fromAyah);
+    if (isNaN(fromAyahNum) || fromAyahNum < 1 || fromAyahNum > fromSurahMeta.totalAyahs) {
+      res.status(400).json({
+        success: false,
+        message: `آية البداية (${payload.fromAyah}) غير صالحة لسورة ${fromSurahMeta.name} (عدد آياتها ${fromSurahMeta.totalAyahs})`,
+      });
+      return;
+    }
+
+    const toAyahNum = Number(payload.toAyah);
+    if (isNaN(toAyahNum) || toAyahNum < 1 || toAyahNum > toSurahMeta.totalAyahs) {
+      res.status(400).json({
+        success: false,
+        message: `آية النهاية (${payload.toAyah}) غير صالحة لسورة ${toSurahMeta.name} (عدد آياتها ${toSurahMeta.totalAyahs})`,
+      });
+      return;
+    }
+
+    if (payload.sessionDate) {
+      const sessionDateObj = new Date(payload.sessionDate);
+      const maxAllowedDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const minAllowedDate = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+      if (sessionDateObj.getTime() > maxAllowedDate.getTime()) {
+        res.status(400).json({
+          success: false,
+          message: 'لا يمكن رصد جلسة تسميع بتاريخ مستقبلي',
+        });
+        return;
+      }
+      if (sessionDateObj.getTime() < minAllowedDate.getTime()) {
+        res.status(400).json({
+          success: false,
+          message: 'لا يمكن رصد جلسة تسميع بتاريخ قديم يتجاوز 60 يوماً',
+        });
+        return;
+      }
     }
 
     // Verify student exists
@@ -94,6 +146,29 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
         message: 'لم يتم العثور على الحلقة القرآنية المحددة',
       });
       return;
+    }
+
+    // Role verification: If teacher, verify they own this halaqah and the student belongs to it
+    if (currentUserRole === 'TEACHER') {
+      const halaqahTeacherId = halaqah.teacher
+        ? (halaqah.teacher as any)._id?.toString() || halaqah.teacher.toString()
+        : '';
+      if (halaqahTeacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'ليس لديك صلاحية تسجيل جلسة تسميع لحلقة لا تتبع إشرافك المباشر',
+        });
+        return;
+      }
+
+      const studentHalaqahId = student.currentHalaqah ? student.currentHalaqah.toString() : '';
+      if (studentHalaqahId !== halaqah._id.toString()) {
+        res.status(400).json({
+          success: false,
+          message: 'الطالب المحدد غير مسجل في هذه الحلقة القرآنية',
+        });
+        return;
+      }
     }
 
     // Resolve teacher:
@@ -141,10 +216,10 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       halaqah: halaqah._id,
       teacher: resolvedTeacherId,
       sessionType: payload.sessionType || RecitationType.NEW_MEMORIZATION,
-      fromSurah: payload.fromSurah.trim(),
-      fromAyah: Number(payload.fromAyah),
-      toSurah: payload.toSurah.trim(),
-      toAyah: Number(payload.toAyah),
+      fromSurah: fromSurahMeta.name,
+      fromAyah: fromAyahNum,
+      toSurah: toSurahMeta.name,
+      toAyah: toAyahNum,
       memorizationMistakes: memMistakes,
       tajweedMistakes: tajMistakes,
       alertMistakes: alertMistakes,
@@ -161,12 +236,11 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
     // Automatic Student Progress Sync:
     // If the student passed a NEW_MEMORIZATION session, update their currentProgress
     if (finalPassed && session.sessionType === RecitationType.NEW_MEMORIZATION) {
-      const toSurahMeta = getSurahByNameOrNumber(session.toSurah);
-      const computedJuz = toSurahMeta?.juzStart || student.currentProgress?.juz || 1;
+      const computedJuz = toSurahMeta.juzStart;
 
       student.currentProgress = {
-        surah: session.toSurah,
-        ayah: session.toAyah,
+        surah: toSurahMeta.name,
+        ayah: toAyahNum,
         juz: computedJuz,
       };
 
@@ -341,23 +415,38 @@ export const getRecitations = async (req: Request, res: Response): Promise<void>
     } else if (currentUserRole === 'PARENT') {
       const parentStudents = await Student.find({ parent: currentUserId }).select('_id');
       const studentIds = parentStudents.map((s) => s._id);
-      query.student = { $in: studentIds };
-    } else if (currentUserRole === 'TEACHER') {
-      if (!teacherId && !halaqahId) {
-        query.teacher = currentUserId;
+      if (studentId && mongoose.Types.ObjectId.isValid(studentId as string)) {
+        const isChild = studentIds.some((id) => id.toString() === studentId.toString());
+        query.student = isChild ? studentId : new mongoose.Types.ObjectId();
+      } else {
+        query.student = { $in: studentIds };
       }
-    }
-
-    if (studentId && mongoose.Types.ObjectId.isValid(studentId as string) && currentUserRole !== 'STUDENT') {
-      query.student = studentId;
-    }
-
-    if (halaqahId && mongoose.Types.ObjectId.isValid(halaqahId as string)) {
-      query.halaqah = halaqahId;
-    }
-
-    if (teacherId && mongoose.Types.ObjectId.isValid(teacherId as string)) {
-      query.teacher = teacherId;
+    } else if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+      if (halaqahId && mongoose.Types.ObjectId.isValid(halaqahId as string)) {
+        const isMyHalaqah = myHalaqahIds.some((id) => id.toString() === halaqahId.toString());
+        query.halaqah = isMyHalaqah ? halaqahId : new mongoose.Types.ObjectId();
+      } else {
+        query.halaqah = { $in: myHalaqahIds };
+      }
+      if (studentId && mongoose.Types.ObjectId.isValid(studentId as string)) {
+        const isMyStudent = await Student.exists({
+          _id: studentId,
+          currentHalaqah: { $in: myHalaqahIds },
+        });
+        query.student = isMyStudent ? studentId : new mongoose.Types.ObjectId();
+      }
+    } else {
+      if (studentId && mongoose.Types.ObjectId.isValid(studentId as string)) {
+        query.student = studentId;
+      }
+      if (halaqahId && mongoose.Types.ObjectId.isValid(halaqahId as string)) {
+        query.halaqah = halaqahId;
+      }
+      if (teacherId && mongoose.Types.ObjectId.isValid(teacherId as string)) {
+        query.teacher = teacherId;
+      }
     }
 
     if (sessionType && Object.values(RecitationType).includes(sessionType as RecitationType)) {
@@ -494,12 +583,60 @@ export const getRecitationById = async (req: Request, res: Response): Promise<vo
         path: 'student',
         populate: { path: 'user', select: 'name email phone' },
       })
-      .populate('halaqah', 'name level room schedule')
+      .populate('halaqah', 'name level room schedule teacher')
       .populate('teacher', 'name phone email');
 
     if (!session) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على جلسة التسميع' });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    // Role-based IDOR checks
+    if (currentUserRole === 'STUDENT') {
+      const studentUserId =
+        (session.student as any)?.user?._id?.toString() ||
+        (session.student as any)?.user?.toString();
+      if (studentUserId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على جلسة تسميع لطالب آخر',
+        });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'PARENT') {
+      const studentDoc = await Student.findById(
+        (session.student as any)?._id || session.student
+      );
+      const isParent =
+        studentDoc?.parent && studentDoc.parent.toString() === currentUserId;
+      if (!isParent) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على جلسة تسميع لطالب غير مقيد تحت حسابك',
+        });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'TEACHER') {
+      const halaqahObj = session.halaqah as any;
+      const halaqahTeacherId =
+        halaqahObj?.teacher?._id?.toString() ||
+        halaqahObj?.teacher?.toString() ||
+        session.teacher?._id?.toString() ||
+        session.teacher?.toString();
+      if (halaqahTeacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على جلسة تسميع لحلقة تتبع معلماً آخر',
+        });
+        return;
+      }
     }
 
     res.json({
@@ -662,6 +799,54 @@ export const getStudentRecitationSummary = async (
       return;
     }
 
+    const studentDoc = await Student.findById(studentId).populate('user', '_id');
+    if (!studentDoc) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    // Role-based IDOR checks
+    if (currentUserRole === 'STUDENT') {
+      const studentUserId =
+        (studentDoc.user as any)?._id?.toString() || studentDoc.user?.toString();
+      if (studentUserId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على ملخص تسميع طالب آخر',
+        });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'PARENT') {
+      const isParent = studentDoc.parent && studentDoc.parent.toString() === currentUserId;
+      if (!isParent) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على ملخص تسميع طالب غير مقيد تحت حسابك',
+        });
+        return;
+      }
+    }
+
+    if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      const studentHalaqahId = studentDoc.currentHalaqah
+        ? studentDoc.currentHalaqah.toString()
+        : '';
+      if (!studentHalaqahId || !myHalaqahIds.includes(studentHalaqahId)) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على ملخص تسميع طالب خارج حلقتك',
+        });
+        return;
+      }
+    }
+
     const [sessions, totalCount] = await Promise.all([
       RecitationSession.find({ student: studentId }).sort({ sessionDate: -1 }),
       RecitationSession.countDocuments({ student: studentId }),
@@ -749,6 +934,27 @@ export const getHalaqahTodayRecitations = async (
     if (!mongoose.Types.ObjectId.isValid(halaqahId)) {
       res.status(400).json({ success: false, message: 'معرّف الحلقة غير صالح' });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString() || (req as any).user?.userId;
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const halaqah = await Halaqah.findById(halaqahId);
+      if (!halaqah) {
+        res.status(404).json({ success: false, message: 'لم يتم العثور على الحلقة القرآنية' });
+        return;
+      }
+      const teacherId = halaqah.teacher
+        ? (halaqah.teacher as any)._id?.toString() || halaqah.teacher.toString()
+        : '';
+      if (teacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'ليس لديك صلاحية استعراض تسميعات حلقة لا تتبع إشرافك المباشر',
+        });
+        return;
+      }
     }
 
     const startOfDay = new Date();

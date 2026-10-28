@@ -78,6 +78,47 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
     }
 
     const targetDate = normalizeToStartOfDay(payload.date);
+    const maxAllowedDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const minAllowedDate = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+    if (targetDate.getTime() > maxAllowedDate.getTime()) {
+      res.status(400).json({
+        success: false,
+        message: 'لا يمكن توثيق كشف حضور بتاريخ مستقبلي',
+      });
+      return;
+    }
+    if (targetDate.getTime() < minAllowedDate.getTime()) {
+      res.status(400).json({
+        success: false,
+        message: 'لا يمكن توثيق كشف حضور بتاريخ قديم يتجاوز 60 يوماً',
+      });
+      return;
+    }
+
+    // Membership & Input Pre-Validation to ensure atomic bulk operations
+    const enrolledStudents = await Student.find({
+      currentHalaqah: payload.halaqahId,
+      enrollmentStatus: 'ACTIVE',
+    }).select('_id');
+    const enrolledStudentIds = new Set(enrolledStudents.map((s) => s._id.toString()));
+
+    for (const entry of payload.records) {
+      if (!entry.studentId || !Types.ObjectId.isValid(entry.studentId)) {
+        res.status(400).json({ success: false, message: 'معرّف أحد الطلاب في كشف الحضور غير صالح' });
+        return;
+      }
+      if (entry.status && !Object.values(AttendanceStatus).includes(entry.status)) {
+        res.status(400).json({ success: false, message: 'حالة الحضور المحددة لأحد الطلاب غير صالحة' });
+        return;
+      }
+      if (!enrolledStudentIds.has(entry.studentId.toString())) {
+        res.status(400).json({
+          success: false,
+          message: 'طالب أو أكثر في كشف الحضور غير مسجل رسمياً في هذه الحلقة القرآنية',
+        });
+        return;
+      }
+    }
 
     // Upsert each student's attendance record
     const bulkOperations = payload.records.map((entry) => ({
@@ -458,10 +499,29 @@ export const updateAttendanceRecord = async (
       return;
     }
 
-    const record = await AttendanceRecord.findById(id);
+    const record = await AttendanceRecord.findById(id).populate('halaqah', 'teacher');
     if (!record) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الحضور' });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    // Enforce Teacher Isolation: Teachers can ONLY modify attendance of their own halaqat
+    if (currentUserRole === 'TEACHER') {
+      const halaqahObj = record.halaqah as any;
+      const halaqahTeacherId =
+        halaqahObj?.teacher?._id?.toString() ||
+        halaqahObj?.teacher?.toString() ||
+        record.recordedBy?.toString();
+      if (halaqahTeacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'ليس لديك صلاحية تعديل سجل حضور لحلقة لا تتبع إشرافك المباشر',
+        });
+        return;
+      }
     }
 
     if (payload.status && Object.values(AttendanceStatus).includes(payload.status)) {
