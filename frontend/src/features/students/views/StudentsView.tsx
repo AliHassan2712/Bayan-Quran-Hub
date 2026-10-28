@@ -32,8 +32,6 @@ import {
   AlertCircle,
   Users,
   Award,
-  BookOpen,
-  Filter,
   Download,
   ShieldCheck,
 } from 'lucide-react';
@@ -136,28 +134,30 @@ export const StudentsView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/70 shadow-xs">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-            <GraduationCap className="w-7 h-7 text-bayan-olive" />
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-bayan-olive/8 text-bayan-olive flex items-center justify-center shrink-0">
+              <GraduationCap className="w-5 h-5" />
+            </div>
             <span>{isTeacher ? 'طلاب حلقتي القرآنية' : 'إدارة شؤون الطلاب والملف الأكاديمي'}</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 mr-11">
             {isTeacher
               ? `متابعة طلاب ${user?.halaqahName || 'حلقتك القرآنية'}، مستويات حفظهم، وتقدمهم في السور والأجزاء`
               : 'متابعة الطلاب المسجلين، توثيق مستويات الحفظ، إلحاقهم بالحلقات ومتابعة أولياء الأمور.'}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Export Excel Button */}
           <button
             type="button"
             onClick={handleExportExcel}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer shadow-2xs"
             title="تصدير كشف الطلاب إلى ملف Excel / CSV"
           >
-            <Download className="w-4 h-4 text-emerald-600" />
+            <Download className="w-4 h-4 text-slate-500" />
             <span>تصدير Excel</span>
           </button>
 
@@ -172,7 +172,7 @@ export const StudentsView: React.FC = () => {
                 }
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-bayan-gold-400/60 bg-amber-50/50 hover:bg-amber-100/60 text-bayan-olive-950 text-xs font-extrabold transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-amber-200/80 bg-amber-50/40 hover:bg-amber-100/50 text-amber-950 text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer shadow-2xs"
             title="إصدار وطباعة شهادة إتقان وحفظ جزء قرآني"
           >
             <Award className="w-4 h-4 text-bayan-gold-600" />
@@ -191,10 +191,10 @@ export const StudentsView: React.FC = () => {
                 }
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer shadow-2xs"
             title="طباعة بطاقة الهوية القرآنية للطالب"
           >
-            <ShieldCheck className="w-4 h-4 text-purple-600" />
+            <ShieldCheck className="w-4 h-4 text-slate-500" />
             <span>بطاقة هوية الطالب</span>
           </button>
 
@@ -202,7 +202,7 @@ export const StudentsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsEnrollModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-bayan-olive text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-bayan-olive-900 transition-all shadow-xs shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-bayan-olive text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-bayan-olive-900 active:scale-[0.98] transition-all shadow-xs shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>تسجيل طالب جديد</span>
@@ -213,14 +213,15 @@ export const StudentsView: React.FC = () => {
 
       {/* 2. Success Alert */}
       {successMessage && (
-        <div className="bg-emerald-50 text-emerald-800 p-4 rounded-2xl text-xs font-bold flex items-center justify-between border border-emerald-200">
+        <div className="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-xs font-semibold flex items-center justify-between border border-emerald-200/70">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{successMessage}</span>
           </div>
           <button
+            type="button"
             onClick={() => setSuccessMessage(null)}
-            className="text-emerald-700 hover:text-emerald-900"
+            className="text-emerald-700 hover:text-emerald-900 cursor-pointer"
           >
             ✕
           </button>
@@ -229,65 +230,65 @@ export const StudentsView: React.FC = () => {
 
       {/* 3. Error Alert */}
       {errorMessage && (
-        <div className="bg-red-50 text-red-800 p-4 rounded-2xl text-xs font-bold flex items-center gap-2 border border-red-200">
-          <AlertCircle className="w-4 h-4 text-red-600" />
+        <div className="bg-rose-50 text-rose-800 p-4 rounded-xl text-xs font-semibold flex items-center gap-2 border border-rose-200/70">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      {/* 4. KPI Metrics Cards */}
+      {/* 4. KPI Metrics Cards (Serene Executive Row) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Students */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>إجمالي الطلاب</span>
-            <Users className="w-4 h-4 text-bayan-olive" />
+            <Users className="w-4 h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
+          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
             {metrics?.totalStudents ?? 0}
           </div>
-          <p className="text-[11px] text-slate-400">سجلات أكاديمية موثقة</p>
+          <p className="text-xs text-slate-400">سجلات أكاديمية موثقة</p>
         </div>
 
         {/* Active Students */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-emerald-600 text-xs font-bold">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>الطلاب المنتظمون</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
+          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
             {metrics?.activeStudents ?? 0}
           </div>
-          <p className="text-[11px] text-slate-400">ملحقون بحلقات حالياً</p>
+          <p className="text-xs text-slate-400">ملحقون بحلقات حالياً</p>
         </div>
 
         {/* Graduated Students */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-purple-600 text-xs font-bold">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>خريجون ومجازون</span>
-            <Award className="w-4 h-4 text-purple-600" />
+            <Award className="w-4 h-4 text-bayan-gold-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
+          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
             {metrics?.graduatedStudents ?? 0}
           </div>
-          <p className="text-[11px] text-slate-400">أتموا الختمة أو الإجازة</p>
+          <p className="text-xs text-slate-400">أتموا الختمة أو الإجازة</p>
         </div>
 
         {/* Suspended Students */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-amber-600 text-xs font-bold">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>منقطعون مؤقتاً</span>
-            <AlertCircle className="w-4 h-4 text-amber-600" />
+            <AlertCircle className="w-4 h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
+          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
             {metrics?.suspendedStudents ?? 0}
           </div>
-          <p className="text-[11px] text-slate-400">بانتظار إعادة التفعيل</p>
+          <p className="text-xs text-slate-400">بانتظار إعادة التفعيل</p>
         </div>
       </div>
 
       {/* 5. Filters & Search Section */}
-      <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs space-y-4">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-4">
         {/* Status Tabs */}
         <FilterTabs
           tabs={statusTabs}
@@ -299,7 +300,7 @@ export const StudentsView: React.FC = () => {
         />
 
         {/* Search Bar + Secondary Dropdown Filters + View Mode Switcher */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-2 border-t border-slate-100">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-3 border-t border-slate-100">
           <div className="w-full lg:max-w-md">
             <SearchBar
               value={searchTerm}
@@ -320,7 +321,7 @@ export const StudentsView: React.FC = () => {
                   setSelectedLevel(e.target.value);
                   setPage(1);
                 }}
-                className="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30"
+                className="text-xs font-semibold bg-slate-50/80 hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/20 focus:border-bayan-olive transition-all cursor-pointer"
               >
                 <option value="ALL">كافة المستويات القرآنية</option>
                 {Object.entries(STUDENT_QURAN_LEVEL_LABELS).map(([val, label]) => (
@@ -340,7 +341,7 @@ export const StudentsView: React.FC = () => {
                     setSelectedHalaqah(e.target.value);
                     setPage(1);
                   }}
-                  className="text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/30 max-w-[180px] truncate"
+                  className="text-xs font-semibold bg-slate-50/80 hover:bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-bayan-olive/20 focus:border-bayan-olive transition-all cursor-pointer max-w-[180px] truncate"
                 >
                   <option value="ALL">كافة الحلقات</option>
                   {activeHalaqat.map((h) => (
@@ -353,13 +354,13 @@ export const StudentsView: React.FC = () => {
             )}
 
             {/* View Mode Switcher */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
                   viewMode === 'table'
-                    ? 'bg-white text-bayan-olive shadow-2xs'
+                    ? 'bg-white text-bayan-olive shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
                 title="عرض الجدول"
@@ -371,9 +372,9 @@ export const StudentsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer active:scale-95 ${
                   viewMode === 'grid'
-                    ? 'bg-white text-bayan-olive shadow-2xs'
+                    ? 'bg-white text-bayan-olive shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
                 title="عرض البطاقات"
@@ -387,7 +388,51 @@ export const StudentsView: React.FC = () => {
       </div>
 
       {/* 6. Main Content (Table or Grid) */}
-      {viewMode === 'table' ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              className="bg-white rounded-2xl p-5 border border-slate-200/60 shadow-xs space-y-4 animate-pulse"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl bg-slate-100 shrink-0" />
+                <div className="space-y-1.5 flex-1">
+                  <div className="h-4 bg-slate-100 rounded-md w-3/4" />
+                  <div className="h-3 bg-slate-100 rounded-md w-1/2" />
+                </div>
+              </div>
+              <div className="h-3 bg-slate-100 rounded-md w-full" />
+              <div className="h-2 bg-slate-100 rounded-full w-full" />
+            </div>
+          ))}
+        </div>
+      ) : students.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-slate-200/70 p-12 text-center space-y-3 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+            <Users className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-slate-800">لا يوجد طلاب يطابقون خيارات البحث</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            جرّب تغيير كلمات البحث أو إعادة ضبط تصفية المستوى القرآني والحلقة لإظهار النتائج.
+          </p>
+          {(searchTerm || selectedStatus !== 'ALL' || selectedLevel !== 'ALL' || selectedHalaqah !== 'ALL') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setSelectedStatus('ALL');
+                setSelectedLevel('ALL');
+                setSelectedHalaqah('ALL');
+                setPage(1);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-bayan-olive bg-bayan-olive/8 hover:bg-bayan-olive/15 transition-all cursor-pointer mt-2"
+            >
+              <span>إعادة ضبط الفلاتر</span>
+            </button>
+          )}
+        </div>
+      ) : viewMode === 'table' ? (
         <StudentsTable
           students={students}
           isLoading={isLoading}
