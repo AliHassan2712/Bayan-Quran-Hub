@@ -2,13 +2,9 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  FileCheck2,
   RotateCw,
   AlertCircle,
   Loader2,
-  Star,
-  Heart,
-  GraduationCap,
 } from 'lucide-react';
 import { StudentJourneyData } from '../types/student-portal.types';
 import { studentPortalService } from '../services/student-portal.service';
@@ -42,34 +38,31 @@ export const StudentRecordsView: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-28 bg-white rounded-2xl border border-slate-200/70 shadow-xs">
-        <div className="w-16 h-16 rounded-2xl bg-[#1C4B33]/10 border border-[#1C4B33]/15 flex items-center justify-center mb-4">
-          <Loader2 className="w-8 h-8 text-[#1C4B33] animate-spin" />
-        </div>
-        <p className="text-base font-bold text-slate-800">
-          جاري فتح دفتر التسميع وملاحظات الشيخ...
+      <div className="flex flex-col items-center justify-center py-24 bg-white rounded-2xl border border-stone-200/60 shadow-xs">
+        <Loader2 className="w-7 h-7 text-[#1C4B33] animate-spin mb-3" />
+        <p className="text-sm font-semibold text-stone-800">
+          جاري فتح دفتر التسميع...
         </p>
-        <span className="text-xs text-slate-400 mt-1">«بَيَان» رفيقك في إتقان كتاب الله وحفظه</span>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="p-8 sm:p-10 rounded-2xl bg-white border border-slate-200/80 text-center max-w-xl mx-auto shadow-xs">
-        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3 border border-rose-200">
-          <AlertCircle className="w-7 h-7" />
+      <div className="p-8 rounded-2xl bg-white border border-stone-200 text-center max-w-md mx-auto shadow-xs">
+        <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+          <AlertCircle className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold text-slate-900 mb-1">
+        <h3 className="text-base font-bold text-stone-900 mb-1">
           تعذر فتح سجل التسميع
         </h3>
-        <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto mb-5 leading-relaxed">
+        <p className="text-xs text-stone-500 mb-4 leading-relaxed">
           {error || 'يرجى التأكد من تسجيل دخولك بحساب طالب مفعل'}
         </p>
         <button
           type="button"
           onClick={() => loadJourney()}
-          className="px-6 py-2.5 bg-[#1C4B33] hover:bg-[#143725] text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+          className="px-5 py-2 bg-[#1C4B33] hover:bg-[#143725] text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
         >
           إعادة المحاولة
         </button>
@@ -78,100 +71,53 @@ export const StudentRecordsView: React.FC = () => {
   }
 
   const { student, stats } = data;
-  const firstName = student.name ? student.name.split(' ')[0] : 'القرآني';
-  const halaqahName = student.currentHalaqah?.name || 'حلقة عامة';
-  const teacherName = student.currentHalaqah?.teacher?.name || 'الشيخ المحفّظ';
+  const halaqahName = student.currentHalaqah?.name || 'حلقة القرآن';
+  const teacherName = student.currentHalaqah?.teacher?.name;
+  const avgScore = stats.recentAvgScore ? Math.round(stats.recentAvgScore) : 100;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 [direction:rtl]">
-      {/* Luminous, Warm & Compact Header */}
-      <div className="bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/70 rounded-3xl p-5 sm:p-6 border border-emerald-100/90 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {/* Greeting & Identity */}
-          <div className="flex items-center gap-4">
-            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#1C4B33] to-[#286a48] text-[#C28E5C] flex items-center justify-center text-2xl shadow-xs shrink-0 border border-[#143725]">
-              📝
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 border border-emerald-200/60">
-                  دفتر التسميع والتقييمات
-                </span>
-                <span className="text-[11px] font-semibold text-stone-500">
-                  «{halaqahName}»
-                </span>
-              </div>
-
-              <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
-                سِجِلُّ تَسْمِيعِ البَطَلِ {firstName}! 🌿
-              </h1>
-
-              <p className="text-xs text-stone-600 font-medium leading-relaxed">
-                بإشراف الشيخ {teacherName} • راجع درجات جلساتك وتوجيهات التجويد بدقة
-              </p>
-            </div>
+    <div className="space-y-6 animate-in fade-in duration-200 [direction:rtl] max-w-5xl mx-auto">
+      {/* Apple-Style Quiet Page Header */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 pb-2">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold text-stone-500 flex items-center gap-2">
+            <span>{halaqahName}</span>
+            {teacherName && (
+              <>
+                <span className="text-stone-300">•</span>
+                <span>الشيخ {teacherName}</span>
+              </>
+            )}
           </div>
 
-          {/* Indicators & Refresh */}
-          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
-            {/* Average Score */}
-            <div className="bg-white/95 border border-amber-200/80 shadow-2xs rounded-2xl py-2 px-3.5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 border border-amber-200/60 flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 fill-amber-400 text-amber-500" />
-              </div>
-              <div className="text-right">
-                <div className="text-base sm:text-lg font-black font-mono text-amber-900 leading-tight">
-                  {stats.recentAvgScore ? `${Math.round(stats.recentAvgScore)}%` : '100%'}
-                </div>
-                <div className="text-[10px] text-amber-700 font-bold">معدل التسميع</div>
-              </div>
-            </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
+            سجل التسميع وملاحظات الشيخ
+          </h1>
 
-            {/* Attendance */}
-            <div className="bg-white/95 border border-emerald-200/80 shadow-2xs rounded-2xl py-2 px-3.5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
-                <Heart className="w-5 h-5 fill-emerald-500 text-emerald-600" />
-              </div>
-              <div className="text-right">
-                <div className="text-base sm:text-lg font-black font-mono text-emerald-900 leading-tight">
-                  {stats.attendanceRate}%
-                </div>
-                <div className="text-[10px] text-emerald-700 font-bold">نسبة الحضور</div>
-              </div>
-            </div>
-
-            {/* Halaqah tag (desktop) */}
-            <div className="hidden sm:flex bg-white/95 border border-purple-200/80 shadow-2xs rounded-2xl py-2 px-3.5 items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center shrink-0">
-                <GraduationCap className="w-5 h-5 text-purple-600" />
-              </div>
-              <div className="text-right">
-                <div className="text-xs font-bold text-purple-900 truncate max-w-[110px] leading-tight">
-                  {halaqahName}
-                </div>
-                <div className="text-[10px] text-purple-700 font-bold">الحلقة الحالية</div>
-              </div>
-            </div>
-
-            {/* Silent Refresh Button */}
-            <button
-              type="button"
-              onClick={() => loadJourney(true)}
-              disabled={refreshing}
-              className="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-400 hover:text-stone-700 hover:bg-stone-50 transition-all shadow-2xs cursor-pointer active:scale-95 disabled:opacity-50"
-              title="تحديث السجل"
-            >
-              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-emerald-700' : ''}`} />
-            </button>
-          </div>
+          <p className="text-xs text-stone-500 font-normal">
+            معدل درجاتك الأخيرة {avgScore}% ونسبة المواظبة بالحلقة {stats.attendanceRate}%.
+          </p>
         </div>
-      </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">
+            <span>معدل {avgScore}%</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => loadJourney(true)}
+            disabled={refreshing}
+            className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+            title="تحديث السجل"
+          >
+            <RotateCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-stone-700' : ''}`} />
+          </button>
+        </div>
+      </header>
 
       {/* Teacher Feedback & Recitations Log */}
-      <div className="space-y-6">
-        <TeacherFeedbackCard stats={stats} halaqah={student.currentHalaqah} />
-      </div>
+      <TeacherFeedbackCard stats={stats} halaqah={student.currentHalaqah} />
     </div>
   );
 };
