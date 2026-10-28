@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Home, LogOut } from 'lucide-react';
+import { Menu, Home, LogOut, WifiOff } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { APP_ROUTES } from '@/shared';
 import { NotificationBell } from './NotificationBell';
@@ -12,12 +12,14 @@ interface DashboardNavbarProps {
   user: AuthUser;
   onOpenSidebar: () => void;
   onLogout: () => void;
+  isOnline?: boolean;
 }
 
 export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
   user,
   onOpenSidebar,
   onLogout,
+  isOnline = true,
 }) => {
   const pathname = usePathname();
   const isTeacher = user?.role === 'TEACHER';
@@ -76,6 +78,17 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
 
       {/* Left: Notifications, Avatar & Logout Button */}
       <div className="flex items-center gap-2.5">
+        {/* Offline Connectivity Status Pill */}
+        {!isOnline && (
+          <div
+            title="أنت في وضع عدم الاتصال حالياً"
+            className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-bold flex items-center gap-1.5 animate-pulse"
+          >
+            <WifiOff className="w-3.5 h-3.5 text-amber-700" />
+            <span className="hidden sm:inline">دون اتصال</span>
+          </div>
+        )}
+
         {/* Real-time In-App Notification Bell */}
         <NotificationBell />
 

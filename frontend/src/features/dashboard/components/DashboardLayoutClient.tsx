@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useAuthSession, FirstTimePasswordModal } from '@/features/auth';
-import { APP_ROUTES } from '@/shared';
+import { APP_ROUTES, useServiceWorker } from '@/shared';
+import { InstallPromptBanner } from '@/features/pwa';
 import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardNavbar } from './DashboardNavbar';
 
@@ -17,6 +18,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 }) => {
   const router = useRouter();
   const { user, isLoading, logout, refreshUser, sessionEndedNotice } = useAuthSession();
+  const { isOnline } = useServiceWorker();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mustChangePassword, setMustChangePassword] = useState(false);
 
@@ -64,6 +66,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           user={user}
           onOpenSidebar={() => setSidebarOpen(true)}
           onLogout={logout}
+          isOnline={isOnline}
         />
 
         {/* Dynamic Page Content */}
@@ -72,7 +75,10 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
         </main>
       </div>
 
-      {/* 3. Obligatory First-Time Password Change Modal */}
+      {/* 3. PWA In-App Install Prompt Banner */}
+      <InstallPromptBanner />
+
+      {/* 4. Obligatory First-Time Password Change Modal */}
       <FirstTimePasswordModal
         isOpen={mustChangePassword}
         onSuccess={async () => {

@@ -22,6 +22,7 @@ export * from './lib/api-client';
 // Shared Universal Hooks
 export * from './hooks/useDebounce';
 export * from './hooks/useDataTable';
+export * from './hooks/useServiceWorker';
 
 // Shared Types
 export * from './types/api.types';
