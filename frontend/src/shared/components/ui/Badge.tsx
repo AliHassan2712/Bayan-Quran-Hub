@@ -16,12 +16,12 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const variants = {
-    olive: 'bg-bayan-olive-50 text-bayan-olive-900 border-bayan-olive-200/80',
-    gold: 'bg-bayan-gold-50 text-bayan-gold-900 border-bayan-gold-200/80',
-    emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-    amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
-    slate: 'bg-slate-100 text-slate-800 border-slate-200',
-    red: 'bg-red-50 text-red-800 border-red-200',
+    olive: 'bg-[#1C4B33]/10 text-[#1C4B33] border-[#1C4B33]/20',
+    gold: 'bg-[#C28E5C]/10 text-[#875A34] border-[#C28E5C]/25',
+    emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200/70',
+    amber: 'bg-amber-50 text-amber-800 border-amber-200/70',
+    slate: 'bg-stone-100 text-stone-700 border-stone-200/70',
+    red: 'bg-rose-50 text-rose-800 border-rose-200/70',
   };
 
   const sizes = {

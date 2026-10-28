@@ -48,41 +48,41 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
   };
 
   return (
-    <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-16 bg-white/80 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
       {/* Right: Breadcrumb & Mobile Menu Button */}
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenSidebar}
-          className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 lg:hidden transition-colors cursor-pointer"
+          className="p-2 rounded-xl text-stone-500 hover:text-stone-800 hover:bg-stone-100 lg:hidden transition-colors cursor-pointer active:scale-95"
           aria-label="القائمة الجانبية"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <nav aria-label="مسار الصفحة" className="flex items-center gap-2 text-sm">
+        <nav aria-label="مسار الصفحة" className="flex items-center gap-2 text-xs">
           <Link
             href={APP_ROUTES.DASHBOARD}
-            className="text-slate-400 hover:text-slate-700 flex items-center gap-1.5 transition-colors font-medium"
+            className="text-stone-400 hover:text-stone-700 flex items-center gap-1.5 transition-colors font-medium"
           >
-            <Home className="w-4 h-4" />
+            <Home className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">الرئيسية</span>
           </Link>
-          <span className="text-slate-300">/</span>
-          <span className="text-bayan-olive-950 font-bold">
+          <span className="text-stone-300">/</span>
+          <span className="text-stone-900 font-bold text-sm">
             {getPageTitle()}
           </span>
         </nav>
       </div>
 
       {/* Left: Notifications, Avatar & Logout Button */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Real-time In-App Notification Bell */}
         <NotificationBell />
 
         {/* User Initial Avatar */}
         <div
           title={user.name}
-          className="w-9 h-9 rounded-full bg-bayan-olive-900 text-bayan-gold-400 font-extrabold text-sm flex items-center justify-center shadow-2xs select-none"
+          className="w-8 h-8 rounded-lg bg-[#1C4B33] text-[#C28E5C] font-bold text-xs flex items-center justify-center shadow-xs select-none"
         >
           {user.name.charAt(0)}
         </div>
@@ -91,7 +91,7 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
         <button
           onClick={onLogout}
           title="تسجيل الخروج"
-          className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+          className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer active:scale-95"
           aria-label="تسجيل الخروج"
         >
           <LogOut className="w-4 h-4" />

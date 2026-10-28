@@ -197,29 +197,29 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-xs lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-stone-900/25 backdrop-blur-xs lg:hidden transition-opacity"
           aria-hidden="true"
         />
       )}
 
       {/* Sidebar Shell */}
       <aside
-        className={`fixed top-0 bottom-0 right-0 z-50 w-72 bg-white text-slate-800 flex flex-col justify-between transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:z-auto border-l border-slate-200/80 shadow-xl lg:shadow-none ${
+        className={`fixed top-0 bottom-0 right-0 z-50 w-68 bg-white text-stone-800 flex flex-col justify-between transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:z-auto border-l border-stone-200/80 shadow-lg lg:shadow-none ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="flex flex-col h-full">
           {/* Brand Header */}
-          <div className="h-20 px-6 flex items-center justify-between border-b border-slate-100">
+          <div className="h-18 px-5 flex items-center justify-between border-b border-stone-100">
             <Link href={APP_ROUTES.DASHBOARD} className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-bayan-olive-900 text-bayan-gold-400 flex items-center justify-center font-bold shadow-xs border border-bayan-gold-500/20 group-hover:scale-105 transition-transform">
-                <BookOpen className="w-5 h-5 text-bayan-gold-400" />
+              <div className="w-9 h-9 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold shadow-xs border border-[#143725] group-hover:scale-105 transition-transform">
+                <BookOpen className="w-4 h-4 text-[#C28E5C]" />
               </div>
               <div>
-                <span className="font-extrabold text-lg text-bayan-olive-950 block leading-tight tracking-tight">
+                <span className="font-bold text-base text-stone-900 block leading-tight tracking-tight">
                   بَيَانٌ
                 </span>
-                <span className="text-[11px] text-slate-400 font-semibold block">
+                <span className="text-[10px] text-stone-400 font-medium block">
                   وُضُوحُ المُتَابَعَةِ وَإِتْقَانُ التِّلَاوَةِ
                 </span>
               </div>
@@ -228,7 +228,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             {/* Mobile Close Button */}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 lg:hidden transition-colors"
+              className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 lg:hidden transition-colors active:scale-95"
               aria-label="إغلاق القائمة"
             >
               <X className="w-5 h-5" />
@@ -236,7 +236,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           </div>
 
           {/* Grouped Navigation Links */}
-          <nav className="flex-1 px-4 py-5 space-y-6 overflow-y-auto">
+          <nav className="flex-1 px-3.5 py-4 space-y-5 overflow-y-auto">
             {navGroups.map((group) => {
               const visibleItems = group.items.filter(
                 (item) => !item.roles || item.roles.includes(user.role)
@@ -245,12 +245,12 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
               if (visibleItems.length === 0) return null;
 
               return (
-                <div key={group.label} className="space-y-1.5">
-                  <span className="px-3 text-[11px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                <div key={group.label} className="space-y-1">
+                  <span className="px-3 text-[11px] font-semibold text-stone-400 tracking-wider block">
                     {group.label}
                   </span>
 
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {visibleItems.map((item) => {
                       const isActive =
                         item.href === APP_ROUTES.DASHBOARD
@@ -265,23 +265,23 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                           onClick={() => {
                             if (window.innerWidth < 1024) onClose();
                           }}
-                          className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                          className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all active:scale-[0.98] ${
                             isActive
-                              ? 'bg-bayan-olive-900 text-white shadow-xs font-bold'
-                              : 'text-slate-600 hover:text-bayan-olive-950 hover:bg-slate-100/70'
+                              ? 'bg-[#1C4B33] text-white shadow-xs font-semibold'
+                              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
                           }`}
                         >
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2.5">
                             <Icon
                               className={`w-4 h-4 transition-colors ${
-                                isActive ? 'text-bayan-gold-400' : 'text-slate-400'
+                                isActive ? 'text-[#C28E5C]' : 'text-stone-400'
                               }`}
                             />
                             <span>{item.title}</span>
                           </div>
 
                           {isActive && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-bayan-gold-400" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#C28E5C]" />
                           )}
                         </Link>
                       );
@@ -293,16 +293,16 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           </nav>
 
           {/* User Card & Logout Footer */}
-          <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-            <div className="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-bayan-olive-900 text-bayan-gold-400 flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
+          <div className="p-3 border-t border-stone-100 bg-stone-50/50">
+            <div className="p-2.5 rounded-xl bg-white border border-stone-200/80 shadow-xs flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold text-xs shrink-0">
                   {user.name.charAt(0)}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900 truncate">{user.name}</p>
-                  <p className="text-xs text-bayan-olive-700 font-medium truncate flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-bayan-olive-600 shrink-0" />
+                  <p className="text-xs font-bold text-stone-900 truncate">{user.name}</p>
+                  <p className="text-[11px] text-stone-500 font-normal truncate flex items-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-[#1C4B33] shrink-0" />
                     <span>{ROLE_LABELS[user.role]}</span>
                   </p>
                 </div>
@@ -311,7 +311,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
               <button
                 onClick={onLogout}
                 title="تسجيل الخروج"
-                className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+                className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 active:scale-95"
                 aria-label="تسجيل الخروج"
               >
                 <LogOut className="w-4 h-4" />

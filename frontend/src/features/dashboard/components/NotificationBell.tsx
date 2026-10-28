@@ -154,12 +154,12 @@ export const NotificationBell: React.FC = () => {
       <button
         onClick={() => setIsOpen((prev) => !prev)}
         title="التنبيهات والإشعارات"
-        className="relative p-2 rounded-xl text-slate-500 hover:text-bayan-olive-900 hover:bg-slate-100 transition-colors cursor-pointer select-none"
+        className="relative p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer select-none active:scale-95"
         aria-label="الإشعارات"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 left-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs animate-pulse">
+          <span className="absolute top-1 left-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs">
             {unreadCount > 9 ? '+9' : unreadCount}
           </span>
         )}
@@ -167,13 +167,13 @@ export const NotificationBell: React.FC = () => {
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute left-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-stone-200/90 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Header */}
-          <div className="px-4 py-3 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+          <div className="px-4 py-3 bg-stone-50/80 border-b border-stone-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm text-slate-800">التنبيهات المباشرة</span>
+              <span className="font-bold text-sm text-stone-900">التنبيهات المباشرة</span>
               {unreadCount > 0 && (
-                <span className="text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200/60">
                   {unreadCount} جديد
                 </span>
               )}

@@ -37,18 +37,18 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
   if (isLoading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2]">
         <div className="text-center p-8">
-          <Loader2 className="w-8 h-8 animate-spin text-bayan-olive-800 mx-auto mb-3" />
-          <p className="text-xs font-bold text-slate-700">جاري التحقق من الجلسة المعتمدة...</p>
-          <span className="text-[11px] text-slate-400 mt-1 block">منصة بَيَان — وضوح المتابعة وإتقان التلاوة</span>
+          <Loader2 className="w-8 h-8 animate-spin text-[#1C4B33] mx-auto mb-3" />
+          <p className="text-xs font-bold text-stone-700">جاري التحقق من الجلسة المعتمدة...</p>
+          <span className="text-[11px] text-stone-400 mt-1 block">منصة بَيَان — وضوح المتابعة وإتقان التلاوة</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex bg-[#FAF9F6] text-slate-800 antialiased font-sans">
+    <div className="min-h-screen flex bg-[#FAF7F2] text-stone-800 antialiased font-sans">
       {/* 1. Persistent Sidebar */}
       <DashboardSidebar
         user={user}
