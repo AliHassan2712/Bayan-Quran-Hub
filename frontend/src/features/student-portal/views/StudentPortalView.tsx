@@ -5,26 +5,21 @@ import {
   Sparkles,
   Flame,
   RotateCw,
-  Award,
+  Star,
   AlertCircle,
   Loader2,
   Heart,
   UserCheck,
   Crown,
-  Star,
   BookOpen,
 } from 'lucide-react';
 import { StudentJourneyData } from '../types/student-portal.types';
 import { studentPortalService } from '../services/student-portal.service';
-import { QuranJuzTracker } from '../components/QuranJuzTracker';
 import { TodayTargetCard } from '../components/TodayTargetCard';
-import { MotivationalBadgesGrid } from '../components/MotivationalBadgesGrid';
-import { TeacherFeedbackCard } from '../components/TeacherFeedbackCard';
 
 export const StudentPortalView: React.FC = () => {
   const [data, setData] = useState<StudentJourneyData | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState<string | undefined>(undefined);
-  const [activeTab, setActiveTab] = useState<'today' | 'juz' | 'feedback' | 'badges'>('today');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,8 +55,8 @@ export const StudentPortalView: React.FC = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-28 bg-white rounded-2xl border border-slate-200/70 shadow-xs">
-        <div className="w-16 h-16 rounded-2xl bg-bayan-olive/8 border border-bayan-olive/15 flex items-center justify-center mb-4">
-          <Loader2 className="w-8 h-8 text-bayan-olive animate-spin" />
+        <div className="w-16 h-16 rounded-2xl bg-[#1C4B33]/10 border border-[#1C4B33]/15 flex items-center justify-center mb-4">
+          <Loader2 className="w-8 h-8 text-[#1C4B33] animate-spin" />
         </div>
         <p className="text-base font-bold text-slate-800">
           جاري فتح مصحفك الشريف ورحلتك القرآنية...
@@ -86,7 +81,7 @@ export const StudentPortalView: React.FC = () => {
         <button
           type="button"
           onClick={() => loadJourney()}
-          className="px-6 py-2.5 bg-bayan-olive hover:bg-bayan-olive-900 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+          className="px-6 py-2.5 bg-[#1C4B33] hover:bg-[#143725] text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-xs cursor-pointer active:scale-95"
         >
           إعادة المحاولة
         </button>
@@ -94,7 +89,7 @@ export const StudentPortalView: React.FC = () => {
     );
   }
 
-  const { student, journey, todayTarget, stats, badges, availableStudents } = data;
+  const { student, journey, todayTarget, stats, availableStudents } = data;
   const firstName = student.name ? student.name.split(' ')[0] : 'يا بطل';
 
   return (
@@ -125,13 +120,13 @@ export const StudentPortalView: React.FC = () => {
         </div>
       )}
 
-      {/* Hero Welcome Banner: "روضة القرآن الكريم" */}
+      {/* Hero Welcome Banner: "روضة القرآن الكريم - ورد اليوم" */}
       <div className="relative rounded-3xl overflow-hidden bg-[#1C4B33] text-white p-6 sm:p-8 shadow-xs border border-[#143725]">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-white/10">
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#C28E5C] text-xs font-semibold border border-white/10">
               <Sparkles className="w-3.5 h-3.5 text-[#C28E5C]" />
-              <span>رَوْضَةُ القُرْآنِ الكَرِيمِ • رحلة البطل القرآني</span>
+              <span>وِرْدُ اليَوْمِ وَالمُصْحَفُ الشَّرِيفُ</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
@@ -139,7 +134,7 @@ export const StudentPortalView: React.FC = () => {
             </h1>
 
             <p className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed">
-              «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» • واصل همتك اليوم واقرأ وردك بإتقان وتؤدة.
+              «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» • واصل همتك اليوم واقرأ وردك بتؤدة وإتقان واستعد للتسميع أمام شيخك.
             </p>
           </div>
 
@@ -151,7 +146,7 @@ export const StudentPortalView: React.FC = () => {
               className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-semibold backdrop-blur-md transition-all border border-white/15 cursor-pointer disabled:opacity-50"
             >
               <RotateCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#C28E5C]' : ''}`} />
-              <span>{refreshing ? 'جاري التحديث...' : 'تحديث رحلتي'}</span>
+              <span>{refreshing ? 'جاري التحديث...' : 'تحديث وردي'}</span>
             </button>
           </div>
         </div>
@@ -203,109 +198,22 @@ export const StudentPortalView: React.FC = () => {
               <Star className="w-4 h-4 fill-amber-300 text-amber-300" />
             </div>
             <div>
-              <div className="text-lg sm:text-xl font-bold font-mono text-amber-200 tracking-tight">
-                {stats.recentAvgScore}%
+              <div className="text-lg sm:text-xl font-bold font-mono text-white tracking-tight">
+                {stats.recentAvgScore ? `${Math.round(stats.recentAvgScore)}%` : 'ممتاز'}
               </div>
-              <div className="text-[11px] text-stone-200 font-medium">متوسط التسميع</div>
+              <div className="text-[11px] text-stone-200 font-medium">معدل التسميع</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Segmented Navigation Control */}
-      <div className="bg-white p-1.5 rounded-2xl border border-stone-200/80 shadow-2xs flex items-center gap-1.5 overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab('today')}
-          className={`flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-            activeTab === 'today'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <Sparkles className={`w-4 h-4 ${activeTab === 'today' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>وردي اليوم والمصحف</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('juz')}
-          className={`flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-            activeTab === 'juz'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <BookOpen className={`w-4 h-4 ${activeTab === 'juz' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>مصحفي وخريطة الأجزاء</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-100 text-stone-700 font-mono">
-            {journey.memorizedAjza}/30
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('feedback')}
-          className={`flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-            activeTab === 'feedback'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <Crown className={`w-4 h-4 ${activeTab === 'feedback' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>سجل تسميعي والشيخ</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('badges')}
-          className={`flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
-            activeTab === 'badges'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <Award className={`w-4 h-4 ${activeTab === 'badges' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>أوسمتي القرآنية</span>
-          {badges?.length > 0 && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 font-bold">
-              {badges.filter((b) => b.unlocked).length}
-            </span>
-          )}
-        </button>
+      {/* Pure Focus on Today's Target & Quran Rehearsal (Zero in-page tabs) */}
+      <div className="space-y-6">
+        <TodayTargetCard
+          target={todayTarget}
+          onRefresh={() => loadJourney(selectedStudentId, true)}
+        />
       </div>
-
-      {/* Tab Panels */}
-      {activeTab === 'today' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          <TodayTargetCard
-            target={todayTarget}
-            onRefresh={() => loadJourney(selectedStudentId, true)}
-          />
-        </div>
-      )}
-
-      {activeTab === 'juz' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          <QuranJuzTracker
-            juzMap={journey.juzMap}
-            memorizedCount={journey.memorizedAjza}
-            completionPercentage={journey.completionPercentage}
-          />
-        </div>
-      )}
-
-      {activeTab === 'feedback' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          <TeacherFeedbackCard stats={stats} halaqah={student.currentHalaqah} />
-        </div>
-      )}
-
-      {activeTab === 'badges' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          <MotivationalBadgesGrid badges={badges} />
-        </div>
-      )}
     </div>
   );
 };

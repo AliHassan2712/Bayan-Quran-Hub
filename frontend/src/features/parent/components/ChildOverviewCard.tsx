@@ -8,16 +8,15 @@ import {
   Sparkles,
   KeyRound,
   CalendarX,
-  ExternalLink,
   AlertTriangle,
   UserCheck,
   GraduationCap,
   Loader2,
   Phone,
-  CheckCircle2,
   Star,
   Compass,
   ArrowUpRight,
+  CheckCircle2,
 } from 'lucide-react';
 import { EnrichedChild } from '../types/parent.types';
 import { QuickPinModal } from './QuickPinModal';
@@ -34,7 +33,6 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
   child,
   onRefresh,
 }) => {
-  const [activeTab, setActiveTab] = useState<'plan' | 'recitation' | 'guidance'>('plan');
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [isExcuseModalOpen, setIsExcuseModalOpen] = useState(false);
   const [isSwitching, setIsSwitching] = useState(false);
@@ -75,14 +73,14 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs hover:border-stone-300 transition-all overflow-hidden flex flex-col justify-between group">
+    <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs hover:border-stone-300 transition-all overflow-hidden flex flex-col justify-between group [direction:rtl]">
       {/* 1. Header Bar: Identity, Halaqah, Teacher & Quick Contact */}
-      <div className="p-5 sm:p-6 bg-stone-50/50 border-b border-stone-100">
+      <div className="p-5 sm:p-6 bg-stone-50/60 border-b border-stone-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Avatar & Core Identity */}
           <div className="flex items-center gap-3.5">
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl font-bold shrink-0 shadow-xs border ${
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0 shadow-xs border ${
                 isFemale
                   ? 'bg-purple-50 text-purple-700 border-purple-200/70'
                   : 'bg-emerald-50 text-emerald-800 border-emerald-200/70'
@@ -93,12 +91,12 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
 
             <div className="space-y-1">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h3 className="text-base sm:text-lg font-bold text-stone-900 tracking-tight">
+                <h3 className="text-lg sm:text-xl font-black text-stone-900 tracking-tight">
                   {studentName}
                 </h3>
 
                 <span
-                  className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full border ${
+                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                     isFemale
                       ? 'bg-purple-50 text-purple-700 border-purple-200/70'
                       : 'bg-emerald-50 text-emerald-800 border-emerald-200/70'
@@ -108,7 +106,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
                 </span>
 
                 {child.openAlertsCount > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                     <AlertTriangle className="w-3 h-3 text-amber-600" />
                     <span>تنبيه متابعة</span>
                   </span>
@@ -147,8 +145,8 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
 
           {/* Right side: Level Badge */}
           <div className="self-start sm:self-center">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-stone-100 text-stone-700 border border-stone-200/70 text-xs font-medium">
-              <Award className="w-3.5 h-3.5 text-[#C28E5C]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-stone-700 border border-stone-200/70 text-xs font-semibold shadow-2xs">
+              <Award className="w-4 h-4 text-[#C28E5C]" />
               <span>المستوى: {formatStudentQuranLevel(child.currentLevel)}</span>
             </span>
           </div>
@@ -162,144 +160,15 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
         )}
       </div>
 
-      {/* 2. Sub-tabs Navigation */}
-      <div className="px-5 pt-3 border-b border-stone-100 bg-white flex items-center gap-1.5 overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab('plan')}
-          className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
-            activeTab === 'plan'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <BookOpen className={`w-3.5 h-3.5 ${activeTab === 'plan' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>الخطة ومسيرة الحفظ</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-100 text-stone-700 font-mono">
-            {memorizedPercentage}%
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('recitation')}
-          className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
-            activeTab === 'recitation'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <Award className={`w-3.5 h-3.5 ${activeTab === 'recitation' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>آخر جلسة تسميع</span>
-          {lastSession && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-800 font-bold">
-              {recitationScore}%
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('guidance')}
-          className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
-            activeTab === 'guidance'
-              ? 'bg-[#1C4B33] text-white shadow-xs'
-              : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/80'
-          }`}
-        >
-          <CalendarCheck className={`w-3.5 h-3.5 ${activeTab === 'guidance' ? 'text-[#C28E5C]' : 'text-stone-400'}`} />
-          <span>توجيهات الشيخ والحضور</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-100 text-stone-700 font-mono">
-            {attendanceRate}%
-          </span>
-        </button>
-      </div>
-
-      {/* 3. Tab Panels */}
-      {/* Tab 1: Plan & Quran Progress */}
-      {activeTab === 'plan' && (
-        <div className="p-5 sm:p-6 space-y-4 bg-white animate-in fade-in duration-200">
-          {/* 30 Juz Milestone Bar */}
-          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#1C4B33]" />
-                <span className="text-xs font-bold text-stone-800">
-                  مسيرة حفظ القرآن الكريم (الأجزاء المحفوظة)
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs">
-                <span className="text-stone-500 font-normal">تم إتقان:</span>
-                <span className="font-mono font-bold text-stone-900 text-sm">
-                  {formatMemorizedCount(memorizedJuz, child.currentLevel)}
-                </span>
-                <span className="text-xs font-medium text-[#875A34] bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
-                  {memorizedPercentage}%
-                </span>
-              </div>
-            </div>
-
-            <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#1C4B33] rounded-full transition-all duration-700 ease-out"
-                style={{ width: `${Math.max(3, memorizedPercentage)}%` }}
-              />
-            </div>
-
-            {child.currentProgress && (
-              <div className="flex items-center justify-between text-xs text-stone-600 pt-1">
-                <span className="text-stone-400">موضع التسميع والحفظ الحالي:</span>
-                <span className="font-semibold text-stone-800 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200">
-                  {child.currentProgress.surah} • آية {child.currentProgress.ayah} ({getJuzDisplayName(child.currentProgress.juz)})
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Active Weekly Plan */}
-          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4 text-[#1C4B33]" />
-                <span>الخطة الأسبوعية المعتمدة</span>
-              </span>
-              {child.activeWeeklyPlan && (
-                <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                  إنجاز {child.activeWeeklyPlan.overallCompletionRate}%
-                </span>
-              )}
-            </div>
-
-            {child.activeWeeklyPlan ? (
-              <div className="space-y-2">
-                <div className="text-sm font-bold text-stone-900">
-                  {child.activeWeeklyPlan.title}
-                </div>
-                <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#1C4B33] rounded-full transition-all duration-500"
-                    style={{ width: `${child.activeWeeklyPlan.overallCompletionRate}%` }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="text-xs text-stone-400 py-2 text-center">
-                بانتظار اعتماد الخطة الأسبوعية من شيخ الحلقة
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Tab 2: Last Recitation Evaluation */}
-      {activeTab === 'recitation' && (
-        <div className="p-5 sm:p-6 bg-white animate-in fade-in duration-200">
+      {/* 2. Structured Content Grid (No In-Page Tabs! Everything is Visible at a Glance) */}
+      <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Column 1: Last Recitation & Teacher Guidance */}
+        <div className="space-y-4">
           <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-[#C28E5C]" />
-                <span>تفاصيل آخر جلسة تسميع وتقييم الشيخ</span>
+                <span>آخر جلسة تسميع وتقييم الشيخ</span>
               </span>
               {lastSession && (
                 <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
@@ -313,7 +182,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
                 <div className="flex items-start justify-between flex-wrap gap-2">
                   <div>
                     <div className="text-base font-bold text-stone-900">
-                      {lastSession.surah}
+                      سورة {lastSession.surah}
                     </div>
                     <div className="text-xs text-stone-500 mt-0.5">
                       الآيات من {lastSession.fromAyah} إلى {lastSession.toAyah}
@@ -321,7 +190,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
                   </div>
 
                   {/* Star Rating */}
-                  <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-stone-200/60">
+                  <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-stone-200/60 shadow-2xs">
                     {Array.from({ length: 5 }, (_, i) => (
                       <Star
                         key={i}
@@ -351,62 +220,128 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
               </div>
             )}
           </div>
-        </div>
-      )}
 
-      {/* Tab 3: Guidance & Attendance */}
-      {activeTab === 'guidance' && (
-        <div className="p-5 sm:p-6 space-y-4 bg-white animate-in fade-in duration-200">
-          {/* Attendance metrics */}
-          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
-                <CalendarCheck className="w-4 h-4 text-[#1C4B33]" />
-                <span>سجل الحضور والمواظبة على الحلقة</span>
-              </span>
-              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${attendanceStatus.color}`}>
-                {attendanceStatus.text}
-              </span>
-            </div>
-
-            <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold font-mono text-stone-900">
-                {attendanceRate}%
-              </div>
-              <div className="text-xs text-stone-500">
-                {child.attendanceMetrics?.recentAbsencesCount || 0} غياب مؤخراً • إجمالي {child.attendanceMetrics?.totalDays || 0} يوم حضور
-              </div>
-            </div>
-          </div>
-
-          {/* Supervisor / Teacher Advice */}
-          {child.activeWeeklyPlan?.aiRecommendation?.parentAdvice && (
+          {/* Teacher Guidance / Advice */}
+          {child.activeWeeklyPlan?.aiRecommendation?.parentAdvice ? (
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#C28E5C]/35 flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-white border border-[#C28E5C]/30 flex items-center justify-center shrink-0">
                 <GraduationCap className="w-4 h-4 text-[#1C4B33]" />
               </div>
               <div className="space-y-1">
                 <div className="text-xs font-bold text-stone-900">
-                  توجيه الشيخ والمشرف التربوي للأسرة هذا الأسبوع:
+                  توجيه الشيخ والمشرف للأسرة:
                 </div>
                 <p className="text-xs text-stone-700 leading-relaxed">
                   {child.activeWeeklyPlan.aiRecommendation.parentAdvice}
                 </p>
               </div>
             </div>
+          ) : (
+            <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 flex items-center gap-3">
+              <Sparkles className="w-4 h-4 text-[#C28E5C] shrink-0" />
+              <p className="text-xs text-stone-600">
+                المعلم راضٍ عن مسيرة الحفظ ولم تسجل ملاحظات خاصة لهذا الأسبوع.
+              </p>
+            </div>
           )}
         </div>
-      )}
 
-      {/* 5. Parent Action Hub Bar */}
-      <div className="px-5 sm:px-6 py-3.5 bg-stone-50/70 border-t border-stone-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Column 2: Memorization Progress & Attendance */}
+        <div className="space-y-4">
+          {/* 30 Juz Milestone Bar */}
+          <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#1C4B33]" />
+                <span className="text-xs font-bold text-stone-800">
+                  مسيرة حفظ القرآن الكريم (الأجزاء المحفوظة)
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-stone-500 font-normal">تم إتقان:</span>
+                <span className="font-mono font-bold text-stone-900 text-sm">
+                  {formatMemorizedCount(memorizedJuz, child.currentLevel)}
+                </span>
+                <span className="text-xs font-medium text-[#875A34] bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
+                  {memorizedPercentage}%
+                </span>
+              </div>
+            </div>
+
+            <div className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#1C4B33] rounded-full transition-all duration-700 ease-out"
+                style={{ width: `${Math.max(3, memorizedPercentage)}%` }}
+              />
+            </div>
+
+            {child.currentProgress && (
+              <div className="flex items-center justify-between text-xs text-stone-600 pt-1">
+                <span className="text-stone-400">موضع الحفظ الحالي:</span>
+                <span className="font-semibold text-stone-800 bg-white px-2.5 py-0.5 rounded-lg border border-stone-200">
+                  سورة {child.currentProgress.surah} • آية {child.currentProgress.ayah} ({getJuzDisplayName(child.currentProgress.juz)})
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Active Weekly Plan & Attendance in a Split Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Active Weekly Plan */}
+            <div className="p-3.5 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-stone-800 flex items-center gap-1">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#1C4B33]" />
+                  <span>الخطة الأسبوعية</span>
+                </span>
+                {child.activeWeeklyPlan && (
+                  <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200/60">
+                    {child.activeWeeklyPlan.overallCompletionRate}%
+                  </span>
+                )}
+              </div>
+
+              {child.activeWeeklyPlan ? (
+                <div className="text-xs font-bold text-stone-900 truncate">
+                  {child.activeWeeklyPlan.title}
+                </div>
+              ) : (
+                <div className="text-[11px] text-stone-400 py-1">
+                  بانتظار اعتماد الخطة
+                </div>
+              )}
+            </div>
+
+            {/* Attendance Rate */}
+            <div className="p-3.5 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-stone-800 flex items-center gap-1">
+                  <CalendarCheck className="w-3.5 h-3.5 text-[#1C4B33]" />
+                  <span>الحضور والمواظبة</span>
+                </span>
+                <span className={`text-[10px] font-bold px-2 py-0.2 rounded border ${attendanceStatus.color}`}>
+                  {attendanceStatus.text}
+                </span>
+              </div>
+
+              <div className="text-xs font-mono font-bold text-stone-900">
+                {attendanceRate}% مواظبة
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Parent Action Hub Bar */}
+      <div className="px-5 sm:px-6 py-4 bg-stone-50/80 border-t border-stone-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Secondary Parent Actions: PIN & Excuse */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Quick PIN Modal Button */}
           <button
             type="button"
             onClick={() => setIsPinModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200/80 hover:bg-stone-50 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200/80 hover:bg-stone-50 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95"
             title="معرفة أو تعديل رمز الدخول السريع للطالب"
           >
             <KeyRound className="w-3.5 h-3.5 text-[#C28E5C]" />
@@ -420,7 +355,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
           <button
             type="button"
             onClick={() => setIsExcuseModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-stone-200/80 hover:bg-stone-50 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-stone-700 bg-white border border-stone-200/80 hover:bg-stone-50 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95"
           >
             <CalendarX className="w-3.5 h-3.5 text-stone-400" />
             <span>تقديم عذر غياب</span>
@@ -432,7 +367,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
           type="button"
           onClick={handleOneClickSwitch}
           disabled={isSwitching}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-[#1C4B33] hover:bg-[#153a27] active:scale-[0.98] rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 px-4.5 py-2 text-xs sm:text-sm font-bold text-white bg-[#1C4B33] hover:bg-[#153a27] active:scale-[0.98] rounded-xl shadow-xs transition-all cursor-pointer disabled:opacity-60"
         >
           {isSwitching ? (
             <>
@@ -442,7 +377,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
           ) : (
             <>
               <UserCheck className="w-4 h-4 text-[#C28E5C]" />
-              <span>الدخول لـ «روضة القرآن» الخاصة بـ {studentName.split(' ')[0]}</span>
+              <span>فتح «روضة القرآن» الخاصة بـ {studentName.split(' ')[0]}</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-80" />
             </>
           )}

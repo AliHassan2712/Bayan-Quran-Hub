@@ -21,6 +21,7 @@ import {
   Sparkles,
   Wallet,
   Trophy,
+  Compass,
 } from 'lucide-react';
 import { AuthUser } from '@/features/auth';
 import { UserRole, ROLE_LABELS, APP_ROUTES } from '@/shared';
@@ -74,6 +75,35 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       ],
     },
     {
+      label: 'روضة القرآن الكريم',
+      items: [
+        {
+          title: 'وردي اليومي والمصحف',
+          href: APP_ROUTES.STUDENT_PORTAL,
+          icon: BookOpen,
+          roles: [UserRole.STUDENT, UserRole.ADMIN],
+        },
+        {
+          title: 'خريطة الأجزاء والختمة',
+          href: APP_ROUTES.STUDENT_JOURNEY,
+          icon: Compass,
+          roles: [UserRole.STUDENT, UserRole.ADMIN],
+        },
+        {
+          title: 'سجل تسميعي والشيخ',
+          href: APP_ROUTES.STUDENT_RECORDS,
+          icon: FileCheck2,
+          roles: [UserRole.STUDENT, UserRole.ADMIN],
+        },
+        {
+          title: 'أوسمتي ولوحة الشرف',
+          href: APP_ROUTES.STUDENT_BADGES,
+          icon: Trophy,
+          roles: [UserRole.STUDENT, UserRole.ADMIN],
+        },
+      ],
+    },
+    {
       label: 'بوابات المتابعة والطلاب',
       items: [
         {
@@ -84,7 +114,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             UserRole.ADMIN,
             UserRole.SUPERVISOR,
             UserRole.TEACHER,
-            UserRole.STUDENT,
             UserRole.PARENT,
             UserRole.REGISTRAR,
             UserRole.ACCOUNTANT,
@@ -95,12 +124,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           href: APP_ROUTES.FAMILY,
           icon: HeartHandshake,
           roles: [UserRole.PARENT, UserRole.ADMIN, UserRole.SUPERVISOR],
-        },
-        {
-          title: 'روضة القرآن (بوابة الطالب)',
-          href: APP_ROUTES.STUDENT_PORTAL,
-          icon: Sparkles,
-          roles: [UserRole.STUDENT, UserRole.ADMIN],
         },
       ],
     },
@@ -255,7 +278,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                   <div className="space-y-0.5">
                     {visibleItems.map((item) => {
                       const isActive =
-                        item.href === APP_ROUTES.DASHBOARD
+                        item.href === APP_ROUTES.DASHBOARD || item.href === APP_ROUTES.STUDENT_PORTAL
                           ? pathname === item.href
                           : pathname.startsWith(item.href);
                       const Icon = item.icon;

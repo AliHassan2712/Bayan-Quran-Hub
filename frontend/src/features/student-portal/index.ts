@@ -5,3 +5,6 @@ export * from './components/TodayTargetCard';
 export * from './components/MotivationalBadgesGrid';
 export * from './components/TeacherFeedbackCard';
 export * from './views/StudentPortalView';
+export * from './views/StudentJourneyView';
+export * from './views/StudentRecordsView';
+export * from './views/StudentBadgesView';

@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   GraduationCap,
   Award,
+  Star,
+  CheckCircle2,
 } from 'lucide-react';
 import { EnrichedChild } from '../types/parent.types';
 import { parentService } from '../services/parent.service';
@@ -20,7 +22,7 @@ import { ChildOverviewCard } from '../components/ChildOverviewCard';
 
 export const FamilyHubView: React.FC = () => {
   const [children, setChildren] = useState<EnrichedChild[]>([]);
-  const [selectedChildId, setSelectedChildId] = useState<string | 'all'>('all');
+  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,12 @@ export const FamilyHubView: React.FC = () => {
     try {
       const data = await parentService.getChildren();
       setChildren(data);
+      if (data.length > 0) {
+        setSelectedChildId((prev) => {
+          if (prev && data.some((c) => c.id === prev)) return prev;
+          return data[0].id;
+        });
+      }
     } catch (err: any) {
       setError(err?.message || 'فشل في استرجاع بيانات الأبناء');
     } finally {
@@ -61,8 +69,10 @@ export const FamilyHubView: React.FC = () => {
         )
       : 100;
 
+  const activeChild = children.find((c) => c.id === selectedChildId) || children[0];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-6 animate-in fade-in duration-300 [direction:rtl]">
       {/* 1. Elevated Parent Hero Header Banner */}
       <div className="relative rounded-3xl overflow-hidden bg-[#1C4B33] text-white p-6 sm:p-8 lg:p-10 shadow-xs border border-[#143725]">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-white/10">
@@ -71,11 +81,11 @@ export const FamilyHubView: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5 text-[#C28E5C]" />
               <span>بوابة العائلة القرآنية • شراكة البيت والمسجد</span>
             </div>
-            
+
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
               متابعة حصاد الأبناء في كتاب الله
             </h1>
-            
+
             <p className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed">
               «خير ما يورث الوالد ولده القرآن». تابعي وتابع يومياً مسيرة أبنائك في الحفظ والتسميع، واطلع على تقييمات الشيوخ وخططهم الأسبوعية بكل يسر واطمئنان.
             </p>
@@ -152,7 +162,7 @@ export const FamilyHubView: React.FC = () => {
         </div>
       )}
 
-      {/* 3. Main Content: Children Cards */}
+      {/* 3. Main Content: Family Command Center */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 bg-white rounded-3xl border border-slate-200/80 shadow-2xs">
           <div className="relative">
@@ -183,70 +193,88 @@ export const FamilyHubView: React.FC = () => {
           </div>
         </div>
       ) : (
-        /* Children Section with Child Selector */
+        /* Family Command Center */
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-emerald-700" />
-              <span>بطاقات المتابعة الأكاديمية للأبناء</span>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                {children.length}
-              </span>
-            </h2>
+          {/* Child Selector Carousel / Row (Only if parent has multiple children) */}
+          {children.length > 1 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold text-stone-500">
+                  اختر الابن لعرض ملفه ومتابعته:
+                </span>
+                <span className="text-xs text-stone-400 font-medium">
+                  {children.length} أبناء مسجلين
+                </span>
+              </div>
 
-            {/* Child Selector Pills for multiple children */}
-            {children.length > 1 && (
-              <div className="bg-slate-100 p-1 rounded-2xl flex items-center gap-1 overflow-x-auto border border-slate-200/80">
-                <button
-                  type="button"
-                  onClick={() => setSelectedChildId('all')}
-                  className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-95 ${
-                    selectedChildId === 'all'
-                      ? 'bg-white text-emerald-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                  }`}
-                >
-                  <Users className={`w-3.5 h-3.5 ${selectedChildId === 'all' ? 'text-emerald-700' : 'text-slate-400'}`} />
-                  <span>الكل ({children.length})</span>
-                </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {children.map((c) => {
-                  const isSelected = selectedChildId === c.id;
+                  const isSelected = activeChild?.id === c.id;
                   const isFemale = c.gender === 'FEMALE';
+                  const lastScore = c.recitationMetrics?.lastSession?.score;
+                  const memorizedCount = c.memorizedJuzCount || 0;
+
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => setSelectedChildId(c.id)}
-                      className={`py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap active:scale-95 ${
+                      className={`p-3.5 rounded-2xl text-right transition-all cursor-pointer active:scale-[0.98] flex items-center gap-3 border ${
                         isSelected
-                          ? 'bg-white text-emerald-950 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                          ? 'bg-[#1C4B33]/6 border-[#1C4B33] ring-2 ring-[#1C4B33]/20 shadow-xs'
+                          : 'bg-white border-stone-200/80 hover:border-stone-300 hover:bg-stone-50/60'
                       }`}
                     >
-                      <span>{isFemale ? '👧' : '👦'}</span>
-                      <span>{c.user?.name || 'الابن'}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-slate-200/60 text-slate-700 font-mono">
-                        {c.memorizedJuzCount || 0} أجزاء
-                      </span>
+                      <div
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-2xs border ${
+                          isFemale
+                            ? 'bg-purple-50 text-purple-700 border-purple-200/60'
+                            : 'bg-emerald-50 text-emerald-800 border-emerald-200/60'
+                        }`}
+                      >
+                        {isFemale ? '👧' : '👦'}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className={`text-xs font-bold truncate ${isSelected ? 'text-[#1C4B33]' : 'text-stone-800'}`}>
+                            {c.user?.name || 'الابن'}
+                          </span>
+                          {isSelected && (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#1C4B33] shrink-0" />
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-[10px] text-stone-500 mt-1">
+                          <span className="font-mono font-bold text-stone-700">
+                            {memorizedCount} أجزاء
+                          </span>
+                          <span>•</span>
+                          {lastScore !== undefined ? (
+                            <span className="text-emerald-700 font-bold">
+                              ⭐️ {lastScore}%
+                            </span>
+                          ) : (
+                            <span>حضور {c.attendanceMetrics?.attendanceRate ?? 100}%</span>
+                          )}
+                        </div>
+                      </div>
                     </button>
                   );
                 })}
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
-          <div className="grid grid-cols-1 gap-6">
-            {(selectedChildId === 'all'
-              ? children
-              : children.filter((c) => c.id === selectedChildId)
-            ).map((child) => (
+          {/* Active Child Focused Command Center Card (No Internal Tabs) */}
+          {activeChild && (
+            <div className="animate-in fade-in duration-200">
               <ChildOverviewCard
-                key={child.id}
-                child={child}
+                child={activeChild}
                 onRefresh={() => loadChildren(true)}
               />
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>
