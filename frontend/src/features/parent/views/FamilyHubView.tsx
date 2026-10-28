@@ -63,23 +63,19 @@ export const FamilyHubView: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* 1. Elevated Parent Hero Header Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0E291C] via-[#163E2B] to-[#1C4B33] text-white p-6 sm:p-8 lg:p-10 shadow-lg border border-emerald-900/40">
-        {/* Soft Ambient Glows & Islamic Architectural Accents */}
-        <div className="absolute top-0 right-0 w-[420px] h-[420px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-24 -mt-24" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-400/10 rounded-full blur-2xl pointer-events-none -ml-20 -mb-20" />
-
+      <div className="relative rounded-3xl overflow-hidden bg-[#1C4B33] text-white p-6 sm:p-8 lg:p-10 shadow-xs border border-[#143725]">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-white/10">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-amber-200 text-xs font-bold border border-amber-400/25 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#C28E5C] text-xs font-semibold border border-white/10">
+              <Sparkles className="w-3.5 h-3.5 text-[#C28E5C]" />
               <span>بوابة العائلة القرآنية • شراكة البيت والمسجد</span>
             </div>
             
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
-              متابعة حصاد الأبناء في كتاب الله 🌿
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+              متابعة حصاد الأبناء في كتاب الله
             </h1>
             
-            <p className="text-xs sm:text-sm text-emerald-100/90 font-medium leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed">
               «خير ما يورث الوالد ولده القرآن». تابعي وتابع يومياً مسيرة أبنائك في الحفظ والتسميع، واطلع على تقييمات الشيوخ وخططهم الأسبوعية بكل يسر واطمئنان.
             </p>
           </div>
@@ -89,10 +85,10 @@ export const FamilyHubView: React.FC = () => {
               type="button"
               onClick={() => loadChildren(true)}
               disabled={loading || refreshing}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-2xl text-xs sm:text-sm font-bold backdrop-blur-md transition-all border border-white/20 shadow-xs cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all border border-white/15 cursor-pointer disabled:opacity-50"
               title="تحديث فوري لبيانات الأبناء"
             >
-              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-amber-300' : ''}`} />
+              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#C28E5C]' : ''}`} />
               <span>{refreshing ? 'جاري التحديث...' : 'تحديث البيانات'}</span>
             </button>
           </div>
@@ -101,45 +97,45 @@ export const FamilyHubView: React.FC = () => {
         {/* Aggregate Family Stats Cards */}
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
           {/* Stat 1: Total Enrolled Children */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 flex items-center gap-4 transition-all hover:bg-white/15">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <Users className="w-6 h-6" />
+          <div className="bg-white/10 rounded-2xl p-4 border border-white/10 flex items-center gap-4 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5 text-[#C28E5C]" />
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black font-sans text-white tracking-tight">
+              <div className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
                 {totalChildren}
               </div>
-              <div className="text-xs font-bold text-emerald-200/90 mt-0.5">
+              <div className="text-xs font-medium text-stone-200 mt-0.5">
                 الأبناء المسجلين بالحلقات
               </div>
             </div>
           </div>
 
           {/* Stat 2: Total Ajza Memorized */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 flex items-center gap-4 transition-all hover:bg-white/15">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-              <BookOpen className="w-6 h-6" />
+          <div className="bg-white/10 rounded-2xl p-4 border border-white/10 flex items-center gap-4 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5 text-[#C28E5C]" />
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black font-sans text-amber-200 tracking-tight">
+              <div className="text-2xl sm:text-3xl font-bold font-mono text-[#C28E5C] tracking-tight">
                 {totalAjzaMemorized}
               </div>
-              <div className="text-xs font-bold text-amber-100/90 mt-0.5">
+              <div className="text-xs font-medium text-stone-200 mt-0.5">
                 إجمالي الأجزاء المحفوظة للأسرة
               </div>
             </div>
           </div>
 
           {/* Stat 3: Average Attendance Rate */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 flex items-center gap-4 transition-all hover:bg-white/15">
-            <div className="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center justify-center shrink-0">
-              <CalendarCheck className="w-6 h-6" />
+          <div className="bg-white/10 rounded-2xl p-4 border border-white/10 flex items-center gap-4 transition-all hover:bg-white/15">
+            <div className="w-11 h-11 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
+              <CalendarCheck className="w-5 h-5 text-[#C28E5C]" />
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-black font-sans text-white tracking-tight">
+              <div className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
                 {overallAvgAttendance}%
               </div>
-              <div className="text-xs font-bold text-teal-200/90 mt-0.5">
+              <div className="text-xs font-medium text-stone-200 mt-0.5">
                 معدل المواظبة والالتزام العام
               </div>
             </div>
