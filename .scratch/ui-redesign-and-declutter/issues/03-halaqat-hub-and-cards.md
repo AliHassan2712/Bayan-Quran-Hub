@@ -4,9 +4,9 @@
 
 **Blocked by:** 01: Global Shell, Navigation & Design Tokens Baseline
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Declutter `HalaqahCard.tsx`: limit badges to one primary operational tag, refine capacity progress bar, and elevate typography.
-- [ ] Refine `HalaqatTable.tsx` for desktop users: consistent row padding, subtle hover states, and clear action buttons.
-- [ ] Redesign `HalaqahDetailView.tsx`: simplify top metric cards, flatten curriculum notes, and give student cards generous breathing room.
-- [ ] Replace loud colored badges with refined, understated status indicators.
+- [x] Declutter `HalaqahCard.tsx`: limit badges to one primary operational tag, refine capacity progress bar, and elevate typography.
+- [x] Refine `HalaqatTable.tsx` for desktop users: consistent row padding, subtle hover states, and clear action buttons.
+- [x] Redesign `HalaqahDetailView.tsx`: simplify top metric cards, flatten curriculum notes, and give student cards generous breathing room.
+- [x] Replace loud colored badges with refined, understated status indicators.
