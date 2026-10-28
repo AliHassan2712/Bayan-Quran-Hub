@@ -54,11 +54,33 @@ router.post(
   generateAIPlanRecommendation
 );
 
-// 3. Get active weekly plan for a student (Accessible to student, parent, teacher, admin)
-router.get('/student/:studentId/active', getStudentActivePlan);
+// 3. Get active weekly plan for a student (Accessible to student, parent, teacher, admin, supervisor, registrar)
+router.get(
+  '/student/:studentId/active',
+  authorizeRoles(
+    UserRole.ADMIN,
+    UserRole.SUPERVISOR,
+    UserRole.REGISTRAR,
+    UserRole.TEACHER,
+    UserRole.PARENT,
+    UserRole.STUDENT
+  ),
+  getStudentActivePlan
+);
 
 // 4. Get student plan history
-router.get('/student/:studentId/history', getStudentPlansHistory);
+router.get(
+  '/student/:studentId/history',
+  authorizeRoles(
+    UserRole.ADMIN,
+    UserRole.SUPERVISOR,
+    UserRole.REGISTRAR,
+    UserRole.TEACHER,
+    UserRole.PARENT,
+    UserRole.STUDENT
+  ),
+  getStudentPlansHistory
+);
 
 // 5. Get halaqah plans for a week
 router.get(

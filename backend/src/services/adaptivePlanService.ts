@@ -76,10 +76,15 @@ export const generateAdaptiveWeeklyTargets = (
   } = params;
 
   const chunkSize = PACE_AYAH_CHUNK[targetPace] || 15;
-  const activeDays = daysToInclude.length > 0 ? daysToInclude : DEFAULT_STUDY_DAYS;
+  const rawDays = daysToInclude.length > 0 ? daysToInclude : DEFAULT_STUDY_DAYS;
+  // Sort days chronologically and remove duplicates
+  const activeDays = [...new Set(rawDays)].sort(
+    (a, b) => (DAY_OFFSETS[a] ?? 0) - (DAY_OFFSETS[b] ?? 0)
+  );
 
   let currentSurahNum = Math.min(114, Math.max(1, startSurahNumber));
-  let currentAyah = Math.max(1, startAyahNumber);
+  const initialSurahMeta = getSurahMeta(currentSurahNum);
+  let currentAyah = Math.min(initialSurahMeta.totalAyahs, Math.max(1, startAyahNumber));
 
   const dailyTargets: IDailyPlanTarget[] = [];
 

@@ -157,8 +157,14 @@ const WeeklyPlanSchema = new Schema<IWeeklyPlan>(
   }
 );
 
-// Compound index to quickly fetch or prevent duplicate active plans for the same student and week
-WeeklyPlanSchema.index({ student: 1, weekStartDate: 1 }, { unique: false });
+// Compound index with partial filter expression to guarantee uniqueness of ACTIVE plans per student per week
+WeeklyPlanSchema.index(
+  { student: 1, weekStartDate: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: PlanStatus.ACTIVE },
+  }
+);
 WeeklyPlanSchema.index({ halaqah: 1, weekStartDate: 1, status: 1 });
 
 // Automatically recalculate overall completion rate before saving

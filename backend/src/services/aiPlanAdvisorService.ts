@@ -1,4 +1,5 @@
 import { AIPlanAdvice, TargetPace } from '../types/weeklyPlan.js';
+import { envConfig } from '../config/env.js';
 
 interface StudentContextForAI {
   studentName: string;
@@ -78,15 +79,20 @@ ${context.recentSessions.length > 0 ? context.recentSessions
 }
 `;
 
-  const modelsToTry = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+  const modelsToTry = [envConfig.geminiModel, 'gemini-2.0-flash'];
   let json: any = null;
 
   for (const model of modelsToTry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -94,6 +100,7 @@ ${context.recentSessions.length > 0 ? context.recentSessions
             temperature: 0.2,
           },
         }),
+        signal: controller.signal,
       });
 
       if (res.ok) {
@@ -102,6 +109,8 @@ ${context.recentSessions.length > 0 ? context.recentSessions
       }
     } catch {
       continue;
+    } finally {
+      clearTimeout(timeout);
     }
   }
 

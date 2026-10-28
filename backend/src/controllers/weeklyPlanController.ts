@@ -70,6 +70,12 @@ export const createWeeklyPlan = async (req: Request, res: Response): Promise<voi
       return;
     }
 
+    // Verify student belongs to this halaqah
+    if (student.currentHalaqah?.toString() !== payload.halaqahId) {
+      res.status(400).json({ success: false, message: 'الطالب غير مسجل في هذه الحلقة' });
+      return;
+    }
+
     const currentUserRole = (req as any).user?.role;
     if (currentUserRole === 'TEACHER') {
       if (halaqah.teacher?.toString() !== currentUserId) {
@@ -536,12 +542,23 @@ export const getStudentActivePlan = async (req: Request, res: Response): Promise
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    if (currentUserRole === 'TEACHER') {
-      const studentDoc = await Student.findById(studentId);
-      if (!studentDoc) {
-        res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+    const studentDoc = await Student.findById(studentId);
+    if (!studentDoc) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    if (currentUserRole === 'STUDENT') {
+      if (studentDoc.user?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على خطة طالب آخر' });
         return;
       }
+    } else if (currentUserRole === 'PARENT') {
+      if (studentDoc.parent?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على خطة طالب ليس تحت ولايتك' });
+        return;
+      }
+    } else if (currentUserRole === 'TEACHER') {
       const teacherHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
       const teacherHalaqahIds = teacherHalaqat.map((h) => h._id.toString());
       if (!studentDoc.currentHalaqah || !teacherHalaqahIds.includes(studentDoc.currentHalaqah.toString())) {
@@ -600,6 +617,34 @@ export const getStudentPlansHistory = async (req: Request, res: Response): Promi
     if (!Types.ObjectId.isValid(studentId)) {
       res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
       return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    const studentDoc = await Student.findById(studentId);
+    if (!studentDoc) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    if (currentUserRole === 'STUDENT') {
+      if (studentDoc.user?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجل خطط طالب آخر' });
+        return;
+      }
+    } else if (currentUserRole === 'PARENT') {
+      if (studentDoc.parent?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجل خطط طالب ليس تحت ولايتك' });
+        return;
+      }
+    } else if (currentUserRole === 'TEACHER') {
+      const teacherHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const teacherHalaqahIds = teacherHalaqat.map((h) => h._id.toString());
+      if (!studentDoc.currentHalaqah || !teacherHalaqahIds.includes(studentDoc.currentHalaqah.toString())) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجل خطط طالب خارج حلقتك' });
+        return;
+      }
     }
 
     const pageNum = Math.max(1, parseInt(page as string, 10));
@@ -731,6 +776,18 @@ export const updateDailyTargetStatus = async (req: Request, res: Response): Prom
       return;
     }
 
+    const currentUserRole = (req as any).user?.role;
+    if (currentUserRole === 'TEACHER') {
+      const isPlanTeacher = plan.teacher?.toString() === currentUserId;
+      if (!isPlanTeacher) {
+        const halaqah = await Halaqah.findById(plan.halaqah).select('teacher');
+        if (!halaqah || halaqah.teacher?.toString() !== currentUserId) {
+          res.status(403).json({ success: false, message: 'غير مصرح لك بتحديث ورد طالب في حلقة أخرى' });
+          return;
+        }
+      }
+    }
+
     const targetIndex = plan.dailyTargets.findIndex((t) => t.dayOfWeek === dayOfWeek);
     if (targetIndex === -1) {
       res.status(404).json({
@@ -748,6 +805,9 @@ export const updateDailyTargetStatus = async (req: Request, res: Response): Prom
     if (status === DailyTargetStatus.COMPLETED) {
       plan.dailyTargets[targetIndex].verifiedAt = new Date();
       plan.dailyTargets[targetIndex].verifiedBy = new Types.ObjectId(currentUserId);
+    } else {
+      plan.dailyTargets[targetIndex].verifiedAt = null as any;
+      plan.dailyTargets[targetIndex].verifiedBy = null as any;
     }
 
     await plan.save();
@@ -785,6 +845,23 @@ export const updateWeeklyPlan = async (req: Request, res: Response): Promise<voi
     if (!plan) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على الخطة المطلوبة' });
       return;
+    }
+
+    const currentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const isPlanTeacher = plan.teacher?.toString() === currentUserId;
+      if (!isPlanTeacher) {
+        const halaqah = await Halaqah.findById(plan.halaqah).select('teacher');
+        if (!halaqah || halaqah.teacher?.toString() !== currentUserId) {
+          res.status(403).json({ success: false, message: 'غير مصرح لك بتعديل خطة حلقة أخرى' });
+          return;
+        }
+      }
     }
 
     if (payload.title) plan.title = payload.title.trim();
@@ -826,11 +903,30 @@ export const deleteWeeklyPlan = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    const plan = await WeeklyPlan.findByIdAndDelete(planId);
+    const plan = await WeeklyPlan.findById(planId);
     if (!plan) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على الخطة' });
       return;
     }
+
+    const currentUserId =
+      (req as any).user?.id ||
+      (req as any).user?._id?.toString() ||
+      (req as any).user?.userId;
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const isPlanTeacher = plan.teacher?.toString() === currentUserId;
+      if (!isPlanTeacher) {
+        const halaqah = await Halaqah.findById(plan.halaqah).select('teacher');
+        if (!halaqah || halaqah.teacher?.toString() !== currentUserId) {
+          res.status(403).json({ success: false, message: 'غير مصرح لك بحذف خطة حلقة أخرى' });
+          return;
+        }
+      }
+    }
+
+    await WeeklyPlan.findByIdAndDelete(planId);
 
     res.json({
       success: true,
