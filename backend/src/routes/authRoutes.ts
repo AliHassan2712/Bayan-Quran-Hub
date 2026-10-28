@@ -18,17 +18,18 @@ import {
   firstTimeChangePassword,
 } from '../controllers/authController.js';
 import { authenticate, authorizeRoles } from '../middlewares/authMiddleware.js';
+import { authLimiter, otpLimiter } from '../middlewares/rateLimiter.js';
 import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// Public routes
-router.post('/login', login);
-router.post('/student-pin-login', studentPinLogin);
+// Public routes with rate limiting protection
+router.post('/login', authLimiter, login);
+router.post('/student-pin-login', authLimiter, studentPinLogin);
 router.post('/logout', logout);
-router.post('/forgot-password', forgotPassword);
-router.post('/verify-otp', verifyOtp);
-router.post('/reset-password', resetPassword);
+router.post('/forgot-password', otpLimiter, forgotPassword);
+router.post('/verify-otp', otpLimiter, verifyOtp);
+router.post('/reset-password', otpLimiter, resetPassword);
 
 // Authenticated routes
 router.get('/me', authenticate, getMe);

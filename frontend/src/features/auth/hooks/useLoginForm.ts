@@ -44,10 +44,17 @@ export const useLoginForm = () => {
         password: data.password,
       });
 
-      // Refresh session state and redirect
+      // Refresh session state and redirect with open-redirect defense
       await refreshUser();
-      const callbackUrl = searchParams.get('callbackUrl');
-      router.push(callbackUrl || APP_ROUTES.DASHBOARD);
+      const rawCallbackUrl = searchParams.get('callbackUrl');
+      const isSafeRelativeUrl =
+        rawCallbackUrl &&
+        rawCallbackUrl.startsWith('/') &&
+        !rawCallbackUrl.startsWith('//') &&
+        !rawCallbackUrl.includes('://');
+
+      const targetUrl = isSafeRelativeUrl ? rawCallbackUrl : APP_ROUTES.DASHBOARD;
+      router.push(targetUrl);
     } catch (error: any) {
       setError('root', {
         type: 'server',
