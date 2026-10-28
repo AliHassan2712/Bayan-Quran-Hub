@@ -70,7 +70,7 @@ export const getAlerts = async (req: Request, res: Response): Promise<void> => {
 
     const [alerts, total] = await Promise.all([
       PerformanceAlert.find(query)
-        .sort({ severity: 1, createdAt: -1 }) // Sort critical first, then recent
+        .sort({ severityWeight: 1, createdAt: -1 }) // Sort critical first, then recent
         .skip(skip)
         .limit(limitNum)
         .populate({
@@ -203,12 +203,23 @@ export const getStudentAlerts = async (req: Request, res: Response): Promise<voi
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    if (currentUserRole === 'TEACHER') {
-      const studentDoc = await Student.findById(studentId);
-      if (!studentDoc) {
-        res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+    const studentDoc = await Student.findById(studentId);
+    if (!studentDoc) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    if (currentUserRole === 'PARENT') {
+      if (studentDoc.parent?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على تنبيهات طالب ليس تحت ولايتك' });
         return;
       }
+    } else if (currentUserRole === 'STUDENT') {
+      if (studentDoc.user?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على تنبيهات طالب آخر' });
+        return;
+      }
+    } else if (currentUserRole === 'TEACHER') {
       const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
       const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
       if (!studentDoc.currentHalaqah || !myHalaqahIds.includes(studentDoc.currentHalaqah.toString())) {
@@ -221,7 +232,7 @@ export const getStudentAlerts = async (req: Request, res: Response): Promise<voi
       student: studentId,
       status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
     })
-      .sort({ severity: 1, createdAt: -1 })
+      .sort({ severityWeight: 1, createdAt: -1 })
       .populate('halaqah', 'name')
       .populate('teacher', 'name');
 
@@ -250,6 +261,22 @@ export const scanHalaqahAlerts = async (req: Request, res: Response): Promise<vo
     if (!Types.ObjectId.isValid(halaqahId)) {
       res.status(400).json({ success: false, message: 'معرف الحلقة غير صالح' });
       return;
+    }
+
+    const halaqah = await Halaqah.findById(halaqahId);
+    if (!halaqah) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على الحلقة القرآنية' });
+      return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      if (halaqah.teacher?.toString() !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بفحص تنبيهات حلقة معلم آخر' });
+        return;
+      }
     }
 
     const scanResults = await earlyWarningEngine.scanHalaqah(halaqahId);
@@ -287,6 +314,24 @@ export const scanStudentAlerts = async (req: Request, res: Response): Promise<vo
       return;
     }
 
+    const studentDoc = await Student.findById(studentId);
+    if (!studentDoc) {
+      res.status(404).json({ success: false, message: 'لم يتم العثور على سجل الطالب' });
+      return;
+    }
+
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+      if (!studentDoc.currentHalaqah || !myHalaqahIds.includes(studentDoc.currentHalaqah.toString())) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بفحص تنبيهات طالب خارج حلقتك' });
+        return;
+      }
+    }
+
     const newAlerts = await earlyWarningEngine.scanStudent(studentId);
 
     res.json({
@@ -319,6 +364,8 @@ export const updateAlertStatus = async (req: Request, res: Response): Promise<vo
       (req as any).user?._id?.toString() ||
       (req as any).user?.userId;
 
+    const currentUserRole = (req as any).user?.role;
+
     const { status, resolutionNotes } = req.body;
 
     if (!Types.ObjectId.isValid(alertId)) {
@@ -331,10 +378,29 @@ export const updateAlertStatus = async (req: Request, res: Response): Promise<vo
       return;
     }
 
+    if (status === AlertStatus.RESOLVED && (!resolutionNotes || resolutionNotes.trim() === '')) {
+      res.status(400).json({
+        success: false,
+        message: 'يجب توثيق الإجراء العلاجي وملاحظات المعالجة لإغلاق التنبيه',
+      });
+      return;
+    }
+
     const alert = await PerformanceAlert.findById(alertId);
     if (!alert) {
       res.status(404).json({ success: false, message: 'لم يتم العثور على التنبيه المطلوب' });
       return;
+    }
+
+    if (currentUserRole === 'TEACHER') {
+      const isAlertTeacher = alert.teacher?.toString() === currentUserId;
+      if (!isAlertTeacher) {
+        const halaqah = await Halaqah.findById(alert.halaqah).select('teacher');
+        if (!halaqah || halaqah.teacher?.toString() !== currentUserId) {
+          res.status(403).json({ success: false, message: 'غير مصرح لك بتحديث حالة تنبيه لحلقة معلم آخر' });
+          return;
+        }
+      }
     }
 
     alert.status = status;

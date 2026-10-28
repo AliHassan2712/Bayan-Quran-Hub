@@ -93,6 +93,11 @@ const PerformanceAlertSchema = new Schema<IPerformanceAlert>(
       type: Date,
       default: null,
     },
+    severityWeight: {
+      type: Number,
+      default: 3,
+      index: true,
+    },
   },
   {
     timestamps: true,
@@ -101,10 +106,32 @@ const PerformanceAlertSchema = new Schema<IPerformanceAlert>(
   }
 );
 
-// Compound indexes for rapid notification retrieval and deduplication
-PerformanceAlertSchema.index({ student: 1, type: 1, status: 1 });
+const SEVERITY_WEIGHT_MAP: Record<AlertSeverity, number> = {
+  [AlertSeverity.CRITICAL]: 1,
+  [AlertSeverity.HIGH]: 2,
+  [AlertSeverity.MEDIUM]: 3,
+  [AlertSeverity.LOW]: 4,
+};
+
+PerformanceAlertSchema.pre('save', function (next) {
+  if (this.severity) {
+    this.severityWeight = SEVERITY_WEIGHT_MAP[this.severity] || 3;
+  }
+  next();
+});
+
+// Compound partial unique index to strictly prevent duplicate active alerts of the same type for a student
+PerformanceAlertSchema.index(
+  { student: 1, type: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+    },
+  }
+);
 PerformanceAlertSchema.index({ halaqah: 1, status: 1, severity: 1 });
-PerformanceAlertSchema.index({ createdAt: -1 });
+PerformanceAlertSchema.index({ severityWeight: 1, createdAt: -1 });
 
 export const PerformanceAlert = mongoose.model<IPerformanceAlert>(
   'PerformanceAlert',

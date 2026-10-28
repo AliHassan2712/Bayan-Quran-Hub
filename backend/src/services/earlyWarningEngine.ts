@@ -14,6 +14,7 @@ import { DailyTargetStatus, PlanStatus } from '../types/weeklyPlan.js';
 import { dispatchNotification } from '../controllers/notificationController.js';
 import { NotificationType } from '../types/notification.js';
 import { UserRole } from '../types/auth.js';
+import { envConfig } from '../config/env.js';
 
 interface ScanResult {
   studentId: string;
@@ -41,6 +42,20 @@ export const earlyWarningEngine = {
     const studentName = (student.user as any)?.name || 'الطالب';
 
     const newAlerts: IPerformanceAlert[] = [];
+
+    const saveAlertSafely = async (alert: any): Promise<boolean> => {
+      try {
+        await alert.save();
+        newAlerts.push(alert);
+        return true;
+      } catch (err: any) {
+        if (err.code === 11000) {
+          console.log(`[EarlyWarning Deduplicated]: Active alert of type ${alert.type} already exists for student`);
+          return false;
+        }
+        throw err;
+      }
+    };
 
     // 1. Fetch recent attendance records (last 10)
     const recentAttendance = await AttendanceRecord.find({ student: studentId })
@@ -86,8 +101,7 @@ export const earlyWarningEngine = {
             metricText: `${consecutiveAbsences} جلسات غياب متتالية`,
           }),
         });
-        await alert.save();
-        newAlerts.push(alert);
+        await saveAlertSafely(alert);
       }
     } else if (consecutiveAbsences === 0) {
       // Auto-resolve any active attendance alerts if student is attending regularly
@@ -149,8 +163,7 @@ export const earlyWarningEngine = {
               metricText: `متوسط درجات ${lastTwoAvgScore}% ورسوب في ${failedCount} جلسات`,
             }),
           });
-          await alert.save();
-          newAlerts.push(alert);
+          await saveAlertSafely(alert);
         }
       } else if (failedCount === 0 && lastTwoAvgScore >= 80) {
         // Auto-resolve any recitation failure alert if performance recovered
@@ -167,6 +180,20 @@ export const earlyWarningEngine = {
           }
         );
       }
+    } else if (recentRecitations.length === 1 && recentRecitations[0].passed && recentRecitations[0].score >= 80) {
+      // Auto-resolve recitation failure alert if single new recitation demonstrates solid recovery
+      await PerformanceAlert.updateMany(
+        {
+          student: studentId,
+          type: AlertType.RECITATION_FAILURE,
+          status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+        },
+        {
+          status: AlertStatus.RESOLVED,
+          resolutionNotes: `تم إغلاق التنبيه تلقائياً لتحسن أداء الطالب وحصوله على ${recentRecitations[0].score}% في جلسة التسميع.`,
+          resolvedAt: new Date(),
+        }
+      );
     }
 
     // 3. Fetch active weekly plan
@@ -208,8 +235,7 @@ export const earlyWarningEngine = {
               metricText: `تفويت ${missedCount} أوراد في الخطة الأسبوعية`,
             }),
           });
-          await alert.save();
-          newAlerts.push(alert);
+          await saveAlertSafely(alert);
         }
       }
     }
@@ -249,9 +275,22 @@ export const earlyWarningEngine = {
               metricText: `مرور ${daysSince} يوماً دون أي تسميع`,
             }),
           });
-          await alert.save();
-          newAlerts.push(alert);
+          await saveAlertSafely(alert);
         }
+      } else {
+        // Auto-resolve stagnation alert if student resumed reciting recently
+        await PerformanceAlert.updateMany(
+          {
+            student: studentId,
+            type: AlertType.RETENTION_STAGNATION,
+            status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
+          },
+          {
+            status: AlertStatus.RESOLVED,
+            resolutionNotes: `تم إغلاق تنبيه الجمود تلقائياً لاستئناف الطالب جلسات التسميع (آخر جلسة منذ ${daysSince} يوماً).`,
+            resolvedAt: new Date(),
+          }
+        );
       }
     }
 
@@ -334,36 +373,52 @@ async function generateRemedialIntervention(params: {
   "suggestedPlanAdjustment": "اقتراح تعديل وتيرة الخطة الأسبوعية (مثل: خفض الحفظ لنصف وجه، تكثيف المراجعة الثنائية)"
 }
 `;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.2,
-          },
-        }),
-      });
+      const modelsToTry = [envConfig.geminiModel, 'gemini-2.0-flash'];
+      for (const model of modelsToTry) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
 
-      if (res.ok) {
-        const json: any = await res.json();
-        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (rawText) {
-          let cleaned = rawText.trim();
-          if (cleaned.startsWith('```json')) {
-            cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-          } else if (cleaned.startsWith('```')) {
-            cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.2,
+              },
+            }),
+          });
+
+          if (res.ok) {
+            const json: any = await res.json();
+            const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawText) {
+              let cleaned = rawText.trim();
+              if (cleaned.startsWith('```json')) {
+                cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+              } else if (cleaned.startsWith('```')) {
+                cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
+              }
+              const parsed = JSON.parse(cleaned);
+              return {
+                remedialFocus: parsed.remedialFocus || 'إجراء علاجي فوري لتدارك التعثر',
+                pedagogicalAction: parsed.pedagogicalAction || '',
+                parentNotificationAdvice: parsed.parentNotificationAdvice || '',
+                suggestedPlanAdjustment: parsed.suggestedPlanAdjustment || 'تعديل وتيرة الخطة الأسبوعية',
+              };
+            }
           }
-          const parsed = JSON.parse(cleaned);
-          return {
-            remedialFocus: parsed.remedialFocus || 'إجراء علاجي فوري لتدارك التعثر',
-            pedagogicalAction: parsed.pedagogicalAction || '',
-            parentNotificationAdvice: parsed.parentNotificationAdvice || '',
-            suggestedPlanAdjustment: parsed.suggestedPlanAdjustment || 'تعديل وتيرة الخطة الأسبوعية',
-          };
+        } catch (fetchErr) {
+          console.warn(`[Gemini Early Warning] ${model} request failed or timed out:`, fetchErr);
+        } finally {
+          clearTimeout(timeoutId);
         }
       }
     } catch (err) {

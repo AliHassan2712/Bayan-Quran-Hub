@@ -8,6 +8,7 @@ import {
   updateAlertStatus,
 } from '../controllers/alertController.js';
 import { authenticate, authorizeRoles } from '../middlewares/authMiddleware.js';
+import { scanLimiter } from '../middlewares/rateLimiter.js';
 import { UserRole } from '../types/auth.js';
 
 const router = Router();
@@ -55,6 +56,7 @@ router.get(
 // 4. Trigger early warning scan for all students in a halaqah
 router.post(
   '/scan/halaqah/:halaqahId',
+  scanLimiter,
   authorizeRoles(
     UserRole.ADMIN,
     UserRole.SUPERVISOR,
@@ -67,6 +69,7 @@ router.post(
 // 5. Trigger early warning scan for a single student
 router.post(
   '/scan/student/:studentId',
+  scanLimiter,
   authorizeRoles(
     UserRole.ADMIN,
     UserRole.SUPERVISOR,

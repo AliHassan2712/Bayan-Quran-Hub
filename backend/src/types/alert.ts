@@ -47,6 +47,7 @@ export interface IPerformanceAlert extends Document {
     suggestedPlanAdjustment?: string;
   };
   status: AlertStatus;
+  severityWeight?: number;
   resolutionNotes?: string;
   resolvedBy?: Types.ObjectId;
   resolvedAt?: Date;
