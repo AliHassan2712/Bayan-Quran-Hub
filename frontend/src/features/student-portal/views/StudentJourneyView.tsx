@@ -5,8 +5,6 @@ import {
   Compass,
   RotateCw,
   Crown,
-  BookOpen,
-  Sparkles,
   AlertCircle,
   Loader2,
   CheckCircle2,
@@ -80,78 +78,91 @@ export const StudentJourneyView: React.FC = () => {
   }
 
   const { student, journey } = data;
+  const firstName = student.name ? student.name.split(' ')[0] : 'القرآني';
   const inProgressAjza = 30 - journey.memorizedAjza;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 [direction:rtl]">
-      {/* Header Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#1C4B33] text-white p-6 sm:p-8 shadow-xs border border-[#143725]">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-white/10">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#C28E5C] text-xs font-semibold border border-white/10">
-              <Compass className="w-3.5 h-3.5 text-[#C28E5C]" />
-              <span>مَسِيرَةُ الخَتْمَةِ وَخَرِيطَةُ الأَجْزَاءِ الثلاثين</span>
+      {/* Luminous, Warm & Compact Header */}
+      <div className="bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/70 rounded-3xl p-5 sm:p-6 border border-emerald-100/90 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Greeting & Identity */}
+          <div className="flex items-center gap-4">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#1C4B33] to-[#286a48] text-[#C28E5C] flex items-center justify-center text-2xl shadow-xs shrink-0 border border-[#143725]">
+              🗺️
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-              خَرِيطَةُ أَجْزَاءِ البَطَلِ {student.name?.split(' ')[0] || 'القرآني'} 🗺️
-            </h1>
-
-            <p className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed">
-              تتبّع مسار حفظك جزءاً فجزءاً حتى تختم كتاب الله كاملاً بإتقان وتجويد.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => loadJourney(true)}
-            disabled={refreshing}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-semibold backdrop-blur-md transition-all border border-white/15 cursor-pointer disabled:opacity-50 self-start sm:self-auto shrink-0"
-          >
-            <RotateCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#C28E5C]' : ''}`} />
-            <span>{refreshing ? 'جاري التحديث...' : 'تحديث الخريطة'}</span>
-          </button>
-        </div>
-
-        {/* 3 Progress Indicators */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5">
-          {/* 1. Memorized Ajza */}
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5 text-emerald-300" />
-            </div>
-            <div>
-              <div className="text-xl font-bold font-mono text-white tracking-tight">
-                {journey.memorizedAjza} <span className="text-xs font-normal text-emerald-200">أجزاء</span>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 border border-emerald-200/60">
+                  مسيرة الختمة المباركة
+                </span>
+                <span className="text-[11px] font-semibold text-stone-500">
+                  الأجزاء الـ 30
+                </span>
               </div>
-              <div className="text-xs text-stone-200 font-medium">أجزاء أتممت حفظها وإتقانها</div>
+
+              <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
+                خَرِيطَةُ أَجْزَاءِ البَطَلِ {firstName}! 🌿
+              </h1>
+
+              <p className="text-xs text-stone-600 font-medium leading-relaxed">
+                تتبّع مسار حفظك جزءاً فجزءاً حتى تختم كتاب الله كاملاً بإتقان وتجويد
+              </p>
             </div>
           </div>
 
-          {/* 2. Completion Percentage */}
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-              <Crown className="w-5 h-5 text-amber-300" />
-            </div>
-            <div>
-              <div className="text-xl font-bold font-mono text-amber-200 tracking-tight">
-                {journey.completionPercentage}%
+          {/* Indicators & Refresh */}
+          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+            {/* Memorized Ajza */}
+            <div className="bg-white/95 border border-emerald-200/80 shadow-2xs rounded-2xl py-2 px-3.5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               </div>
-              <div className="text-xs text-stone-200 font-medium">نسبة إنجاز المصحف الشريف</div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-emerald-900 leading-tight">
+                  {journey.memorizedAjza} <span className="text-xs font-bold text-emerald-700">أجزاء</span>
+                </div>
+                <div className="text-[10px] text-emerald-700 font-bold">أجزاء متقنة</div>
+              </div>
             </div>
-          </div>
 
-          {/* 3. In progress / remaining */}
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-400/20 text-blue-300 border border-blue-400/30 flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5 text-blue-300" />
-            </div>
-            <div>
-              <div className="text-xl font-bold font-mono text-white tracking-tight">
-                {inProgressAjza} <span className="text-xs font-normal text-blue-200">أجزاء</span>
+            {/* Percentage */}
+            <div className="bg-white/95 border border-amber-200/80 shadow-2xs rounded-2xl py-2 px-3.5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 border border-amber-200/60 flex items-center justify-center shrink-0">
+                <Crown className="w-5 h-5 text-amber-500" />
               </div>
-              <div className="text-xs text-stone-200 font-medium">متبقية لختام المسيرة</div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-amber-900 leading-tight">
+                  {journey.completionPercentage}%
+                </div>
+                <div className="text-[10px] text-amber-700 font-bold">إنجاز المصحف</div>
+              </div>
             </div>
+
+            {/* Remaining */}
+            <div className="hidden sm:flex bg-white/95 border border-blue-200/80 shadow-2xs rounded-2xl py-2 px-3.5 items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5 text-blue-600" />
+              </div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-blue-900 leading-tight">
+                  {inProgressAjza} <span className="text-xs font-bold text-blue-700">أجزاء</span>
+                </div>
+                <div className="text-[10px] text-blue-700 font-bold">متبقية للختمة</div>
+              </div>
+            </div>
+
+            {/* Silent Refresh Button */}
+            <button
+              type="button"
+              onClick={() => loadJourney(true)}
+              disabled={refreshing}
+              className="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-400 hover:text-stone-700 hover:bg-stone-50 transition-all shadow-2xs cursor-pointer active:scale-95 disabled:opacity-50"
+              title="تحديث الخريطة"
+            >
+              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-emerald-700' : ''}`} />
+            </button>
           </div>
         </div>
       </div>

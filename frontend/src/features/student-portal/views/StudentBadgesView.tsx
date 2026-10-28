@@ -6,7 +6,6 @@ import {
   Trophy,
   RotateCw,
   Award,
-  Sparkles,
   AlertCircle,
   Loader2,
   Crown,
@@ -82,86 +81,88 @@ export const StudentBadgesView: React.FC = () => {
   }
 
   const { student, badges } = data;
+  const firstName = student.name ? student.name.split(' ')[0] : 'البطل';
   const unlockedBadges = badges.filter((b) => b.unlocked);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300 [direction:rtl]">
-      {/* Header Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#1C4B33] text-white p-6 sm:p-8 shadow-xs border border-[#143725]">
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-white/10">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#C28E5C] text-xs font-semibold border border-white/10">
-              <Trophy className="w-3.5 h-3.5 text-[#C28E5C]" />
-              <span>خِزَانَةُ الأَوْسِمَةِ وَلَوْحَةُ الشَّرَفِ</span>
+      {/* Luminous, Warm & Compact Header */}
+      <div className="bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/70 rounded-3xl p-5 sm:p-6 border border-emerald-100/90 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Greeting & Identity */}
+          <div className="flex items-center gap-4">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#1C4B33] to-[#286a48] text-[#C28E5C] flex items-center justify-center text-2xl shadow-xs shrink-0 border border-[#143725]">
+              🏆
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
-              أَوْسِمَتُكَ القُرْآنِيَّةُ يَا {student.name?.split(' ')[0] || 'بطل'} 🏆
-            </h1>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 border border-emerald-200/60">
+                  لوحة الشرف والإنجازات
+                </span>
+                <span className="text-[11px] font-semibold text-stone-500">
+                  الأوسمة القرآنية
+                </span>
+              </div>
 
-            <p className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed">
-              كل وسام تحصل عليه هو ثمرة اجتهادك والتزامك بتلاوة وحفظ كتاب الله.
-            </p>
+              <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
+                أَوْسِمَتُكَ القُرْآنِيَّةُ يَا {firstName}! 🌟
+              </h1>
+
+              <p className="text-xs text-stone-600 font-medium leading-relaxed">
+                كل وسام تحققه هو ثمرة اجتهادك وتفانيك في حفظ وإتقان كتاب الله
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          {/* Indicators, Leaderboard Link & Refresh */}
+          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0 flex-wrap">
+            {/* Unlocked Badges */}
+            <div className="bg-white/95 border border-amber-200/80 shadow-2xs rounded-2xl py-2 px-3.5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 border border-amber-200/60 flex items-center justify-center shrink-0">
+                <Medal className="w-5 h-5 text-amber-500" />
+              </div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-amber-900 leading-tight">
+                  {unlockedBadges.length} <span className="text-xs font-bold text-amber-700">أوسمة</span>
+                </div>
+                <div className="text-[10px] text-amber-700 font-bold">أوسمة حققتها</div>
+              </div>
+            </div>
+
+            {/* Target Badges */}
+            <div className="hidden sm:flex bg-white/95 border border-emerald-200/80 shadow-2xs rounded-2xl py-2 px-3.5 items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
+                <Award className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div className="text-right">
+                <div className="text-base sm:text-lg font-black font-mono text-emerald-900 leading-tight">
+                  {badges.length - unlockedBadges.length} <span className="text-xs font-bold text-emerald-700">أوسمة</span>
+                </div>
+                <div className="text-[10px] text-emerald-700 font-bold">بانتظار همتك</div>
+              </div>
+            </div>
+
+            {/* Leaderboard Button */}
             <Link
               href={APP_ROUTES.LEADERBOARD}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#C28E5C] hover:bg-[#a87545] active:scale-95 text-[#1C4B33] font-bold rounded-xl text-xs shadow-xs transition-all"
+              className="inline-flex items-center justify-center gap-2 py-2.5 px-3.5 bg-[#C28E5C] hover:bg-[#a87545] active:scale-95 text-white font-bold rounded-2xl text-xs shadow-2xs transition-all cursor-pointer"
             >
-              <Crown className="w-3.5 h-3.5 text-[#1C4B33]" />
+              <Crown className="w-3.5 h-3.5 text-white" />
               <span>لوحة المتفوقين</span>
-              <ArrowLeft className="w-3 h-3 text-[#1C4B33]" />
+              <ArrowLeft className="w-3 h-3 text-white" />
             </Link>
 
+            {/* Silent Refresh Button */}
             <button
               type="button"
               onClick={() => loadJourney(true)}
               disabled={refreshing}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-semibold backdrop-blur-md transition-all border border-white/15 cursor-pointer disabled:opacity-50"
+              className="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-400 hover:text-stone-700 hover:bg-stone-50 transition-all shadow-2xs cursor-pointer active:scale-95 disabled:opacity-50"
+              title="تحديث الأوسمة"
             >
-              <RotateCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#C28E5C]' : ''}`} />
-              <span>{refreshing ? 'جاري التحديث...' : 'تحديث الأوسمة'}</span>
+              <RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-emerald-700' : ''}`} />
             </button>
-          </div>
-        </div>
-
-        {/* Badges Summary Counts */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5">
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center justify-center shrink-0">
-              <Medal className="w-5 h-5 text-amber-300" />
-            </div>
-            <div>
-              <div className="text-xl font-bold font-mono text-white tracking-tight">
-                {unlockedBadges.length} <span className="text-xs font-normal text-amber-200">أوسمة</span>
-              </div>
-              <div className="text-xs text-stone-200 font-medium">أوسمة حققتها حتى الآن</div>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5 text-emerald-300" />
-            </div>
-            <div>
-              <div className="text-xl font-bold font-mono text-white tracking-tight">
-                {badges.length - unlockedBadges.length} <span className="text-xs font-normal text-emerald-200">أوسمة</span>
-              </div>
-              <div className="text-xs text-stone-200 font-medium">أوسمة قادمة بانتظار همتك</div>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-purple-400/20 text-purple-300 border border-purple-400/30 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 text-purple-300" />
-            </div>
-            <div>
-              <div className="text-xl font-bold font-mono text-white tracking-tight">
-                {badges.length > 0 ? Math.round((unlockedBadges.length / badges.length) * 100) : 0}%
-              </div>
-              <div className="text-xs text-stone-200 font-medium">نسبة اكتمال خزانة الأوسمة</div>
-            </div>
           </div>
         </div>
       </div>
