@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { authenticate } from '../middlewares/authMiddleware.js';
+import { authenticate, authorizeRoles } from '../middlewares/authMiddleware.js';
+import { UserRole } from '../types/auth.js';
 import {
   getNotifications,
   markNotificationAsRead,
@@ -13,7 +14,17 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/', getNotifications);
-router.post('/send', sendCustomNotification);
+router.post(
+  '/send',
+  authorizeRoles(
+    UserRole.ADMIN,
+    UserRole.SUPERVISOR,
+    UserRole.TEACHER,
+    UserRole.ACCOUNTANT,
+    UserRole.REGISTRAR
+  ),
+  sendCustomNotification
+);
 router.patch('/read-all', markAllNotificationsAsRead);
 router.patch('/:id/read', markNotificationAsRead);
 

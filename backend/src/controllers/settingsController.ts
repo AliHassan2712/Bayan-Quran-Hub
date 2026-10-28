@@ -1,16 +1,70 @@
 import { Request, Response } from 'express';
+import { z } from 'zod';
 import { CenterSettings } from '../models/CenterSettings.js';
+import { envConfig } from '../config/env.js';
+
+const updateSettingsSchema = z
+  .object({
+    centerName: z.string().trim().min(2).max(200).optional(),
+    slogan: z.string().trim().max(200).optional(),
+    phone: z.string().trim().max(30).optional(),
+    email: z.string().trim().email().or(z.literal('')).optional(),
+    address: z.string().trim().max(300).optional(),
+    academicPolicy: z
+      .object({
+        minimumPassingScore: z.number().min(50).max(100).optional(),
+        maxMemorizationMistakesAllowed: z.number().min(0).max(10).optional(),
+        maxTajweedMistakesAllowed: z.number().min(0).max(20).optional(),
+        consecutiveFailsAlertThreshold: z.number().min(1).max(5).optional(),
+        absenceAlertThreshold: z.number().min(1).max(10).optional(),
+      })
+      .optional(),
+    aiSettings: z
+      .object({
+        modelName: z.string().trim().max(100).optional(),
+        enableAdaptivePlans: z.boolean().optional(),
+        enableMonthlyReports: z.boolean().optional(),
+      })
+      .optional(),
+    studentPinSettings: z
+      .object({
+        pinLength: z.number().min(4).max(8).optional(),
+        maxAttempts: z.number().min(1).max(10).optional(),
+      })
+      .optional(),
+  })
+  .strict();
 
 /**
  * 1. GET /api/settings
- * Fetch center configurations
+ * Fetch center configurations (Read-only, in-memory fallback without DB mutation)
  */
 export const getSettings = async (_req: Request, res: Response): Promise<void> => {
   try {
-    let settings = await CenterSettings.findOne();
-    if (!settings) {
-      settings = await CenterSettings.create({});
-    }
+    const settings =
+      (await CenterSettings.findOne()) || {
+        centerName: 'مَرْكَزُ بَيَانٍ لِتَعْلِيمِ وَإِتْقَانِ القُرْآنِ الكَرِيمِ',
+        slogan: 'وُضُوحُ المُتَابَعَةِ • وَإِتْقَانُ التِّلَاوَةِ',
+        phone: '0599000000',
+        email: 'info@bayan.com',
+        address: 'المملكة العربية السعودية — الرياض',
+        academicPolicy: {
+          minimumPassingScore: 80,
+          maxMemorizationMistakesAllowed: 3,
+          maxTajweedMistakesAllowed: 5,
+          consecutiveFailsAlertThreshold: 2,
+          absenceAlertThreshold: 3,
+        },
+        aiSettings: {
+          modelName: envConfig.geminiModel,
+          enableAdaptivePlans: true,
+          enableMonthlyReports: true,
+        },
+        studentPinSettings: {
+          pinLength: 4,
+          maxAttempts: 5,
+        },
+      };
 
     res.json({
       success: true,
@@ -27,15 +81,23 @@ export const getSettings = async (_req: Request, res: Response): Promise<void> =
 
 /**
  * 2. PUT /api/settings
- * Update center configurations (Admin only)
+ * Update center configurations (Admin only, Zod validated against mass-assignment)
  */
 export const updateSettings = async (req: Request, res: Response): Promise<void> => {
   try {
-    const updateData = req.body;
+    const parseResult = updateSettingsSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      res.status(400).json({
+        success: false,
+        message: 'بيانات الإعدادات غير صالحة',
+        errors: parseResult.error.errors,
+      });
+      return;
+    }
 
-    let settings = await CenterSettings.findOneAndUpdate(
+    const settings = await CenterSettings.findOneAndUpdate(
       {},
-      { $set: updateData },
+      { $set: parseResult.data },
       { new: true, upsert: true, runValidators: true }
     );
 
@@ -59,8 +121,9 @@ export const updateSettings = async (req: Request, res: Response): Promise<void>
  * Tests live connection to Google Gemini API
  */
 export const testAiConnection = async (_req: Request, res: Response): Promise<void> => {
+  let timeout: NodeJS.Timeout | undefined;
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = envConfig.geminiApiKey || process.env.GEMINI_API_KEY;
     if (!apiKey) {
       res.status(400).json({
         success: false,
@@ -69,12 +132,20 @@ export const testAiConnection = async (_req: Request, res: Response): Promise<vo
       return;
     }
 
+    const model = envConfig.geminiModel || 'gemini-2.5-flash';
     const startTime = Date.now();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+    const controller = new AbortController();
+    timeout = setTimeout(() => controller.abort(), 6000);
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      signal: controller.signal,
       body: JSON.stringify({
         contents: [
           {
@@ -88,6 +159,7 @@ export const testAiConnection = async (_req: Request, res: Response): Promise<vo
       }),
     });
 
+    clearTimeout(timeout);
     const latency = Date.now() - startTime;
 
     if (!response.ok) {
@@ -103,15 +175,16 @@ export const testAiConnection = async (_req: Request, res: Response): Promise<vo
 
     res.json({
       success: true,
-      message: 'الاتصال بمحرك الذكاء الاصطناعي (Gemini 1.5) نشط ومستقر',
+      message: `الاتصال بمحرك الذكاء الاصطناعي (${model}) نشط ومستقر`,
       data: {
         status: 'CONNECTED',
-        model: 'gemini-3.8-flash',
+        model,
         latencyMs: latency,
         reply,
       },
     });
   } catch (error: any) {
+    if (timeout) clearTimeout(timeout);
     console.error('[Test AI Connection Error]:', error);
     res.status(500).json({
       success: false,

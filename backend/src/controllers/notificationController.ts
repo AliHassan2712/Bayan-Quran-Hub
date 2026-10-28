@@ -5,6 +5,7 @@ import { NotificationType } from '../types/notification.js';
 import { UserRole } from '../types/auth.js';
 import { Student } from '../models/Student.js';
 import { User } from '../models/User.js';
+import { Halaqah } from '../models/Halaqah.js';
 
 /**
  * Utility helper to dispatch notifications from any service/controller
@@ -125,10 +126,21 @@ export const markNotificationAsRead = async (req: Request, res: Response): Promi
     }
 
     const userObjectId = new Types.ObjectId(userId);
+    const userRole = (req as any).user?.role as UserRole;
 
-    if (notification.recipient && notification.recipient.toString() === userId) {
+    if (notification.recipient) {
+      if (notification.recipient.toString() !== userId) {
+        if (!notification.targetRole || (notification.targetRole !== userRole && userRole !== UserRole.ADMIN)) {
+          res.status(403).json({ success: false, message: 'غير مصرح بتعديل حالة إشعار خاص بمستخدم آخر' });
+          return;
+        }
+      }
       notification.isRead = true;
     } else {
+      if (notification.targetRole && notification.targetRole !== userRole && userRole !== UserRole.ADMIN) {
+        res.status(403).json({ success: false, message: 'غير مصرح بتعديل حالة إشعار موجه لدور آخر' });
+        return;
+      }
       if (!notification.readBy.some((r) => r.toString() === userId)) {
         notification.readBy.push(userObjectId);
       }
@@ -234,6 +246,37 @@ export const sendCustomNotification = async (req: Request, res: Response): Promi
       return;
     }
 
+    if (title.trim().length > 200) {
+      res.status(400).json({
+        success: false,
+        message: 'عنوان الإشعار يجب ألا يتجاوز 200 حرف',
+      });
+      return;
+    }
+
+    if (message.trim().length > 2000) {
+      res.status(400).json({
+        success: false,
+        message: 'نص الإشعار يجب ألا يتجاوز 2000 حرف',
+      });
+      return;
+    }
+
+    let cleanLink = '';
+    if (link && typeof link === 'string') {
+      const trimmed = link.trim();
+      if (trimmed !== '') {
+        if (!trimmed.startsWith('/') || trimmed.startsWith('//') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+          res.status(400).json({
+            success: false,
+            message: 'الرابط المرفق يجب أن يكون مساراً داخلياً آمناً يبدأ بـ /',
+          });
+          return;
+        }
+        cleanLink = trimmed;
+      }
+    }
+
     const notifType =
       type && Object.values(NotificationType).includes(type)
         ? (type as NotificationType)
@@ -255,7 +298,7 @@ export const sendCustomNotification = async (req: Request, res: Response): Promi
         title: `[رسالة من ${sender.name}]: ${title.trim()}`,
         message: message.trim(),
         type: notifType,
-        link: link || '',
+        link: cleanLink,
         metadata: { ...senderMeta, target: 'ADMINISTRATION' },
         isRead: false,
         readBy: [],
@@ -267,11 +310,14 @@ export const sendCustomNotification = async (req: Request, res: Response): Promi
         return;
       }
       let targetUser = await User.findById(recipientId);
+      let studentDoc = null;
       if (!targetUser) {
-        const studentDoc = await Student.findById(recipientId);
+        studentDoc = await Student.findById(recipientId);
         if (studentDoc && studentDoc.user) {
           targetUser = await User.findById(studentDoc.user);
         }
+      } else {
+        studentDoc = await Student.findOne({ user: targetUser._id });
       }
 
       if (!targetUser) {
@@ -279,12 +325,24 @@ export const sendCustomNotification = async (req: Request, res: Response): Promi
         return;
       }
 
+      if (sender.role === UserRole.TEACHER) {
+        const myHalaqat = await Halaqah.find({ teacher: sender.id }).select('_id');
+        const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
+        if (!studentDoc || !studentDoc.currentHalaqah || !myHalaqahIds.includes(studentDoc.currentHalaqah.toString())) {
+          res.status(403).json({
+            success: false,
+            message: 'غير مصرح بإرسال إشعار لطالب خارج حلقاتك',
+          });
+          return;
+        }
+      }
+
       const notif = await Notification.create({
         recipient: targetUser._id,
         title: title.trim(),
         message: message.trim(),
         type: notifType,
-        link: link || '',
+        link: cleanLink,
         metadata: { ...senderMeta, target: 'STUDENT', studentName: targetUser.name },
         isRead: false,
         readBy: [],
@@ -308,12 +366,32 @@ export const sendCustomNotification = async (req: Request, res: Response): Promi
         return;
       }
 
+      if (sender.role === UserRole.TEACHER) {
+        const myHalaqat = await Halaqah.find({ teacher: sender.id }).select('_id');
+        const myHalaqahIds = myHalaqat.map((h) => h._id);
+        const parentChildUserIds = (await User.find({ parent: targetUser._id }).select('_id')).map(u => u._id);
+        const parentChildInHalaqah = await Student.findOne({
+          currentHalaqah: { $in: myHalaqahIds },
+          $or: [
+            { parent: targetUser._id },
+            { user: { $in: parentChildUserIds } },
+          ],
+        });
+        if (!parentChildInHalaqah) {
+          res.status(403).json({
+            success: false,
+            message: 'غير مصرح بإرسال إشعار لولي أمر ليس لديه أبناء في حلقاتك',
+          });
+          return;
+        }
+      }
+
       const notif = await Notification.create({
         recipient: targetUser._id,
         title: title.trim(),
         message: message.trim(),
         type: notifType,
-        link: link || '',
+        link: cleanLink,
         metadata: { ...senderMeta, target: 'PARENT', parentName: targetUser.name },
         isRead: false,
         readBy: [],

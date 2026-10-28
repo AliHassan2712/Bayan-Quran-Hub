@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { Student } from '../models/Student.js';
+import { Halaqah } from '../models/Halaqah.js';
 import { RecitationSession } from '../models/RecitationSession.js';
 import { AttendanceRecord } from '../models/AttendanceRecord.js';
 import { WeeklyPlan } from '../models/WeeklyPlan.js';
@@ -98,7 +99,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         .populate({
           path: 'currentHalaqah',
           select: 'name level schedule room teacher',
-          populate: { path: 'teacher', select: 'name phone email' },
+          populate: { path: 'teacher', select: 'name' },
         });
     } else if (userRole === 'PARENT') {
       const parentFilter = [
@@ -106,8 +107,12 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         ...(userObjectId ? [{ parent: userObjectId }] : []),
       ];
 
-      // Parents can view their own children
-      if (requestedStudentId && Types.ObjectId.isValid(requestedStudentId)) {
+      // Parents can view only their own children
+      if (requestedStudentId) {
+        if (!Types.ObjectId.isValid(requestedStudentId)) {
+          res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+          return;
+        }
         student = await Student.findOne({
           _id: new Types.ObjectId(requestedStudentId),
           $or: parentFilter,
@@ -116,48 +121,111 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           .populate({
             path: 'currentHalaqah',
             select: 'name level schedule room teacher',
-            populate: { path: 'teacher', select: 'name phone email' },
+            populate: { path: 'teacher', select: 'name' },
           });
-      }
-      if (!student) {
+
+        if (!student) {
+          res.status(404).json({ success: false, message: 'الطالب غير موجود أو غير مرتبط بحسابك' });
+          return;
+        }
+      } else {
         student = await Student.findOne({ $or: parentFilter })
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
             select: 'name level schedule room teacher',
-            populate: { path: 'teacher', select: 'name phone email' },
+            populate: { path: 'teacher', select: 'name' },
           });
+
+        if (!student) {
+          res.status(404).json({
+            success: false,
+            message: 'لا يوجد أبناء مرتبطون بحسابك بعد، يرجى مراجعة إدارة المركز',
+          });
+          return;
+        }
       }
-      // If still not found, fallback to first active student so preview never breaks
-      if (!student) {
-        student = await Student.findOne()
+    } else if (userRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: userId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+
+      if (requestedStudentId) {
+        if (!Types.ObjectId.isValid(requestedStudentId)) {
+          res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+          return;
+        }
+        student = await Student.findOne({
+          _id: new Types.ObjectId(requestedStudentId),
+          currentHalaqah: { $in: myHalaqahIds },
+        })
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
             select: 'name level schedule room teacher',
-            populate: { path: 'teacher', select: 'name phone email' },
+            populate: { path: 'teacher', select: 'name' },
           });
+
+        if (!student) {
+          res.status(404).json({ success: false, message: 'الطالب غير موجود ضمن حلقاتك' });
+          return;
+        }
+      } else {
+        student = await Student.findOne({
+          currentHalaqah: { $in: myHalaqahIds },
+        })
+          .populate('user', 'name email phone avatar')
+          .populate({
+            path: 'currentHalaqah',
+            select: 'name level schedule room teacher',
+            populate: { path: 'teacher', select: 'name' },
+          });
+
+        if (!student) {
+          res.status(404).json({
+            success: false,
+            message: 'لا يوجد طلاب مسجلون في حلقاتك حالياً',
+          });
+          return;
+        }
       }
-    } else {
-      // Admin, Supervisor, Teacher preview
-      if (requestedStudentId && Types.ObjectId.isValid(requestedStudentId)) {
+    } else if (userRole === 'ADMIN' || userRole === 'SUPERVISOR') {
+      if (requestedStudentId) {
+        if (!Types.ObjectId.isValid(requestedStudentId)) {
+          res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+          return;
+        }
         student = await Student.findById(new Types.ObjectId(requestedStudentId))
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
             select: 'name level schedule room teacher',
-            populate: { path: 'teacher', select: 'name phone email' },
+            populate: { path: 'teacher', select: 'name' },
           });
-      }
-      if (!student) {
+
+        if (!student) {
+          res.status(404).json({ success: false, message: 'لم يتم العثور على سجل هذا الطالب' });
+          return;
+        }
+      } else {
         student = await Student.findOne()
           .populate('user', 'name email phone avatar')
           .populate({
             path: 'currentHalaqah',
             select: 'name level schedule room teacher',
-            populate: { path: 'teacher', select: 'name phone email' },
+            populate: { path: 'teacher', select: 'name' },
           });
+
+        if (!student) {
+          res.status(404).json({
+            success: false,
+            message: 'لا يوجد أي طلاب مسجلين في المركز',
+          });
+          return;
+        }
       }
+    } else {
+      res.status(403).json({ success: false, message: 'غير مصرح بالوصول إلى رحلة الطالب' });
+      return;
     }
 
     if (!student) {
@@ -168,7 +236,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       return;
     }
 
-    // Fetch list of students for switcher (if parent, supervisor or admin)
+    // Fetch list of students for switcher (scoped per role)
     let availableStudents: Array<{ id: string; name: string; halaqahName: string }> = [];
     if (userRole === 'PARENT') {
       const myChildren = await Student.find({
@@ -182,17 +250,20 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         name: c.user?.name || 'طالب',
         halaqahName: c.currentHalaqah?.name || 'حلقة البيان',
       }));
+    } else if (userRole === 'TEACHER') {
+      const myHalaqat = await Halaqah.find({ teacher: userId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+      const halaqahStudents = await Student.find({ currentHalaqah: { $in: myHalaqahIds } })
+        .limit(50)
+        .populate('user', 'name')
+        .populate('currentHalaqah', 'name');
 
-      if (availableStudents.length === 0 && student) {
-        availableStudents = [
-          {
-            id: student._id.toString(),
-            name: (student as any).user?.name || 'طالب',
-            halaqahName: (student as any).currentHalaqah?.name || 'حلقة البيان',
-          },
-        ];
-      }
-    } else if (userRole === 'ADMIN' || userRole === 'SUPERVISOR' || userRole === 'TEACHER') {
+      availableStudents = halaqahStudents.map((c: any) => ({
+        id: c._id.toString(),
+        name: c.user?.name || 'طالب',
+        halaqahName: c.currentHalaqah?.name || 'حلقة البيان',
+      }));
+    } else if (userRole === 'ADMIN' || userRole === 'SUPERVISOR') {
       const allActive = await Student.find().limit(20).populate('user', 'name').populate('currentHalaqah', 'name');
       availableStudents = allActive.map((c: any) => ({
         id: c._id.toString(),
@@ -467,29 +538,68 @@ export const toggleSelfPreparation = async (req: Request, res: Response): Promis
       (req as any).user?._id?.toString() ||
       (req as any).user?.userId;
 
-    const { planId, dayOfWeek, prepared } = req.body;
+    const userRole = (req as any).user?.role;
+    const { planId, dayOfWeek, prepared, studentId } = req.body;
 
     if (!planId || !dayOfWeek) {
       res.status(400).json({ success: false, message: 'معرف الخطة واليوم مطلوبان' });
       return;
     }
 
-    let student = await Student.findOne({ user: userId });
-    if (!student && req.body.studentId) {
-      student = await Student.findById(req.body.studentId);
-    }
-    if (!student && (req as any).user?.role === 'PARENT') {
-      student = await Student.findOne({ parent: userId });
-    }
-    if (!student && ((req as any).user?.role === 'ADMIN' || (req as any).user?.role === 'SUPERVISOR' || (req as any).user?.role === 'TEACHER')) {
-      student = await Student.findOne();
-    }
-    if (!student) {
-      res.status(404).json({ success: false, message: 'سجل الطالب غير موجود' });
+    if (!Types.ObjectId.isValid(planId)) {
+      res.status(400).json({ success: false, message: 'معرف الخطة غير صالح' });
       return;
     }
 
-    const plan = await WeeklyPlan.findOne({ _id: planId, student: student._id });
+    let student = null;
+
+    if (userRole === 'STUDENT') {
+      const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : null;
+      student = await Student.findOne({
+        $or: [{ user: userId }, ...(userObjectId ? [{ user: userObjectId }] : [])],
+      });
+    } else if (userRole === 'PARENT') {
+      const parentFilter = [
+        { parent: userId },
+        ...(Types.ObjectId.isValid(userId) ? [{ parent: new Types.ObjectId(userId) }] : []),
+      ];
+      if (studentId) {
+        if (!Types.ObjectId.isValid(studentId)) {
+          res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
+          return;
+        }
+        student = await Student.findOne({ _id: new Types.ObjectId(studentId), $or: parentFilter });
+      } else {
+        student = await Student.findOne({ $or: parentFilter });
+      }
+    } else if (userRole === 'TEACHER') {
+      if (!studentId || !Types.ObjectId.isValid(studentId)) {
+        res.status(400).json({ success: false, message: 'معرف الطالب مطلوب وغير صالح' });
+        return;
+      }
+      const myHalaqat = await Halaqah.find({ teacher: userId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+      student = await Student.findOne({
+        _id: new Types.ObjectId(studentId),
+        currentHalaqah: { $in: myHalaqahIds },
+      });
+    } else if (userRole === 'ADMIN' || userRole === 'SUPERVISOR') {
+      if (!studentId || !Types.ObjectId.isValid(studentId)) {
+        res.status(400).json({ success: false, message: 'معرف الطالب مطلوب وغير صالح' });
+        return;
+      }
+      student = await Student.findById(new Types.ObjectId(studentId));
+    } else {
+      res.status(403).json({ success: false, message: 'غير مصرح بهذا الإجراء' });
+      return;
+    }
+
+    if (!student) {
+      res.status(404).json({ success: false, message: 'سجل الطالب غير موجود أو غير مرتبط بصلاحياتك' });
+      return;
+    }
+
+    const plan = await WeeklyPlan.findOne({ _id: new Types.ObjectId(planId), student: student._id });
     if (!plan) {
       res.status(404).json({ success: false, message: 'الخطة غير موجودة أو غير مرتبطة بهذا الحساب' });
       return;

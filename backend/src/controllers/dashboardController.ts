@@ -155,7 +155,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
       Halaqah.countDocuments(),
       Halaqah.countDocuments({ status: HalaqahStatus.ACTIVE }),
       Halaqah.find({ status: HalaqahStatus.ACTIVE })
-        .populate('teacher', 'name email phone')
+        .populate('teacher', 'name')
         .sort({ currentEnrolledCount: -1 })
         .limit(5),
       Student.find({ enrollmentStatus: EnrollmentStatus.ACTIVE })

@@ -13,7 +13,17 @@ const router = Router();
 router.use(authenticate);
 
 // 1. Fetch settings (All authenticated staff can view)
-router.get('/', getSettings);
+router.get(
+  '/',
+  authorizeRoles(
+    UserRole.ADMIN,
+    UserRole.SUPERVISOR,
+    UserRole.REGISTRAR,
+    UserRole.TEACHER,
+    UserRole.ACCOUNTANT
+  ),
+  getSettings
+);
 
 // 2. Update settings (Admin only)
 router.put('/', authorizeRoles(UserRole.ADMIN), updateSettings);
