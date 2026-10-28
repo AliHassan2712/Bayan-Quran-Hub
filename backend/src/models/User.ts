@@ -12,6 +12,7 @@ export interface IUser extends Document {
   parent?: mongoose.Types.ObjectId;
   isActive: boolean;
   mustChangePassword: boolean;
+  tokenVersion: number;
   resetPasswordOtp?: string;
   resetPasswordOtpExpires?: Date;
   resetPasswordOtpAttempts?: number;
@@ -39,6 +40,7 @@ const userSchema = new Schema<IUser>(
     passwordHash: {
       type: String,
       required: [true, 'كلمة المرور مطلوبة'],
+      select: false,
     },
     role: {
       type: String,
@@ -46,6 +48,10 @@ const userSchema = new Schema<IUser>(
       required: [true, 'الدور مطلوب'],
       default: UserRole.STUDENT,
       index: true,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
     },
     phone: {
       type: String,

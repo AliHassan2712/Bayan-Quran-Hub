@@ -12,6 +12,7 @@ export interface JWTPayload {
   userId: string;
   role: UserRole;
   email: string;
+  tokenVersion?: number;
 }
 
 export interface AuthenticatedUser {

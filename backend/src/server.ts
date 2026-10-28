@@ -1,5 +1,7 @@
+import { envConfig } from './config/env.js';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
@@ -20,8 +22,11 @@ import notificationRoutes from './routes/notificationRoutes.js';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:3000';
+app.set('trust proxy', envConfig.trustProxy ? 1 : false);
+app.disable('x-powered-by');
+app.use(helmet());
+const PORT = envConfig.port;
+const CLIENT_URL = envConfig.clientUrl;
 
 // Connect Database
 connectDB();
