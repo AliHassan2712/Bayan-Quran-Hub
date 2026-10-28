@@ -65,10 +65,10 @@ export const DashboardStatsOverview: React.FC = () => {
 
   // Default fallback tiers if not loaded yet
   const defaultTiers = [
-    { label: 'الخاتمون لكتاب الله كاملاً (30 جزءاً / إجازة)', count: 0, percent: 0, color: 'bg-bayan-gold' },
-    { label: 'مرحلة 20 إلى 29 جزءاً', count: 0, percent: 0, color: 'bg-bayan-olive' },
-    { label: 'مرحلة 10 إلى 19 جزءاً', count: 0, percent: 0, color: 'bg-emerald-600' },
-    { label: 'مرحلة التأسيس وقصار السور (أقل من 10 أجزاء)', count: 0, percent: 0, color: 'bg-slate-400' },
+    { label: 'الخاتمون لكتاب الله كاملاً (30 جزءاً / إجازة)', count: 0, percent: 0, color: 'bg-[#C28E5C]' },
+    { label: 'مرحلة 20 إلى 29 جزءاً', count: 0, percent: 0, color: 'bg-[#1C4B33]' },
+    { label: 'مرحلة 10 إلى 19 جزءاً', count: 0, percent: 0, color: 'bg-[#4D7D64]' },
+    { label: 'مرحلة التأسيس وقصار السور (أقل من 10 أجزاء)', count: 0, percent: 0, color: 'bg-stone-300' },
   ];
 
   const memorizationTiers = stats?.memorizationTiers?.length
@@ -80,44 +80,44 @@ export const DashboardStatsOverview: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* 1. Header with Title & Period Filter */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/60">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-3 border-b border-stone-200/80">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <span>{isTeacher ? 'لوحة مؤشرات ومتابعة حلقتي' : 'لوحة الإحصائيات والمؤشرات القرآنية'}</span>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-bayan-olive-100 text-bayan-olive-800 border border-bayan-olive-200 inline-flex items-center gap-1.5">
-              {isLoading && <Loader2 className="w-3 h-3 animate-spin" />}
+          <h1 className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight flex items-center gap-2.5">
+            <span>{isTeacher ? 'لوحة مؤشرات حلقتي' : 'لوحة الإحصائيات والمؤشرات القرآنية'}</span>
+            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200/70 inline-flex items-center gap-1.5">
+              {isLoading ? <Loader2 className="w-3 h-3 animate-spin text-[#1C4B33]" /> : <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
               <span>تحديث حي</span>
             </span>
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-stone-500 mt-1">
             {isTeacher
-              ? `ملخص دقيق ومترابط لمؤشرات إنجاز طلابك، الحضور، وتوزيع الحفظ في ${user?.halaqahName || 'حلقتك القرآنية'}`
-              : 'ملخص دقيق ومترابط لمؤشرات الحفظ، سعة الحلقات، وشؤون الطلاب في مجمع البيان القرآني'}
+              ? `ملخص دقيق لإنجاز طلابك، الحضور، وتوزيع الحفظ في ${user?.halaqahName || 'حلقتك القرآنية'}`
+              : 'ملخص دقيق لمؤشرات الحفظ، سعة الحلقات، وشؤون الطلاب في مجمع البيان القرآني'}
           </p>
         </div>
 
         {/* Period Selector Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-xs font-bold text-slate-600">
+        <div className="flex items-center gap-1 p-1 rounded-2xl bg-stone-100/80 border border-stone-200/60 text-xs font-semibold text-stone-600">
           <button
             onClick={() => setTimeRange('week')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              timeRange === 'week' ? 'bg-white text-bayan-olive-900 shadow-2xs font-extrabold' : 'hover:text-slate-900'
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
+              timeRange === 'week' ? 'bg-white text-stone-900 shadow-xs font-bold border border-stone-200/50' : 'hover:text-stone-900'
             }`}
           >
             هذا الأسبوع
           </button>
           <button
             onClick={() => setTimeRange('month')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              timeRange === 'month' ? 'bg-white text-bayan-olive-900 shadow-2xs font-extrabold' : 'hover:text-slate-900'
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
+              timeRange === 'month' ? 'bg-white text-stone-900 shadow-xs font-bold border border-stone-200/50' : 'hover:text-stone-900'
             }`}
           >
             هذا الشهر
           </button>
           <button
             onClick={() => setTimeRange('term')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              timeRange === 'term' ? 'bg-white text-bayan-olive-900 shadow-2xs font-extrabold' : 'hover:text-slate-900'
+            className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 ${
+              timeRange === 'term' ? 'bg-white text-stone-900 shadow-xs font-bold border border-stone-200/50' : 'hover:text-stone-900'
             }`}
           >
             الفصل الحالي
@@ -126,58 +126,58 @@ export const DashboardStatsOverview: React.FC = () => {
       </div>
 
       {/* 2. Top Primary 4 KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Students */}
         <Link
           href="/dashboard/students"
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-bayan-olive/40 transition-all group"
+          className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3 hover:border-stone-300 transition-all group active:scale-[0.99]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-bayan-olive transition-colors">
+            <span className="text-xs font-medium text-stone-500 group-hover:text-stone-900 transition-colors">
               {isTeacher ? 'طلاب حلقتي' : 'إجمالي طلاب المركز'}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-800 flex items-center justify-center group-hover:bg-bayan-olive group-hover:text-white transition-colors">
-              <GraduationCap className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center group-hover:bg-[#1C4B33] group-hover:text-white transition-colors">
+              <GraduationCap className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+            <span className="text-3xl font-bold text-stone-900 font-mono tracking-tight">
               {stats?.overview?.totalStudents ?? 0}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
               {stats?.overview?.activeStudents ?? 0} منتظم
             </span>
           </div>
-          <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
+          <p className="text-xs text-stone-400 font-normal pt-2 border-t border-stone-100 flex items-center justify-between">
             <span>{isTeacher ? 'جميع الطلاب في حلقتك' : `${stats?.overview?.totalEnrolledInHalaqat ?? 0} مسكن في الحلقات`}</span>
-            <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-bayan-olive transition-transform group-hover:-translate-x-0.5" />
+            <ChevronLeft className="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-700 transition-transform group-hover:-translate-x-0.5" />
           </p>
         </Link>
 
         {/* Card 2: Halaqat */}
         <Link
           href={teacherHalaqahHref}
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-bayan-gold/50 transition-all group"
+          className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3 hover:border-stone-300 transition-all group active:scale-[0.99]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-bayan-gold-700 transition-colors">
+            <span className="text-xs font-medium text-stone-500 group-hover:text-stone-900 transition-colors">
               {isTeacher ? 'حلقتي القرآنية' : 'الحلقات القرآنية النشطة'}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-bayan-gold-50 text-bayan-gold-700 flex items-center justify-center group-hover:bg-bayan-gold group-hover:text-white transition-colors">
-              <BookOpen className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center group-hover:bg-[#C28E5C] group-hover:text-white transition-colors">
+              <BookOpen className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+            <span className="text-3xl font-bold text-stone-900 font-mono tracking-tight">
               {isTeacher ? 1 : (stats?.overview?.activeHalaqat ?? 0)}
             </span>
-            <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-medium text-stone-600 bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
               سعة {stats?.overview?.totalCapacity ?? 0} مقعداً
             </span>
           </div>
-          <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
+          <p className="text-xs text-stone-400 font-normal pt-2 border-t border-stone-100 flex items-center justify-between">
             <span>{isTeacher ? (user?.halaqahName || 'عرض ملف الحلقة') : `إجمالي الحلقات: ${stats?.overview?.totalHalaqat ?? 0}`}</span>
-            <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-bayan-gold-700 transition-transform group-hover:-translate-x-0.5" />
+            <ChevronLeft className="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-700 transition-transform group-hover:-translate-x-0.5" />
           </p>
         </Link>
 
@@ -185,51 +185,51 @@ export const DashboardStatsOverview: React.FC = () => {
         {isTeacher ? (
           <Link
             href="/dashboard/recitations"
-            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-emerald-300 transition-all group"
+            className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3 hover:border-stone-300 transition-all group active:scale-[0.99]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 group-hover:text-emerald-700 transition-colors">
+              <span className="text-xs font-medium text-stone-500 group-hover:text-stone-900 transition-colors">
                 جلسات التسميع الموثقة
               </span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                <BookOpen className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center group-hover:bg-[#1C4B33] group-hover:text-white transition-colors">
+                <BookOpen className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+              <span className="text-3xl font-bold text-stone-900 font-mono tracking-tight">
                 {stats?.overview?.recitationsCount ?? 0}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
                 جلسة معتمدة
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
-              <span>سجل التسميع اليومي وتصنيف الأخطاء</span>
-              <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-700 transition-transform group-hover:-translate-x-0.5" />
+            <p className="text-xs text-stone-400 font-normal pt-2 border-t border-stone-100 flex items-center justify-between">
+              <span>سجل التسميع وتصنيف الأخطاء</span>
+              <ChevronLeft className="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-700 transition-transform group-hover:-translate-x-0.5" />
             </p>
           </Link>
         ) : (
           <Link
             href="/dashboard/users"
-            className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3 hover:border-emerald-300 transition-all group"
+            className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3 hover:border-stone-300 transition-all group active:scale-[0.99]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 group-hover:text-emerald-700 transition-colors">
+              <span className="text-xs font-medium text-stone-500 group-hover:text-stone-900 transition-colors">
                 المشايخ والمحفظون
               </span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                <Users className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center group-hover:bg-[#1C4B33] group-hover:text-white transition-colors">
+                <Users className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <span className="text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+              <span className="text-3xl font-bold text-stone-900 font-mono tracking-tight">
                 {stats?.overview?.totalTeachers ?? 0}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-600 bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
                 {stats?.overview?.availableTeachers ?? 0} متاح للإسناد
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50 flex items-center justify-between">
+            <p className="text-xs text-stone-400 font-normal pt-2 border-t border-stone-100 flex items-center justify-between">
               <span>
                 {Math.max(
                   0,
@@ -237,30 +237,30 @@ export const DashboardStatsOverview: React.FC = () => {
                 )}{' '}
                 مفرغ لحلقة قائمة
               </span>
-              <ChevronLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-700 transition-transform group-hover:-translate-x-0.5" />
+              <ChevronLeft className="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-700 transition-transform group-hover:-translate-x-0.5" />
             </p>
           </Link>
         )}
 
         {/* Card 4: Occupancy Rate */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+        <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">
+            <span className="text-xs font-medium text-stone-500">
               {isTeacher ? 'نسبة إشغال حلقتي' : 'نسبة إشغال المقاعد'}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-xl bg-stone-100 text-stone-700 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-[#C28E5C]" />
             </div>
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-extrabold text-bayan-olive-900 font-sans tracking-tight">
+            <span className="text-3xl font-bold text-stone-900 font-mono tracking-tight">
               {stats?.overview?.occupancyRate ?? 0}%
             </span>
-            <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-medium text-[#875A34] bg-stone-100 px-2 py-0.5 rounded-full border border-stone-200/60">
               {(stats?.overview?.occupancyRate || 0) > 80 ? 'إشغال مرتفع' : 'استيعاب متاح'}
             </span>
           </div>
-          <p className="text-xs text-slate-400 font-normal pt-2 border-t border-slate-50">
+          <p className="text-xs text-stone-400 font-normal pt-2 border-t border-stone-100">
             {stats?.overview?.totalEnrolledInHalaqat ?? 0} من أصل {stats?.overview?.totalCapacity ?? 0} مقعد
           </p>
         </div>
@@ -269,25 +269,25 @@ export const DashboardStatsOverview: React.FC = () => {
       {/* 3. Main Analytics Grid: Weekly Chart & Memorization Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Weekly Chart (8 cols) */}
-        <div className="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div className="lg:col-span-8 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-4 border-b border-stone-100">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-bayan-olive-800" />
-                <span>حجم جلسات التسميع اليومية خلال الأسبوع</span>
+              <h2 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#1C4B33]" />
+                <span>جلسات التسميع اليومية خلال الأسبوع</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-stone-400 mt-0.5">
                 مقارنة عدد جلسات التسميع المنجزة لكل يوم من أيام الأسبوع القرآني
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-slate-500">
+            <div className="flex items-center gap-4 text-xs text-stone-500">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-bayan-olive-800" />
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#1C4B33]" />
                 جلسات التسميع
               </span>
               <Link
                 href="/dashboard/recitations"
-                className="inline-flex items-center gap-1 text-xs font-bold text-bayan-olive hover:text-bayan-olive-900 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C4B33] hover:underline transition-colors"
               >
                 <span>سجل التسميع الكامل</span>
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -296,19 +296,19 @@ export const DashboardStatsOverview: React.FC = () => {
           </div>
 
           {/* Bar Chart Visualization */}
-          <div className="h-56 flex items-end justify-between gap-3 sm:gap-6 pt-6 px-2">
+          <div className="h-52 flex items-end justify-between gap-3 sm:gap-6 pt-6 px-2">
             {weeklyData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                <span className="text-[11px] font-bold text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="text-[11px] font-mono font-semibold text-stone-600 opacity-0 group-hover:opacity-100 transition-opacity">
                   {d.sessions}
                 </span>
-                <div className="w-full max-w-[42px] bg-slate-100 rounded-t-xl overflow-hidden h-full flex items-end">
+                <div className="w-full max-w-[40px] bg-stone-100 rounded-t-xl overflow-hidden h-full flex items-end">
                   <div
-                    className="w-full bg-gradient-to-t from-bayan-olive-900 to-bayan-olive-700 rounded-t-xl group-hover:from-bayan-olive-800 group-hover:to-bayan-gold-500 transition-all duration-300"
+                    className="w-full bg-[#1C4B33] rounded-t-xl group-hover:bg-[#2C4E3E] transition-all duration-200"
                     style={{ height: d.height }}
                   />
                 </div>
-                <span className="text-xs font-bold text-slate-600 group-hover:text-bayan-olive-900 transition-colors">
+                <span className="text-xs font-medium text-stone-600 group-hover:text-stone-900 transition-colors">
                   {d.day}
                 </span>
               </div>
@@ -316,31 +316,31 @@ export const DashboardStatsOverview: React.FC = () => {
           </div>
 
           {/* Bottom Summary Bar */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="p-3.5 rounded-xl bg-stone-50/70 border border-stone-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600">
             <span>
               إجمالي الجلسات المنجزة هذا الأسبوع:{' '}
-              <strong className="text-slate-900 font-extrabold">359 جلسة تسميع</strong>
+              <strong className="text-stone-900 font-bold">359 جلسة تسميع</strong>
             </span>
-            <span className="text-emerald-700 font-bold flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <span className="text-emerald-700 font-medium flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
               أعلى كثافة تسميع: يوم الأربعاء (70 جلسة)
             </span>
           </div>
         </div>
 
         {/* Memorization Progress Breakdown (4 cols) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-5">
-          <div className="pb-3 border-b border-slate-100">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Award className="w-4 h-4 text-bayan-gold-600" />
+        <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-5">
+          <div className="pb-3 border-b border-stone-100">
+            <h2 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#C28E5C]" />
               <span>توزيع مستويات الحفظ بالمصحف</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">تصنيف طلاب المركز الفعليين حسب المحفوظ</p>
+            <p className="text-xs text-stone-400 mt-0.5">تصنيف طلاب المركز الفعليين حسب المحفوظ</p>
           </div>
 
           {/* Multi-segment Progress Bar */}
           <div className="space-y-2">
-            <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden flex">
+            <div className="h-2 w-full bg-stone-100 rounded-full overflow-hidden flex">
               {memorizationTiers.map((tier, idx) => (
                 <div
                   key={idx}
@@ -350,23 +350,23 @@ export const DashboardStatsOverview: React.FC = () => {
                 />
               ))}
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-between text-[11px] text-stone-400 font-normal">
               <span>التأسيس وقصار السور</span>
               <span>الخاتمون والمجازون</span>
             </div>
           </div>
 
           {/* Detailed Tiers */}
-          <div className="space-y-3 pt-2">
+          <div className="space-y-2 pt-1">
             {memorizationTiers.map((tier, idx) => (
-              <div key={idx} className="flex items-center justify-between text-xs p-2 rounded-xl hover:bg-slate-50 transition-colors">
+              <div key={idx} className="flex items-center justify-between text-xs p-2 rounded-xl hover:bg-stone-50/70 transition-colors">
                 <div className="flex items-center gap-2.5">
-                  <span className={`w-2.5 h-2.5 rounded-full ${tier.color} shrink-0`} />
-                  <span className="font-bold text-slate-800">{tier.label}</span>
+                  <span className={`w-2 h-2 rounded-full ${tier.color} shrink-0`} />
+                  <span className="font-medium text-stone-800">{tier.label}</span>
                 </div>
-                <div className="flex items-center gap-2 font-mono">
-                  <span className="font-extrabold text-slate-900">{tier.count} طالب</span>
-                  <span className="text-slate-400 text-[11px]">({tier.percent}%)</span>
+                <div className="flex items-center gap-1.5 font-mono">
+                  <span className="font-bold text-stone-900">{tier.count}</span>
+                  <span className="text-stone-400 text-[11px]">({tier.percent}%)</span>
                 </div>
               </div>
             ))}
@@ -375,30 +375,30 @@ export const DashboardStatsOverview: React.FC = () => {
       </div>
 
       {/* 4. Top Performing Halaqat Table */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
           <div>
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Flame className="w-4 h-4 text-amber-500" />
+            <h2 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+              <Flame className="w-4 h-4 text-[#C28E5C]" />
               <span>{isTeacher ? 'بيانات حلقتي القرآنية ومعدل الإشغال' : 'الحلقات القرآنية ومعدلات الإشغال'}</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-stone-400 mt-0.5">
               {isTeacher ? 'بيانات وإحصائيات الحلقة المسندة إليك وسعتها' : 'الحلقات النشطة وسعتها الطلابية والشيخ المشرف'}
             </p>
           </div>
           <Link
             href={teacherHalaqahHref}
-            className="inline-flex items-center gap-1 text-xs font-bold text-bayan-olive hover:text-bayan-olive-900 transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C4B33] hover:underline transition-colors"
           >
             <span>{isTeacher ? 'عرض ملف حلقتي كاملاً' : 'إدارة الحلقات بالكامل'}</span>
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-right text-xs">
             <thead>
-              <tr className="text-slate-400 border-b border-slate-100 font-bold">
+              <tr className="text-stone-400 border-b border-stone-100 font-semibold">
                 <th className="pb-3 pr-2">الحلقة القرآنية</th>
                 <th className="pb-3 px-3">الشيخ المحفّظ</th>
                 <th className="pb-3 px-3">الطلاب المقيدون</th>
@@ -406,32 +406,32 @@ export const DashboardStatsOverview: React.FC = () => {
                 <th className="pb-3 pl-2 text-left">نسبة الإشغال</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-stone-100 text-stone-700">
               {topHalaqat.length > 0 ? (
                 topHalaqat.map((h, idx) => (
-                  <tr key={h.id || idx} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 pr-2 font-bold text-slate-900 flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[11px]">
+                  <tr key={h.id || idx} className="hover:bg-stone-50/60 transition-colors">
+                    <td className="py-3.5 pr-2 font-bold text-stone-900 flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-md bg-stone-100 text-stone-600 flex items-center justify-center font-bold text-[11px]">
                         {idx + 1}
                       </span>
                       <Link
                         href={`/dashboard/halaqat/${h.id}`}
-                        className="hover:text-bayan-olive transition-colors underline decoration-dotted"
+                        className="hover:text-[#1C4B33] transition-colors underline decoration-stone-300"
                       >
                         {h.name}
                       </Link>
                     </td>
-                    <td className="py-3.5 px-3 font-medium text-slate-600">{h.sheikh}</td>
-                    <td className="py-3.5 px-3 font-mono font-bold text-slate-700">
+                    <td className="py-3.5 px-3 font-normal text-stone-600">{h.sheikh}</td>
+                    <td className="py-3.5 px-3 font-mono font-semibold text-stone-800">
                       {h.studentsCount} طلاب
                     </td>
-                    <td className="py-3.5 px-3 font-mono text-slate-600">{h.capacity} مقعداً</td>
+                    <td className="py-3.5 px-3 font-mono text-stone-500">{h.capacity} مقعداً</td>
                     <td className="py-3.5 pl-2 text-left">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-xs ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-medium text-xs ${
                           h.occupancyRate >= 80
-                            ? 'text-amber-800 bg-amber-50'
-                            : 'text-emerald-700 bg-emerald-50'
+                            ? 'text-[#875A34] bg-stone-100 border border-stone-200/60'
+                            : 'text-emerald-800 bg-emerald-50 border border-emerald-200/60'
                         }`}
                       >
                         {h.occupancyRate}% إشغال
@@ -441,7 +441,7 @@ export const DashboardStatsOverview: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-400">
+                  <td colSpan={5} className="py-8 text-center text-stone-400">
                     لا توجد بيانات حلقات حالياً
                   </td>
                 </tr>
