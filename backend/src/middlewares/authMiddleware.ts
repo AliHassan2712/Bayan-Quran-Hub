@@ -57,16 +57,26 @@ export const authenticate = async (
       return;
     }
 
-    // Invalidate session if tokenVersion does not match current user state (e.g. password reset)
-    if (decoded.tokenVersion !== undefined && user.tokenVersion !== undefined) {
-      if (decoded.tokenVersion !== user.tokenVersion) {
-        res.status(401).json({
-          success: false,
-          code: 'SESSION_INVALIDATED',
-          message: 'انتهت صلاحية هذه الجلسة بسبب تغيير بيانات الحساب، يرجى تسجيل الدخول مجدداً',
-        });
-        return;
-      }
+    // Invalidate session if the token's role no longer matches the user's
+    // current role (e.g. admin changed it) — distinct reason for a distinct message.
+    if (decoded.role !== undefined && decoded.role !== user.role) {
+      res.status(401).json({
+        success: false,
+        code: 'ROLE_CHANGED',
+        message: 'تم تحديث صلاحياتك، يرجى تسجيل الدخول من جديد لتطبيقها',
+      });
+      return;
+    }
+
+    // Invalidate session if tokenVersion does not match current user state (e.g. password reset).
+    // Missing claims normalize to 0, so even pre-versioning tokens die after any bump.
+    if ((decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+      res.status(401).json({
+        success: false,
+        code: 'SESSION_INVALIDATED',
+        message: 'انتهت صلاحية هذه الجلسة بسبب تغيير بيانات الحساب، يرجى تسجيل الدخول مجدداً',
+      });
+      return;
     }
 
     let teacherHalaqahInfo: { halaqahId?: string; halaqahName?: string } = {};

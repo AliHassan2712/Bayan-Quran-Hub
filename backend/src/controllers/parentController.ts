@@ -18,6 +18,12 @@ import { StudentQuranLevel, StudentGender } from '../types/student.js';
 import { dispatchNotification } from './notificationController.js';
 import { NotificationType } from '../types/notification.js';
 import { envConfig } from '../config/env.js';
+import {
+  issueSessionCookie,
+  issueReturnCookie,
+  readCookie,
+  SESSION_COOKIE_NAME,
+} from '../utils/sessionCookies.js';
 
 /**
  * 1. GET /api/parent/children
@@ -264,25 +270,12 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
     // Preserve the parent's own session in a short-lived return cookie so they
     // can exit the child's session without re-entering credentials. Bounded to
     // 30 minutes to limit how long the parent session stays re-enterable here.
-    const parentTokenMatch = req.headers.cookie?.match(/(?:^|;\s*)bayan_token=([^;]+)/);
-    if (parentTokenMatch) {
-      res.cookie('bayan_return_token', decodeURIComponent(parentTokenMatch[1]), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 30 * 60 * 1000,
-        path: '/',
-      });
+    const parentToken = readCookie(req, SESSION_COOKIE_NAME);
+    if (parentToken) {
+      issueReturnCookie(res, parentToken);
     }
 
-    // Set HttpOnly cookie so child session activates immediately in the browser
-    res.cookie('bayan_token', switchToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 8 * 60 * 60 * 1000, // 8 hours
-      path: '/',
-    });
+    issueSessionCookie(res, switchToken, 8 * 60 * 60 * 1000);
 
     res.json({
       success: true,

@@ -6,18 +6,16 @@ import { APP_ROUTES } from '@/shared';
 import { AuthUser, AuthContextState, LoginCredentials } from '../types/auth.types';
 import { authService } from '../services/auth.service';
 import { ApiError } from '@/shared';
-
 const AuthSessionContext = createContext<AuthContextState | undefined>(undefined);
 
 // Machine-readable 401 reason codes -> Arabic messages shown on the login page
 const SESSION_END_MESSAGES: Record<string, string> = {
   ACCOUNT_DISABLED: 'تم تعطيل حسابك، يرجى مراجعة إدارة المركز',
   SESSION_INVALIDATED: 'انتهت جلستك بسبب تغيّر بيانات الحساب، يرجى تسجيل الدخول من جديد',
+  ROLE_CHANGED: 'تم تحديث صلاحياتك، يرجى تسجيل الدخول من جديد لتطبيقها',
   SESSION_INVALID: 'انتهت جلستك، يرجى تسجيل الدخول من جديد',
   NO_SESSION: 'يرجى تسجيل الدخول للمتابعة',
 };
-
-const PARENT_DASHBOARD_ROUTE = '/dashboard/family';
 
 export const AuthSessionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -42,7 +40,7 @@ export const AuthSessionProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (result?.restoredParentSession) {
           // Parent was impersonating a child whose session died; the server
           // already restored the parent's cookie — reload into their dashboard.
-          window.location.assign(PARENT_DASHBOARD_ROUTE);
+          window.location.assign(APP_ROUTES.FAMILY);
           return null;
         }
 
@@ -81,7 +79,7 @@ export const AuthSessionProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       if (result?.restoredParentSession) {
         // Exiting an impersonated child session: back to the parent's account
-        window.location.assign(PARENT_DASHBOARD_ROUTE);
+        window.location.assign(APP_ROUTES.FAMILY);
         return;
       }
 

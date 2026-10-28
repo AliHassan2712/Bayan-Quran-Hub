@@ -29,6 +29,7 @@ import authRoutes from '../routes/authRoutes.js';
 import parentRoutes from '../routes/parentRoutes.js';
 import { UserRole } from '../types/auth.js';
 import { StudentGender, StudentQuranLevel } from '../types/student.js';
+import { envConfig } from '../config/env.js';
 
 /**
  * HTTP client with a real cookie jar, so rotation (Set-Cookie) and teardown
@@ -339,7 +340,7 @@ async function runTests() {
 
     client.restore(parentSession3);
     const meAfterRole = await client.call('GET', '/api/auth/me');
-    assert('parent session rejected after role change (401 SESSION_INVALIDATED)', meAfterRole.status === 401 && meAfterRole.code === 'SESSION_INVALIDATED', meAfterRole);
+    assert('parent session rejected after role change (401 ROLE_CHANGED)', meAfterRole.status === 401 && meAfterRole.code === 'ROLE_CHANGED', meAfterRole);
 
     // 6c. Deactivation kills sessions and they stay dead after reactivation
     client.restore(adminSession);
@@ -355,6 +356,16 @@ async function runTests() {
     client.restore(childSession);
     const meReactivated = await client.call('GET', '/api/auth/me');
     assert('old session stays dead after reactivation (401 SESSION_INVALIDATED)', meReactivated.status === 401 && meReactivated.code === 'SESSION_INVALIDATED', meReactivated);
+
+    // A legacy token without a tokenVersion claim must also die after any bump
+    const legacyToken = jwt.sign(
+      { id: childUser._id.toString(), userId: childUser._id.toString(), email: childEmail, role: UserRole.STUDENT },
+      envConfig.jwtSecret,
+      { expiresIn: '1h', algorithm: 'HS256' }
+    );
+    client.restore({ bayan_token: legacyToken });
+    const meLegacy = await client.call('GET', '/api/auth/me');
+    assert('legacy token without tokenVersion claim is rejected after a bump', meLegacy.status === 401, meLegacy);
 
     client.clear();
     const childRelogin = await client.call('POST', '/api/auth/student-pin-login', { pin: '8765' });

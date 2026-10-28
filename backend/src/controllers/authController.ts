@@ -10,6 +10,13 @@ import { StudentQuranLevel, StudentGender } from '../types/student.js';
 import { UserRole } from '../types/auth.js';
 import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
 import { envConfig } from '../config/env.js';
+import {
+  issueSessionCookie,
+  clearSessionCookie,
+  clearReturnCookie,
+  readCookie,
+  RETURN_COOKIE_NAME,
+} from '../utils/sessionCookies.js';
 
 
 // Input Validation Schemas
@@ -57,53 +64,6 @@ const generateToken = (userId: string, role: UserRole, email: string, tokenVersi
 };
 
 // 1. Login Controller
-// ---------------------------------------------------------------------------
-// Central session issuer — the single mechanism for starting or rotating a
-// session. Policy: any route that issues a session MUST go through these
-// helpers so cookie options never drift between paths.
-// ---------------------------------------------------------------------------
-const SESSION_COOKIE_NAME = 'bayan_token';
-const RETURN_COOKIE_NAME = 'bayan_return_token';
-const SESSION_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const RETURN_COOKIE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes
-
-const issueSessionCookie = (
-  res: Response,
-  token: string,
-  maxAgeMs: number = SESSION_COOKIE_MAX_AGE_MS
-): void => {
-  res.cookie(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: maxAgeMs,
-    path: '/',
-  });
-};
-
-const clearSessionCookie = (res: Response): void => {
-  res.clearCookie(SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  });
-};
-
-const clearReturnCookie = (res: Response): void => {
-  res.clearCookie(RETURN_COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  });
-};
-
-const readCookie = (req: Request, cookieName: string): string | undefined => {
-  const match = req.headers.cookie?.match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]+)`));
-  return match ? decodeURIComponent(match[1]) : undefined;
-};
-
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = loginSchema.safeParse(req.body);
@@ -954,14 +914,21 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
   const returnToken = readCookie(req, RETURN_COOKIE_NAME);
 
   if (returnToken) {
-    issueSessionCookie(res, returnToken);
-    clearReturnCookie(res);
-    res.json({
-      success: true,
-      message: 'تمت العودة إلى حسابك بنجاح',
-      data: { restoredParentSession: true },
-    });
-    return;
+    try {
+      // Only restore a return token that is still cryptographically alive;
+      // a dead one falls through to a normal logout instead of bouncing.
+      jwt.verify(returnToken, envConfig.jwtSecret, { algorithms: ['HS256'] });
+      issueSessionCookie(res, returnToken);
+      clearReturnCookie(res);
+      res.json({
+        success: true,
+        message: 'تمت العودة إلى حسابك بنجاح',
+        data: { restoredParentSession: true },
+      });
+      return;
+    } catch {
+      clearReturnCookie(res);
+    }
   }
 
   clearSessionCookie(res);
