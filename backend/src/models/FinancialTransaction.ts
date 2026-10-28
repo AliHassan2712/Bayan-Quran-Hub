@@ -35,7 +35,7 @@ const financialTransactionSchema = new Schema<IFinancialTransaction>(
     amount: {
       type: Number,
       required: [true, 'المبلغ مطلوب'],
-      min: [1, 'المبلغ يجب أن يكون أكبر من صفر'],
+      min: [0.01, 'المبلغ يجب أن يكون أكبر من صفر'],
     },
     donorName: {
       type: String,
@@ -95,23 +95,35 @@ const financialTransactionSchema = new Schema<IFinancialTransaction>(
 
 // Helper to generate next unique receipt number
 financialTransactionSchema.statics.generateReceiptNumber = async function (
-  type: TransactionType
+  type: TransactionType,
+  targetDate?: Date
 ): Promise<string> {
   const prefix = type === TransactionType.INCOME ? 'DON' : 'EXP';
-  const year = new Date().getFullYear();
-  const count = await this.countDocuments({
-    type,
-    transactionDate: {
-      $gte: new Date(`${year}-01-01`),
-      $lte: new Date(`${year}-12-31T23:59:59.999Z`),
-    },
-  });
-  const seq = String(count + 1).padStart(4, '0');
-  return `${prefix}-${year}-${seq}`;
+  const txYear = (targetDate ? new Date(targetDate) : new Date()).getFullYear();
+  const yearPattern = new RegExp(`^${prefix}-${txYear}-(\\d+)$`);
+
+  // Query latest created receipt matching prefix and transaction year
+  const latestTx = await this.findOne({
+    receiptNumber: { $regex: `^${prefix}-${txYear}-\\d+$` },
+  })
+    .sort({ receiptNumber: -1 })
+    .select('receiptNumber')
+    .lean();
+
+  let nextSeq = 1;
+  if (latestTx && latestTx.receiptNumber) {
+    const match = latestTx.receiptNumber.match(yearPattern);
+    if (match && match[1]) {
+      nextSeq = parseInt(match[1], 10) + 1;
+    }
+  }
+
+  const seq = String(nextSeq).padStart(4, '0');
+  return `${prefix}-${txYear}-${seq}`;
 };
 
 export interface FinancialTransactionModel extends Model<IFinancialTransaction> {
-  generateReceiptNumber(type: TransactionType): Promise<string>;
+  generateReceiptNumber(type: TransactionType, targetDate?: Date): Promise<string>;
 }
 
 export const FinancialTransaction = mongoose.model<IFinancialTransaction, FinancialTransactionModel>(
