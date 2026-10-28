@@ -15,6 +15,31 @@ import {
   StudentReportContext,
 } from '../services/aiReportService.js';
 
+// In-memory cache for recent AI reports: `${studentId}:${month}` -> { data, expiresAt }
+interface CachedReport {
+  data: any;
+  expiresAt: number;
+}
+const reportCache = new Map<string, CachedReport>();
+
+function getCachedReport(key: string): any | null {
+  const cached = reportCache.get(key);
+  if (!cached) return null;
+  if (Date.now() > cached.expiresAt) {
+    reportCache.delete(key);
+    return null;
+  }
+  return cached.data;
+}
+
+function setCachedReport(key: string, data: any, ttlMs: number = 10 * 60 * 1000): void {
+  if (reportCache.size > 200) {
+    const firstKey = reportCache.keys().next().value;
+    if (firstKey) reportCache.delete(firstKey);
+  }
+  reportCache.set(key, { data, expiresAt: Date.now() + ttlMs });
+}
+
 /**
  * 1. POST /api/reports/student-monthly
  * Generates an in-depth AI performance report for a specific student
@@ -26,16 +51,16 @@ export const generateStudentMonthlyReport = async (
   try {
     const { studentId, month } = req.body;
 
-    if (!studentId) {
+    if (!studentId || !mongoose.isValidObjectId(studentId)) {
       res.status(400).json({
         success: false,
-        message: 'معرّف الطالب مطلوب لتوليد التقرير',
+        message: 'معرّف الطالب غير صالح أو مطلوب لتوليد التقرير',
       });
       return;
     }
 
     const student = await Student.findById(studentId)
-      .populate('user', 'name email phone studentPin')
+      .populate('user', 'name email phone') // Security: studentPin deliberately excluded
       .populate({
         path: 'currentHalaqah',
         select: 'name level teacher',
@@ -53,17 +78,41 @@ export const generateStudentMonthlyReport = async (
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    if (currentUserRole === 'STUDENT' && (student.user as any)?._id?.toString() !== currentUserId) {
-      res.status(403).json({ success: false, message: 'غير مصرح لك بتوليد تقرير لطالب آخر' });
-      return;
-    }
-
-    if (currentUserRole === 'PARENT') {
+    // Access Control & IDOR Protection
+    if (currentUserRole === 'STUDENT') {
+      const studentUserId = (student.user as any)?._id?.toString() || (student.user as any)?.toString();
+      if (studentUserId !== currentUserId) {
+        res.status(403).json({ success: false, message: 'غير مصرح لك بتوليد تقرير لطالب آخر' });
+        return;
+      }
+    } else if (currentUserRole === 'PARENT') {
       const isParent = student.parent && student.parent.toString() === currentUserId;
       if (!isParent) {
         res.status(403).json({ success: false, message: 'غير مصرح لك بتوليد تقرير لطالب غير مسجل تحت حسابك' });
         return;
       }
+    } else if (currentUserRole === 'TEACHER') {
+      const halaqah: any = student.currentHalaqah;
+      const teacherId = halaqah?.teacher?._id?.toString() || halaqah?.teacher?.toString() || '';
+      if (teacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بتوليد تقرير لطالب خارج حلقاتك',
+        });
+        return;
+      }
+    }
+
+    // Check in-memory report cache before synthesizing via Gemini
+    const cacheKey = `${studentId}:${month || 'CURRENT'}`;
+    const cachedResponse = getCachedReport(cacheKey);
+    if (cachedResponse) {
+      res.json({
+        success: true,
+        message: 'تم استرجاع التقرير التحليلي من الذاكرة المؤقتة',
+        data: cachedResponse,
+      });
+      return;
     }
 
     const studentUser: any = student.user;
@@ -174,14 +223,15 @@ export const generateStudentMonthlyReport = async (
 
     // Synthesize report via Gemini or internal engine
     const report = await generateStudentAIReport(context);
+    const responseData = { context, report };
+
+    // Cache the report for 10 minutes
+    setCachedReport(cacheKey, responseData);
 
     res.json({
       success: true,
       message: 'تم توليد التقرير التحليلي بنجاح',
-      data: {
-        context,
-        report,
-      },
+      data: responseData,
     });
   } catch (error: any) {
     console.error('[Generate Student Monthly Report Error]:', error);
@@ -393,7 +443,7 @@ export const getStudentsForReports = async (req: Request, res: Response): Promis
     }
 
     const students = await Student.find(filter)
-      .populate('user', 'name email phone')
+      .populate('user', 'name email phone') // Security: studentPin excluded
       .populate('currentHalaqah', 'name')
       .sort({ createdAt: -1 });
 
@@ -423,14 +473,16 @@ export const getStudentsForReports = async (req: Request, res: Response): Promis
 /**
  * 4. GET /api/reports/leaderboard
  * Top-Rated Students Honor Roll (فرسان القرآن وحافظات القرآن)
- * Filters: gender (MALE | FEMALE), period (MONTHLY | ALL_TIME)
+ * Filters: gender (MALE | FEMALE), period (MONTHLY | ALL_TIME), limit (1-50)
+ * Optimized: Single aggregations for recitations and attendance (O(1) queries instead of 2N+1)
  */
 export const getLeaderboard = async (req: Request, res: Response): Promise<void> => {
   try {
-    const gender = (req.query.gender as string) || 'MALE';
-    const period = (req.query.period as string) || 'MONTHLY';
+    // Sanitize query parameters
+    const gender = req.query.gender === 'FEMALE' ? 'FEMALE' : 'MALE';
+    const period = req.query.period === 'ALL_TIME' ? 'ALL_TIME' : 'MONTHLY';
     const halaqahId = req.query.halaqahId as string;
-    const limit = Number(req.query.limit) || 10;
+    const limit = Math.min(50, Math.max(1, Math.floor(Number(req.query.limit)) || 10));
 
     const studentFilter: any = {
       enrollmentStatus: 'ACTIVE',
@@ -447,7 +499,8 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
         path: 'currentHalaqah',
         select: 'name level teacher',
         populate: { path: 'teacher', select: 'name' },
-      });
+      })
+      .lean();
 
     const now = new Date();
     const periodStartDate =
@@ -455,75 +508,126 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
         ? new Date(now.getFullYear(), now.getMonth(), 1)
         : new Date(2000, 0, 1);
 
-    const scoredStudents = await Promise.all(
-      students.map(async (st) => {
-        // Fetch recitations
-        const recitations = await RecitationSession.find({
-          student: st._id,
-          sessionDate: { $gte: periodStartDate },
-        }).sort({ sessionDate: -1 });
+    const studentIds = students.map((s) => s._id);
 
-        const totalRecitations = recitations.length;
-        const passedRecitations = recitations.filter((r) => r.passed).length;
-        const avgScore =
-          totalRecitations > 0
-            ? Math.round(
-                recitations.reduce((sum, r) => sum + (r.score || 0), 0) / totalRecitations
-              )
-            : 85; // baseline for newly active
+    // 1. Single aggregation on RecitationSession for all eligible students
+    const [recStats, attStats] = await Promise.all([
+      RecitationSession.aggregate([
+        {
+          $match: {
+            student: { $in: studentIds },
+            sessionDate: { $gte: periodStartDate },
+          },
+        },
+        {
+          $group: {
+            _id: '$student',
+            totalRecitations: { $sum: 1 },
+            passedRecitations: {
+              $sum: { $cond: [{ $eq: ['$passed', true] }, 1, 0] },
+            },
+            totalScore: { $sum: '$score' },
+          },
+        },
+      ]),
+      // 2. Single aggregation on AttendanceRecord for all eligible students
+      AttendanceRecord.aggregate([
+        {
+          $match: {
+            student: { $in: studentIds },
+            date: { $gte: periodStartDate },
+          },
+        },
+        {
+          $group: {
+            _id: '$student',
+            totalAttendance: { $sum: 1 },
+            presentCount: {
+              $sum: {
+                $cond: [
+                  { $in: ['$status', [AttendanceStatus.PRESENT, AttendanceStatus.LATE]] },
+                  1,
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      ]),
+    ]);
 
-        // Fetch attendance
-        const attendance = await AttendanceRecord.find({
-          student: st._id,
-          date: { $gte: periodStartDate },
-        });
+    // Build lookup maps in O(N)
+    const recMap = new Map<string, { total: number; passed: number; avgScore: number }>();
+    for (const r of recStats) {
+      const sId = r._id.toString();
+      const avg = r.totalRecitations > 0 ? Math.round(r.totalScore / r.totalRecitations) : 0;
+      recMap.set(sId, { total: r.totalRecitations, passed: r.passedRecitations, avgScore: avg });
+    }
 
-        const totalAttendance = attendance.length;
-        const presentCount = attendance.filter(
-          (a) => a.status === AttendanceStatus.PRESENT || a.status === AttendanceStatus.LATE
-        ).length;
-        const attendanceRate =
-          totalAttendance > 0 ? Math.round((presentCount / totalAttendance) * 100) : 100;
+    const attMap = new Map<string, { total: number; present: number; rate: number }>();
+    for (const a of attStats) {
+      const sId = a._id.toString();
+      const rate = a.totalAttendance > 0 ? Math.round((a.presentCount / a.totalAttendance) * 100) : 100;
+      attMap.set(sId, { total: a.totalAttendance, present: a.presentCount, rate });
+    }
 
-        // Composite Score Calculation:
-        // 40% Recitation Score + 35% Memorization Progress + 25% Attendance
-        const memRate = Math.min(100, Math.round(((st.memorizedJuzCount || 1) / 30) * 100));
-        const compositeScore = Math.round(
-          avgScore * 0.4 + memRate * 0.35 + attendanceRate * 0.25
-        );
+    // Assemble scores in-memory
+    const scoredStudents = students.map((st) => {
+      const sId = st._id.toString();
+      const rData = recMap.get(sId);
+      const aData = attMap.get(sId);
 
-        let badgeTitle = 'فارس مجتهد';
-        if (compositeScore >= 95) badgeTitle = 'فارس الإتقان والختمة';
-        else if (compositeScore >= 90) badgeTitle = 'نجم الترتيل والمواظبة';
-        else if (compositeScore >= 80) badgeTitle = 'همة قرآنية متميزة';
-        else badgeTitle = 'برعم واعد';
+      const totalRecitations = rData?.total || 0;
+      const passedRecitations = rData?.passed || 0;
 
-        if (gender === 'FEMALE') {
-          badgeTitle = badgeTitle.replace('فارس', 'حافظة').replace('نجم', 'نجمة');
-        }
+      // Fairness: In monthly leaderboard, if student has 0 recitations, baseline is 0 (not 85!)
+      const avgScore =
+        totalRecitations > 0
+          ? rData!.avgScore
+          : period === 'MONTHLY'
+          ? 0
+          : 85; // baseline only for all-time view
 
-        const halaqahObj: any = st.currentHalaqah;
-        const teacherObj: any = halaqahObj?.teacher;
+      const totalAttendance = aData?.total || 0;
+      const attendanceRate = totalAttendance > 0 ? aData!.rate : 100;
 
-        return {
-          studentId: st._id.toString(),
-          studentName: (st.user as any)?.name || 'طالب',
-          gender: st.gender,
-          currentLevel: st.currentLevel,
-          memorizedJuzCount: st.memorizedJuzCount || 0,
-          currentProgress: st.currentProgress,
-          halaqahId: halaqahObj?._id?.toString() || halaqahObj?.id,
-          halaqahName: halaqahObj?.name || 'غير محدد',
-          teacherName: teacherObj?.name || 'محفّظ الحلقة',
-          averageScore: avgScore,
-          totalRecitations,
-          passedRecitations,
-          attendanceRate,
-          compositeScore,
-          badgeTitle,
-        };
-      })
-    );
+      // Composite Score: 40% Recitation + 35% Progress + 25% Attendance
+      const memRate = Math.min(100, Math.round(((st.memorizedJuzCount || 0) / 30) * 100));
+      const compositeScore = Math.round(
+        avgScore * 0.4 + memRate * 0.35 + attendanceRate * 0.25
+      );
+
+      let badgeTitle = 'فارس مجتهد';
+      if (compositeScore >= 95) badgeTitle = 'فارس الإتقان والختمة';
+      else if (compositeScore >= 90) badgeTitle = 'نجم الترتيل والمواظبة';
+      else if (compositeScore >= 80) badgeTitle = 'همة قرآنية متميزة';
+      else badgeTitle = 'برعم واعد';
+
+      if (gender === 'FEMALE') {
+        badgeTitle = badgeTitle.replace('فارس', 'حافظة').replace('نجم', 'نجمة');
+      }
+
+      const halaqahObj: any = st.currentHalaqah;
+      const teacherObj: any = halaqahObj?.teacher;
+
+      return {
+        studentId: sId,
+        studentName: (st.user as any)?.name || 'طالب',
+        gender: st.gender,
+        currentLevel: st.currentLevel,
+        memorizedJuzCount: st.memorizedJuzCount || 0,
+        currentProgress: st.currentProgress,
+        halaqahId: halaqahObj?._id?.toString() || halaqahObj?.id,
+        halaqahName: halaqahObj?.name || 'غير محدد',
+        teacherName: teacherObj?.name || 'محفّظ الحلقة',
+        averageScore: avgScore,
+        totalRecitations,
+        passedRecitations,
+        attendanceRate,
+        compositeScore,
+        badgeTitle,
+      };
+    });
 
     // Sort by composite score descending, then by average score descending
     scoredStudents.sort((a, b) => {
@@ -564,4 +668,3 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
     });
   }
 };
-

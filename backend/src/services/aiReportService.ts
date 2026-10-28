@@ -1,4 +1,5 @@
 import { StudentQuranLevel } from '../types/student.js';
+import { envConfig } from '../config/env.js';
 
 export interface StudentReportContext {
   studentId: string;
@@ -125,15 +126,21 @@ async function callGeminiForReport(
 }
 `;
 
-  const modelsToTry = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+  const modelsToTry = [envConfig.geminiModel, 'gemini-2.0-flash'];
   let json: any = null;
 
   for (const model of modelsToTry) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
+
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -141,14 +148,18 @@ async function callGeminiForReport(
             temperature: 0.3,
           },
         }),
+        signal: controller.signal,
       });
 
       if (res.ok) {
         json = await res.json();
         break;
       }
-    } catch {
-      continue;
+      console.warn(`[Gemini Report] ${model} responded with status: ${res.status}`);
+    } catch (err: any) {
+      console.warn(`[Gemini Report] ${model} request failed:`, err?.message || err);
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
@@ -164,22 +175,26 @@ async function callGeminiForReport(
     cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
   }
 
-  const parsed = JSON.parse(cleaned);
-
-  return {
-    overallGrade: parsed.overallGrade || determineGrade(ctx.recitationSummary.averageScore),
-    executiveSummary: parsed.executiveSummary || 'أظهر الطالب أداءً متزناً خلال الفترة مع مواظبة طيبة.',
-    memorizationAnalysis: parsed.memorizationAnalysis || 'الحفظ العام في مسار إيجابي ويتطلب استمرارية التعاهد.',
-    tajweedAnalysis: parsed.tajweedAnalysis || 'مخارج الحروف واضحة مع إتقان لأغلب أحكام النون الساكنة والتنوين.',
-    attendanceBehavior: parsed.attendanceBehavior || 'انضباط جيد بالحلقة يعكس حرص الأسرة على الاستمرار.',
-    keyStrengths: Array.isArray(parsed.keyStrengths) ? parsed.keyStrengths : ['الالتزام بمواعيد الحلقة', 'حسن الاستماع لتوجيهات الشيخ'],
-    areasForImprovement: Array.isArray(parsed.areasForImprovement) ? parsed.areasForImprovement : ['زيادة وتيرة المراجعة الصغرى اليومية'],
-    teacherRecommendations: parsed.teacherRecommendations || 'التركيز على ربط نهايات الآيات ومتابعة أحكام المدود.',
-    parentGuidance: parsed.parentGuidance || 'متابعة الاستماع لتلاوة الطالب لمدة عشر دقائق يومياً في البيت.',
-    nextMonthMilestone: parsed.nextMonthMilestone || 'تثبيت المحفوظ الحالي ومتابعة الحفظ بمعدل صفحة أسبوعياً.',
-    generatedByAI: true,
-    generatedAt: new Date().toISOString(),
-  };
+  try {
+    const parsed = JSON.parse(cleaned);
+    return {
+      overallGrade: parsed.overallGrade || determineGrade(ctx.recitationSummary.averageScore),
+      executiveSummary: parsed.executiveSummary || 'أظهر الطالب أداءً متزناً خلال الفترة مع مواظبة طيبة.',
+      memorizationAnalysis: parsed.memorizationAnalysis || 'الحفظ العام في مسار إيجابي ويتطلب استمرارية التعاهد.',
+      tajweedAnalysis: parsed.tajweedAnalysis || 'مخارج الحروف واضحة مع إتقان لأغلب أحكام النون الساكنة والتنوين.',
+      attendanceBehavior: parsed.attendanceBehavior || 'انضباط جيد بالحلقة يعكس حرص الأسرة على الاستمرار.',
+      keyStrengths: Array.isArray(parsed.keyStrengths) ? parsed.keyStrengths : ['الالتزام بمواعيد الحلقة', 'حسن الاستماع لتوجيهات الشيخ'],
+      areasForImprovement: Array.isArray(parsed.areasForImprovement) ? parsed.areasForImprovement : ['زيادة وتيرة المراجعة الصغرى اليومية'],
+      teacherRecommendations: parsed.teacherRecommendations || 'التركيز على ربط نهايات الآيات ومتابعة أحكام المدود.',
+      parentGuidance: parsed.parentGuidance || 'متابعة الاستماع لتلاوة الطالب لمدة عشر دقائق يومياً في البيت.',
+      nextMonthMilestone: parsed.nextMonthMilestone || 'تثبيت المحفوظ الحالي ومتابعة الحفظ بمعدل صفحة أسبوعياً.',
+      generatedByAI: true,
+      generatedAt: new Date().toISOString(),
+    };
+  } catch (parseErr) {
+    console.warn('[Gemini Report] Failed to parse JSON response:', parseErr);
+    return null;
+  }
 }
 
 /**
