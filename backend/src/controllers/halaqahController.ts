@@ -263,12 +263,12 @@ export const createHalaqah = async (req: Request, res: Response): Promise<void> 
     // Rule: Teacher can only belong to ONE active halaqah
     const existingHalaqahWithTeacher = await Halaqah.findOne({
       teacher: teacherId,
-      status: { $ne: HalaqahStatus.COMPLETED },
+      status: HalaqahStatus.ACTIVE,
     });
     if (existingHalaqahWithTeacher) {
       res.status(400).json({
         success: false,
-        message: `الشيخ ${teacher.name} مفرّغ بالفعل لـ "${existingHalaqahWithTeacher.name}"، ولا يمكن تعيين المحفّظ لأكثر من حلقة واحدة.`,
+        message: `الشيخ ${teacher.name} مفرّغ بالفعل لـ "${existingHalaqahWithTeacher.name}"، ولا يمكن تعيين المحفّظ لأكثر من حلقة نشطة واحدة.`,
       });
       return;
     }
@@ -369,12 +369,12 @@ export const updateHalaqah = async (req: Request, res: Response): Promise<void> 
       const existingHalaqahWithTeacher = await Halaqah.findOne({
         teacher: data.teacherId,
         _id: { $ne: id },
-        status: { $ne: HalaqahStatus.COMPLETED },
+        status: HalaqahStatus.ACTIVE,
       });
       if (existingHalaqahWithTeacher) {
         res.status(400).json({
           success: false,
-          message: `الشيخ ${teacher.name} مفرّغ بالفعل لـ "${existingHalaqahWithTeacher.name}"، ولا يمكن تعيين المحفّظ لأكثر من حلقة واحدة.`,
+          message: `الشيخ ${teacher.name} مفرّغ بالفعل لـ "${existingHalaqahWithTeacher.name}"، ولا يمكن تعيين المحفّظ لأكثر من حلقة نشطة واحدة.`,
         });
         return;
       }
@@ -391,8 +391,27 @@ export const updateHalaqah = async (req: Request, res: Response): Promise<void> 
     if (data.gender) halaqah.gender = data.gender;
     if (data.capacity) halaqah.capacity = data.capacity;
     if (data.schedule) halaqah.schedule = data.schedule as any;
-    if (data.status) halaqah.status = data.status;
     if (data.description !== undefined) halaqah.description = data.description;
+
+    // Handle Halaqah Completion / Archival Workflow
+    if (data.status && data.status !== halaqah.status) {
+      if (data.status === HalaqahStatus.COMPLETED) {
+        // Archive enrolled students safely
+        const enrolledStudents = await Student.find({ currentHalaqah: halaqah._id });
+        for (const st of enrolledStudents) {
+          st.previousHalaqat.push({
+            halaqah: halaqah._id as any,
+            joinedAt: st.enrollmentDate,
+            leftAt: new Date(),
+            reason: 'اكتمال وانتهاء الدورة القرآنية للحلقة',
+          });
+          st.currentHalaqah = undefined as any;
+          await st.save();
+        }
+        halaqah.currentEnrolledCount = 0;
+      }
+      halaqah.status = data.status;
+    }
 
     await halaqah.save();
 
@@ -515,12 +534,30 @@ export const getEligibleStudentsForHalaqah = async (req: Request, res: Response)
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    // Enforce teacher isolation: Teacher can only inspect eligible students for their own halaqah
+    if (currentUserRole === UserRole.TEACHER) {
+      const teacherId = halaqah.teacher
+        ? (halaqah.teacher as any)._id?.toString() || halaqah.teacher.toString()
+        : '';
+      if (teacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك باستعراض الطلاب المؤهلين لحلقة تتبع معلماً آخر',
+        });
+        return;
+      }
+    }
+
     // STRICT GENDER MATCH:
     // Male halaqah -> ONLY MALE students
     // Female halaqah -> ONLY FEMALE students
     const targetGender = halaqah.gender || HalaqahGender.MALE;
 
     // Fetch students of matching gender who are either unassigned or from other halaqat (for transfer)
+    // Security: NEVER project studentPin here to prevent credential theft
     const students = await Student.find({
       enrollmentStatus: EnrollmentStatus.ACTIVE,
       gender: targetGender,
@@ -530,7 +567,7 @@ export const getEligibleStudentsForHalaqah = async (req: Request, res: Response)
         { currentHalaqah: { $ne: halaqah._id } },
       ],
     })
-      .populate('user', 'name email phone studentPin')
+      .populate('user', 'name email phone')
       .populate('parent', 'name phone')
       .populate('currentHalaqah', 'name gender')
       .sort({ createdAt: -1 });
@@ -556,8 +593,6 @@ export const getEligibleStudentsForHalaqah = async (req: Request, res: Response)
         halaqah: halaqahData,
         students,
       },
-      halaqah: halaqahData,
-      students,
     });
   } catch (error: any) {
     console.error('[GetEligibleStudentsForHalaqah Error]:', error);

@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
@@ -420,6 +421,27 @@ export const getStudentsByHalaqah = async (req: Request, res: Response): Promise
       return;
     }
 
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
+
+    if (currentUserRole === UserRole.TEACHER) {
+      const halaqah = await Halaqah.findById(halaqahId);
+      if (!halaqah) {
+        res.status(404).json({ success: false, message: 'الحلقة القرآنية غير موجودة' });
+        return;
+      }
+      const teacherId = halaqah.teacher
+        ? (halaqah.teacher as any)._id?.toString() || halaqah.teacher.toString()
+        : '';
+      if (teacherId !== currentUserId) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على كشف طلاب حلقة تتبع معلماً آخر',
+        });
+        return;
+      }
+    }
+
     const students = await Student.find({
       currentHalaqah: halaqahId,
       enrollmentStatus: EnrollmentStatus.ACTIVE,
@@ -454,35 +476,41 @@ export const getStudentsByParent = async (req: Request, res: Response): Promise<
       return;
     }
 
-    // 1. Auto-sync any student user linked to this parent (from User.parent -> Student.parent)
-    const linkedChildUsers = await User.find({
-      role: UserRole.STUDENT,
-      parent: parentId,
-    });
+    const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
+    const currentUserRole = (req as any).user?.role;
 
-    const defaultHalaqah =
-      (await Halaqah.findOne({ status: 'ACTIVE' })) || (await Halaqah.findOne());
+    // Enforce IDOR protection: Parents can ONLY view their own children
+    if (currentUserRole === UserRole.PARENT && parentId !== currentUserId) {
+      res.status(403).json({
+        success: false,
+        message: 'غير مصرح لك بالاطلاع على طلاب مسجلين تحت حساب ولي أمر آخر',
+      });
+      return;
+    }
 
-    for (const childUser of linkedChildUsers) {
-      let stDoc = await Student.findOne({ user: childUser._id });
-      if (!stDoc) {
-        await Student.create({
-          user: childUser._id,
-          parent: parentId,
-          currentHalaqah: defaultHalaqah?._id || undefined,
-          gender: StudentGender.MALE,
-          currentLevel: StudentQuranLevel.TALQEEN_BEGINNER,
+    // If teacher, only let them view if at least one child is in their halaqah
+    if (currentUserRole === UserRole.TEACHER) {
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqahIds = myHalaqat.map((h) => h._id);
+      const hasStudentInMyHalaqah = await Student.exists({
+        parent: parentId,
+        currentHalaqah: { $in: myHalaqahIds },
+      });
+      if (!hasStudentInMyHalaqah) {
+        res.status(403).json({
+          success: false,
+          message: 'غير مصرح لك بالاطلاع على ملفات ولي أمر لا ينتمي أبناؤه لحلقتك',
         });
-        if (defaultHalaqah) {
-          await Halaqah.updateOne({ _id: defaultHalaqah._id }, { $inc: { currentEnrolledCount: 1 } });
-        }
-      } else if (stDoc && (!stDoc.parent || stDoc.parent.toString() !== parentId.toString())) {
-        stDoc.parent = parentId as any;
-        await stDoc.save();
+        return;
       }
     }
 
-    // 2. Query all students where parent is parentId OR user is in linkedChildUsers
+    // Query all students where parent is parentId or linked in user record
+    const linkedChildUsers = await User.find({
+      role: UserRole.STUDENT,
+      parent: parentId,
+    }).select('_id');
+
     const childUserIds = linkedChildUsers.map((u) => u._id);
     const students = await Student.find({
       $or: [
@@ -490,7 +518,7 @@ export const getStudentsByParent = async (req: Request, res: Response): Promise<
         { user: { $in: childUserIds } },
       ],
     })
-      .populate('user', 'name email phone studentPin isActive')
+      .populate('user', 'name email phone isActive')
       .populate({
         path: 'currentHalaqah',
         select: 'name level gender schedule capacity currentEnrolledCount status',
@@ -608,11 +636,11 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
         return;
       }
 
-      // Check / Generate unique 4-digit PIN
+      // Check / Generate unique 4-digit PIN cryptographically
       let pin = studentPin?.trim();
       if (!pin) {
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const candidate = Math.floor(1000 + Math.random() * 9000).toString();
+        for (let attempt = 0; attempt < 15; attempt++) {
+          const candidate = crypto.randomInt(1000, 10000).toString();
           const existing = await User.findOne({ studentPin: candidate });
           if (!existing) {
             pin = candidate;
@@ -620,7 +648,11 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
           }
         }
         if (!pin) {
-          pin = Math.floor(1000 + Math.random() * 9000).toString();
+          res.status(500).json({
+            success: false,
+            message: 'تعذر توليد رمز PIN فريد للطالب بعد 15 محاولة، يرجى إدخال رمز يدوياً',
+          });
+          return;
         }
       } else {
         const existingPinUser = await User.findOne({ studentPin: pin });
@@ -633,7 +665,7 @@ export const enrollStudent = async (req: Request, res: Response): Promise<void> 
         }
       }
 
-      const internalEmail = `student_${Date.now()}_${Math.floor(100 + Math.random() * 900)}@bayan.local`;
+      const internalEmail = `student_${Date.now()}_${crypto.randomInt(100, 1000)}@bayan.local`;
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(`Student@${pin}`, salt);
 

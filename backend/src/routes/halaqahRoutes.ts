@@ -32,6 +32,7 @@ router.get(
 router.get(
   '/assigned-teachers',
   authenticate,
+  authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
   getTeacherAssignments
 );
 
@@ -39,6 +40,7 @@ router.get(
 router.get(
   '/:id',
   authenticate,
+  authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
   getHalaqahById
 );
 
