@@ -10,6 +10,7 @@ import {
 import { StudentJourneyData } from '../types/student-portal.types';
 import { studentPortalService } from '../services/student-portal.service';
 import { TodayTargetCard } from '../components/TodayTargetCard';
+import { HalaqahScheduleCard } from '../components/HalaqahScheduleCard';
 
 export const StudentPortalView: React.FC = () => {
   const [data, setData] = useState<StudentJourneyData | null>(null);
@@ -160,6 +161,10 @@ export const StudentPortalView: React.FC = () => {
       <TodayTargetCard
         target={todayTarget}
         onRefresh={() => loadJourney(selectedStudentId, true)}
+      />
+
+      {/* Halaqah Weekly Schedule Card */}
+      <HalaqahScheduleCard currentHalaqah={student.currentHalaqah}
       />
     </div>
   );

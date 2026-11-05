@@ -7,7 +7,6 @@ import {
   BookOpen,
   Sparkles,
   TrendingUp,
-  Calendar,
   CheckCircle2,
   Award,
   Clock,

@@ -59,3 +59,19 @@ export const reportLimiter = rateLimit({
     message: 'تم تجاوز حد توليد التقارير مؤقتاً، يرجى المحاولة بعد قليل.',
   },
 });
+
+
+/**
+ * Rate limiter for conversational AI assistant queries.
+ * Allows up to 20 queries per 10 minutes window per IP.
+ */
+export const aiChatLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'تم تجاوز الحد المسموح به من أسئلة المساعد الذكي مؤقتاً، يرجى الانتظار بضع دقائق.',
+  },
+});

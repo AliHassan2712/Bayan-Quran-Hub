@@ -8,6 +8,7 @@ import { APP_ROUTES, useServiceWorker } from '@/shared';
 import { InstallPromptBanner } from '@/features/pwa';
 import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardNavbar } from './DashboardNavbar';
+import { BayanAiAssistantDrawer } from './BayanAiAssistantDrawer';
 
 interface DashboardLayoutClientProps {
   children: React.ReactNode;
@@ -86,6 +87,10 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           await refreshUser();
         }}
       />
+
+      {/* 5. Conversational AI Assistant Floating Drawer */}
+
+      <BayanAiAssistantDrawer />
     </div>
   );
 };

@@ -991,9 +991,11 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     user.resetPasswordOtpLastSentAt = new Date();
     await user.save();
 
-    if (envConfig.nodeEnv === 'development') {
-      console.log(`[AUTH OTP Dev]: OTP generated successfully for ${user.email}`);
-    }
+    console.log('\n==================================================');
+    console.log(`🔑 [AUTH OTP CODE]: ${otp}`);
+    console.log(`📧 User Email: ${user.email}`);
+    console.log(`⏰ Valid for: 10 minutes`);
+    console.log('==================================================\n');
 
     res.json({
       success: true,

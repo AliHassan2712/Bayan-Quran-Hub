@@ -1,9 +1,9 @@
 /**
  * Bayan Quran Hub - Progressive Web App Service Worker
- * Version: 1.0.0 (Cache-First Assets, SWR Quran Reader, Network-First Navigation, Offline Fallback)
+ * Version: 2.0.0 (Bypasses caching on localhost, SWR Quran Reader, Network-First Navigation, Offline Fallback)
  */
 
-const CACHE_NAME = 'bayan-pwa-v1';
+const CACHE_NAME = 'bayan-pwa-v2';
 const OFFLINE_URL = '/offline';
 
 // Pre-cached foundational assets
@@ -30,7 +30,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. Activate Phase (Cache Pruning)
+// 2. Activate Phase (Cache Pruning - deletes all old caches)
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
@@ -39,6 +39,7 @@ self.addEventListener('activate', (event) => {
         return Promise.all(
           cacheNames.map((name) => {
             if (name !== CACHE_NAME) {
+              console.log('[SW Cache Prune] Deleting old cache:', name);
               return caches.delete(name);
             }
           })
@@ -60,6 +61,12 @@ self.addEventListener('fetch', (event) => {
 
   // Bypass chrome-extension and external analytics
   if (!url.protocol.startsWith('http')) {
+    return;
+  }
+
+  // On localhost/127.0.0.1 development, bypass Service Worker caching completely
+  // to ensure instant code updates without browser stale cache traps
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
     return;
   }
 
@@ -100,46 +107,63 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(async () => {
-          // Network failed: attempt to serve from cache
-          const cachedPage = await caches.match(request);
-          if (cachedPage) {
-            return cachedPage;
-          }
-          // Serve branded offline fallback
-          const offlineFallback = await caches.match(OFFLINE_URL);
-          if (offlineFallback) {
-            return offlineFallback;
-          }
-          return new Response('غير متصل بالإنترنت', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        .catch(() => {
+          // If offline and navigate fails, return the cached offline fallback
+          return caches.match(OFFLINE_URL).then((offlineFallback) => {
+            if (offlineFallback) {
+              return offlineFallback;
+            }
+            return new Response(
+              `<!DOCTYPE html>
+              <html lang="ar" dir="rtl">
+                <head>
+                  <meta charset="utf-8">
+                  <title>غير متصل | مجمع بَيَان القرآني</title>
+                  <style>
+                    body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background-color: #FAF7F2; color: #1C4B33; text-align: center; }
+                    .card { background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); max-width: 400px; border: 1px solid #E7E5E4; }
+                    h1 { font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem; }
+                    p { font-size: 0.875rem; color: #78716C; margin-bottom: 1.5rem; }
+                    button { background: #1C4B33; color: white; border: none; padding: 0.625rem 1.25rem; border-radius: 0.5rem; font-size: 0.875rem; cursor: pointer; }
+                  </style>
+                </head>
+                <body>
+                  <div class="card">
+                    <h1>أنت غير متصل بالإنترنت</h1>
+                    <p>تعذر الاتصال بخادم مجمع بَيَان. يرجى التحقق من اتصالك بالشبكة وإعادة المحاولة.</p>
+                    <button onclick="window.location.reload()">إعادة المحاولة</button>
+                  </div>
+                </body>
+              </html>`,
+              {
+                status: 503,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              }
+            );
           });
         })
     );
     return;
   }
 
-  // Strategy C: API Calls
-  // For Quran and static reference data -> Stale While Revalidate
-  if (url.pathname.includes('/quran') || url.pathname.includes('/surah')) {
+  // Strategy C: Quran Dynamic Content / Reader Text (Stale-While-Revalidate)
+  if (url.pathname.includes('/quran/') || url.pathname.includes('/verses/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
-        return cache.match(request).then((cached) => {
+        return cache.match(request).then((cachedResponse) => {
           const fetchPromise = fetch(request)
-            .then((res) => {
-              if (res && res.status === 200) {
-                cache.put(request, res.clone());
+            .then((networkResponse) => {
+              if (networkResponse && networkResponse.status === 200) {
+                cache.put(request, networkResponse.clone());
               }
-              return res;
+              return networkResponse;
             })
-            .catch(() => cached);
-          return cached || fetchPromise;
+            .catch(() => cachedResponse);
+
+          return cachedResponse || fetchPromise;
         });
       })
     );
     return;
   }
-
-  // All other requests pass through to network
 });

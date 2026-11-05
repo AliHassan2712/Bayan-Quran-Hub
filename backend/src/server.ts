@@ -18,6 +18,7 @@ import reportRoutes from './routes/reportRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import financeRoutes from './routes/financeRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import aiAssistantRoutes from './routes/aiAssistantRoutes.js';
 
 dotenv.config();
 
@@ -70,6 +71,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/finance', financeRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/ai', aiAssistantRoutes);
 
 // 404 Handler
 app.use((_req: Request, res: Response) => {

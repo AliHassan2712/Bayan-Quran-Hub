@@ -72,7 +72,14 @@ export interface StudentJourneyData {
       _id: string;
       name: string;
       level?: string;
-      schedule?: string;
+      schedule?:
+        | {
+            days?: string[];
+            startTime?: string;
+            endTime?: string;
+            room?: string;
+          }
+        | string;
       room?: string;
       teacher?: {
         name: string;
