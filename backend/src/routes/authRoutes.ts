@@ -23,7 +23,7 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// Public routes with rate limiting protection
+// مسارات عامة محمية بمحدد معدل الطلبات
 router.post('/login', authLimiter, login);
 router.post('/student-pin-login', authLimiter, studentPinLogin);
 router.post('/logout', logout);
@@ -31,12 +31,12 @@ router.post('/forgot-password', otpLimiter, forgotPassword);
 router.post('/verify-otp', otpLimiter, verifyOtp);
 router.post('/reset-password', otpLimiter, resetPassword);
 
-// Authenticated routes
+// مسارات تتطلب المصادقة
 router.get('/me', authenticate, getMe);
 router.post('/change-password', authenticate, changePassword);
 router.post('/first-time-change-password', authenticate, firstTimeChangePassword);
 
-// Management routes (Admin & Registrar)
+// مسارات الإدارة (Admin و Registrar)
 router.post(
   '/users',
   authenticate,

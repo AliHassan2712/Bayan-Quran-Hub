@@ -29,18 +29,18 @@ export const useStudentsManagement = (enabled: boolean = true) => {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
 
-  // Modal states
+  // حالات النوافذ المنبثقة
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [studentToEdit, setStudentToEdit] = useState<StudentItem | null>(null);
   const [studentToDelete, setStudentToDelete] = useState<StudentItem | null>(null);
 
-  // Auxiliary data for dropdowns
+  // بيانات مساعدة للقوائم المنسدلة
   const [availableUsers, setAvailableUsers] = useState<AvailableStudentUser[]>([]);
   const [activeHalaqat, setActiveHalaqat] = useState<Halaqah[]>([]);
   const [parents, setParents] = useState<ManagedUser[]>([]);
   const [isLoadingAuxData, setIsLoadingAuxData] = useState(false);
 
-  // Stable fetcher for universal useDataTable
+  // دالة جلب مستقرة لخطاف useDataTable الشامل
   const fetchStudents = useCallback(
     (params: any) => studentService.getStudents(params),
     []
@@ -76,7 +76,7 @@ export const useStudentsManagement = (enabled: boolean = true) => {
 
   const metrics = extraData.metrics as StudentMetrics | undefined;
 
-  // Load auxiliary data (halaqat, parents, available student users)
+  // تحميل البيانات المساعدة (الحلقات، أولياء الأمور، حسابات الطلاب المتاحة)
   const loadAuxData = useCallback(async () => {
     if (!enabled) return;
     setIsLoadingAuxData(true);
@@ -113,7 +113,7 @@ export const useStudentsManagement = (enabled: boolean = true) => {
     loadAuxData();
   }, [loadAuxData]);
 
-  // CRUD Actions
+  // إجراءات الإنشاء والتعديل والحذف
   const handleEnrollStudent = async (payload: EnrollStudentPayload) => {
     try {
       const enrolled = await studentService.enrollStudent(payload);
@@ -174,27 +174,27 @@ export const useStudentsManagement = (enabled: boolean = true) => {
     currentPage,
     setPage,
     refetch,
-    // View mode
+    // وضع العرض
     viewMode,
     setViewMode,
-    // Modals
+    // النوافذ المنبثقة
     isEnrollModalOpen,
     setIsEnrollModalOpen,
     studentToEdit,
     setStudentToEdit,
     studentToDelete,
     setStudentToDelete,
-    // Auxiliary data
+    // بيانات مساعدة
     availableUsers,
     activeHalaqat,
     parents,
     isLoadingAuxData,
     loadAuxData,
-    // Handlers
+    // معالجات الأحداث
     handleEnrollStudent,
     handleUpdateStudent,
     handleDeleteStudent,
-    // Notifications
+    // الإشعارات
     successMessage,
     setSuccessMessage,
   };

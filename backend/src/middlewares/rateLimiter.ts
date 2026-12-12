@@ -1,8 +1,8 @@
 import rateLimit from 'express-rate-limit';
 
 /**
- * Rate limiter for primary login endpoints (email login & student PIN login).
- * Allows up to 10 attempts per 15 minutes window per IP.
+ * محدد معدل الطلبات لنقاط نهاية تسجيل الدخول الأساسية (تسجيل الدخول بالبريد الإلكتروني ورمز PIN للطالب).
+ * يسمح بما يصل إلى 10 محاولات لكل نافذة مدتها 15 دقيقة لكل عنوان IP.
  */
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -16,8 +16,8 @@ export const authLimiter = rateLimit({
 });
 
 /**
- * Strict rate limiter for sensitive password-reset and OTP endpoints.
- * Allows up to 5 requests per 15 minutes window per IP.
+ * محدد معدل طلبات صارم لنقاط نهاية إعادة تعيين كلمة المرور الحساسة ورمز OTP.
+ * يسمح بما يصل إلى 5 طلبات لكل نافذة مدتها 15 دقيقة لكل عنوان IP.
  */
 export const otpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -31,8 +31,8 @@ export const otpLimiter = rateLimit({
 });
 
 /**
- * Rate limiter for heavy early warning scan endpoints.
- * Allows up to 10 scan triggers per 10 minutes window per IP.
+ * محدد معدل الطلبات لنقاط نهاية فحص الإنذار المبكر الثقيلة.
+ * يسمح بما يصل إلى 10 عمليات تشغيل فحص لكل نافذة مدتها 10 دقائق لكل عنوان IP.
  */
 export const scanLimiter = rateLimit({
   windowMs: 10 * 60 * 1000, // 10 minutes
@@ -46,8 +46,8 @@ export const scanLimiter = rateLimit({
 });
 
 /**
- * Rate limiter for heavy AI report generation endpoints.
- * Allows up to 5 report generations per 10 minutes window per IP.
+ * محدد معدل الطلبات لنقاط نهاية توليد تقارير الذكاء الاصطناعي الثقيلة.
+ * يسمح بما يصل إلى 5 عمليات توليد تقارير لكل نافذة مدتها 10 دقائق لكل عنوان IP.
  */
 export const reportLimiter = rateLimit({
   windowMs: 10 * 60 * 1000, // 10 minutes
@@ -62,8 +62,8 @@ export const reportLimiter = rateLimit({
 
 
 /**
- * Rate limiter for conversational AI assistant queries.
- * Allows up to 20 queries per 10 minutes window per IP.
+ * محدد معدل الطلبات لاستعلامات مساعد الذكاء الاصطناعي الحواري.
+ * يسمح بما يصل إلى 20 استعلامًا لكل نافذة مدتها 10 دقائق لكل عنوان IP.
  */
 export const aiChatLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,

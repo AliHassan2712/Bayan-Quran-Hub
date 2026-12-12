@@ -76,7 +76,7 @@ export const HalaqahScheduleCard: React.FC<HalaqahScheduleCardProps> = ({
     );
   }
 
-  // Normalize schedule object
+  // توحيد صيغة كائن الجدول الزمني
   const rawSchedule = currentHalaqah.schedule;
   const scheduleObj =
     typeof rawSchedule === 'object' && rawSchedule !== null
@@ -100,7 +100,7 @@ export const HalaqahScheduleCard: React.FC<HalaqahScheduleCardProps> = ({
 
   return (
     <div className="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 shadow-xs [direction:rtl] space-y-5">
-      {/* Header */}
+      {/* الترويسة */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#1C4B33]/10 text-[#1C4B33] flex items-center justify-center shrink-0">
@@ -130,7 +130,7 @@ export const HalaqahScheduleCard: React.FC<HalaqahScheduleCardProps> = ({
         </div>
       </div>
 
-      {/* Days Strip */}
+      {/* شريط الأيام */}
       <div className="space-y-2">
         <span className="text-xs font-bold text-stone-600 block">
           أيام الانعقاد الأسبوعية:
@@ -171,7 +171,7 @@ export const HalaqahScheduleCard: React.FC<HalaqahScheduleCardProps> = ({
         </div>
       </div>
 
-      {/* Meta Pills (Time, Room, Teacher) */}
+      {/* الشارات الوصفية (الوقت، القاعة، المعلم) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
         <div className="bg-stone-50 border border-stone-200/70 rounded-xl p-3 flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200/60">

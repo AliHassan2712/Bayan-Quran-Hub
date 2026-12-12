@@ -46,7 +46,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
   const memorizedJuz = child.memorizedJuzCount || 0;
   const memorizedPercentage = Math.min(100, Math.round((memorizedJuz / 30) * 100));
 
-  // Attendance score assessment
+  // تقييم درجة الحضور
   const attendanceRate = child.attendanceMetrics?.attendanceRate ?? 100;
   const attendanceStatus =
     attendanceRate >= 90
@@ -55,7 +55,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
       ? { text: 'جيد ومواظب', color: 'text-blue-700 bg-blue-50 border-blue-200' }
       : { text: 'يحتاج لمزيد من المتابعة', color: 'text-amber-700 bg-amber-50 border-amber-200' };
 
-  // Last session recitation assessment
+  // تقييم تسميع الجلسة الأخيرة
   const lastSession = child.recitationMetrics?.lastSession;
   const recitationScore = lastSession?.score ?? 0;
   const starCount = Math.max(1, Math.min(5, Math.round(recitationScore / 20)));
@@ -74,10 +74,10 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs hover:border-stone-300 transition-all overflow-hidden flex flex-col justify-between group [direction:rtl]">
-      {/* 1. Header Bar: Identity, Halaqah, Teacher & Quick Contact */}
+      {/* 1. شريط الترويسة: الهوية والحلقة والمعلم والتواصل السريع */}
       <div className="p-5 sm:p-6 bg-stone-50/60 border-b border-stone-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {/* Avatar & Core Identity */}
+          {/* الصورة الرمزية والهوية الأساسية */}
           <div className="flex items-center gap-3.5">
             <div
               className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0 shadow-xs border ${
@@ -113,7 +113,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
                 )}
               </div>
 
-              {/* Halaqah & Teacher info */}
+              {/* معلومات الحلقة والمعلم */}
               <div className="flex items-center gap-3 text-xs text-stone-600 flex-wrap pt-0.5">
                 <span className="flex items-center gap-1 font-normal">
                   <Compass className="w-3.5 h-3.5 text-[#1C4B33]" />
@@ -143,7 +143,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
             </div>
           </div>
 
-          {/* Right side: Level Badge */}
+          {/* الجانب الأيسر: شارة المستوى */}
           <div className="self-start sm:self-center">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-stone-700 border border-stone-200/70 text-xs font-semibold shadow-2xs">
               <Award className="w-4 h-4 text-[#C28E5C]" />
@@ -160,9 +160,9 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
         )}
       </div>
 
-      {/* 2. Structured Content Grid (No In-Page Tabs! Everything is Visible at a Glance) */}
+      {/* 2. شبكة المحتوى المنظمة (دون تبويبات داخل الصفحة لعرض كل شيء بنظرة واحدة) */}
       <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Column 1: Last Recitation & Teacher Guidance */}
+        {/* العمود 1: آخر تسميع وتوجيهات المعلم */}
         <div className="space-y-4">
           <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-3">
             <div className="flex items-center justify-between">
@@ -189,7 +189,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
                     </div>
                   </div>
 
-                  {/* Star Rating */}
+                  {/* التقييم بالنجوم */}
                   <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-stone-200/60 shadow-2xs">
                     {Array.from({ length: 5 }, (_, i) => (
                       <Star
@@ -221,7 +221,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
             )}
           </div>
 
-          {/* Teacher Guidance / Advice */}
+          {/* توجيهات ونصائح المعلم */}
           {child.activeWeeklyPlan?.aiRecommendation?.parentAdvice ? (
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#C28E5C]/35 flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-white border border-[#C28E5C]/30 flex items-center justify-center shrink-0">
@@ -246,9 +246,9 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
           )}
         </div>
 
-        {/* Column 2: Memorization Progress & Attendance */}
+        {/* العمود 2: تقدم الحفظ والحضور */}
         <div className="space-y-4">
-          {/* 30 Juz Milestone Bar */}
+          {/* شريط مراحل الثلاثين جزءاً */}
           <div className="p-4 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -286,9 +286,9 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
             )}
           </div>
 
-          {/* Active Weekly Plan & Attendance in a Split Grid */}
+          {/* الخطة الأسبوعية النشطة والحضور في شبكة مقسمة */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Active Weekly Plan */}
+            {/* الخطة الأسبوعية النشطة */}
             <div className="p-3.5 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-stone-800 flex items-center gap-1">
@@ -313,7 +313,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
               )}
             </div>
 
-            {/* Attendance Rate */}
+            {/* نسبة الحضور */}
             <div className="p-3.5 rounded-2xl bg-stone-50/70 border border-stone-200/70 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-stone-800 flex items-center gap-1">
@@ -333,11 +333,11 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
         </div>
       </div>
 
-      {/* 3. Parent Action Hub Bar */}
+      {/* 3. شريط مركز إجراءات ولي الأمر */}
       <div className="px-5 sm:px-6 py-4 bg-stone-50/80 border-t border-stone-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Secondary Parent Actions: PIN & Excuse */}
+        {/* إجراءات ولي الأمر الثانوية: رمز الدخول PIN والاستئذان */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Quick PIN Modal Button */}
+          {/* زر نافذة رمز PIN السريعة */}
           <button
             type="button"
             onClick={() => setIsPinModalOpen(true)}
@@ -351,7 +351,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
             </span>
           </button>
 
-          {/* Absence Excuse Modal Button */}
+          {/* زر نافذة عذر الغياب */}
           <button
             type="button"
             onClick={() => setIsExcuseModalOpen(true)}
@@ -362,7 +362,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
           </button>
         </div>
 
-        {/* Primary Action: One-Click Switch to Child's Student Portal */}
+        {/* الإجراء الأساسي: الانتقال بنقرة واحدة إلى بوابة الطالب للابن */}
         <button
           type="button"
           onClick={handleOneClickSwitch}
@@ -384,7 +384,7 @@ export const ChildOverviewCard: React.FC<ChildOverviewCardProps> = ({
         </button>
       </div>
 
-      {/* Modals */}
+      {/* النوافذ المنبثقة */}
       <QuickPinModal
         isOpen={isPinModalOpen}
         onClose={() => setIsPinModalOpen(false)}

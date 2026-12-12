@@ -8,10 +8,10 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// Authentication required for student portal
+// المصادقة مطلوبة لبوابة الطالب
 router.use(authenticate);
 
-// 1. Get student 30-Juz journey, today's target, badges, and streaks
+// 1. جلب رحلة الـ 30 جزءًا للطالب، وهدف اليوم، والأوسمة، وسلاسل المواظبة
 router.get(
   '/my-journey',
   authorizeRoles(
@@ -24,7 +24,7 @@ router.get(
   getStudentJourney
 );
 
-// 2. Mark self-preparation for today's target
+// 2. تسجيل التحضير الذاتي لهدف اليوم
 router.post(
   '/self-check-target',
   authorizeRoles(UserRole.STUDENT, UserRole.PARENT),

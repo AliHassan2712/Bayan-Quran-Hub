@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 950" width="1500" height="950" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="50" y="25" width="1400" height="65" rx="8" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="58" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold">Teacher Session Time Breakdown: Traditional Paper-Based vs Bayan Smart Platform</text>
+  <text x="750" y="78" text-anchor="middle" fill="#cccccc" font-size="13">Quantitative Comparative Analysis for a Standard 90-Minute Daily Quranic Halaqa Session</text>
+
+  <!-- Main Comparison Side-by-Side Panels -->
+  <!-- Left Panel: Traditional Paper (35 min Admin / 55 min Teaching) -->
+  <g transform="translate(60, 115)" filter="url(#shadow)">
+    <rect x="0" y="0" width="660" height="520" rx="10" fill="#f8f9fa" stroke="#b71c1c" stroke-width="2"/>
+    <rect x="0" y="0" width="660" height="45" rx="10" fill="#b71c1c"/>
+    <text x="330" y="30" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">Traditional Paper-Based System (90 Minutes Total)</text>
+
+    <!-- Visual Stacked Bar -->
+    <text x="25" y="75" fill="#000000" font-size="13" font-weight="bold">Time Distribution Overview:</text>
+    <rect x="25" y="85" width="240" height="35" fill="#b71c1c" rx="4"/>
+    <text x="145" y="108" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Admin: 35 min (38.9%)</text>
+    <rect x="268" y="85" width="365" height="35" fill="#37474f" rx="4"/>
+    <text x="450" y="108" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Oral Recitation: 55 min (61.1%)</text>
+
+    <!-- Detailed Task List -->
+    <text x="25" y="150" fill="#000000" font-size="13" font-weight="bold">Administrative Tasks Breakdown:</text>
+
+    <!-- Task 1 -->
+    <rect x="25" y="165" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="190" fill="#000000" font-size="13" font-weight="bold">1. Attendance Calling &amp; Paper Roster Browsing</text>
+    <text x="40" y="212" fill="#666666" font-size="11.5">Manual name roll-call, searching paper folders, marking checkmarks</text>
+    <text x="590" y="200" text-anchor="end" fill="#b71c1c" font-size="15" font-weight="bold">12.0 min</text>
+
+    <!-- Task 2 -->
+    <rect x="25" y="240" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="265" fill="#000000" font-size="13" font-weight="bold">2. Locating Previous Ayah &amp; Student Notebook Search</text>
+    <text x="40" y="287" fill="#666666" font-size="11.5">Asking each student where they stopped, searching handwritten log</text>
+    <text x="590" y="275" text-anchor="end" fill="#b71c1c" font-size="15" font-weight="bold">8.0 min</text>
+
+    <!-- Task 3 -->
+    <rect x="25" y="315" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="340" fill="#000000" font-size="13" font-weight="bold">3. Mental Grade Calculation &amp; Manual Mark Entry</text>
+    <text x="40" y="362" fill="#666666" font-size="11.5">Estimating deductions mentally, subjective marks, paper ledger entry</text>
+    <text x="590" y="350" text-anchor="end" fill="#b71c1c" font-size="15" font-weight="bold">7.0 min</text>
+
+    <!-- Task 4 -->
+    <rect x="25" y="390" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="415" fill="#000000" font-size="13" font-weight="bold">4. Handwriting Assignment &amp; Notes in Booklets</text>
+    <text x="40" y="437" fill="#666666" font-size="11.5">Writing next day's Surah assignment individually in every student book</text>
+    <text x="590" y="425" text-anchor="end" fill="#b71c1c" font-size="15" font-weight="bold">8.0 min</text>
+
+    <!-- Total Callout -->
+    <rect x="25" y="465" width="610" height="40" rx="6" fill="#ffebee"/>
+    <text x="40" y="490" fill="#b71c1c" font-size="13" font-weight="bold">Total Administrative Overhead: 35.0 Minutes Wasted (38.9%)</text>
+  </g>
+
+  <!-- Right Panel: Bayan Smart Platform (4 min Admin / 86 min Teaching) -->
+  <g transform="translate(780, 115)" filter="url(#shadow)">
+    <rect x="0" y="0" width="660" height="520" rx="10" fill="#f8f9fa" stroke="#2e7d32" stroke-width="2"/>
+    <rect x="0" y="0" width="660" height="45" rx="10" fill="#2e7d32"/>
+    <text x="330" y="30" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">Bayan Smart Platform (90 Minutes Total)</text>
+
+    <!-- Visual Stacked Bar -->
+    <text x="25" y="75" fill="#000000" font-size="13" font-weight="bold">Time Distribution Overview:</text>
+    <rect x="25" y="85" width="40" height="35" fill="#2e7d32" rx="4"/>
+    <text x="45" y="108" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">4m</text>
+    <rect x="68" y="85" width="565" height="35" fill="#00796b" rx="4"/>
+    <text x="350" y="108" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Active Oral Quranic Recitation: 86 min (95.6%) [+56.4% Increase!]</text>
+
+    <!-- Detailed Task List -->
+    <text x="25" y="150" fill="#000000" font-size="13" font-weight="bold">Automated Tasks Breakdown:</text>
+
+    <!-- Task 1 -->
+    <rect x="25" y="165" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="190" fill="#000000" font-size="13" font-weight="bold">1. 1-Tap Attendance &amp; Student Grid View</text>
+    <text x="40" y="212" fill="#666666" font-size="11.5">Single-tap present/absent on student avatar grid, auto-SMS sent</text>
+    <text x="590" y="200" text-anchor="end" fill="#2e7d32" font-size="15" font-weight="bold">1.0 min [-91.7%]</text>
+
+    <!-- Task 2 -->
+    <rect x="25" y="240" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="265" fill="#000000" font-size="13" font-weight="bold">2. Instant Mus'haf Positioning &amp; History Auto-Load</text>
+    <text x="40" y="287" fill="#666666" font-size="11.5">Active Ayah and previous flaws appear instantly upon selecting student</text>
+    <text x="590" y="275" text-anchor="end" fill="#2e7d32" font-size="15" font-weight="bold">0.5 min [-93.8%]</text>
+
+    <!-- Task 3 -->
+    <rect x="25" y="315" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="340" fill="#000000" font-size="13" font-weight="bold">3. 1-Touch Dual Error Tagging &amp; Auto-Score</text>
+    <text x="40" y="362" fill="#666666" font-size="11.5">Tap word to tag Hifz or Tajweed flaw; dynamic score computed instantly</text>
+    <text x="590" y="350" text-anchor="end" fill="#2e7d32" font-size="15" font-weight="bold">2.0 min [-71.4%]</text>
+
+    <!-- Task 4 -->
+    <rect x="25" y="390" width="610" height="65" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+    <text x="40" y="415" fill="#000000" font-size="13" font-weight="bold">4. Auto-Generated Spaced Repetition Assignment</text>
+    <text x="40" y="437" fill="#666666" font-size="11.5">Tomorrow's plan calculated by algorithm and synced to student touch portal</text>
+    <text x="590" y="425" text-anchor="end" fill="#2e7d32" font-size="15" font-weight="bold">0.5 min [-93.8%]</text>
+
+    <!-- Total Callout -->
+    <rect x="25" y="465" width="610" height="40" rx="6" fill="#e8f5e9"/>
+    <text x="40" y="490" fill="#2e7d32" font-size="13" font-weight="bold">Total Administrative Overhead: 4.0 Minutes (4.4%) [88.6% Overhead Eliminated!]</text>
+  </g>
+
+  <!-- Bottom Metric Banner: Impact & Value -->
+  <g transform="translate(60, 660)" filter="url(#shadow)">
+    <rect x="0" y="0" width="1380" height="150" rx="10" fill="#000000"/>
+    <text x="690" y="38" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="bold">Empirical Research Impact &amp; Operational Value</text>
+
+    <!-- 3 Big Metric Columns -->
+    <g transform="translate(40, 55)">
+      <rect x="0" y="0" width="400" height="75" rx="6" fill="#1a1a1a"/>
+      <text x="200" y="32" text-anchor="middle" fill="#00e676" font-size="24" font-weight="bold">+31.0 Minutes Gained</text>
+      <text x="200" y="58" text-anchor="middle" fill="#ffffff" font-size="12">Direct Oral Quranic Recitation &amp; Talaqqi per Session</text>
+    </g>
+
+    <g transform="translate(490, 55)">
+      <rect x="0" y="0" width="400" height="75" rx="6" fill="#1a1a1a"/>
+      <text x="200" y="32" text-anchor="middle" fill="#00e676" font-size="24" font-weight="bold">88.6% Reduction</text>
+      <text x="200" y="58" text-anchor="middle" fill="#ffffff" font-size="12">In Administrative &amp; Routine Paper Logbook Friction</text>
+    </g>
+
+    <g transform="translate(940, 55)">
+      <rect x="0" y="0" width="400" height="75" rx="6" fill="#1a1a1a"/>
+      <text x="200" y="32" text-anchor="middle" fill="#00e676" font-size="24" font-weight="bold">100% Paperless</text>
+      <text x="200" y="58" text-anchor="middle" fill="#ffffff" font-size="12">Zero Lost Notebooks, Fully Searchable Digital Archive</text>
+    </g>
+  </g>
+
+  <!-- Footer Academic Note -->
+  <text x="750" y="850" text-anchor="middle" fill="#555555" font-size="12">Source: Field Observation Protocol &amp; Triangulated Experimental Evaluation (Chapter 1 Table 4-1 vs Chapter 4 Table 4-4)</text>
+</svg>

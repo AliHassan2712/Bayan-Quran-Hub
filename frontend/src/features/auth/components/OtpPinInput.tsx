@@ -27,14 +27,14 @@ export const OtpPinInput: React.FC<OtpPinInputProps> = ({
     return arr;
   });
 
-  // Sync with value prop
+  // المزامنة مع الخاصية value
   useEffect(() => {
     const arr = value.split('').slice(0, length);
     while (arr.length < length) arr.push('');
     setDigits(arr);
   }, [value, length]);
 
-  // Auto focus first input on mount
+  // التركيز التلقائي على الحقل الأول عند التركيب (mount)
   useEffect(() => {
     if (autoFocus && inputsRef.current[0]) {
       inputsRef.current[0].focus();
@@ -42,7 +42,7 @@ export const OtpPinInput: React.FC<OtpPinInputProps> = ({
   }, [autoFocus]);
 
   const handleChange = (index: number, val: string) => {
-    // Only accept numeric characters
+    // قبول الأرقام فقط
     const cleanVal = val.replace(/\D/g, '');
     if (!cleanVal && val !== '') return;
 
@@ -51,7 +51,7 @@ export const OtpPinInput: React.FC<OtpPinInputProps> = ({
     setDigits(newDigits);
     onChange(newDigits.join(''));
 
-    // Move to next input if filled
+    // الانتقال إلى حقل الإدخال التالي عند التعبئة
     if (cleanVal && index < length - 1) {
       inputsRef.current[index + 1]?.focus();
     }
@@ -81,7 +81,7 @@ export const OtpPinInput: React.FC<OtpPinInputProps> = ({
     setDigits(newDigits);
     onChange(newDigits.join(''));
 
-    // Focus last filled or next input
+    // التركيز على آخر حقل معبأ أو الحقل التالي
     const nextIndex = Math.min(pasteData.length, length - 1);
     inputsRef.current[nextIndex]?.focus();
   };

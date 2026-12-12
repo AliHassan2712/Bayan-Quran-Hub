@@ -10,31 +10,31 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// All parent routes require authentication
+// تتطلب جميع مسارات ولي الأمر المصادقة
 router.use(authenticate);
 
-// 1. Get all children linked to parent with 360° summary
+// 1. جلب جميع الأبناء المرتبطين بولي الأمر مع ملخص شامل 360°
 router.get(
   '/children',
   authorizeRoles(UserRole.PARENT, UserRole.ADMIN, UserRole.SUPERVISOR),
   getParentChildren
 );
 
-// 2. Generate 1-click switch token to child's account
+// 2. توليد رمز تبديل بنقرة واحدة إلى حساب الابن
 router.post(
   '/children/:studentId/switch-token',
   authorizeRoles(UserRole.PARENT, UserRole.ADMIN),
   generateChildSwitchToken
 );
 
-// 3. Update child's quick PIN (password) directly
+// 3. تحديث رمز PIN السريع (كلمة المرور) للابن مباشرةً
 router.patch(
   '/children/:studentId/quick-pin',
   authorizeRoles(UserRole.PARENT, UserRole.ADMIN),
   updateChildQuickPin
 );
 
-// 4. Submit an excused absence
+// 4. تقديم غياب بعذر
 router.post(
   '/children/:studentId/excuse-absence',
   authorizeRoles(UserRole.PARENT, UserRole.ADMIN),

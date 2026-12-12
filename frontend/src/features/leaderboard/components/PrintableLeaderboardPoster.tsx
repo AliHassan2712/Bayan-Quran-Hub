@@ -80,7 +80,7 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-3xl w-full overflow-hidden [direction:rtl] print:shadow-none print:border-none print:max-w-none my-auto"
       >
-        {/* Controls Bar (Hidden during print) */}
+        {/* شريط أدوات التحكم (مخفي أثناء الطباعة) */}
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-bayan-gold-400" />
@@ -109,12 +109,12 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
           </div>
         </div>
 
-        {/* Printable Poster Canvas */}
+        {/* لوحة الملصق القابل للطباعة */}
         <div
           id="printable-honor-poster"
           className="p-6 sm:p-10 space-y-5 print:p-4 border-8 border-double border-bayan-olive-900/60 rounded-3xl m-2 bg-gradient-to-b from-[#FAF7F2] via-white to-[#FAF7F2]"
         >
-          {/* Mosque Header */}
+          {/* ترويسة المسجد أو المركز */}
           <div className="text-center space-y-1.5 border-b-2 border-bayan-olive-900/40 pb-4">
             <div className="text-[11px] font-mono tracking-widest text-bayan-gold-700 font-bold mb-1">
               بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
@@ -131,10 +131,10 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
             </p>
           </div>
 
-          {/* Top 3 Podium Cards */}
+          {/* بطاقات منصة التتويج لأول 3 مراكز */}
           {data.podium.first && (
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              {/* Second Place */}
+              {/* المركز الثاني */}
               {data.podium.second ? (
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-300 flex flex-col justify-between">
                   <div>
@@ -154,7 +154,7 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
                 </div>
               ) : <div />}
 
-              {/* First Place */}
+              {/* المركز الأول */}
               <div className="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-400 flex flex-col justify-between shadow-2xs">
                 <div>
                   <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-white inline-flex items-center gap-1 mb-1">
@@ -176,7 +176,7 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
                 </div>
               </div>
 
-              {/* Third Place */}
+              {/* المركز الثالث */}
               {data.podium.third ? (
                 <div className="p-3 rounded-2xl bg-amber-50/50 border border-amber-200 flex flex-col justify-between">
                   <div>
@@ -198,7 +198,7 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
             </div>
           )}
 
-          {/* Honor Roster Table */}
+          {/* جدول قائمة الشرف */}
           <div className="rounded-xl border border-slate-300 overflow-hidden shadow-2xs">
             <table className="w-full text-right text-xs">
               <thead>
@@ -230,7 +230,7 @@ export const PrintableLeaderboardPoster: React.FC<PrintableLeaderboardPosterProp
             </table>
           </div>
 
-          {/* Footer Congratulatory Note */}
+          {/* رسالة تهنئة ختامية */}
           <div className="text-center pt-2 border-t border-slate-200/80 space-y-1">
             <p className="text-[11px] font-bold text-bayan-olive-950">
               «بَارَكَ اللَّهُ فِي جُهُودِ أَبْنَائِنَا وَبَنَاتِنَا وَمَحَافِظِيهِمْ، وَجَعَلَهُمْ مِنْ أَهْلِ القُرْآنِ الَّذِينَ هُمْ أَهْلُ اللَّهِ وَخَاصَّتُهُ»

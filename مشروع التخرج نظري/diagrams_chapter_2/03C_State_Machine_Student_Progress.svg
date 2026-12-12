@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 750" width="1350" height="750">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&amp;display=swap');
+      text { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; }
+      .fig-tag { font-size: 12px; font-weight: 700; fill: #C28E5C; letter-spacing: 0.5px; text-transform: uppercase; }
+      .main-title { font-size: 19px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sub-title { font-size: 13px; font-weight: 500; fill: #334155; text-anchor: middle; }
+      .legend-title { font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.5px; }
+      .label { font-size: 11.5px; fill: #1e293b; }
+      .label-bold { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .small { font-size: 10px; fill: #475569; }
+      .code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; fill: #0f172a; }
+      .line { stroke: #1e293b; stroke-width: 1.6; fill: none; }
+      .dashed-line { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 5,4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85450" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2D5A27" />
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#475569" stroke-width="1.5" />
+    </marker>
+    <marker id="open-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#b85450" stroke-width="1.5" />
+    </marker>
+    <marker id="inherit-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+    </marker>
+    <marker id="comp-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" />
+    </marker>
+    <marker id="aggr-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+    </marker>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1C4B33" />
+      <stop offset="100%" stop-color="#2D5A27" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1350" height="750" fill="#FAF7F2" rx="10" />
+  <rect width="1350-2" height="750-2" x="1" y="1" fill="none" stroke="#E2DCD5" stroke-width="1.2" rx="10" />
+
+  <!-- Top Title Banner -->
+  <rect x="25" y="18" width="1300" height="58" rx="8" fill="#ffffff" stroke="#E2DCD5" stroke-width="1.2" />
+  <rect x="25" y="18" width="8" height="58" rx="4" fill="url(#headerGrad)" />
+  <text x="45" y="38" class="fig-tag">Figure 2-3C</text>
+  <text x="675" y="42" class="main-title">Student Quranic Unit Mastery State Machine</text>
+  <text x="675" y="63" class="sub-title">Lifecycle of Surah &amp; Ayah Progress from Assignment to Mastered Badge or Revision Queue</text>
+
+  <!-- Diagram Inner Content -->
+  
+  <g transform="translate(60, 150)">
+    <!-- Initial Node -->
+    <circle cx="20" cy="42" r="13" fill="#000000" />
+    <line x1="35" y1="42" x2="85" y2="42" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+
+    <!-- 1. Unassigned -->
+    <rect x="90" y="0" width="180" height="85" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" />
+    <rect x="90" y="0" width="180" height="24" rx="6" fill="#64748b" />
+    <text x="180" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1. Unassigned</text>
+    <text x="100" y="44" class="code">+ awaitingSyllabusPlan()</text>
+    <text x="100" y="62" class="code">+ status: Pending</text>
+
+    <line x1="270" y1="42" x2="330" y2="42" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="300" y="34" font-size="9" fill="#475569" text-anchor="middle">assign()</text>
+
+    <!-- 2. Assigned_Wird -->
+    <rect x="335" y="0" width="190" height="85" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.8" />
+    <rect x="335" y="0" width="190" height="24" rx="6" fill="#6c8ebf" />
+    <text x="430" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2. Assigned_Wird</text>
+    <text x="345" y="44" class="code">+ setTargetAyahRange()</text>
+    <text x="345" y="62" class="code">+ highlightMushafPages()</text>
+
+    <line x1="525" y1="42" x2="585" y2="42" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="555" y="34" font-size="9" fill="#475569" text-anchor="middle">practice()</text>
+
+    <!-- 3. In_Practice -->
+    <rect x="590" y="0" width="200" height="85" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.8" />
+    <rect x="590" y="0" width="200" height="24" rx="6" fill="#d6b656" />
+    <text x="690" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3. In_Practice</text>
+    <text x="600" y="44" class="code">+ studentSelfRecitation()</text>
+    <text x="600" y="62" class="code">+ listenTajweedAudio()</text>
+
+    <line x1="790" y1="42" x2="850" y2="42" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="820" y="34" font-size="9" fill="#475569" text-anchor="middle">attend()</text>
+
+    <!-- 4. Recited_Evaluating -->
+    <rect x="855" y="0" width="210" height="85" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.8" />
+    <rect x="855" y="0" width="210" height="24" rx="6" fill="#82b366" />
+    <text x="960" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4. Recited_Evaluating</text>
+    <text x="865" y="44" class="code">+ liveTeacherInspection()</text>
+    <text x="865" y="62" class="code">+ tallyHifzAndTajweed()</text>
+  </g>
+
+  <!-- Branching Decisions -->
+  <g transform="translate(60, 310)">
+    <!-- Branch Passed -->
+    <path d="M 960 -75 L 960 0" fill="none" stroke="#2D5A27" stroke-width="1.8" marker-end="url(#arrow-green)" />
+    <text x="970" y="-35" font-size="10" font-weight="700" fill="#2D5A27">[Score &gt;= 75%]</text>
+
+    <!-- 5. Mastered_Consolidated -->
+    <rect x="850" y="0" width="220" height="95" rx="8" fill="#d5e8d4" stroke="#2D5A27" stroke-width="2.2" />
+    <rect x="850" y="0" width="220" height="24" rx="6" fill="#2D5A27" />
+    <text x="960" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">5. Mastered_Consolidated</text>
+    <text x="860" y="44" class="code">+ markJuzPageGreen()</text>
+    <text x="860" y="62" class="code">+ grantHonorBadge()</text>
+    <text x="860" y="80" class="code">+ scheduleMajorReview30d()</text>
+
+    <!-- Branch Failed -->
+    <path d="M 855 -35 L 700 -35 L 700 0" fill="none" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-red)" />
+    <text x="760" y="-45" font-size="10" font-weight="700" fill="#b85450">[Score &lt; 75%]</text>
+
+    <!-- 6. Needs_Revision -->
+    <rect x="590" y="0" width="210" height="95" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="2.2" />
+    <rect x="590" y="0" width="210" height="24" rx="6" fill="#b85450" />
+    <text x="695" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">6. Needs_Revision</text>
+    <text x="600" y="44" class="code">+ markJuzPageYellow()</text>
+    <text x="600" y="62" class="code">+ pushToMinorReviewQueue()</text>
+    <text x="600" y="80" class="code">+ triggerWarningIfRepeated()</text>
+
+    <!-- Loopback to Practice -->
+    <path d="M 590 45 L 560 45 L 560 -75 L 690 -75" fill="none" stroke="#b85450" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow-red)" />
+    <text x="520" y="-15" font-size="9" fill="#b85450" text-anchor="middle">rePractice()</text>
+  </g>
+
+</svg>

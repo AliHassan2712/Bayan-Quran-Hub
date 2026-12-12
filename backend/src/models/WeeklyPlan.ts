@@ -157,7 +157,7 @@ const WeeklyPlanSchema = new Schema<IWeeklyPlan>(
   }
 );
 
-// Compound index with partial filter expression to guarantee uniqueness of ACTIVE plans per student per week
+// فهرس مركّب مع تعبير ترشيح جزئي لضمان تفرد الخطط ACTIVE لكل طالب في الأسبوع
 WeeklyPlanSchema.index(
   { student: 1, weekStartDate: 1 },
   {
@@ -167,7 +167,7 @@ WeeklyPlanSchema.index(
 );
 WeeklyPlanSchema.index({ halaqah: 1, weekStartDate: 1, status: 1 });
 
-// Automatically recalculate overall completion rate before saving
+// إعادة حساب معدل الإنجاز الإجمالي تلقائيًا قبل الحفظ
 WeeklyPlanSchema.pre('save', function (next) {
   if (this.dailyTargets && this.dailyTargets.length > 0) {
     let completedWeight = 0;
@@ -182,7 +182,7 @@ WeeklyPlanSchema.pre('save', function (next) {
       (completedWeight / this.dailyTargets.length) * 100
     );
 
-    // Auto mark as COMPLETED if all targets are completed
+    // التحديد التلقائي كـ COMPLETED إذا اكتملت جميع الأهداف
     const allCompleted = this.dailyTargets.every(
       (t) => t.status === DailyTargetStatus.COMPLETED
     );

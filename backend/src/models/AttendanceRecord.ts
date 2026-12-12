@@ -46,13 +46,13 @@ const AttendanceRecordSchema = new Schema<IAttendanceRecord>(
   }
 );
 
-// Compound Unique Index: One attendance status per student per halaqah per date
+// فهرس فريد مركّب: حالة حضور واحدة لكل طالب لكل حلقة لكل تاريخ
 AttendanceRecordSchema.index(
   { student: 1, halaqah: 1, date: 1 },
   { unique: true }
 );
 
-// Performance Indexes
+// فهارس الأداء
 AttendanceRecordSchema.index({ halaqah: 1, date: 1 });
 AttendanceRecordSchema.index({ student: 1, date: -1 });
 

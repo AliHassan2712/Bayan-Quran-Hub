@@ -9,7 +9,7 @@ import {
 
 export const attendanceService = {
   /**
-   * Fetch attendance roster and KPIs for a specific halaqah on a given date (defaults to today)
+   * جلب كشف الحضور ومؤشرات الأداء لحلقة محددة في تاريخ معين (الافتراضي اليوم)
    */
   async getHalaqahAttendance(halaqahId: string, date?: string): Promise<HalaqahAttendanceData> {
     const response = await apiClient.get<HalaqahAttendanceData>(
@@ -24,7 +24,7 @@ export const attendanceService = {
   },
 
   /**
-   * Bulk submit or update attendance for all students in a halaqah on a date
+   * إرسال أو تحديث الحضور الجماعي لجميع طلاب الحلقة في تاريخ محدد
    */
   async recordBulkAttendance(payload: BulkAttendancePayload): Promise<{
     success: boolean;
@@ -40,7 +40,7 @@ export const attendanceService = {
   },
 
   /**
-   * Get comprehensive attendance history and statistics for a specific student
+   * جلب سجل الحضور الشامل وإحصائياته لطالب محدد
    */
   async getStudentAttendance(
     studentId: string,
@@ -85,7 +85,7 @@ export const attendanceService = {
   },
 
   /**
-   * Update status or excuse note of a single attendance record
+   * تحديث الحالة أو ملاحظة العذر لسجل حضور واحد
    */
   async updateAttendanceRecord(
     recordId: string,
@@ -99,7 +99,7 @@ export const attendanceService = {
   },
 
   /**
-   * Fetch daily center-wide attendance overview stats
+   * جلب إحصائيات النظرة العامة للحضور اليومي على مستوى المركز
    */
   async getCenterAttendanceOverview(date?: string): Promise<CenterAttendanceOverviewStats> {
     const response = await apiClient.get<CenterAttendanceOverviewStats>(

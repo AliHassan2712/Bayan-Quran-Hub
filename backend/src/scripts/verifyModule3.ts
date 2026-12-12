@@ -68,7 +68,7 @@ async function runTests() {
     }
   }
 
-  // 1. Fetch seed accounts
+  // 1. جلب حسابات البذر
   const teacher1 = await User.findOne({ email: 'teacher@bayan.com' });
   const teacher2 = await User.findOne({ email: 'teacher2@bayan.com' });
   const studentUser1 = await User.findOne({ email: 'student@bayan.com' });
@@ -115,7 +115,7 @@ async function runTests() {
     email: teacher2.email,
   };
 
-  // Find or create a recitation session for student 2
+  // العثور على جلسة تسميع للطالب 2 أو إنشاؤها
   let session2 = await RecitationSession.findOne({ student: studentDoc2._id });
   if (!session2) {
     session2 = await RecitationSession.create({
@@ -132,7 +132,7 @@ async function runTests() {
     });
   }
 
-  // Test 1: Student 1 attempts to read Student 2's recitation by ID -> 403 Forbidden
+  // اختبار 1: يحاول الطالب 1 قراءة تسميع الطالب 2 بواسطة ID -> 403 Forbidden
   {
     const { req, res, getStatusCode } = createMockReqRes(
       student1UserObj,
@@ -142,7 +142,7 @@ async function runTests() {
     assert(getStatusCode() === 403, 'C1: Student 1 blocked from reading Student 2 recitation (403)');
   }
 
-  // Test 2: Student 1 attempts to read Student 2's recitation summary -> 403 Forbidden
+  // اختبار 2: يحاول الطالب 1 قراءة ملخص تسميع الطالب 2 -> 403 Forbidden
   {
     const { req, res, getStatusCode } = createMockReqRes(
       student1UserObj,
@@ -152,7 +152,7 @@ async function runTests() {
     assert(getStatusCode() === 403, 'C1: Student 1 blocked from reading Student 2 recitation summary (403)');
   }
 
-  // Test 3: Teacher 1 queries getRecitations with halaqahId of Teacher 2 -> Scoped to Teacher 1 only
+  // اختبار 3: يستعلم المعلم 1 عن getRecitations بمعرّف halaqahId للمعلم 2 -> مقيد بنطاق المعلم 1 فقط
   {
     const { req, res, getStatusCode, getData } = createMockReqRes(
       teacher1UserObj,
@@ -167,9 +167,9 @@ async function runTests() {
     assert(!hasH2Sessions, 'C1: Teacher 1 query cannot bypass halaqah isolation via query params');
   }
 
-  // Test 4: Teacher 1 attempts to update attendance record in Teacher 2's halaqah -> 403 Forbidden
+  // اختبار 4: يحاول المعلم 1 تحديث سجل حضور في حلقة المعلم 2 -> 403 Forbidden
   {
-    // Find or create attendance record in halaqah 2
+    // العثور على سجل حضور في الحلقة 2 أو إنشاؤه
     let recordH2 = await AttendanceRecord.findOne({ halaqah: halaqah2._id });
     if (!recordH2) {
       recordH2 = await AttendanceRecord.create({
@@ -190,7 +190,7 @@ async function runTests() {
     assert(getStatusCode() === 403, 'C2: Teacher 1 blocked from updating attendance in Teacher 2 halaqah (403)');
   }
 
-  // Test 5: Bulk attendance rejects outsider student not in halaqah -> 400 Bad Request
+  // اختبار 5: الحضور الجماعي يرفض طالبًا دخيلًا ليس في الحلقة -> 400 Bad Request
   {
     const outsiderStudent = (await Student.findOne({ currentHalaqah: { $ne: halaqah1._id } })) || {
       _id: '666666666666666666666666',
@@ -210,7 +210,7 @@ async function runTests() {
     assert(getStatusCode() === 400, 'H2: Bulk attendance rejected student not enrolled in halaqah (400)');
   }
 
-  // Test 6: Bulk attendance rejects future dates -> 400 Bad Request
+  // اختبار 6: الحضور الجماعي يرفض التواريخ المستقبلية -> 400 Bad Request
   {
     const { req, res, getStatusCode } = createMockReqRes(
       teacher1UserObj,
@@ -227,7 +227,7 @@ async function runTests() {
     assert(getStatusCode() === 400, 'H1: Bulk attendance rejected future date (400)');
   }
 
-  // Test 7: Recitation creation rejects fake Surah name -> 400 Bad Request
+  // اختبار 7: إنشاء التسميع يرفض اسم سورة وهمي -> 400 Bad Request
   {
     const { req, res, getStatusCode } = createMockReqRes(
       teacher1UserObj,
@@ -245,7 +245,7 @@ async function runTests() {
     assert(getStatusCode() === 400, 'H4: Recitation rejected invalid/fake Surah name (400)');
   }
 
-  // Test 8: Recitation creation rejects impossible ayah number -> 400 Bad Request
+  // اختبار 8: إنشاء التسميع يرفض رقم آية مستحيل -> 400 Bad Request
   {
     const { req, res, getStatusCode } = createMockReqRes(
       teacher1UserObj,
@@ -263,7 +263,7 @@ async function runTests() {
     assert(getStatusCode() === 400, 'H4: Recitation rejected Ayah number (100) exceeding totalAyahs (7) (400)');
   }
 
-  // Test 9: Score clamping in computeRecitationScoreAndRating
+  // اختبار 9: تقييد النتيجة ضمن الحدود المسموحة في computeRecitationScoreAndRating
   {
     const overScore = computeRecitationScoreAndRating(0, 0, 0, 150);
     const underScore = computeRecitationScoreAndRating(0, 0, 0, -25);

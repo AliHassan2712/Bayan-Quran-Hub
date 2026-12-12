@@ -4,13 +4,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   X,
-  Send,
   Loader2,
   Bot,
   RotateCcw,
   User,
-  HelpCircle,
-  CheckCircle2,
   ArrowUp,
   Maximize2,
   Minimize2,
@@ -31,6 +28,7 @@ interface ChatMessage {
   generatedByAI?: boolean;
 }
 
+// توليد الأسئلة السريعة المقترحة حسب دور المستخدم الحالي
 const getRoleQuickQuestions = (role?: UserRole): string[] => {
   switch (role) {
     case UserRole.ADMIN:
@@ -81,14 +79,14 @@ export const BayanAiAssistantDrawer: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Listen for open-bayan-assistant event from Navbar, Sidebar, or Dashboard
+  // الاستماع لحدث فتح المساعد الذكي من شريط التنقل أو القائمة الجانبية
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
     window.addEventListener('open-bayan-assistant', handleOpen);
     return () => window.removeEventListener('open-bayan-assistant', handleOpen);
   }, []);
 
-  // Initialize greeting message on first mount
+  // تهيئة رسالة الترحيب الأولى عند توفر بيانات المستخدم
   useEffect(() => {
     if (user && messages.length === 0) {
       const firstName = user.name ? user.name.split(' ')[0] : 'أخي الكريم';
@@ -107,14 +105,14 @@ export const BayanAiAssistantDrawer: React.FC = () => {
     }
   }, [user, messages.length]);
 
-  // Auto-scroll to bottom on new messages
+  // التمرير التلقائي لأسفل عند وصول رسائل جديدة
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isOpen, loading]);
 
-  // Focus input when opened
+  // التركيز التلقائي على حقل الإدخال عند فتح النافذة
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 150);
@@ -137,6 +135,24 @@ export const BayanAiAssistantDrawer: React.FC = () => {
 
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
+
+    // التحقق الفوري من اتصال الإنترنت قبل استدعاء المساعد الذكي
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `offline-${Date.now()}`,
+          sender: 'assistant',
+          text: 'لا يوجد اتصال بالإنترنت حالياً. يتطلب «مُساعد بَيَان الذكي» اتصالاً نشطاً للوصول إلى محرك Gemini AI.',
+          timestamp: new Date().toLocaleTimeString('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        },
+      ]);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -159,7 +175,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
         sender: 'assistant',
         text:
           err?.message ||
-          'تعذر الحصول على إجابة في الوقت الحالي، يرجى المحاولة بعد قليل أو التأكد من اتصال الخادم.',
+          'تعذر الحصول على إجابة من الذكاء الاصطناعي في الوقت الحالي، يرجى التأكد من اتصال الإنترنت والمحاولة لاحقاً.',
         timestamp: new Date().toLocaleTimeString('ar-EG', {
           hour: '2-digit',
           minute: '2-digit',
@@ -191,7 +207,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
 
   return (
     <>
-      {/* Floating Trigger Button (Bottom-Left in RTL) - Circular AI Avatar */}
+      {/* الزر الدائري العائم لفتح المساعد الذكي */}
       <div className="fixed bottom-6 left-6 z-40 [direction:rtl]">
         {!isOpen && (
           <button
@@ -201,19 +217,19 @@ export const BayanAiAssistantDrawer: React.FC = () => {
             title="مساعد بَيَان الذكي (Google Gemini)"
             aria-label="فتح مساعد بَيَان الذكي"
           >
-            {/* Ambient Pulse Ring */}
+            {/* حلقة نبض محيطية */}
             <span className="absolute -inset-1 rounded-full bg-[#C28E5C]/30 animate-ping opacity-60 pointer-events-none" />
 
-            {/* Avatar Icon */}
+            {/* أيقونة المساعد */}
             <div className="relative flex items-center justify-center">
               <Bot className="w-7 h-7 text-white transition-transform group-hover:scale-110" />
               <Sparkles className="w-3.5 h-3.5 text-[#C28E5C] absolute -top-1 -right-1 animate-pulse" />
             </div>
 
-            {/* Online Status Green Dot */}
+            {/* مؤشر الجاهزية */}
             <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#1C4B33] shadow-xs" />
 
-            {/* Tooltip on Hover */}
+            {/* تلميح نصي عند التحويم */}
             <span className="pointer-events-none absolute right-full ml-0 mr-3 px-3 py-1.5 rounded-xl bg-stone-900/95 text-white text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg border border-stone-700/50 flex items-center gap-1.5">
               <span>مساعد بَيَان الذكي</span>
               <span className="text-[10px] py-0.5 px-1.5 rounded-md bg-[#C28E5C]/30 text-[#C28E5C] font-semibold">
@@ -224,7 +240,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
         )}
       </div>
 
-      {/* Floating Chat Drawer Window */}
+      {/* نافذة المحادثة العائمة */}
       {isOpen && (
         <div
           className={`fixed z-50 transition-all duration-300 ease-out [direction:rtl] flex flex-col bg-white border border-stone-200/90 shadow-2xl rounded-2xl sm:rounded-3xl overflow-hidden ${
@@ -233,7 +249,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
               : 'bottom-4 left-4 right-4 sm:right-auto sm:left-6 w-auto sm:w-[440px] h-[82vh] max-h-[640px]'
           }`}
         >
-          {/* Header */}
+          {/* رأس نافذة المحادثة */}
           <div className="bg-[#1C4B33] text-white px-4 py-3.5 flex items-center justify-between shrink-0 border-b border-[#143725]">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
@@ -245,7 +261,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
                     مساعد بَيَان الذكي
                   </h3>
                   <span className="text-[10px] font-bold py-0.5 px-1.5 rounded-full bg-[#C28E5C]/30 text-[#C28E5C] border border-[#C28E5C]/50">
-                    Gemini 1.5
+                    Gemini AI
                   </span>
                 </div>
                 <p className="text-[10px] text-stone-300 font-medium">
@@ -288,7 +304,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
             </div>
           </div>
 
-          {/* Messages Stream */}
+          {/* تدفق رسائل المحادثة */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-stone-50/50">
             {messages.map((msg) => (
               <div
@@ -297,7 +313,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
                   msg.sender === 'user' ? 'justify-start flex-row-reverse' : 'justify-start'
                 }`}
               >
-                {/* Avatar */}
+                {/* الصورة الرمزية للمرسل */}
                 <div
                   className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${
                     msg.sender === 'user'
@@ -312,7 +328,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
                   )}
                 </div>
 
-                {/* Message Bubble */}
+                {/* فقاعة الرسالة */}
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed transition-all shadow-2xs ${
                     msg.sender === 'user'
@@ -320,7 +336,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
                       : 'bg-white text-stone-800 border border-stone-200/90 rounded-tl-none font-normal'
                   }`}
                 >
-                  <p className="whitespace-pre-line leading-relaxed text-stone-900 break-words">
+                  <p className={`whitespace-pre-line leading-relaxed break-words ${msg.sender === 'user' ? 'text-white' : 'text-stone-900'}`}>
                     {msg.text}
                   </p>
 
@@ -331,7 +347,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Suggested Follow-ups on latest assistant message */}
+                  {/* أسئلة المتابعة المقترحة */}
                   {msg.suggestedFollowUps && msg.suggestedFollowUps.length > 0 && (
                     <div className="mt-3 pt-2.5 border-t border-stone-100 space-y-1.5">
                       <span className="text-[10px] font-bold text-stone-500 block">
@@ -356,7 +372,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
               </div>
             ))}
 
-            {/* Typing Indicator */}
+            {/* مؤشر الكتابة والتحليل */}
             {loading && (
               <div className="flex gap-2.5 justify-start">
                 <div className="w-7 h-7 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center shrink-0">
@@ -372,7 +388,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Questions Starter Bar (if few messages) */}
+          {/* شريط الأسئلة السريعة في بداية المحادثة */}
           {messages.length <= 1 && quickQuestions.length > 0 && (
             <div className="px-4 py-2 bg-stone-100/70 border-t border-stone-200/80 overflow-x-auto">
               <span className="text-[10px] font-bold text-stone-500 block mb-1">
@@ -394,7 +410,7 @@ export const BayanAiAssistantDrawer: React.FC = () => {
             </div>
           )}
 
-          {/* Footer Input Area */}
+          {/* منطقة إدخال السؤال */}
           <div className="p-3 bg-white border-t border-stone-200/90 shrink-0 space-y-1.5">
             <form
               onSubmit={(e) => {

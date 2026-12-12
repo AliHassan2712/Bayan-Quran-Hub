@@ -13,7 +13,7 @@ import {
 
 export const planService = {
   /**
-   * Auto-generate an adaptive weekly plan preview or directly save
+   * التوليد التلقائي لمعاينة خطة أسبوعية تكيفية أو حفظها مباشرة
    */
   async generateAdaptivePlan(
     payload: GenerateAdaptivePlanPayload
@@ -26,7 +26,7 @@ export const planService = {
   },
 
   /**
-   * Consult AI Pedagogical Advisor for student diagnosis and recommended adaptive plan
+   * استشارة المرشد التربوي الذكي لتشخيص الطالب واقتراح خطة تكيفية مناسبة
    */
   async consultAIPlanRecommendation(payload: {
     studentId: string;
@@ -44,7 +44,7 @@ export const planService = {
   },
 
   /**
-   * Manually create a weekly plan
+   * إنشاء خطة أسبوعية يدوياً
    */
   async createManualPlan(payload: CreateManualPlanPayload): Promise<WeeklyPlanItem> {
     const response = await apiClient.post<WeeklyPlanItem>(
@@ -56,7 +56,7 @@ export const planService = {
   },
 
   /**
-   * Fetch currently active weekly plan for a student
+   * جلب الخطة الأسبوعية النشطة حالياً لطالب
    */
   async getStudentActivePlan(studentId: string): Promise<WeeklyPlanItem | null> {
     try {
@@ -73,7 +73,7 @@ export const planService = {
   },
 
   /**
-   * Fetch paginated history of plans for a student
+   * جلب سجل الخطط المرقّم لطالب
    */
   async getStudentPlansHistory(
     studentId: string,
@@ -103,7 +103,7 @@ export const planService = {
   },
 
   /**
-   * Fetch halaqah student plans for a specific week
+   * جلب خطط طلاب الحلقة لأسبوع محدد
    */
   async getHalaqahPlans(
     halaqahId: string,
@@ -123,7 +123,7 @@ export const planService = {
   },
 
   /**
-   * Update status of a specific day's target (COMPLETED, PARTIAL, MISSED, PENDING)
+   * تحديث حالة هدف يوم محدد (COMPLETED, PARTIAL, MISSED, PENDING)
    */
   async updateDailyTargetStatus(
     planId: string,
@@ -138,7 +138,7 @@ export const planService = {
   },
 
   /**
-   * Update plan title, status, or general notes
+   * تحديث عنوان الخطة أو حالتها أو الملاحظات العامة
    */
   async updatePlan(
     planId: string,
@@ -153,7 +153,7 @@ export const planService = {
   },
 
   /**
-   * Delete a plan
+   * حذف خطة
    */
   async deletePlan(planId: string): Promise<void> {
     await apiClient.delete(API_ROUTES.PLANS.DELETE(planId));

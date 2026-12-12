@@ -44,7 +44,7 @@ interface QuranReaderModalProps {
 }
 
 interface AyahItem {
-  number: number; // global ayah number 1..6236
+  number: number; // رقم الآية العام من 1 إلى 6236
   numberInSurah: number;
   text: string;
   juz: number;
@@ -65,7 +65,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
   onClose,
   targetRange,
 }) => {
-  // Resolve initial Surah Number from targetRange or default to 1 (Al-Fatihah)
+  // تحديد رقم السورة الأولي من targetRange أو التعيين الافتراضي إلى 1 (الفاتحة)
   const initialSurah = targetRange?.surahNumber || (targetRange ? findSurahByName(targetRange.surahName)?.number : 1) || 1;
 
   const [currentSurahNum, setCurrentSurahNum] = useState<number>(initialSurah);
@@ -73,21 +73,21 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Settings & Modes
-  const [fontSize, setFontSize] = useState<number>(26); // in px
+  // الإعدادات والأوضاع
+  const [fontSize, setFontSize] = useState<number>(26); // بوحدة البكسل px
   const [viewMode, setViewMode] = useState<'full' | 'ward_only'>('full');
 
-  // Audio state
+  // حالة الصوت
   const [playingAyahGlobal, setPlayingAyahGlobal] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isWardSequentialPlaying, setIsWardSequentialPlaying] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Refs for auto-scroll
+  // مراجع للتمرير التلقائي
   const startAyahRef = useRef<HTMLDivElement | null>(null);
   const readerContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync state when targetRange changes upon opening
+  // مزامنة الحالة عند تغير targetRange لدى الفتح
   useEffect(() => {
     if (isOpen && targetRange) {
       const resolved = targetRange.surahNumber || findSurahByName(targetRange.surahName)?.number || 1;
@@ -101,7 +101,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
     }
   }, [isOpen, targetRange]);
 
-  // Fetch Surah Text
+  // جلب نص السورة
   useEffect(() => {
     if (!isOpen) return;
 
@@ -137,7 +137,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
     };
   }, [isOpen, currentSurahNum]);
 
-  // Auto-scroll to start of ward once content is loaded
+  // التمرير التلقائي إلى بداية الوِرد فور اكتمال تحميل المحتوى
   useEffect(() => {
     if (!loading && surahData && startAyahRef.current) {
       const timer = setTimeout(() => {
@@ -150,7 +150,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
     }
   }, [loading, surahData, currentSurahNum]);
 
-  // Handle ESC key to close
+  // معالجة مفتاح ESC للإغلاق
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -161,7 +161,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Audio Playback logic
+  // منطق تشغيل الصوت
   const playAyahAudio = useCallback((globalAyahNumber: number) => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -184,7 +184,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
     };
   }, []);
 
-  // Stop Audio
+  // إيقاف الصوت
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -195,11 +195,11 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
     setIsWardSequentialPlaying(false);
   }, []);
 
-  // Sequential Playback for Today's Ward
+  // التشغيل المتسلسل لوِرد اليوم
   const startSequentialWardAudio = useCallback(() => {
     if (!surahData || !targetRange) return;
 
-    // Filter ayahs within target range
+    // تصفية الآيات ضمن النطاق المستهدف
     const wardAyahs = surahData.ayahs.filter(
       (a) => a.numberInSurah >= targetRange.fromAyah && a.numberInSurah <= targetRange.toAyah
     );
@@ -245,10 +245,10 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
   const currentSurahMeta = QURAN_SURAHS.find((s) => s.number === currentSurahNum);
   const isTargetSurah = targetRange && (targetRange.surahNumber === currentSurahNum || findSurahByName(targetRange.surahName)?.number === currentSurahNum);
 
-  // Basmalah handling
+  // معالجة البسملة
   const showBasmalahHeader = currentSurahNum !== 1 && currentSurahNum !== 9;
 
-  // Filter ayahs if "ward_only" view mode
+  // تصفية الآيات عند تفعيل وضع العرض "ward_only"
   const displayedAyahs = surahData?.ayahs.filter((ayah) => {
     if (viewMode === 'ward_only' && isTargetSurah && targetRange) {
       return (
@@ -261,16 +261,16 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
-      {/* Modal Dialog Card */}
+      {/* بطاقة مربع الحوار المنبثق */}
       <div className="relative w-full max-w-5xl h-[92vh] max-h-[920px] bg-[#FCFBF7] rounded-3xl border border-[#E8DEC9] shadow-2xl flex flex-col overflow-hidden text-slate-800">
         
-        {/* Top Islamic Accent Banner */}
+        {/* الشريط الزخرفي الإسلامي العلوي */}
         <div className="h-2.5 bg-gradient-to-r from-emerald-800 via-amber-400 to-emerald-800 shrink-0" />
 
-        {/* Modal Topbar / Navigation */}
+        {/* الشريط العلوي والتنقل للنافذة المنبثقة */}
         <div className="p-4 sm:p-5 bg-white/95 border-b border-amber-100/80 flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 shadow-2xs">
           
-          {/* Right: Surah info & Ward context */}
+          {/* اليمين: معلومات السورة وسياق الوِرد */}
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 text-amber-300 flex items-center justify-center shadow-xs border border-emerald-700/60 font-black text-xl">
               📖
@@ -289,7 +289,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
                 )}
               </div>
 
-              {/* Target Ward Banner */}
+              {/* لافتة الوِرد المستهدف */}
               {isTargetSurah && targetRange ? (
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   <span className="text-xs font-black text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded-lg flex items-center gap-1">
@@ -311,9 +311,9 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
             </div>
           </div>
 
-          {/* Left: Controls & Close */}
+          {/* اليسار: أدوات التحكم والإغلاق */}
           <div className="flex items-center gap-2 flex-wrap justify-between md:justify-end">
-            {/* Surah Selector Dropdown */}
+            {/* القائمة المنسدلة لاختيار السورة */}
             <select
               value={currentSurahNum}
               onChange={(e) => {
@@ -329,7 +329,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
               ))}
             </select>
 
-            {/* Prev / Next Surah Nav */}
+            {/* التنقل للسورة السابقة / التالية */}
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button
                 type="button"
@@ -361,7 +361,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
               </button>
             </div>
 
-            {/* Font Size Adjusters */}
+            {/* أدوات ضبط حجم الخط */}
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button
                 type="button"
@@ -381,7 +381,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
               </button>
             </div>
 
-            {/* Close Button */}
+            {/* زر الإغلاق */}
             <button
               type="button"
               onClick={() => {
@@ -396,9 +396,9 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
           </div>
         </div>
 
-        {/* Sub-toolbar: Ward audio, view mode toggle */}
+        {/* شريط الأدوات الفرعي: صوت الوِرد، وتبديل وضع العرض */}
         <div className="px-5 py-2.5 bg-amber-50/60 border-b border-amber-200/50 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
-          {/* Audio Recitation Button */}
+          {/* زر التلاوة الصوتية */}
           <div className="flex items-center gap-2">
             {isWardSequentialPlaying ? (
               <button
@@ -429,7 +429,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
             )}
           </div>
 
-          {/* View Mode Toggle: All Surah vs Ward Only */}
+          {/* تبديل وضع العرض: كامل السورة مقابل الوِرد فقط */}
           {isTargetSurah && (
             <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-amber-200/80 shadow-2xs">
               <button
@@ -458,7 +458,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
           )}
         </div>
 
-        {/* Quran Mushaf Content Container */}
+        {/* حاوية محتوى المصحف الشريف */}
         <div
           ref={readerContainerRef}
           className="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-14 py-8 bg-[#FAF7F0] space-y-8 select-text"
@@ -495,7 +495,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
           ) : surahData ? (
             <div className="max-w-4xl mx-auto space-y-6">
               
-              {/* Surah Ornamental Header */}
+              {/* الترويسة الزخرفية للسورة */}
               <div className="relative py-4 px-6 text-center rounded-2xl bg-gradient-to-r from-amber-100/60 via-amber-50 to-amber-100/60 border-2 border-amber-300/80 shadow-2xs">
                 <div className="text-xs font-bold text-amber-800 tracking-widest mb-1">
                   سُورَةُ {surahData.name} • {surahData.revelationType === 'Meccan' ? 'مَكِّيَّة' : 'مَدَنِيَّة'}
@@ -505,7 +505,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
                 </div>
               </div>
 
-              {/* Basmalah */}
+              {/* البسملة */}
               {showBasmalahHeader && (
                 <div className="text-center py-4">
                   <div
@@ -517,7 +517,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
                 </div>
               )}
 
-              {/* Verses Container */}
+              {/* حاوية الآيات */}
               <div className="bg-white/80 backdrop-blur-xs p-6 sm:p-10 rounded-3xl border border-[#E9DFCE] shadow-sm leading-[2.6] sm:leading-[2.9] text-justify">
                 {displayedAyahs.map((ayah) => {
                   const isWithinWard =
@@ -534,7 +534,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
 
                   const isAudioActive = playingAyahGlobal === ayah.number;
 
-                  // Clean basmalah prefix if api included it in verse 1 of surahs other than 1 and 9
+                  // إزالة بادئة البسملة إذا أدرجتها واجهة البرمجة في الآية 1 من غير سورتي الفاتحة والتوبة (1 و 9)
                   let cleanText = ayah.text;
                   if (currentSurahNum !== 1 && currentSurahNum !== 9 && ayah.numberInSurah === 1) {
                     cleanText = cleanText.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
@@ -542,7 +542,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
 
                   return (
                     <React.Fragment key={ayah.number}>
-                      {/* Optional Indicator Before Ward Start */}
+                      {/* مؤشر اختياري قبل بداية الوِرد */}
                       {isStartOfWard && (
                         <div
                           ref={startAyahRef}
@@ -589,7 +589,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
                         </span>
                       </span>
 
-                      {/* Optional Indicator After Ward End */}
+                      {/* مؤشر اختياري بعد نهاية الوِرد */}
                       {isEndOfWard && (
                         <div className="my-3 block p-2 rounded-xl bg-gradient-to-r from-amber-100/90 via-amber-50 to-white border-r-4 border-amber-600 text-xs font-black text-amber-900 shadow-2xs">
                           <span className="flex items-center gap-1.5">
@@ -603,7 +603,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
                 })}
               </div>
 
-              {/* Motivational Footer Note */}
+              {/* ملاحظة تذييل تحفيزية */}
               {isTargetSurah && targetRange && (
                 <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-emerald-900">
                   <div className="flex items-center gap-2">
@@ -629,7 +629,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
           ) : null}
         </div>
 
-        {/* Modal Bottom Status Bar */}
+        {/* شريط الحالة السفلي للنافذة المنبثقة */}
         <div className="p-3 bg-white border-t border-amber-100/80 flex items-center justify-between text-xs text-slate-500 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />

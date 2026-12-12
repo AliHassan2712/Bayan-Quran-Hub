@@ -3,9 +3,9 @@
 import { useState, useEffect } from 'react';
 
 /**
- * useDebounce Hook
- * Delays updating the debounced value until after `delay` milliseconds have elapsed
- * since the last time the value was modified.
+ * خطاف useDebounce
+ * يؤخر تحديث القيمة حتى تنقضي مدة `delay` بالملي ثانية
+ * منذ آخر مرة تم فيها تعديل القيمة.
  */
 export function useDebounce<T>(value: T, delay: number = 400): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);

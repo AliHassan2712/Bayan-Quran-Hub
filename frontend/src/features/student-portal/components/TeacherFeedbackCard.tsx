@@ -26,7 +26,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
   const score = lastSession?.score || 0;
   const starCount = Math.max(1, Math.min(5, Math.round(score / 20)));
 
-  // Safely format schedule whether it is a string or an object with { days, startTime, endTime, room }
+  // تنسيق الجدول الزمني بأمان سواء كان نصًا أو كائنًا يحتوي على { days, startTime, endTime, room }
   const formatSchedule = (sch: any): string | null => {
     if (!sch) return null;
     if (typeof sch === 'string') return sch;
@@ -56,7 +56,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-      {/* 1. Last Recitation Evaluation Showcase */}
+      {/* 1. عرض تقييم التسميع الأخير */}
       <div className="bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-7 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-4">
         <div>
           <div className="flex items-center justify-between mb-4">
@@ -78,7 +78,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
 
           {lastSession ? (
             <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-3">
-              {/* Star Rating */}
+              {/* التقييم بالنجوم */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   {Array.from({ length: 5 }, (_, i) => (
@@ -104,7 +104,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
                 </span>
               </div>
 
-              {/* Recitation Content */}
+              {/* محتوى التسميع */}
               <div className="pt-1">
                 <div className="text-sm sm:text-base font-bold text-slate-900">
                   سورة {lastSession.surah}
@@ -114,7 +114,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
                 </div>
               </div>
 
-              {/* Teacher's Note */}
+              {/* ملاحظة المعلم */}
               {lastSession.notes ? (
                 <div className="bg-white p-3 rounded-lg border border-slate-200/80 text-xs text-slate-700 leading-relaxed font-normal">
                   «{lastSession.notes}»
@@ -132,7 +132,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
           )}
         </div>
 
-        {/* Footer date */}
+        {/* تاريخ التذييل */}
         <div className="text-xs text-slate-400 flex items-center justify-between border-t border-slate-100 pt-3">
           <span>التاريخ:</span>
           <span className="font-medium text-slate-600">
@@ -141,7 +141,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
         </div>
       </div>
 
-      {/* 2. Halaqah & Teacher Profile Card */}
+      {/* 2. بطاقة ملف الحلقة والمعلم */}
       <div className="bg-white rounded-2xl border border-slate-200/70 p-6 sm:p-7 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-4">
         <div>
           <div className="flex items-center gap-2 mb-4">
@@ -154,7 +154,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
           </div>
 
           <div className="space-y-2.5">
-            {/* Halaqah Name */}
+            {/* اسم الحلقة */}
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-semibold text-slate-400 block">اسم الحلقة:</span>
@@ -167,7 +167,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
               </span>
             </div>
 
-            {/* Teacher Details */}
+            {/* تفاصيل المعلم */}
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-semibold text-slate-400 block">الشيخ المحفّظ:</span>
@@ -182,7 +182,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
               )}
             </div>
 
-            {/* Room & Time */}
+            {/* القاعة والوقت */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-bayan-olive shrink-0" />
@@ -199,7 +199,7 @@ export const TeacherFeedbackCard: React.FC<TeacherFeedbackCardProps> = ({
           </div>
         </div>
 
-        {/* Spiritual encouragement */}
+        {/* تشجيع روحي */}
         <div className="bg-bayan-olive/5 p-3 rounded-xl border border-bayan-olive/15 text-xs text-bayan-olive-900 font-medium leading-relaxed">
           💡 <strong>نصيحة الشيخ لك:</strong> احرص دائماً على الحضور مبكراً للوضوء والجلوس بأدب وتوقير في حلقة القرآن؛ فإن الملائكة تحف مجالس الذكر وتغشاها السكينة.
         </div>

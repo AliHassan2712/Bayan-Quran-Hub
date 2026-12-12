@@ -64,7 +64,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Shared SearchBar & FilterTabs Toolbar */}
+      {/* شريط أدوات البحث وتبويبات التصفية المشترك */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-1">
         <SearchBar
           value={searchTerm}
@@ -80,7 +80,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
         />
       </div>
 
-      {/* Filter Stats Counter */}
+      {/* عداد إحصائيات التصفية */}
       <div className="flex items-center justify-between text-xs text-slate-500 px-1">
         <span>
           عرض نتائج البحث:{' '}
@@ -93,7 +93,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
         </span>
       </div>
 
-      {/* Modern Users Table */}
+      {/* جدول المستخدمين الحديث */}
       <div className="overflow-x-auto rounded-2xl border border-slate-200/90 shadow-2xs bg-white relative">
         <table className="w-full text-right text-xs sm:text-sm">
           <thead>
@@ -147,7 +147,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                     key={u.id}
                     className="hover:bg-slate-50/60 transition-colors group"
                   >
-                    {/* User Name + Avatar */}
+                    {/* اسم المستخدم + الصورة الرمزية */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <Link
@@ -170,7 +170,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Email / Student PIN */}
+                    {/* البريد الإلكتروني / رمز دخول الطالب (PIN) */}
                     <td className="py-3.5 px-4 text-xs" dir="ltr">
                       {u.role === UserRole.STUDENT && u.studentPin ? (
                         <div className="flex flex-col gap-1 items-start">
@@ -186,7 +186,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       )}
                     </td>
 
-                    {/* Role Badge */}
+                    {/* شارة الدور */}
                     <td className="py-3.5 px-4">
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold border ${roleStyle.bg} ${roleStyle.text} ${roleStyle.border}`}
@@ -196,12 +196,12 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Phone */}
+                    {/* رقم الهاتف */}
                     <td className="py-3.5 px-4 text-slate-600 font-mono text-xs" dir="ltr">
                       {u.phone || '—'}
                     </td>
 
-                    {/* Status */}
+                    {/* الحالة */}
                     <td className="py-3.5 px-4">
                       {u.isActive ? (
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
@@ -216,10 +216,10 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                       )}
                     </td>
 
-                    {/* Action Buttons */}
+                    {/* أزرار الإجراءات */}
                     <td className="py-3.5 px-4 text-center">
                       <div className="flex items-center justify-center gap-1">
-                        {/* View Details Link */}
+                        {/* رابط عرض التفاصيل */}
                         <Link
                           href={`/dashboard/users/${u.id}`}
                           title="عرض ملف المستخدم والتفاصيل"
@@ -228,7 +228,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                           <Eye className="w-4 h-4" />
                         </Link>
 
-                        {/* Edit Button */}
+                        {/* زر التعديل */}
                         {onEdit && (
                           <button
                             onClick={() => onEdit(u)}
@@ -239,7 +239,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                           </button>
                         )}
 
-                        {/* Toggle Status Button */}
+                        {/* زر تبديل الحالة */}
                         {onToggleStatus && (
                           <button
                             onClick={() => onToggleStatus(u.id)}
@@ -258,7 +258,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
                           </button>
                         )}
 
-                        {/* Delete Button */}
+                        {/* زر الحذف */}
                         {onDelete && (
                           <button
                             onClick={() => onDelete(u)}
@@ -278,7 +278,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({
         </table>
       </div>
 
-      {/* Shared Reusable Pagination Component */}
+      {/* مكون ترقيم الصفحات المشترك القابل لإعادة الاستخدام */}
       <Pagination
         pagination={pagination}
         onPageChange={onPageChange}

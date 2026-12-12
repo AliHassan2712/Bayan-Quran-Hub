@@ -29,7 +29,7 @@ import { PrintableVoucherModal } from '../components/PrintableVoucherModal';
 export const FinanceView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'transactions' | 'budgets'>('transactions');
 
-  // Main data states
+  // حالات البيانات الرئيسية
   const [overview, setOverview] = useState<FinanceOverviewData | null>(null);
   const [transactions, setTransactions] = useState<FinancialTransactionItem[]>([]);
   const [budgets, setBudgets] = useState<HalaqahBudgetItem[]>([]);
@@ -38,13 +38,13 @@ export const FinanceView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal states
+  // حالات النوافذ المنبثقة
   const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<FinancialTransactionItem | null>(null);
   const [defaultTargetHalaqahId, setDefaultTargetHalaqahId] = useState<string>('');
 
-  // Fetch initial data
+  // جلب البيانات الأولية
   const loadFinanceData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -77,22 +77,22 @@ export const FinanceView: React.FC = () => {
     loadFinanceData();
   }, [loadFinanceData]);
 
-  // Handle Record Donation
+  // معالجة تسجيل التبرع
   const handleRecordDonation = async (payload: RecordDonationPayload) => {
     const newTx = await financeService.recordDonation(payload);
-    // Reload data and show printable voucher immediately
+    // إعادة تحميل البيانات وعرض السند القابل للطباعة فوراً
     await loadFinanceData();
     setSelectedVoucher(newTx);
   };
 
-  // Handle Record Expense
+  // معالجة تسجيل المصروف
   const handleRecordExpense = async (payload: RecordExpensePayload) => {
     const newTx = await financeService.recordExpense(payload);
     await loadFinanceData();
     setSelectedVoucher(newTx);
   };
 
-  // Quick actions from halaqah card
+  // إجراءات سريعة من بطاقة الحلقة
   const handleSponsorHalaqah = (halaqahId: string) => {
     setDefaultTargetHalaqahId(halaqahId);
     setIsDonationModalOpen(true);
@@ -119,7 +119,7 @@ export const FinanceView: React.FC = () => {
 
   return (
     <div className="space-y-6 [direction:rtl]">
-      {/* Top Header & Quick Stats */}
+      {/* الترويسة العلوية والإحصائيات السريعة */}
       <FinanceStatsHeader
         overview={overview}
         onOpenDonationModal={() => {
@@ -132,7 +132,7 @@ export const FinanceView: React.FC = () => {
         }}
       />
 
-      {/* Error Banner */}
+      {/* لافتة الخطأ */}
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ export const FinanceView: React.FC = () => {
         </div>
       )}
 
-      {/* Tabs Navigation */}
+      {/* شريط التبويبات */}
       <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
         <div className="flex items-center gap-2">
           <button
@@ -184,7 +184,7 @@ export const FinanceView: React.FC = () => {
         </span>
       </div>
 
-      {/* Tab 1: Transactions Table */}
+      {/* التبويب 1: جدول المعاملات المالية */}
       {activeTab === 'transactions' && (
         <TransactionsTable
           transactions={transactions}
@@ -193,7 +193,7 @@ export const FinanceView: React.FC = () => {
         />
       )}
 
-      {/* Tab 2: Halaqat Budgets Grid */}
+      {/* التبويب 2: شبكة ميزانيات الحلقات */}
       {activeTab === 'budgets' && (
         <HalaqatBudgetGrid
           budgets={budgets}
@@ -202,7 +202,7 @@ export const FinanceView: React.FC = () => {
         />
       )}
 
-      {/* Modals */}
+      {/* النوافذ المنبثقة */}
       <CreateDonationModal
         isOpen={isDonationModalOpen}
         onClose={() => setIsDonationModalOpen(false)}

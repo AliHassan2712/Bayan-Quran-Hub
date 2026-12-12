@@ -29,7 +29,7 @@ async function runTests() {
   try {
     await connectDB();
 
-    // 1. Admin Query Test (Struggling students inquiry)
+    // 1. اختبار استعلام المدير (الاستفسار عن الطلاب المتعثرين)
     console.log('--- Test 1: Admin Query for Struggling Students ---');
     const adminUser = await User.findOne({ role: UserRole.ADMIN }) || {
       _id: new Types.ObjectId(),
@@ -47,7 +47,7 @@ async function runTests() {
     assert(!!adminRes && typeof adminRes.answer === 'string' && adminRes.answer.length > 10, 'Admin question returns valid rich text answer');
     assert(Array.isArray(adminRes.suggestedFollowUps) && adminRes.suggestedFollowUps.length > 0, 'Admin receives relevant suggested follow-up questions');
 
-    // 2. Teacher Query Test (Students needing revision)
+    // 2. اختبار استعلام المعلم (الطلاب الذين يحتاجون إلى مراجعة)
     console.log('\n--- Test 2: Teacher Query for Students Needing Revision ---');
     const teacherUser = await User.findOne({ role: UserRole.TEACHER }) || {
       _id: new Types.ObjectId(),
@@ -65,7 +65,7 @@ async function runTests() {
     assert(!!teacherRes && typeof teacherRes.answer === 'string' && teacherRes.answer.length > 10, 'Teacher question returns grounded pedagogical advice');
     assert(teacherRes.suggestedFollowUps.some(q => q.includes('حلقتي') || q.includes('مراجعة')), 'Teacher receives teacher-scoped follow-up suggestions');
 
-    // 3. Parent Query Test (Child progress inquiry)
+    // 3. اختبار استعلام ولي الأمر (الاستفسار عن تقدم الابن)
     console.log('\n--- Test 3: Parent Query for Child Progress ---');
     const parentUser = await User.findOne({ role: UserRole.PARENT }) || {
       _id: new Types.ObjectId(),
@@ -82,7 +82,7 @@ async function runTests() {
 
     assert(!!parentRes && typeof parentRes.answer === 'string' && parentRes.answer.length > 10, 'Parent question returns warm and clear child progress summary');
 
-    // 4. Student Query Test (Motivation and Juz check)
+    // 4. اختبار استعلام الطالب (التحفيز وفحص الأجزاء)
     console.log('\n--- Test 4: Student Query for Memorization Advice ---');
     const studentUser = await User.findOne({ role: UserRole.STUDENT }) || {
       _id: new Types.ObjectId(),

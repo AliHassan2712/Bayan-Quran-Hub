@@ -5,7 +5,7 @@ export interface PaginationMeta {
   limit: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
-  totalUsers?: number; // Backwards-compatibility alias
+  totalUsers?: number; // اسم بديل للتوافق مع الإصدارات السابقة
 }
 
 export interface PaginatedResult<T> {

@@ -20,7 +20,7 @@ export interface GetAlertsParams {
 
 export const alertService = {
   /**
-   * Get list of alerts with filters
+   * جلب قائمة التنبيهات مع عوامل التصفية
    */
   async getAlerts(params?: GetAlertsParams): Promise<{
     alerts: PerformanceAlertItem[];
@@ -35,7 +35,7 @@ export const alertService = {
   },
 
   /**
-   * Get overall KPI statistics
+   * جلب إحصائيات مؤشرات الأداء الرئيسية (KPI) العامة
    */
   async getAlertsStats(halaqahId?: string): Promise<AlertStatsOverviewData> {
     const response = await apiClient.get<any>(API_ROUTES.ALERTS.STATS, {
@@ -52,7 +52,7 @@ export const alertService = {
   },
 
   /**
-   * Get active alerts for a specific student
+   * جلب التنبيهات النشطة لطالب محدد
    */
   async getStudentAlerts(studentId: string): Promise<PerformanceAlertItem[]> {
     const response = await apiClient.get<any>(API_ROUTES.ALERTS.BY_STUDENT(studentId));
@@ -61,7 +61,7 @@ export const alertService = {
   },
 
   /**
-   * Trigger early warning engine scan for all students in a halaqah
+   * تشغيل فحص محرك الإنذار المبكر لجميع الطلاب في حلقة معينة
    */
   async scanHalaqah(halaqahId: string): Promise<any> {
     const response = await apiClient.post<any>(API_ROUTES.ALERTS.SCAN_HALAQAH(halaqahId));
@@ -69,7 +69,7 @@ export const alertService = {
   },
 
   /**
-   * Trigger scan for a single student
+   * تشغيل الفحص لطالب واحد
    */
   async scanStudent(studentId: string): Promise<any> {
     const response = await apiClient.post<any>(API_ROUTES.ALERTS.SCAN_STUDENT(studentId));
@@ -77,7 +77,7 @@ export const alertService = {
   },
 
   /**
-   * Update alert status & document resolution notes
+   * تحديث حالة التنبيه وتوثيق ملاحظات المعالجة
    */
   async updateAlertStatus(
     alertId: string,

@@ -6,32 +6,32 @@ import { PaginatedResult, PaginationMeta, PaginationParams } from '../types/api.
 
 export interface UseDataTableOptions<T, F extends Record<string, any> = Record<string, any>> {
   /**
-   * The API fetch function that receives pagination params & custom filters
-   * and returns a standard PaginatedResult<T>.
+   * دالة جلب API التي تستقبل معاملات الترقيم والمرشحات المخصصة
+   * وتُرجع كائن PaginatedResult<T> قياسيًا.
    */
   fetcher: (params: PaginationParams & F) => Promise<PaginatedResult<T>>;
   /**
-   * Initial custom filters (e.g. { role: 'ALL', status: 'ACTIVE' })
+   * المرشحات المخصصة الأولية (مثل { role: 'ALL', status: 'ACTIVE' })
    */
   initialFilters?: F;
   /**
-   * Initial search term
+   * عبارة البحث الأولية
    */
   initialSearch?: string;
   /**
-   * Initial page (default: 1)
+   * الصفحة الأولية (الافتراضي: 1)
    */
   initialPage?: number;
   /**
-   * Initial page size limit (default: 10)
+   * الحد الأولي لحجم الصفحة (الافتراضي: 10)
    */
   initialLimit?: number;
   /**
-   * Debounce delay in ms for the search input (default: 400ms)
+   * مدة التأخير بالملي ثانية (debounce) لحقل البحث (الافتراضي: 400ms)
    */
   debounceMs?: number;
   /**
-   * Whether fetching is enabled (default: true)
+   * ما إذا كان الجلب مفعّلًا (الافتراضي: true)
    */
   enabled?: boolean;
 }
@@ -46,9 +46,9 @@ export const initialPaginationMeta: PaginationMeta = {
 };
 
 /**
- * Universal Data Table Hook for any entity in the Bayan system.
- * Handles debounced search, custom filters, server-side pagination,
- * request lifecycle, and cache synchronization with zero boilerplate.
+ * خطاف جدول البيانات الشامل لأي كيان في منصة بَيَان.
+ * يتولى البحث المؤخر (debounced)، والمرشحات المخصصة، وترقيم الصفحات من جهة الخادم،
+ * ودورة حياة الطلب، ومزامنة ذاكرة التخزين المؤقت دون كود مكرر.
  */
 export function useDataTable<T, F extends Record<string, any> = Record<string, any>>({
   fetcher,
@@ -69,29 +69,29 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Keep fetcher reference stable to avoid infinite loops when passing inline functions
+  // الحفاظ على استقرار مرجع دالة الجلب لتجنب الحلقات اللانهائية عند تمرير دوال مضمنة
   const fetcherRef = useRef(fetcher);
   useEffect(() => {
     fetcherRef.current = fetcher;
   });
 
-  // Search state
+  // حالة البحث
   const [searchTerm, setSearchTerm] = useState<string>(initialSearch);
   const debouncedSearch = useDebounce(searchTerm, debounceMs);
 
-  // Filters state
+  // حالة عوامل التصفية
   const [filters, setFiltersState] = useState<F>(initialFilters);
 
-  // Page state
+  // حالة الصفحة
   const [currentPage, setCurrentPage] = useState<number>(initialPage);
   const [limit, setLimit] = useState<number>(initialLimit);
 
-  // Track previous filters to detect changes and reset page
+  // تتبع المرشحات السابقة لاكتشاف التغييرات وإعادة تعيين الصفحة
   const prevSearchRef = useRef(debouncedSearch);
   const prevFiltersRef = useRef(JSON.stringify(filters));
   const activeRequestIdRef = useRef(0);
 
-  // Stable fetch execution
+  // تنفيذ مستقر لعملية الجلب
   const executeFetch = useCallback(
     async (pageToFetch: number, activeFilters: F, activeSearch: string, activeLimit: number) => {
       if (!enabled) return;
@@ -110,13 +110,13 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
 
         const response = await fetcherRef.current(queryParams);
 
-        // Only commit if this request is still the newest one
+        // الاعتماد فقط إذا كان هذا الطلب لا يزال الأحدث
         if (requestId === activeRequestIdRef.current) {
           const fetchedItems = response.items || (response as any).users || [];
           setItems(fetchedItems);
           setPagination(response.pagination || initialPaginationMeta);
 
-          // Extract extra fields (like counts, summary, etc.)
+          // استخراج الحقول الإضافية (مثل الإحصائيات والملخص وغيرها)
           const { items: _items, pagination: _pagination, ...rest } = response;
           setExtraData(rest);
         }
@@ -133,7 +133,7 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
     [enabled]
   );
 
-  // Effect to automatically synchronize filter / search / page changes
+  // تأثير لمزامنة تغييرات المرشح / البحث / الصفحة تلقائيًا
   useEffect(() => {
     if (!enabled) return;
 
@@ -146,7 +146,7 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
       prevFiltersRef.current = filtersJson;
 
       if (currentPage !== 1) {
-        // Resetting page to 1 will naturally re-trigger this effect with page 1
+        // إعادة تعيين الصفحة إلى 1 سيعيد تشغيل هذا التأثير تلقائيًا مع الصفحة 1
         setCurrentPage(1);
         return;
       }
@@ -155,7 +155,7 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
     executeFetch(currentPage, filters, debouncedSearch, limit);
   }, [enabled, debouncedSearch, filters, currentPage, limit, executeFetch]);
 
-  // Set single filter
+  // تعيين مرشح واحد
   const setFilter = useCallback(<K extends keyof F>(key: K, value: F[K]) => {
     setFiltersState((prev) => ({
       ...prev,
@@ -163,7 +163,7 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
     }));
   }, []);
 
-  // Set multiple filters
+  // تعيين عدة مرشحات
   const setFilters = useCallback((newFilters: Partial<F>) => {
     setFiltersState((prev) => ({
       ...prev,
@@ -171,14 +171,14 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
     }));
   }, []);
 
-  // Reset filters to initial
+  // إعادة تعيين المرشحات إلى القيم الأولية
   const resetFilters = useCallback(() => {
     setSearchTerm(initialSearch);
     setFiltersState(initialFilters);
     setCurrentPage(1);
   }, [initialSearch, initialFilters]);
 
-  // Manual refetch
+  // إعادة الجلب يدويًا
   const refetch = useCallback(async () => {
     await executeFetch(currentPage, filters, debouncedSearch, limit);
   }, [executeFetch, currentPage, filters, debouncedSearch, limit]);
@@ -189,21 +189,21 @@ export function useDataTable<T, F extends Record<string, any> = Record<string, a
     extraData,
     isLoading,
     error,
-    // Search
+    // البحث
     searchTerm,
     setSearchTerm,
     debouncedSearch,
-    // Filters
+    // عوامل التصفية
     filters,
     setFilter,
     setFilters,
     resetFilters,
-    // Pagination
+    // ترقيم الصفحات
     currentPage,
     setPage: setCurrentPage,
     limit,
     setLimit,
-    // Actions
+    // الإجراءات
     refetch,
   };
 }

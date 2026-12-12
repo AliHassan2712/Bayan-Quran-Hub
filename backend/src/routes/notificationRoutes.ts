@@ -10,7 +10,7 @@ import {
 
 const router = Router();
 
-// All notification routes require authentication
+// تتطلب جميع مسارات الإشعارات المصادقة
 router.use(authenticate);
 
 router.get('/', getNotifications);

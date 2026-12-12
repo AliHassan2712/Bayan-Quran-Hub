@@ -61,7 +61,7 @@ const NotificationSchema = new Schema<INotification>(
   }
 );
 
-// Compound indexes for rapid notification polling & sorting
+// فهارس مركّبة للاستعلام السريع عن الإشعارات وفرزها
 NotificationSchema.index({ recipient: 1, isRead: 1, createdAt: -1 });
 NotificationSchema.index({ targetRole: 1, createdAt: -1 });
 NotificationSchema.index({ createdAt: -1 });

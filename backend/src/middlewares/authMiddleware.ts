@@ -5,7 +5,7 @@ import { Halaqah } from '../models/Halaqah.js';
 import { JWTPayload, UserRole, AuthenticatedUser } from '../types/auth.js';
 import { envConfig } from '../config/env.js';
 
-// Extend Express Request to include user
+// توسيع كائن الطلب في Express لتضمين بيانات المستخدم المصادق عليه
 declare global {
   namespace Express {
     interface Request {
@@ -14,6 +14,11 @@ declare global {
   }
 }
 
+/**
+ * وسيط المصادقة المركزي (Authentication Middleware)
+ * يتحقق من صلاحية رمز JWT سواء في ترويسة Authorization أو في كوكي HttpOnly (bayan_token)،
+ * ويطابق حالة الحساب والدور ونسخة الجلسة (tokenVersion) لضمان أمان الجلسات.
+ */
 export const authenticate = async (
   req: Request,
   res: Response,
@@ -22,13 +27,13 @@ export const authenticate = async (
   try {
     let token: string | undefined;
 
-    // 1. Check Authorization header: Bearer <token>
+    // 1. فحص ترويسة التفويض: Bearer <token>
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.split(' ')[1];
     }
 
-    // 2. Check HttpOnly cookie: bayan_token
+    // 2. فحص ملف تعريف الارتباط الآمن HttpOnly: bayan_token
     if (!token && req.headers.cookie) {
       const match = req.headers.cookie.match(/(?:^|;\s*)bayan_token=([^;]+)/);
       if (match) {
@@ -45,6 +50,7 @@ export const authenticate = async (
       return;
     }
 
+    // فك التشفير والتحقق من التوقيع باستخدام خوارزمية HS256 المعتمدة فقط
     const decoded = jwt.verify(token, envConfig.jwtSecret, { algorithms: ['HS256'] }) as JWTPayload;
 
     const user = await User.findById(decoded.userId);
@@ -57,8 +63,8 @@ export const authenticate = async (
       return;
     }
 
-    // Invalidate session if the token's role no longer matches the user's
-    // current role (e.g. admin changed it) — distinct reason for a distinct message.
+    // إبطال الجلسة إذا لم يعد دور الرمز المميز مطابقًا لدور المستخدم الحالي
+    // (مثل قيام المدير بتغيير الصلاحيات) — سبب محدد لرسالة واضحة.
     if (decoded.role !== undefined && decoded.role !== user.role) {
       res.status(401).json({
         success: false,
@@ -68,8 +74,8 @@ export const authenticate = async (
       return;
     }
 
-    // Invalidate session if tokenVersion does not match current user state (e.g. password reset).
-    // Missing claims normalize to 0, so even pre-versioning tokens die after any bump.
+    // إبطال الجلسة إذا لم يطابق tokenVersion حالة المستخدم الحالية (مثل إعادة تعيين كلمة المرور).
+    // القيم المفقودة تُطبع إلى 0، لذا تنتهي صلاحية الرموز القديمة فور أي ترقية للنسخة.
     if ((decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
       res.status(401).json({
         success: false,
@@ -79,6 +85,7 @@ export const authenticate = async (
       return;
     }
 
+    // للمحفّظ: إرفاق معرف واسم حلقته النشطة تلقائياً لعزل بياناته وتسهيل التصفية
     let teacherHalaqahInfo: { halaqahId?: string; halaqahName?: string } = {};
     if (user.role === UserRole.TEACHER) {
       const myHalaqah = await Halaqah.findOne({
@@ -105,7 +112,7 @@ export const authenticate = async (
     };
 
     next();
-  } catch (error) {
+  } catch {
     res.status(401).json({
       success: false,
       code: 'SESSION_INVALID',
@@ -114,6 +121,10 @@ export const authenticate = async (
   }
 };
 
+/**
+ * وسيط التحقق من الصلاحيات والأدوار (Role-Based Access Control)
+ * يمنع تنفيذ المسار ما لم يكن دور المستخدم ضمن الأدوار المصرح لها.
+ */
 export const authorizeRoles = (...allowedRoles: UserRole[]) => {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {

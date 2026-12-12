@@ -42,7 +42,7 @@ export interface GetTransactionsParams {
 
 export const financeService = {
   /**
-   * 1. Get Overall Fund Statistics and Trend
+   * 1. جلب الإحصائيات العامة للصندوق والاتجاه العام
    */
   async getFinanceOverview(): Promise<FinanceOverviewData> {
     const response = await apiClient.get<FinanceOverviewData>(API_ROUTES.FINANCE.OVERVIEW);
@@ -53,7 +53,7 @@ export const financeService = {
   },
 
   /**
-   * 2. Get Halaqat Budgets and Cost Allocations
+   * 2. جلب ميزانيات الحلقات وتوزيع التكاليف
    */
   async getHalaqatBudgets(): Promise<HalaqahBudgetItem[]> {
     const response = await apiClient.get<HalaqahBudgetItem[]>(API_ROUTES.FINANCE.HALAQAT_BUDGETS);
@@ -64,7 +64,7 @@ export const financeService = {
   },
 
   /**
-   * 3. Get Transactions List with filters
+   * 3. جلب قائمة المعاملات المالية مع عوامل التصفية
    */
   async getTransactions(params?: GetTransactionsParams): Promise<FinancialTransactionItem[]> {
     const query = new URLSearchParams();
@@ -84,7 +84,7 @@ export const financeService = {
   },
 
   /**
-   * 4. Record Donation
+   * 4. تسجيل تبرع
    */
   async recordDonation(payload: RecordDonationPayload): Promise<FinancialTransactionItem> {
     const response = await apiClient.post<FinancialTransactionItem>(
@@ -98,7 +98,7 @@ export const financeService = {
   },
 
   /**
-   * 5. Record Expense
+   * 5. تسجيل مصروف
    */
   async recordExpense(payload: RecordExpensePayload): Promise<FinancialTransactionItem> {
     const response = await apiClient.post<FinancialTransactionItem>(

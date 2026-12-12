@@ -41,10 +41,10 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-[#C28E5C]/35 shadow-sm overflow-hidden text-stone-900 [direction:rtl]">
-      {/* Top Quranic Decorative Ribbon */}
+      {/* الشريط الزخرفي القرآني العلوي */}
       <div className="h-2 bg-linear-to-r from-[#1C4B33] via-[#C28E5C] to-[#1C4B33]" />
 
-      {/* Action Header (Hidden in Print) */}
+      {/* ترويسة الإجراءات (مخفية عند الطباعة) */}
       <div className="p-4 sm:p-5 border-b border-stone-200/90 bg-[#FAF7F2] flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex items-center gap-2 text-xs font-black text-[#1C4B33]">
           <Sparkles className="w-4 h-4 text-[#C28E5C]" />
@@ -79,9 +79,9 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
         </div>
       </div>
 
-      {/* Main Report Body */}
+      {/* متن التقرير الرئيسي */}
       <div className="p-6 sm:p-8 space-y-6 print:p-4 print:space-y-4">
-        {/* Header: Student & Center Identity */}
+        {/* الترويسة: هوية الطالب والمركز */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-stone-200">
           <div className="flex items-center gap-3.5 text-center sm:text-right">
             <div className="w-13 h-13 rounded-2xl bg-[#1C4B33] text-[#F5DEB3] flex items-center justify-center font-black shadow-xs border border-[#C28E5C]/40 shrink-0">
@@ -101,7 +101,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
             </div>
           </div>
 
-          {/* Grade Ribbon */}
+          {/* شريط الدرجة والتقدير */}
           <div className="text-center sm:text-left shrink-0">
             <span className="text-[11px] font-bold text-stone-600 block mb-1">التقدير العام:</span>
             <span
@@ -114,9 +114,9 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           </div>
         </div>
 
-        {/* 3 Real Numerical Metrics */}
+        {/* 3 مؤشرات رقمية فعلية */}
         <div className="grid grid-cols-3 gap-3">
-          {/* Average Recitation */}
+          {/* متوسط التسميع */}
           <div className="p-3.5 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/30 text-center">
             <span className="text-[11px] font-bold text-[#8A633B] block mb-1">متوسط التسميع</span>
             <span className="text-xl sm:text-2xl font-black font-mono text-[#1C4B33]">
@@ -129,7 +129,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
             </span>
           </div>
 
-          {/* Attendance Rate */}
+          {/* نسبة الحضور */}
           <div className="p-3.5 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/30 text-center">
             <span className="text-[11px] font-bold text-[#8A633B] block mb-1">نسبة الحضور</span>
             <span className="text-xl sm:text-2xl font-black font-mono text-emerald-800">
@@ -142,7 +142,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
             </span>
           </div>
 
-          {/* Memorized Level */}
+          {/* مستوى الحفظ */}
           <div className="p-3.5 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/30 text-center">
             <span className="text-[11px] font-bold text-[#8A633B] block mb-1">المحفوظ المعتمد</span>
             <span className="text-xl sm:text-2xl font-black font-mono text-stone-900">
@@ -155,7 +155,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           </div>
         </div>
 
-        {/* 1. Executive Summary */}
+        {/* 1. الملخص التنفيذي */}
         <div className="p-4 sm:p-5 rounded-2xl bg-linear-to-b from-[#FAF7F2] to-white border border-[#C28E5C]/30 space-y-1.5">
           <h3 className="text-xs font-black text-[#1C4B33] flex items-center gap-1.5">
             <Award className="w-4 h-4 text-[#C28E5C]" />
@@ -166,7 +166,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           </p>
         </div>
 
-        {/* 2. Memorization & Tajweed Diagnostics */}
+        {/* 2. تشخيص الحفظ والتجويد */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200/90 space-y-1.5">
             <span className="text-xs font-black text-[#1C4B33] block">
@@ -187,9 +187,9 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           </div>
         </div>
 
-        {/* 3. Strengths & Improvements */}
+        {/* 3. نقاط القوة ومجالات التحسين */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Strengths */}
+          {/* نقاط القوة */}
           <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
             <span className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
@@ -205,7 +205,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
             </ul>
           </div>
 
-          {/* Improvements */}
+          {/* مجالات التحسين */}
           <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
             <span className="text-xs font-black text-amber-950 flex items-center gap-1.5">
               <Target className="w-3.5 h-3.5 text-amber-700" />
@@ -222,7 +222,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           </div>
         </div>
 
-        {/* 4. Guidance for Teacher & Family */}
+        {/* 4. توجيهات للمعلم والأسرة */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/35 space-y-1.5">
             <span className="text-xs font-black text-[#1C4B33] flex items-center gap-1.5">
@@ -245,7 +245,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           </div>
         </div>
 
-        {/* 5. Next Month Milestone */}
+        {/* 5. هدف الشهر القادم */}
         <div className="p-4 rounded-2xl bg-[#1C4B33] text-white flex items-center justify-between gap-3 shadow-xs">
           <div>
             <span className="text-[11px] font-bold text-[#F5DEB3] block">
@@ -258,7 +258,7 @@ export const AiReportCard: React.FC<AiReportCardProps> = ({
           <div className="text-2xl shrink-0">🌟</div>
         </div>
 
-        {/* Signatures Footer (Visible in Print) */}
+        {/* تذييل التوقيعات (ظاهر عند الطباعة) */}
         <div className="hidden print:grid grid-cols-2 pt-6 border-t border-stone-200 text-center text-xs text-stone-600 font-bold">
           <div>
             <span className="block mb-6">ختم وتوقيع الشيخ المحفظ:</span>

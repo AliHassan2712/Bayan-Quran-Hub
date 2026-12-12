@@ -73,7 +73,7 @@ async function runTests() {
   }
 
   try {
-    // 1. Fetch test users & halaqat
+    // 1. جلب المستخدمين والحلقات التجريبية
     const [teacher1, teacher2] = await User.find({ role: UserRole.TEACHER }).limit(2);
     if (!teacher1 || !teacher2) {
       throw new Error('Need at least two seeded teachers');
@@ -96,7 +96,7 @@ async function runTests() {
       ? await User.findById(studentInHalaqah1.parent)
       : null;
 
-    // --- TEST 1: createWeeklyPlan rejects enrollment mismatch ---
+    // --- اختبار 1: رفض createWeeklyPlan عند عدم تطابق التسجيل في الحلقة ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -116,7 +116,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 2: createWeeklyPlan rejects outsider teacher with 403 ---
+    // --- اختبار 2: رفض createWeeklyPlan لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -136,7 +136,7 @@ async function runTests() {
       );
     }
 
-    // --- Create a real test plan for halaqah 1 ---
+    // --- إنشاء خطة تجريبية فعلية للحلقة 1 ---
     const testWeekStart = new Date();
     testWeekStart.setUTCHours(0, 0, 0, 0);
     const testWeekEnd = new Date(testWeekStart);
@@ -168,7 +168,7 @@ async function runTests() {
       createdBy: teacher1._id,
     });
 
-    // --- TEST 3: updateDailyTargetStatus rejects outsider teacher with 403 ---
+    // --- اختبار 3: رفض updateDailyTargetStatus لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -183,7 +183,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 4: updateDailyTargetStatus marks target COMPLETED and sets verifiedBy/At ---
+    // --- اختبار 4: تحديد الهدف كـ COMPLETED وضبط verifiedBy/At عبر updateDailyTargetStatus ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -203,7 +203,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 5: updateDailyTargetStatus resets verifiedAt/verifiedBy when changing to PENDING ---
+    // --- اختبار 5: إعادة تعيين verifiedAt/verifiedBy عند التغيير إلى PENDING عبر updateDailyTargetStatus ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -223,7 +223,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 6: updateWeeklyPlan rejects outsider teacher with 403 ---
+    // --- اختبار 6: رفض updateWeeklyPlan لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -238,7 +238,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 7: deleteWeeklyPlan rejects outsider teacher with 403 ---
+    // --- اختبار 7: رفض deleteWeeklyPlan لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -252,7 +252,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 8: getStudentActivePlan rejects unrelated student with 403 ---
+    // --- اختبار 8: رفض getStudentActivePlan لطالب غير معني برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: studentInHalaqah2.user?.toString(), role: UserRole.STUDENT },
@@ -266,7 +266,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 9: getStudentActivePlan allows legitimate student with 200 ---
+    // --- اختبار 9: السماح عبر getStudentActivePlan للطالب المخوّل برمز 200 ---
     {
       const mock = createMockReqRes(
         { id: studentInHalaqah1.user?.toString(), role: UserRole.STUDENT },
@@ -280,7 +280,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 10: getStudentPlansHistory rejects unrelated parent with 403 ---
+    // --- اختبار 10: رفض getStudentPlansHistory لولي أمر غير مرتبط بالطالب برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.PARENT }, // random parent ID
@@ -294,7 +294,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 11: getStudentPlansHistory allows legitimate student with 200 ---
+    // --- اختبار 11: السماح عبر getStudentPlansHistory للطالب المخوّل برمز 200 ---
     {
       const mock = createMockReqRes(
         { id: studentInHalaqah1.user?.toString(), role: UserRole.STUDENT },
@@ -308,7 +308,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 12: generateAdaptiveWeeklyTargets preserves chronological day order ---
+    // --- اختبار 12: الحفاظ على الترتيب الزمني للأيام في generateAdaptiveWeeklyTargets ---
     {
       const outOfOrderDays = [DayOfWeek.THURSDAY, DayOfWeek.SUNDAY, DayOfWeek.TUESDAY];
       const { dailyTargets } = generateAdaptiveWeeklyTargets({
@@ -332,7 +332,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 13: generateAdaptiveWeeklyTargets clamps out-of-bounds startAyahNumber ---
+    // --- اختبار 13: تقييد قيمة startAyahNumber الخارجة عن النطاق في generateAdaptiveWeeklyTargets ---
     {
       const { dailyTargets } = generateAdaptiveWeeklyTargets({
         weekStartDate: new Date('2026-11-01'),
@@ -349,37 +349,41 @@ async function runTests() {
       );
     }
 
-    // --- TEST 14: consultAIForWeeklyPlan heuristic fallback works without crashing ---
+    // --- الاختبار 14: التحقق من اعتماد consultAIForWeeklyPlan على الذكاء الاصطناعي الفعلي ورفض العمل دون اتصال ---
     {
-      const aiResult = await consultAIForWeeklyPlan({
-        studentName: 'أحمد علي',
-        currentLevel: 'JUZ_AMMA_TABARAK',
-        memorizedJuzCount: 2,
-        currentSurah: 'النبأ',
-        currentAyah: 1,
-        recentSessions: [
-          {
-            score: 95,
-            memorizationMistakes: 0,
-            tajweedMistakes: 1,
-            passed: true,
-            sessionType: 'MEMORIZATION',
-          },
-        ],
-        attendanceRate: 95,
-      });
+      let threwUnavailable = false;
+      let aiResult: any = null;
+      try {
+        aiResult = await consultAIForWeeklyPlan({
+          studentName: 'أحمد علي',
+          currentLevel: 'JUZ_AMMA_TABARAK',
+          memorizedJuzCount: 2,
+          currentSurah: 'النبأ',
+          currentAyah: 1,
+          weekStartDate: new Date('2026-11-01'),
+          recentSessions: [
+            {
+              score: 95,
+              memorizationMistakes: 0,
+              tajweedMistakes: 1,
+              passed: true,
+              sessionType: 'MEMORIZATION',
+            },
+          ],
+          attendanceRate: 95,
+        });
+      } catch (err: any) {
+        threwUnavailable = err?.name === 'AIServiceUnavailableError';
+      }
 
       assert(
-        'T14: consultAIForWeeklyPlan provides valid advice with velocity and pace',
-        aiResult != null &&
-          ['HIGH', 'STEADY', 'STRUGGLING'].includes(aiResult.learningVelocity) &&
-          typeof aiResult.pedagogicalAdvice === 'string' &&
-          aiResult.pedagogicalAdvice.length > 10,
-        aiResult
+        'T14: consultAIForWeeklyPlan يتطلب الذكاء الاصطناعي الحقيقي أو يطلق خطأ عدم التوفر',
+        threwUnavailable || (aiResult?.advice?.generatedByAI === true && Array.isArray(aiResult?.dailyTargets)),
+        aiResult || { threwUnavailable }
       );
     }
 
-    // Cleanup test plan
+    // تنظيف الخطة التجريبية
     await WeeklyPlan.findByIdAndDelete(testPlan._id);
   } catch (err: any) {
     console.error('Test execution error:', err);

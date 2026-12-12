@@ -38,7 +38,7 @@ function validateTransactionDate(dateInput?: string | Date): { isValid: boolean;
   return { isValid: true, date };
 }
 
-// Zod Validation Schemas
+// مخططات التحقق باستخدام Zod
 const recordDonationSchema = z.object({
   amount: z
     .number({ required_error: 'مبلغ التبرع مطلوب' })
@@ -92,7 +92,7 @@ const recordExpenseSchema = z.object({
 
 /**
  * 1. POST /api/finance/donations
- * Record incoming donation/waqf for the mosque/center
+ * تسجيل تبرع أو وقف وارد للمسجد/المركز
  */
 export const recordDonation = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -107,7 +107,7 @@ export const recordDonation = async (req: Request, res: Response): Promise<void>
 
     const data = parseResult.data;
 
-    // Validate transaction date bounds
+    // التحقق من حدود تاريخ المعاملة
     const dateCheck = validateTransactionDate(data.transactionDate);
     if (!dateCheck.isValid) {
       res.status(400).json({
@@ -118,7 +118,7 @@ export const recordDonation = async (req: Request, res: Response): Promise<void>
     }
     const parsedDate = dateCheck.date;
 
-    // Validate referenced entities if provided
+    // التحقق من الكيانات المشار إليها إذا تم توفيرها
     if (data.targetHalaqah) {
       if (!mongoose.isValidObjectId(data.targetHalaqah)) {
         res.status(400).json({ success: false, message: 'معرف الحلقة المستهدفة غير صالح' });
@@ -145,7 +145,7 @@ export const recordDonation = async (req: Request, res: Response): Promise<void>
 
     const currentUserId = (req as any).user?.id || (req as any).user?._id;
 
-    // Resilient creation with retry on receiptNumber collision (E11000)
+    // إنشاء مرن مع إعادة المحاولة عند تعارض receiptNumber (E11000)
     let transaction: any;
     let receiptNumber = '';
     const maxRetries = 3;
@@ -184,7 +184,7 @@ export const recordDonation = async (req: Request, res: Response): Promise<void>
       .populate('targetHalaqah', 'name level')
       .populate('recordedBy', 'name email');
 
-    // Notify Admins and Accountants of the new donation
+    // إشعار المدراء والمحاسبين بالتبرع الجديد
     dispatchNotification({
       targetRole: UserRole.ADMIN,
       title: 'سند تبرع جديد للمسجد',
@@ -211,7 +211,7 @@ export const recordDonation = async (req: Request, res: Response): Promise<void>
 
 /**
  * 2. POST /api/finance/expenses
- * Record halaqah or mosque operational expense
+ * تسجيل مصروف تشغيلي لحلقة أو للمسجد
  */
 export const recordExpense = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -226,7 +226,7 @@ export const recordExpense = async (req: Request, res: Response): Promise<void> 
 
     const data = parseResult.data;
 
-    // Validate transaction date bounds
+    // التحقق من حدود تاريخ المعاملة
     const dateCheck = validateTransactionDate(data.transactionDate);
     if (!dateCheck.isValid) {
       res.status(400).json({
@@ -237,7 +237,7 @@ export const recordExpense = async (req: Request, res: Response): Promise<void> 
     }
     const parsedDate = dateCheck.date;
 
-    // Validate referenced entities if provided
+    // التحقق من الكيانات المشار إليها إذا تم توفيرها
     if (data.targetHalaqah) {
       if (!mongoose.isValidObjectId(data.targetHalaqah)) {
         res.status(400).json({ success: false, message: 'معرف الحلقة المستهدفة غير صالح' });
@@ -264,7 +264,7 @@ export const recordExpense = async (req: Request, res: Response): Promise<void> 
 
     const currentUserId = (req as any).user?.id || (req as any).user?._id;
 
-    // Resilient creation with retry on receiptNumber collision (E11000)
+    // إنشاء مرن مع إعادة المحاولة عند تعارض receiptNumber (E11000)
     let transaction: any;
     let receiptNumber = '';
     const maxRetries = 3;
@@ -319,7 +319,7 @@ export const recordExpense = async (req: Request, res: Response): Promise<void> 
 
 /**
  * 3. GET /api/finance/transactions
- * Retrieve transactions with pagination, filters, and sanitized search
+ * استرجاع المعاملات مع التصفح بالصفحات والفلاتر والبحث المعقّم
  */
 export const getTransactions = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -387,7 +387,7 @@ export const getTransactions = async (req: Request, res: Response): Promise<void
 
     const totalPages = Math.ceil(totalItems / limit) || 1;
 
-    // Return data array directly for frontend backwards-compatibility + pagination metadata
+    // إرجاع مصفوفة البيانات مباشرة للتوافق العكسي مع الواجهة الأمامية + بيانات التصفح الوصفية
     res.json({
       success: true,
       data: transactions,
@@ -411,11 +411,11 @@ export const getTransactions = async (req: Request, res: Response): Promise<void
 
 /**
  * 4. GET /api/finance/overview
- * Treasury and Fund summary: Total donations, total expenses, net balance, category breakdown
+ * ملخص الخزينة والصندوق: إجمالي التبرعات، إجمالي المصروفات، الرصيد الصافي، والتوزيع حسب الفئات
  */
 export const getFinanceOverview = async (_req: Request, res: Response): Promise<void> => {
   try {
-    // 1. Overall Totals Aggregation
+    // 1. تجميع الإجماليات الكلية
     const totals = await FinancialTransaction.aggregate([
       {
         $group: {
@@ -443,21 +443,21 @@ export const getFinanceOverview = async (_req: Request, res: Response): Promise<
 
     const netFundBalance = Math.round((totalDonations - totalExpenses) * 100) / 100;
 
-    // 2. Breakdown by Income Category
+    // 2. التفصيل حسب فئة الدخل
     const incomeByCategory = await FinancialTransaction.aggregate([
       { $match: { type: TransactionType.INCOME } },
       { $group: { _id: '$incomeCategory', total: { $sum: '$amount' }, count: { $sum: 1 } } },
       { $sort: { total: -1 } },
     ]);
 
-    // 3. Breakdown by Expense Category
+    // 3. التفصيل حسب فئة المصروفات
     const expenseByCategory = await FinancialTransaction.aggregate([
       { $match: { type: TransactionType.EXPENSE } },
       { $group: { _id: '$expenseCategory', total: { $sum: '$amount' }, count: { $sum: 1 } } },
       { $sort: { total: -1 } },
     ]);
 
-    // 4. Monthly trend for last 6 months using single aggregation
+    // 4. الاتجاه الشهري لآخر 6 أشهر باستخدام عملية تجميع واحدة
     const now = new Date();
     const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
 
@@ -520,7 +520,7 @@ export const getFinanceOverview = async (_req: Request, res: Response): Promise<
       });
     }
 
-    // 5. Total sponsored halaqat
+    // 5. إجمالي الحلقات المكفولة
     const sponsoredHalaqatCount = await FinancialTransaction.distinct('targetHalaqah', {
       targetHalaqah: { $ne: null },
     });
@@ -550,7 +550,7 @@ export const getFinanceOverview = async (_req: Request, res: Response): Promise<
 
 /**
  * 5. GET /api/finance/halaqat-budgets
- * Breakdown of donations received and expenses spent per each halaqah (Aggregated, O(1) queries)
+ * تفصيل التبرعات المستلمة والمصروفات المنفقة لكل حلقة (مجمّعة، باستعلامات O(1))
  */
 export const getHalaqatBudgets = async (_req: Request, res: Response): Promise<void> => {
   try {
@@ -562,7 +562,7 @@ export const getHalaqatBudgets = async (_req: Request, res: Response): Promise<v
 
     const halaqahIds = halaqat.map((h) => h._id);
 
-    // 1. Single aggregation on FinancialTransaction for all halaqat
+    // 1. عملية تجميع واحدة على FinancialTransaction لجميع الحلقات
     const financialAgg = await FinancialTransaction.aggregate([
       {
         $match: {
@@ -581,7 +581,7 @@ export const getHalaqatBudgets = async (_req: Request, res: Response): Promise<v
       },
     ]);
 
-    // Build lookup map for financial totals
+    // بناء خريطة بحث للإجماليات المالية
     const financeMap: Record<string, { donations: number; expenses: number; count: number }> = {};
     for (const item of financialAgg) {
       const hId = item._id.halaqahId.toString();
@@ -596,7 +596,7 @@ export const getHalaqatBudgets = async (_req: Request, res: Response): Promise<v
       financeMap[hId].count += item.count;
     }
 
-    // 2. Single aggregation on Student for active students counts
+    // 2. عملية تجميع واحدة على Student لأعداد الطلاب النشطين
     const studentAgg = await Student.aggregate([
       {
         $match: {
@@ -612,14 +612,14 @@ export const getHalaqatBudgets = async (_req: Request, res: Response): Promise<v
       },
     ]);
 
-    // Build lookup map for active student counts
+    // بناء خريطة بحث لأعداد الطلاب النشطين
     const studentCountMap: Record<string, number> = {};
     for (const item of studentAgg) {
       const hId = item._id.toString();
       studentCountMap[hId] = item.count;
     }
 
-    // 3. Assemble budgets in-memory
+    // 3. تجميع الميزانيات في الذاكرة
     const budgets = halaqat.map((h) => {
       const hId = h._id.toString();
       const finance = financeMap[hId] || { donations: 0, expenses: 0, count: 0 };

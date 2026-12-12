@@ -14,7 +14,7 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// 1. List Halaqat (Admin, Supervisor, Registrar, Teacher)
+// 1. عرض قائمة الحلقات (Admin و Supervisor و Registrar و Teacher)
 router.get(
   '/',
   authenticate,
@@ -28,7 +28,7 @@ router.get(
   getHalaqat
 );
 
-// 2. Get Teacher Assignments (Teacher to Halaqah 1:1 mapping)
+// 2. جلب تعيينات المعلمين (ربط المعلم بالحلقة بعلاقة 1:1)
 router.get(
   '/assigned-teachers',
   authenticate,
@@ -36,7 +36,7 @@ router.get(
   getTeacherAssignments
 );
 
-// 3. Get Single Halaqah By ID
+// 3. جلب حلقة واحدة بواسطة المعرّف ID
 router.get(
   '/:id',
   authenticate,
@@ -44,7 +44,7 @@ router.get(
   getHalaqahById
 );
 
-// 3.1 Get Eligible Students for Halaqah
+// 3.1 جلب الطلاب المؤهلين للحلقة
 router.get(
   '/:id/eligible-students',
   authenticate,
@@ -52,7 +52,7 @@ router.get(
   getEligibleStudentsForHalaqah
 );
 
-// 3.2 Assign / Enroll Existing Students into Halaqah
+// 3.2 تعيين / تسجيل الطلاب الحاليين في حلقة
 router.post(
   '/:id/assign-students',
   authenticate,
@@ -60,7 +60,7 @@ router.post(
   assignStudentsToHalaqah
 );
 
-// 3. Create Halaqah (Admin & Registrar only)
+// 3. إنشاء حلقة (Admin و Registrar فقط)
 router.post(
   '/',
   authenticate,
@@ -68,7 +68,7 @@ router.post(
   createHalaqah
 );
 
-// 4. Update Halaqah (Admin & Registrar only)
+// 4. تحديث حلقة (Admin و Registrar فقط)
 router.put(
   '/:id',
   authenticate,
@@ -76,7 +76,7 @@ router.put(
   updateHalaqah
 );
 
-// 5. Delete Halaqah (Admin only)
+// 5. حذف حلقة (Admin فقط)
 router.delete(
   '/:id',
   authenticate,

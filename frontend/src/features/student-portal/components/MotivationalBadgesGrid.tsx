@@ -47,7 +47,7 @@ export const MotivationalBadgesGrid: React.FC<MotivationalBadgesGridProps> = ({
                   : 'bg-slate-50/60 border-slate-200/60 opacity-60 hover:opacity-80'
               }`}
             >
-              {/* Badge Icon Container */}
+              {/* حاوية أيقونة الشارة */}
               <div
                 className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-2.5 transition-transform group-hover:scale-105 shadow-2xs ${
                   badge.unlocked
@@ -58,17 +58,17 @@ export const MotivationalBadgesGrid: React.FC<MotivationalBadgesGridProps> = ({
                 {badge.icon}
               </div>
 
-              {/* Title */}
+              {/* العنوان */}
               <h4 className="text-xs font-bold text-slate-900 line-clamp-1 mb-1">
                 {badge.title}
               </h4>
 
-              {/* Description */}
+              {/* الوصف */}
               <p className="text-[11px] text-slate-500 font-normal leading-snug line-clamp-2">
                 {badge.description}
               </p>
 
-              {/* Status Indicator */}
+              {/* مؤشر الحالة */}
               <div className="mt-2.5">
                 {badge.unlocked ? (
                   <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">

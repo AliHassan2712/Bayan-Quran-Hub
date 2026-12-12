@@ -22,10 +22,10 @@ export const ForgotPasswordView: React.FC = () => {
       <main className="min-h-[100dvh] bg-[#FAF7F2] text-slate-900 [direction:rtl] selection:bg-bayan-gold-500 selection:text-white">
         <div className="relative flex min-h-[100dvh] overflow-hidden">
           {/* ========================================================================= */}
-          {/* 1. RIGHT SIDE: FORGOT PASSWORD FORM                                       */}
+          {/* 1. الجانب الأيمن: نموذج نسيت كلمة المرور */}
           {/* ========================================================================= */}
           <section className="relative flex flex-col justify-between w-full lg:w-[48%] xl:w-[44%] p-6 sm:p-8 lg:p-12 min-h-[100dvh] bg-[#FAF7F2] z-10">
-            {/* Top Bar: Brand Logo & Certified Gateway */}
+            {/* الشريط العلوي: شعار العلامة التجارية والبوابة المعتمدة */}
             <header className="flex items-center justify-between w-full max-w-[420px] mx-auto">
               <Link
                 href="/"
@@ -51,7 +51,7 @@ export const ForgotPasswordView: React.FC = () => {
               </div>
             </header>
 
-            {/* Center Form */}
+            {/* النموذج الأوسط */}
             <div className="w-full max-w-[420px] mx-auto my-auto py-6 sm:py-8">
               <div className="w-full text-right mb-5 sm:mb-6">
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight m-0 mb-1.5">
@@ -65,7 +65,7 @@ export const ForgotPasswordView: React.FC = () => {
               <ForgotPasswordForm />
             </div>
 
-            {/* Bottom Footer */}
+            {/* التذييل السفلي */}
             <footer className="w-full max-w-[420px] mx-auto pt-4 sm:pt-6 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-400 select-none pb-[max(0.5rem,env(safe-area-inset-bottom))]">
               <span className="inline-flex items-center gap-1.5 text-slate-500 text-[11px]">
                 <LockKeyhole className="w-3.5 h-3.5 text-bayan-gold-600" aria-hidden="true" />
@@ -76,18 +76,18 @@ export const ForgotPasswordView: React.FC = () => {
           </section>
 
           {/* ========================================================================= */}
-          {/* 2. LEFT SIDE: SPIRITUAL QURANIC SHOWCASE                                  */}
+          {/* 2. الجانب الأيسر: العرض القرآني الروحاني */}
           {/* ========================================================================= */}
           <aside
             aria-label="التعريف بمنظومة بيان القرآنية"
             className="relative hidden lg:flex lg:flex-1 flex-col justify-between p-10 xl:p-14 border-r border-[#143725]/60 bg-gradient-to-br from-[#07180F] via-[#0C2417] to-[#05130B] text-white overflow-hidden select-none"
           >
-            {/* Subtle Ambient Lighting Atmosphere */}
+            {/* إضاءة محيطية خفيفة */}
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(194,142,92,0.18),transparent_65%),radial-gradient(circle_at_20%_80%,rgba(28,75,51,0.25),transparent_55%)]" />
             <div className="pointer-events-none absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-bayan-gold-500/10 rounded-full blur-3xl" />
             <div className="pointer-events-none absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-bayan-olive-700/20 rounded-full blur-3xl" />
 
-            {/* Top Showcase Bar */}
+            {/* شريط العرض العلوي */}
             <div className="relative z-10 flex items-center justify-between text-xs text-slate-400 font-medium pb-4 border-b border-white/10">
               <div className="inline-flex items-center gap-2.5">
                 <span className="block h-0.5 w-7 bg-bayan-gold-500 rounded-full" />
@@ -101,7 +101,7 @@ export const ForgotPasswordView: React.FC = () => {
               </span>
             </div>
 
-            {/* Center Quranic Focus */}
+            {/* التركيز القرآني الأوسط */}
             <div className="relative z-10 max-w-xl mx-auto my-auto py-8 text-center space-y-6">
               <div className="inline-flex items-center justify-center">
                 <div className="relative flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-b from-bayan-gold-500/20 to-bayan-gold-500/5 border border-bayan-gold-500/30 text-bayan-gold-400 shadow-lg shadow-black/20">
@@ -126,7 +126,7 @@ export const ForgotPasswordView: React.FC = () => {
               </div>
             </div>
 
-            {/* Bottom Footer */}
+            {/* التذييل السفلي */}
             <footer className="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-4">
               <span className="flex items-center gap-2 font-medium text-slate-400 text-[11px]">
                 <LockKeyhole className="w-3.5 h-3.5 text-bayan-gold-400" aria-hidden="true" />

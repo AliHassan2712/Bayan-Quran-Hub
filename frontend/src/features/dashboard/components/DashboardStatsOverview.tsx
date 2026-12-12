@@ -52,7 +52,7 @@ export const DashboardStatsOverview: React.FC = () => {
     };
   }, []);
 
-  // Weekly sessions data for bar chart
+  // بيانات الجلسات الأسبوعية للرسم البياني الشريطي
   const weeklyData = [
     { day: 'السبت', sessions: 54, attendance: 96, height: '78%' },
     { day: 'الأحد', sessions: 62, attendance: 98, height: '90%' },
@@ -62,7 +62,7 @@ export const DashboardStatsOverview: React.FC = () => {
     { day: 'الخميس', sessions: 51, attendance: 92, height: '74%' },
   ];
 
-  // Default fallback tiers if not loaded yet
+  // المستويات الافتراضية الاحتياطية في حال عدم التحميل بعد
   const defaultTiers = [
     { label: 'الخاتمون لكتاب الله كاملاً (30 جزءاً / إجازة)', count: 0, percent: 0, color: 'bg-[#C28E5C]' },
     { label: 'مرحلة 20 إلى 29 جزءاً', count: 0, percent: 0, color: 'bg-[#1C4B33]' },
@@ -78,7 +78,7 @@ export const DashboardStatsOverview: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* 1. Header with Title & Period Filter */}
+      {/* 1. الترويسة مع العنوان ومُرشّح الفترة الزمنية */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-3 border-b border-stone-200/80">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight flex items-center gap-2.5">
@@ -95,7 +95,7 @@ export const DashboardStatsOverview: React.FC = () => {
           </p>
         </div>
 
-        {/* Period Selector Tabs */}
+        {/* تبويبات اختيار الفترة الزمنية */}
         <div className="flex items-center gap-1 p-1 rounded-2xl bg-stone-100/80 border border-stone-200/60 text-xs font-semibold text-stone-600">
           <button
             onClick={() => setTimeRange('week')}
@@ -124,9 +124,9 @@ export const DashboardStatsOverview: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Top Primary 4 KPI Stat Cards */}
+      {/* 2. بطاقات مؤشرات الأداء الرئيسية الأربع في الأعلى */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Students */}
+        {/* البطاقة 1: الطلاب */}
         <Link
           href="/dashboard/students"
           className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3 hover:border-stone-300 transition-all group active:scale-[0.99]"
@@ -153,7 +153,7 @@ export const DashboardStatsOverview: React.FC = () => {
           </p>
         </Link>
 
-        {/* Card 2: Halaqat */}
+        {/* البطاقة 2: الحلقات */}
         <Link
           href={teacherHalaqahHref}
           className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3 hover:border-stone-300 transition-all group active:scale-[0.99]"
@@ -180,7 +180,7 @@ export const DashboardStatsOverview: React.FC = () => {
           </p>
         </Link>
 
-        {/* Card 3: Recitations for teacher OR Teachers for admin */}
+        {/* البطاقة 3: جلسات التسميع للمعلم أو المعلمين للمدير */}
         {isTeacher ? (
           <Link
             href="/dashboard/recitations"
@@ -241,7 +241,7 @@ export const DashboardStatsOverview: React.FC = () => {
           </Link>
         )}
 
-        {/* Card 4: Occupancy Rate */}
+        {/* البطاقة 4: نسبة الإشغال */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-stone-500">
@@ -265,9 +265,9 @@ export const DashboardStatsOverview: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Main Analytics Grid: Weekly Chart & Memorization Distribution */}
+      {/* 3. شبكة التحليلات الرئيسية: الرسم البياني الأسبوعي وتوزيع الحفظ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Weekly Chart (8 cols) */}
+        {/* الرسم البياني الأسبوعي (8 أعمدة) */}
         <div className="lg:col-span-8 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-4 border-b border-stone-100">
             <div>
@@ -294,7 +294,7 @@ export const DashboardStatsOverview: React.FC = () => {
             </div>
           </div>
 
-          {/* Bar Chart Visualization */}
+          {/* عرض الرسم البياني الشريطي */}
           <div className="h-52 flex items-end justify-between gap-3 sm:gap-6 pt-6 px-2">
             {weeklyData.map((d, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
@@ -314,7 +314,7 @@ export const DashboardStatsOverview: React.FC = () => {
             ))}
           </div>
 
-          {/* Bottom Summary Bar */}
+          {/* شريط الملخص السفلي */}
           <div className="p-3.5 rounded-xl bg-stone-50/70 border border-stone-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600">
             <span>
               إجمالي الجلسات المنجزة هذا الأسبوع:{' '}
@@ -327,7 +327,7 @@ export const DashboardStatsOverview: React.FC = () => {
           </div>
         </div>
 
-        {/* Memorization Progress Breakdown (4 cols) */}
+        {/* تفصيل تقدم الحفظ (4 أعمدة) */}
         <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-5">
           <div className="pb-3 border-b border-stone-100">
             <h2 className="text-sm font-bold text-stone-900 flex items-center gap-2">
@@ -337,7 +337,7 @@ export const DashboardStatsOverview: React.FC = () => {
             <p className="text-xs text-stone-400 mt-0.5">تصنيف طلاب المركز الفعليين حسب المحفوظ</p>
           </div>
 
-          {/* Multi-segment Progress Bar */}
+          {/* شريط التقدم متعدد الأجزاء */}
           <div className="space-y-2">
             <div className="h-2 w-full bg-stone-100 rounded-full overflow-hidden flex">
               {memorizationTiers.map((tier, idx) => (
@@ -355,7 +355,7 @@ export const DashboardStatsOverview: React.FC = () => {
             </div>
           </div>
 
-          {/* Detailed Tiers */}
+          {/* المستويات التفصيلية */}
           <div className="space-y-2 pt-1">
             {memorizationTiers.map((tier, idx) => (
               <div key={idx} className="flex items-center justify-between text-xs p-2 rounded-xl hover:bg-stone-50/70 transition-colors">
@@ -373,7 +373,7 @@ export const DashboardStatsOverview: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Top Performing Halaqat Table */}
+      {/* 4. جدول الحلقات الأعلى أداءً */}
       <div className="bg-white rounded-2xl p-6 border border-stone-200/80 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-stone-100">
           <div>

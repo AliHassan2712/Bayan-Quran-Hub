@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-13T14:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="class_diagram" name="07 - Class Diagram">
+    <mxGraphModel dx="1420" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1420" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Legend Box -->
+        <mxCell id="legend_box" value="UML Class Relationships Legend&#xa;--&#xa;──▷ : Inheritance / Generalization&#xa;◆── : Composition (Existential Dependency)&#xa;◇── : Aggregation (Independent Containment)&#xa;─── : Association with Multiplicities (1, 0..*, 1..*)" style="swimlane;fontStyle=1;align=left;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#FAF7F2;strokeColor=#C28E5C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="340" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Base Class: User -->
+        <mxCell id="c_user" value="User &amp;lt;&amp;lt;Abstract&amp;gt;&amp;gt;&#xa;--&#xa;+ id: ObjectId&#xa;+ name: string&#xa;+ email: string&#xa;- passwordHash: string&#xa;+ phone: string&#xa;+ role: UserRole&#xa;+ isActive: boolean&#xa;+ createdAt: Date&#xa;--&#xa;+ verifyPassword(plain: string): boolean&#xa;+ generateJWT(): string&#xa;+ updateProfile(data: Object): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="420" y="80" width="220" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Derived Classes -->
+        <mxCell id="c_admin" value="Administrator&#xa;--&#xa;+ manageHalaqat(): void&#xa;+ viewAuditLog(): void&#xa;+ configureCenter(): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="70" y="270" width="160" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_supervisor" value="Supervisor&#xa;--&#xa;+ inspectHalaqat(): void&#xa;+ reviewAlerts(): void&#xa;+ approvePlan(): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="250" y="270" width="160" height="95" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_teacher" value="Teacher&#xa;--&#xa;+ halaqahId: ObjectId&#xa;--&#xa;+ recordRecitation(): void&#xa;+ markAttendance(): void&#xa;+ submitNotes(): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="690" y="100" width="170" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_parent" value="Parent&#xa;--&#xa;+ studentIds: ObjectId[]&#xa;--&#xa;+ viewProgress(): void&#xa;+ reviewAttendance(): void&#xa;+ payFees(): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="270" width="170" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Inheritance Edges -->
+        <mxCell id="inh_adm" value="" style="endArrow=block;endFill=0;endSize=10;html=1;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="c_admin" target="c_user"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inh_sup" value="" style="endArrow=block;endFill=0;endSize=10;html=1;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="c_supervisor" target="c_user"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inh_tch" value="" style="endArrow=block;endFill=0;endSize=10;html=1;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="c_teacher" target="c_user"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="inh_par" value="" style="endArrow=block;endFill=0;endSize=10;html=1;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="c_parent" target="c_user"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Halaqah Class -->
+        <mxCell id="c_halaqah" value="Halaqah&#xa;--&#xa;+ id: ObjectId&#xa;+ name: string&#xa;+ teacherId: ObjectId&#xa;+ supervisorId: ObjectId&#xa;+ maxCapacity: number&#xa;+ currentEnrolled: number&#xa;+ daysOfWeek: string[]&#xa;+ timeSlot: string&#xa;--&#xa;+ enrollStudent(id: ObjectId): boolean&#xa;+ transferStudent(id: ObjectId): void&#xa;+ isAtCapacity(): boolean" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#ffffff;strokeColor=#1C4B33;strokeWidth=1.5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="80" width="210" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Student Class -->
+        <mxCell id="c_student" value="Student&#xa;--&#xa;+ id: ObjectId&#xa;+ userId: ObjectId&#xa;+ studentPin: string&#xa;+ parentId: ObjectId&#xa;+ halaqahId: ObjectId&#xa;+ memorizedJuz: number&#xa;+ currentSurah: number&#xa;+ currentAyah: number&#xa;+ masteryRate: float&#xa;+ status: StudentStatus&#xa;--&#xa;+ loginWithPin(pin: string): boolean&#xa;+ getQuranMap(): Object&#xa;+ getWeeklyPlan(): WeeklyPlan" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#d5e8d4;strokeColor=#2D5A27;strokeWidth=2;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="360" width="210" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- Aggregations -->
+        <mxCell id="aggr_hal_stu" value="1&#xa;&#xa;1..*" style="startArrow=diamond;startFill=0;startSize=12;endArrow=none;html=1;strokeColor=#1C4B33;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_halaqah" target="c_student"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="aggr_hal_tch" value="1..*&#xa;&#xa;1" style="startArrow=diamond;startFill=0;startSize=12;endArrow=none;html=1;strokeColor=#1C4B33;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_halaqah" target="c_teacher"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Association: Parent - Student -->
+        <mxCell id="assoc_par_stu" value="1&#xa;&#xa;1..*" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_parent" target="c_student"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- RecitationSession -->
+        <mxCell id="c_session" value="RecitationSession&#xa;--&#xa;+ id: ObjectId&#xa;+ studentId: ObjectId&#xa;+ teacherId: ObjectId&#xa;+ halaqahId: ObjectId&#xa;+ surahNumber: number&#xa;+ startAyah: number&#xa;+ endAyah: number&#xa;+ sessionType: SessionType&#xa;+ score: number&#xa;+ masteryGrade: Grade&#xa;+ sessionDate: Date&#xa;--&#xa;+ calculateScore(): number&#xa;+ isPassed(): boolean&#xa;+ addError(err: RecitationError): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#ffffff;strokeColor=#2D5A27;strokeWidth=1.8;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="500" y="440" width="220" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- RecitationError -->
+        <mxCell id="c_error" value="RecitationError&#xa;--&#xa;+ id: ObjectId&#xa;+ errorType: 'Hifz' | 'Tajweed'&#xa;+ ayahNumber: number&#xa;+ note: string&#xa;+ penaltyWeight: number&#xa;--&#xa;+ getDeduction(): number" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="220" y="480" width="190" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Composition: Session - Error -->
+        <mxCell id="comp_sess_err" value="1&#xa;&#xa;0..*" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_session" target="c_error"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Association: Student - Session -->
+        <mxCell id="assoc_stu_sess" value="1&#xa;&#xa;0..*" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_student" target="c_session"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- PerformanceAlert -->
+        <mxCell id="c_alert" value="PerformanceAlert&#xa;--&#xa;+ id: ObjectId&#xa;+ studentId: ObjectId&#xa;+ alertType: AlertType&#xa;+ severity: 'Medium'|'High'&#xa;+ status: 'Active'|'Resolved'&#xa;+ details: string&#xa;+ triggeredAt: Date&#xa;--&#xa;+ resolveAlert(notes: string): void&#xa;+ notifySupervisor(): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.8;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="500" y="710" width="220" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- Association: Student - Alert -->
+        <mxCell id="assoc_stu_alr" value="1&#xa;&#xa;0..*" style="endArrow=none;html=1;strokeColor=#b85450;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_student" target="c_alert"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- WeeklyPlan -->
+        <mxCell id="c_plan" value="WeeklyPlan&#xa;--&#xa;+ id: ObjectId&#xa;+ studentId: ObjectId&#xa;+ weekStartDate: Date&#xa;+ status: PlanStatus&#xa;+ isAIGenerated: boolean&#xa;--&#xa;+ generateDays(): void&#xa;+ markDayDone(idx: number): void" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="930" y="670" width="200" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- PlanDayTarget -->
+        <mxCell id="c_target" value="PlanDayTarget&#xa;--&#xa;+ dayIndex: number&#xa;+ dayName: string&#xa;+ newHifzRange: string&#xa;+ minorReview: string&#xa;+ majorReview: string&#xa;+ isCompleted: boolean" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="670" width="190" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- Composition: Plan - Target -->
+        <mxCell id="comp_plan_tar" value="1&#xa;&#xa;1..7" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#0f172a;strokeWidth=1.8;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_plan" target="c_target"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Association: Student - Plan -->
+        <mxCell id="assoc_stu_pln" value="1&#xa;&#xa;0..*" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_student" target="c_plan"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- AttendanceRecord -->
+        <mxCell id="c_attendance" value="AttendanceRecord&#xa;--&#xa;+ id: ObjectId&#xa;+ studentId: ObjectId&#xa;+ halaqahId: ObjectId&#xa;+ date: Date&#xa;+ status: AttendanceStatus&#xa;+ excuseNotes: string" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;fillColor=#ffffff;strokeColor=#1C4B33;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="80" width="180" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="assoc_hal_att" value="1&#xa;&#xa;0..*" style="endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c_halaqah" target="c_attendance"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

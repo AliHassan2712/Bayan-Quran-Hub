@@ -52,7 +52,7 @@ export const StudentPinLoginView: React.FC = () => {
     []
   );
 
-  // Keyboard number listener for direct typing
+  // مستمع أرقام لوحة المفاتيح للكتابة المباشرة
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (loading || welcomeName) return;
@@ -102,7 +102,7 @@ export const StudentPinLoginView: React.FC = () => {
 
   return (
     <main className="min-h-screen bg-[#FAF7F2] text-stone-900 flex flex-col justify-between p-4 sm:p-6 lg:p-8 select-none [direction:rtl]">
-      {/* Top Header Bar */}
+      {/* شريط الترويسة العلوي */}
       <header className="w-full max-w-md mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-xl bg-[#1C4B33] text-[#F5DEB3] flex items-center justify-center font-black shadow-xs border border-[#C28E5C]/30">
@@ -120,13 +120,13 @@ export const StudentPinLoginView: React.FC = () => {
         </Link>
       </header>
 
-      {/* Center Interactive Kid-Friendly Portal Box */}
+      {/* صندوق البوابة التفاعلي الصديق للأطفال في المنتصف */}
       <div className="w-full max-w-md mx-auto my-auto py-4">
         <div className="bg-white rounded-3xl border border-[#C28E5C]/35 p-6 sm:p-8 shadow-md text-center relative overflow-hidden">
-          {/* Top Golden Quranic Ribbon */}
+          {/* الشريط القرآني الذهبي العلوي */}
           <div className="absolute top-0 right-0 left-0 h-1.5 bg-linear-to-r from-[#1C4B33] via-[#C28E5C] to-[#1C4B33]" />
 
-          {/* Cheerful Avatar Emblem */}
+          {/* شعار الصورة الرمزية البهيج */}
 
           <h1 className="text-xl sm:text-2xl font-black text-[#1C4B33] tracking-tight mb-1">
             روضة القرآن — دخول الأبطال
@@ -135,7 +135,7 @@ export const StudentPinLoginView: React.FC = () => {
             أدخل رمزك السريع (PIN) المكون من ٤ أرقام للدخول مباشرة إلى مصحفك
           </p>
 
-          {/* Success Banner */}
+          {/* لافتة النجاح */}
           {welcomeName && (
             <div className="p-4 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/40 text-[#5C4321] text-xs font-black flex items-center justify-center gap-2 mb-4 animate-in fade-in duration-200">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -143,7 +143,7 @@ export const StudentPinLoginView: React.FC = () => {
             </div>
           )}
 
-          {/* Error Banner */}
+          {/* لافتة الخطأ */}
           {error && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 mb-4 animate-in fade-in duration-200 text-right">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -151,7 +151,7 @@ export const StudentPinLoginView: React.FC = () => {
             </div>
           )}
 
-          {/* 4-Digit PIN Visual Display */}
+          {/* العرض البصري لرمز PIN المكون من 4 أرقام */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2.5 px-2">
               <span className="text-xs font-black text-[#1C4B33] flex items-center gap-1.5">
@@ -184,7 +184,7 @@ export const StudentPinLoginView: React.FC = () => {
             </div>
           </div>
 
-          {/* Tactile Kid-Friendly Numeric Keypad */}
+          {/* لوحة أرقام لمسية صديقة للأطفال */}
           <div className="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto mb-4" dir="ltr">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
               <button
@@ -198,7 +198,7 @@ export const StudentPinLoginView: React.FC = () => {
               </button>
             ))}
 
-            {/* Clear Button */}
+            {/* زر المسح */}
             <button
               type="button"
               onClick={handleClear}
@@ -208,7 +208,7 @@ export const StudentPinLoginView: React.FC = () => {
               مسح
             </button>
 
-            {/* Zero Digit */}
+            {/* رقم الصفر */}
             <button
               type="button"
               onClick={() => handleKeypadPress('0')}
@@ -218,7 +218,7 @@ export const StudentPinLoginView: React.FC = () => {
               0
             </button>
 
-            {/* Backspace Button */}
+            {/* زر التراجع (Backspace) */}
             <button
               type="button"
               onClick={handleBackspace}
@@ -230,7 +230,7 @@ export const StudentPinLoginView: React.FC = () => {
             </button>
           </div>
 
-          {/* Submit Action Button */}
+          {/* زر الإرسال والتأكيد */}
           <button
             type="button"
             onClick={() => executeLogin(pin)}
@@ -252,7 +252,7 @@ export const StudentPinLoginView: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Footer */}
+      {/* التذييل السفلي */}
       <footer className="w-full max-w-md mx-auto text-center text-xs text-stone-700 font-medium">
         <span>© ٢٠٢٦ مَنَصَّةُ بَيَانٍ لِحِلَقِ القُرْآنِ الكَرِيمِ</span>
       </footer>

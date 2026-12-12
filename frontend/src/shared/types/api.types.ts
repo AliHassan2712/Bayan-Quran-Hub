@@ -1,17 +1,17 @@
 /**
- * Standard API response envelope matching backend contracts
+ * غلاف استجابة API القياسي المطابق لعقود الخادم الخلفي
  */
 export interface ApiResponse<T = any> {
   success: boolean;
   message?: string;
   data?: T;
   error?: string;
-  /** Machine-readable reason code (e.g. session rejection reasons on 401) */
+  /** رمز سبب قابل للقراءة آليًا (مثل أسباب رفض الجلسة عند الحالة 401) */
   code?: string;
 }
 
 /**
- * Standard pagination metadata returned by all paginated endpoints
+ * البيانات الوصفية القياسية لترقيم الصفحات التي ترجعها جميع نقاط النهاية المرقمة
  */
 export interface PaginationMeta {
   totalItems: number;
@@ -20,11 +20,11 @@ export interface PaginationMeta {
   limit: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
-  totalUsers?: number; // Backwards-compatible alias
+  totalUsers?: number; // اسم بديل متوافق مع الإصدارات السابقة
 }
 
 /**
- * Standard paginated response payload
+ * حمولة الاستجابة المرقمة القياسية
  */
 export interface PaginatedResult<T> {
   items: T[];
@@ -33,7 +33,7 @@ export interface PaginatedResult<T> {
 }
 
 /**
- * Universal query parameters accepted by all paginated endpoints
+ * معاملات الاستعلام الشاملة المقبولة في جميع نقاط النهاية المرقمة
  */
 export interface PaginationParams {
   page?: number;
@@ -45,6 +45,6 @@ export interface PaginationParams {
 }
 
 /**
- * Backwards compatibility alias for older code
+ * اسم بديل للتوافق مع الإصدارات السابقة للكود القديم
  */
 export type PaginatedData<T> = PaginatedResult<T>;

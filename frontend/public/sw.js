@@ -1,12 +1,12 @@
 /**
- * Bayan Quran Hub - Progressive Web App Service Worker
- * Version: 2.0.0 (Bypasses caching on localhost, SWR Quran Reader, Network-First Navigation, Offline Fallback)
+ * منصة بَيَان - عامل الخدمة لتطبيق الويب التقدمي (PWA Service Worker)
+ * الإصدار: 2.0.0 (يتجاوز التخزين المؤقت على localhost، قارئ القرآن بآلية SWR، التنقل بأولوية الشبكة، وصفحة بديلة دون اتصال)
  */
 
 const CACHE_NAME = 'bayan-pwa-v2';
 const OFFLINE_URL = '/offline';
 
-// Pre-cached foundational assets
+// الأصول الأساسية المخزنة مسبقًا في الذاكرة المؤقتة
 const PRECACHE_ASSETS = [
   '/',
   OFFLINE_URL,
@@ -16,7 +16,7 @@ const PRECACHE_ASSETS = [
   '/icons/apple-touch-icon.png',
 ];
 
-// 1. Install Phase
+// 1. مرحلة التثبيت
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -30,7 +30,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. Activate Phase (Cache Pruning - deletes all old caches)
+// 2. مرحلة التفعيل (تنظيف الذاكرة المؤقتة - يحذف جميع الذاكرات المؤقتة القديمة)
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
@@ -49,28 +49,28 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. Fetch Phase
+// 3. مرحلة الجلب
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Only handle GET requests
+  // التعامل فقط مع طلبات GET
   if (request.method !== 'GET') {
     return;
   }
 
-  // Bypass chrome-extension and external analytics
+  // تجاوز إضافات المتصفح (chrome-extension) وأدوات التحليل الخارجية
   if (!url.protocol.startsWith('http')) {
     return;
   }
 
-  // On localhost/127.0.0.1 development, bypass Service Worker caching completely
-  // to ensure instant code updates without browser stale cache traps
+  // في بيئة التطوير على localhost/127.0.0.1، يتم تجاوز التخزين المؤقت لعامل الخدمة بالكامل
+  // لضمان تحديثات فورية للكود دون الوقوع في مشاكل التخزين المؤقت القديم للمتصفح
   if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
     return;
   }
 
-  // Strategy A: Next.js Static Chunks, Fonts & Images (Cache-First with Network fallback)
+  // الاستراتيجية A: مقاطع Next.js الثابتة والخطوط والصور (الذاكرة المؤقتة أولًا مع الرجوع للشبكة)
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
@@ -95,12 +95,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy B: Navigation Requests (HTML Pages) -> Network-First with Offline Fallback
+  // الاستراتيجية B: طلبات التنقل (صفحات HTML) -> الشبكة أولًا مع صفحة بديلة عند انقطاع الاتصال
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
-          // Cache successful page navigations
+          // تخزين تنقلات الصفحات الناجحة مؤقتًا
           if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
@@ -108,7 +108,7 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          // If offline and navigate fails, return the cached offline fallback
+          // في حال انقطاع الاتصال وفشل التنقل، يتم إرجاع الصفحة البديلة المخزنة مؤقتًا
           return caches.match(OFFLINE_URL).then((offlineFallback) => {
             if (offlineFallback) {
               return offlineFallback;
@@ -146,7 +146,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strategy C: Quran Dynamic Content / Reader Text (Stale-While-Revalidate)
+  // الاستراتيجية C: محتوى القرآن الديناميكي / نص القارئ (Stale-While-Revalidate)
   if (url.pathname.includes('/quran/') || url.pathname.includes('/verses/')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) => {

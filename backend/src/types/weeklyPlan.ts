@@ -1,5 +1,6 @@
 import { Document, Types } from 'mongoose';
 
+// حالات الخطة الأسبوعية المعتمدة في النظام
 export enum PlanStatus {
   DRAFT = 'DRAFT',           // مسودة لم تُعتمد
   ACTIVE = 'ACTIVE',         // خطة نشطة ومعتمدة للأسبوع الحالي
@@ -7,6 +8,7 @@ export enum PlanStatus {
   CANCELLED = 'CANCELLED',   // خطة ملغاة / مستبدلة
 }
 
+// أيام الأسبوع الدراسية
 export enum DayOfWeek {
   SUNDAY = 'SUNDAY',         // الأحد
   MONDAY = 'MONDAY',         // الإثنين
@@ -17,6 +19,7 @@ export enum DayOfWeek {
   SATURDAY = 'SATURDAY',     // السبت
 }
 
+// حالة إنجاز الورد اليومي للطالب
 export enum DailyTargetStatus {
   PENDING = 'PENDING',       // بانتظار الإنجاز والتسميع
   COMPLETED = 'COMPLETED',   // مكتمل ومُسمّع بنجاح
@@ -24,6 +27,7 @@ export enum DailyTargetStatus {
   MISSED = 'MISSED',         // لم يُنجز / متأخر
 }
 
+// وتيرة الحفظ اليومية الموصى بها
 export enum TargetPace {
   QUARTER_PAGE = 'QUARTER_PAGE', // ربع صفحة يومياً (براعم وتلقين)
   HALF_PAGE = 'HALF_PAGE',       // نصف صفحة يومياً
@@ -34,6 +38,7 @@ export enum TargetPace {
   CUSTOM = 'CUSTOM',             // وتيرة مخصصة
 }
 
+// نطاق الآيات القرآنية المستهدف (سورة ومن آية إلى آية)
 export interface QuranRangeTarget {
   surahNumber: number;
   surahName: string;
@@ -42,6 +47,7 @@ export interface QuranRangeTarget {
   description?: string;
 }
 
+// هيكل الورد اليومي داخل الخطة الأسبوعية
 export interface IDailyPlanTarget {
   dayOfWeek: DayOfWeek;
   date: Date;
@@ -56,6 +62,7 @@ export interface IDailyPlanTarget {
   score?: number;
 }
 
+// التوصية والتشخيص التربوي الصادر من الذكاء الاصطناعي
 export interface AIPlanAdvice {
   learningVelocity: 'HIGH' | 'STEADY' | 'STRUGGLING';
   primaryFocus: string;
@@ -65,6 +72,7 @@ export interface AIPlanAdvice {
   generatedByAI: boolean;
 }
 
+// واجهة وثيقة الخطة الأسبوعية في MongoDB
 export interface IWeeklyPlan extends Document {
   student: Types.ObjectId;
   halaqah: Types.ObjectId;
@@ -75,7 +83,7 @@ export interface IWeeklyPlan extends Document {
   targetPace: TargetPace;
   dailyTargets: IDailyPlanTarget[];
   status: PlanStatus;
-  overallCompletionRate: number; // 0 - 100
+  overallCompletionRate: number; // نسبة الإنجاز الإجمالية من 0 إلى 100
   notes?: string;
   aiRecommendation?: AIPlanAdvice;
   createdBy: Types.ObjectId;
@@ -83,6 +91,7 @@ export interface IWeeklyPlan extends Document {
   updatedAt: Date;
 }
 
+// بيانات إنشاء خطة يدوية
 export interface CreateWeeklyPlanPayload {
   studentId: string;
   halaqahId: string;
@@ -100,24 +109,35 @@ export interface CreateWeeklyPlanPayload {
   notes?: string;
 }
 
+// بيانات توليد واعتماد خطة ذكية عبر الذكاء الاصطناعي
 export interface GenerateAdaptivePlanPayload {
   studentId: string;
   halaqahId?: string;
   weekStartDate: string | Date;
-  targetPace: TargetPace;
-  daysToInclude?: DayOfWeek[]; // Default: Sunday to Thursday
-  startSurahNumber?: number;   // If omitted, uses student.currentProgress
+  targetPace?: TargetPace;
+  daysToInclude?: DayOfWeek[]; // الافتراضي: من الأحد إلى الخميس
+  startSurahNumber?: number;   // إذا حُذف، يُستنتج من تقدم الطالب الحالي
   startAyahNumber?: number;
   notes?: string;
   aiRecommendation?: AIPlanAdvice;
+  dailyTargets?: Array<{
+    dayOfWeek: DayOfWeek;
+    date: string | Date;
+    newMemorization?: QuranRangeTarget;
+    minorReview?: QuranRangeTarget;
+    majorReview?: QuranRangeTarget;
+    notes?: string;
+  }>;
 }
 
+// بيانات تحديث حالة إنجاز ورد يوم واحد
 export interface UpdateDailyTargetStatusPayload {
   dayOfWeek: DayOfWeek;
   status: DailyTargetStatus;
   notes?: string;
 }
 
+// بيانات تعديل معلومات الخطة الأسبوعية
 export interface UpdateWeeklyPlanPayload {
   title?: string;
   status?: PlanStatus;

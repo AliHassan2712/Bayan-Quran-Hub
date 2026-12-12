@@ -1,16 +1,16 @@
-// Types
+// الأنواع (Types)
 export * from './types/student.types';
 
-// Schemas
+// المخططات (Schemas)
 export * from './schemas/student.schema';
 
-// Services
+// الخدمات (Services)
 export * from './services/student.service';
 
-// Hooks
+// الخطافات (Hooks)
 export * from './hooks/useStudentsManagement';
 
-// Components
+// المكونات (Components)
 export * from './components/StudentCard';
 export * from './components/StudentsTable';
 export * from './components/EnrollStudentModal';
@@ -18,6 +18,6 @@ export * from './components/EditStudentModal';
 export * from './components/DeleteStudentModal';
 export * from './components/StudentProfileCard';
 
-// Views
+// العروض (Views)
 export * from './views/StudentsView';
 export * from './views/StudentDetailView';

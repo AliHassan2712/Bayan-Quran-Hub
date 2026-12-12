@@ -1,11 +1,11 @@
-// Types
+// الأنواع (Types)
 export * from './types/dashboard.types';
 
-// Services
+// الخدمات (Services)
 export * from './services/dashboard.service';
 export * from './services/bayan-assistant.service';
 
-// Components
+// المكونات (Components)
 export * from './components/DashboardHeader';
 export * from './components/DashboardSidebar';
 export * from './components/DashboardNavbar';
@@ -15,6 +15,6 @@ export * from './components/KpiCardsSection';
 export * from './components/SendNotificationModal';
 export * from './components/BayanAiAssistantDrawer';
 
-// Views
+// العروض (Views)
 export * from './views/DashboardView';
 

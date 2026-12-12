@@ -83,7 +83,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
       ? 'text-amber-700 bg-amber-50 border-amber-200'
       : 'text-slate-700 bg-slate-50 border-slate-200';
 
-  // Toggle Day Target Status
+  // تبديل حالة الهدف اليومي
   const handleStatusChange = async (
     dayOfWeek: DayOfWeek,
     newStatus: DailyTargetStatus
@@ -91,13 +91,13 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
     if (!canManage) return;
     setIsUpdatingTarget(dayOfWeek);
 
-    // Optimistic update
+    // تحديث تفاؤلي فوري في الواجهة
     const previousTargets = [...dailyTargets];
     const updatedTargets = dailyTargets.map((t) =>
       t.dayOfWeek === dayOfWeek ? { ...t, status: newStatus } : t
     );
 
-    // Compute optimistic completion rate
+    // حساب نسبة الإنجاز التفاؤلية
     let completedWeight = 0;
     updatedTargets.forEach((t) => {
       if (t.status === DailyTargetStatus.COMPLETED) completedWeight += 1;
@@ -122,7 +122,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
       if (onPlanUpdated) onPlanUpdated(serverUpdated);
     } catch (err) {
       console.error('Failed to update daily target status:', err);
-      // Revert on error
+      // التراجع عند حدوث خطأ
       setCurrentPlan({
         ...currentPlan,
         dailyTargets: previousTargets,
@@ -141,7 +141,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden transition-all">
-      {/* Top Header Card */}
+      {/* بطاقة الترويسة العلوية */}
       <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-slate-50/50">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -149,19 +149,19 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
               {currentPlan.title || 'خطة الحفظ والمراجعة الأسبوعية'}
             </h3>
 
-            {/* Plan Status Badge */}
+            {/* شارة حالة الخطة */}
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-black border ${statusBadge.bg} ${statusBadge.text} ${statusBadge.border}`}
             >
               {PLAN_STATUS_LABELS[currentPlan.status] || currentPlan.status}
             </span>
 
-            {/* Target Pace Badge */}
+            {/* شارة وتيرة الإنجاز المستهدفة */}
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#1C4B33]/10 text-[#1C4B33] border border-[#1C4B33]/20">
               {TARGET_PACE_LABELS[currentPlan.targetPace] || currentPlan.targetPace}
             </span>
 
-            {/* AI Recommendation Badge */}
+            {/* شارة توصية الذكاء الاصطناعي */}
             {currentPlan.aiRecommendation && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-50 text-amber-900 border border-amber-300">
                 <Brain className="w-3.5 h-3.5 text-amber-600" />
@@ -198,9 +198,9 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
           </div>
         </div>
 
-        {/* Progress & Expand toggle */}
+        {/* التقدم وزر التوسيع والطي */}
         <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-          {/* Completion Rate Pill */}
+          {/* شارة نسبة الإنجاز */}
           <div className={`px-3 py-1.5 rounded-xl border text-xs font-black flex items-center gap-1.5 ${rateColor}`}>
             <Sparkles className="w-3.5 h-3.5" />
             <span>إنجاز الخطة: {completionRate}%</span>
@@ -221,7 +221,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
         </div>
       </div>
 
-      {/* Progress Bar Line */}
+      {/* خط شريط التقدم */}
       <div className="w-full bg-slate-100 h-1.5 overflow-hidden">
         <div
           className="bg-[#1C4B33] h-full transition-all duration-500"
@@ -229,7 +229,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
         />
       </div>
 
-      {/* AI Pedagogical Note Callout */}
+      {/* صندوق الملاحظة التربوية من الذكاء الاصطناعي */}
       {isExpanded && currentPlan.aiRecommendation && (
         <div className="mx-5 sm:mx-6 mt-5 p-4 rounded-2xl bg-[#FAF7F2] border border-[#C28E5C]/30 text-xs space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -278,7 +278,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
         </div>
       )}
 
-      {/* Expanded Daily Targets Grid */}
+      {/* شبكة الأهداف اليومية الموسّعة */}
       {isExpanded && (
         <div className="p-5 sm:p-6 space-y-3.5">
           {dailyTargets.map((target, idx) => {
@@ -292,7 +292,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
                 key={idx}
                 className="p-4 rounded-2xl border border-slate-200/90 hover:border-slate-300 transition-all bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
-                {/* Day Badge & Target Ranges */}
+                {/* شارة اليوم ونطاقات الحفظ والمراجعة */}
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="px-3 py-1 rounded-xl bg-[#1C4B33] text-white text-xs font-black">
@@ -313,7 +313,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
                     )}
                   </div>
 
-                  {/* Range Pills */}
+                  {/* شارات النطاق القرآني */}
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     {target.newMemorization && (
                       <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 font-black flex items-center gap-1.5">
@@ -355,9 +355,9 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
                   )}
                 </div>
 
-                {/* Status Segmented Buttons */}
+                {/* أزرار الحالة المقسمة */}
                 <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-2xl border border-slate-200 shrink-0 self-start lg:self-center">
-                  {/* COMPLETED */}
+                  {/* حالة: مُنجز */}
                   <button
                     type="button"
                     disabled={!canManage || isTargetPending}
@@ -377,7 +377,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
                     <span>مُنجز</span>
                   </button>
 
-                  {/* PARTIAL */}
+                  {/* حالة: إنجاز جزئي */}
                   <button
                     type="button"
                     disabled={!canManage || isTargetPending}
@@ -397,7 +397,7 @@ export const WeeklyPlanCard: React.FC<WeeklyPlanCardProps> = ({
                     <span>جزئي</span>
                   </button>
 
-                  {/* MISSED */}
+                  {/* حالة: فائت */}
                   <button
                     type="button"
                     disabled={!canManage || isTargetPending}

@@ -18,7 +18,7 @@ export interface PaginateOptions<T = any> {
 }
 
 /**
- * Parses pagination query parameters from Express req.query
+ * تحليل معاملات استعلام ترقيم الصفحات من Express req.query
  */
 export function parsePaginationParams(query: Record<string, any>, defaultLimit: number = 10) {
   const page = Math.max(1, parseInt(query.page as string, 10) || 1);
@@ -31,8 +31,8 @@ export function parsePaginationParams(query: Record<string, any>, defaultLimit: 
 }
 
 /**
- * Universal pagination helper for any Mongoose Model in the Bayan system.
- * Handles count, skip, limit, regex search across fields, sorting, and metadata calculation.
+ * أداة مساعدة شاملة لترقيم الصفحات لأي نموذج Mongoose في منصة بَيَان.
+ * تتولى الحساب (count)، والتخطي (skip)، والحد (limit)، والبحث بالتعبيرات النمطية عبر الحقول، والفرز، وحساب البيانات الوصفية.
  */
 export async function paginateModel<T = any>(
   model: Model<any>,
@@ -44,10 +44,10 @@ export async function paginateModel<T = any>(
   const limit = Math.max(1, Math.min(maxLimit, parseInt(String(options.limit), 10) || defaultLimit));
   const skip = (page - 1) * limit;
 
-  // Build MongoDB filter query
+  // بناء استعلام التصفية في MongoDB
   const queryFilter: FilterQuery<any> = { ...(options.filters || {}) };
 
-  // Generic search across specified fields
+  // بحث عام عبر الحقول المحددة
   if (options.search && typeof options.search === 'string' && options.search.trim() !== '') {
     const cleanSearch = options.search.trim();
     const searchFields = options.searchFields || [];
@@ -58,7 +58,7 @@ export async function paginateModel<T = any>(
     }
   }
 
-  // Build query
+  // بناء الاستعلام
   let query = model.find(queryFilter);
 
   if (options.select) {
@@ -77,7 +77,7 @@ export async function paginateModel<T = any>(
 
   query = query.skip(skip).limit(limit);
 
-  // Execute count and query concurrently
+  // تنفيذ العدّ والاستعلام بشكل متزامن
   const [totalItems, rawDocs] = await Promise.all([
     model.countDocuments(queryFilter),
     query.exec(),
@@ -85,7 +85,7 @@ export async function paginateModel<T = any>(
 
   const totalPages = Math.ceil(totalItems / limit) || 1;
 
-  // Transform documents if transform function is provided
+  // تحويل المستندات إذا تم توفير دالة transform
   const items: T[] = options.transform
     ? rawDocs.map(options.transform)
     : rawDocs.map((doc) => (typeof doc.toObject === 'function' ? doc.toObject() : doc));
@@ -106,7 +106,7 @@ export async function paginateModel<T = any>(
     ...(options.extraData || {}),
   };
 
-  // If a specific itemKey is requested (e.g. 'users', 'students', 'halaqat'), include it as well
+  // إذا تم طلب مفتاح عناصر محدد itemKey (مثل 'users' أو 'students' أو 'halaqat')، يتم تضمينه أيضًا
   if (options.itemKey) {
     result[options.itemKey] = items;
   }

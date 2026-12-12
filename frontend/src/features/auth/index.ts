@@ -1,24 +1,24 @@
-// Types
+// الأنواع (Types)
 export * from './types/auth.types';
 
-// Schemas
+// المخططات (Schemas)
 export * from './schemas/auth.schema';
 
-// Services
+// الخدمات (Services)
 export * from './services/auth.service';
 
-// Hooks
+// الخطافات (Hooks)
 export * from './hooks/useLoginForm';
 export * from './hooks/useAuthSession';
 
-// Components
+// المكونات (Components)
 export * from './components/LoginForm';
 export * from './components/ForgotPasswordForm';
 export * from './components/ResetPasswordForm';
 export * from './components/OtpPinInput';
 export * from './components/FirstTimePasswordModal';
 
-// Views
+// العروض (Views)
 export * from './views/LoginView';
 export * from './views/ForgotPasswordView';
 export * from './views/ResetPasswordView';

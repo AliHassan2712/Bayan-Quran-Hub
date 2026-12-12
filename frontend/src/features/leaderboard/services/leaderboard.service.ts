@@ -4,7 +4,7 @@ import { LeaderboardResponseData } from '../types/leaderboard.types';
 
 export const leaderboardService = {
   /**
-   * Fetches top-rated students honor roll
+   * جلب قائمة الشرف للطلاب الأعلى تقييماً
    */
   async getLeaderboard(
     gender: 'MALE' | 'FEMALE' = 'MALE',

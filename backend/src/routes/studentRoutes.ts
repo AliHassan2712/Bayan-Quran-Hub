@@ -15,24 +15,24 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// All student routes require authentication
+// تتطلب جميع مسارات الطلاب المصادقة
 router.use(authenticate);
 
-// 1. Available student users for registration
+// 1. حسابات الطلاب المتاحة للتسجيل
 router.get(
   '/available-users',
   authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR),
   getAvailableStudents
 );
 
-// 2. Halaqah roster
+// 2. قائمة طلاب الحلقة
 router.get(
   '/by-halaqah/:halaqahId',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
   getStudentsByHalaqah
 );
 
-// 2.1 Students by Parent ID
+// 2.1 الطلاب حسب معرّف ولي الأمر
 router.get(
   '/by-parent/:parentId',
   authorizeRoles(
@@ -45,7 +45,7 @@ router.get(
   getStudentsByParent
 );
 
-// 3. By User ID (for profile & user view)
+// 3. حسب User ID (لعرض الملف الشخصي والمستخدم)
 router.get(
   '/by-user/:userId',
   authorizeRoles(
@@ -59,7 +59,7 @@ router.get(
   getStudentByUserId
 );
 
-// 4. List all students with pagination & filters
+// 4. عرض قائمة جميع الطلاب مع التصفح بالصفحات والفلاتر
 router.get(
   '/',
   authorizeRoles(
@@ -72,14 +72,14 @@ router.get(
   getStudents
 );
 
-// 5. Enroll new student (Closed registration: Admin & Registrar)
+// 5. تسجيل طالب جديد (تسجيل مغلق: Admin و Registrar)
 router.post(
   '/',
   authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR),
   enrollStudent
 );
 
-// 6. Get single student by ID
+// 6. جلب طالب واحد بواسطة المعرّف ID
 router.get(
   '/:id',
   authorizeRoles(
@@ -93,14 +93,14 @@ router.get(
   getStudentById
 );
 
-// 7. Update student details / transfer halaqah
+// 7. تحديث تفاصيل الطالب / نقل الحلقة
 router.put(
   '/:id',
   authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR, UserRole.TEACHER),
   updateStudent
 );
 
-// 8. Delete student record
+// 8. حذف سجل الطالب
 router.delete(
   '/:id',
   authorizeRoles(UserRole.ADMIN, UserRole.REGISTRAR),

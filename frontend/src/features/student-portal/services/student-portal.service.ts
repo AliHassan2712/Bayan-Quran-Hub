@@ -3,7 +3,7 @@ import { StudentJourneyData } from '../types/student-portal.types';
 
 export const studentPortalService = {
   /**
-   * Fetch 360 kid-friendly student journey, 30-Juz map, today's targets, badges & streaks
+   * جلب رحلة الطالب الشاملة المناسبة للأطفال، وخريطة الـ 30 جزءًا، وأهداف اليوم، والشارات وسلاسل الإنجاز
    */
   async getJourney(studentId?: string): Promise<StudentJourneyData> {
     const config = studentId ? { params: { studentId } } : undefined;
@@ -18,7 +18,7 @@ export const studentPortalService = {
   },
 
   /**
-   * Toggle student's self-preparation / review check for today's target
+   * تبديل علامة التحضير الذاتي / المراجعة للطالب لهدف اليوم
    */
   async toggleSelfPreparation(
     planId: string,

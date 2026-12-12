@@ -32,7 +32,7 @@ export enum PaymentMethod {
 
 export interface IFinancialTransaction extends Document {
   _id: Types.ObjectId;
-  receiptNumber: string;             // Auto: DON-2026-0001 or EXP-2026-0001
+  receiptNumber: string;             // تلقائي: DON-2026-0001 أو EXP-2026-0001
   type: TransactionType;
   incomeCategory?: IncomeCategory;
   expenseCategory?: ExpenseCategory;

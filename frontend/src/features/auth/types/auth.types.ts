@@ -40,7 +40,7 @@ export interface ForgotPasswordResponse {
 export interface AuthContextState {
   user: AuthUser | null;
   isLoading: boolean;
-  /** Arabic message explaining why the session ended, shown on the login page */
+  /** رسالة عربية تشرح سبب انتهاء الجلسة، وتظهر في صفحة تسجيل الدخول */
   sessionEndedNotice: string | null;
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;

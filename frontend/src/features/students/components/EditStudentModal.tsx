@@ -108,7 +108,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
     targetHalaqah &&
     targetHalaqah.currentEnrolledCount >= targetHalaqah.capacity;
 
-  // Filter halaqat matching student's gender
+  // تصفية الحلقات المطابقة لجنس الطالب
   const genderMatchedHalaqat = activeHalaqat.filter((h) => {
     if (!h.gender) return true;
     return h.gender === (gender === StudentGender.FEMALE ? 'FEMALE' : 'MALE');
@@ -120,7 +120,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
       const curHalaqah = activeHalaqat.find((h) => h.id === halaqahId);
       const expectedGender = newGender === StudentGender.FEMALE ? 'FEMALE' : 'MALE';
       if (curHalaqah && curHalaqah.gender && curHalaqah.gender !== expectedGender) {
-        setHalaqahId(''); // clear halaqah if incompatible with new gender
+        setHalaqahId(''); // مسح الحلقة المختارة إذا كانت غير متوافقة مع الجنس الجديد
       }
     }
   };
@@ -207,7 +207,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         )}
 
-        {/* 1. Student Name & Quick PIN Management */}
+        {/* 1. اسم الطالب والإدارة السريعة لرمز الدخول (PIN) */}
         <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100/90 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2 space-y-1.5">
@@ -224,7 +224,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
               />
             </div>
 
-            {/* PIN editor */}
+            {/* محرر رمز الدخول (PIN) */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-800 flex items-center gap-1">
@@ -281,7 +281,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           )}
         </div>
 
-        {/* 2. Halaqah & Transfer Notice */}
+        {/* 2. الحلقة وإشعار النقل */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <GraduationCap className="w-3.5 h-3.5 text-bayan-olive" />
@@ -332,7 +332,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           )}
         </div>
 
-        {/* 3. Enrollment Status & Parent */}
+        {/* 3. حالة القيد وولي الأمر */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700">
@@ -371,7 +371,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 4. Gender & Quran Level */}
+        {/* 4. الجنس والمستوى القرآني */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700">
@@ -409,7 +409,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 5. Memorized Juz & Current Progress */}
+        {/* 5. الأجزاء المحفوظة والتقدم الحالي */}
         <div className="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/80 space-y-3">
           <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <BookOpen className="w-4 h-4 text-bayan-olive" />
@@ -467,7 +467,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 6. Emergency Phone & Address */}
+        {/* 6. هاتف الطوارئ والعنوان */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -498,7 +498,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 7. Notes */}
+        {/* 7. الملاحظات */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-bayan-olive" />
@@ -513,7 +513,7 @@ export const EditStudentModal: React.FC<EditStudentModalProps> = ({
           />
         </div>
 
-        {/* Actions */}
+        {/* الإجراءات */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
           <Button
             type="button"

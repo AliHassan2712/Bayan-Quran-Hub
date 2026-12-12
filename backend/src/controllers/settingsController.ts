@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { CenterSettings } from '../models/CenterSettings.js';
 import { envConfig } from '../config/env.js';
 
+// مخطط التحقق الصارم من بيانات تحديث الإعدادات لمنع حقن حقول غير مصرح بها
 const updateSettingsSchema = z
   .object({
     centerName: z.string().trim().min(2).max(200).optional(),
@@ -38,7 +39,7 @@ const updateSettingsSchema = z
 
 /**
  * 1. GET /api/settings
- * Fetch center configurations (Read-only, in-memory fallback without DB mutation)
+ * استرجاع إعدادات المركز المعتمدة (قراءة فقط مع قيم افتراضية عند عدم وجود وثيقة)
  */
 export const getSettings = async (_req: Request, res: Response): Promise<void> => {
   try {
@@ -72,7 +73,7 @@ export const getSettings = async (_req: Request, res: Response): Promise<void> =
       data: settings,
     });
   } catch (error: any) {
-    console.error('[Get Settings Error]:', error);
+    console.error('[خطأ جلب الإعدادات]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع إعدادات المركز',
@@ -82,7 +83,7 @@ export const getSettings = async (_req: Request, res: Response): Promise<void> =
 
 /**
  * 2. PUT /api/settings
- * Update center configurations (Admin only, Zod validated against mass-assignment)
+ * تحديث إعدادات المركز والسياسات الأكاديمية (لمدير النظام فقط)
  */
 export const updateSettings = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -108,7 +109,7 @@ export const updateSettings = async (req: Request, res: Response): Promise<void>
       data: settings,
     });
   } catch (error: any) {
-    console.error('[Update Settings Error]:', error);
+    console.error('[خطأ تحديث الإعدادات]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في تحديث إعدادات المركز',
@@ -119,7 +120,7 @@ export const updateSettings = async (req: Request, res: Response): Promise<void>
 
 /**
  * 3. POST /api/settings/test-ai
- * Tests live connection to Google Gemini API
+ * فحص الاتصال المباشر مع واجهة Google Gemini API والتحقق من استجابة النموذج
  */
 export const testAiConnection = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -138,7 +139,7 @@ export const testAiConnection = async (req: Request, res: Response): Promise<voi
         settings = await CenterSettings.findOne();
       }
     } catch {
-      // Continue with requested model or fallback
+      // المتابعة باستخدام النموذج المرسل في الطلب أو النموذج الافتراضي
     }
 
     const requestedModel = req.body?.model || req.query?.model;
@@ -146,10 +147,17 @@ export const testAiConnection = async (req: Request, res: Response): Promise<voi
       (typeof requestedModel === 'string' && requestedModel.trim()) ||
       settings?.aiSettings?.modelName ||
       envConfig.geminiModel ||
-      'gemini-3.6-flash';
+      'gemini-3.5-flash-lite';
 
     const modelsToTry = Array.from(
-      new Set([targetModel, 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
+      new Set([
+        targetModel,
+        'gemini-3.5-flash-lite',
+        'gemini-3.5-flash',
+        'gemini-3.6-flash',
+        'gemini-3.8-flash',
+        'gemini-flash-latest',
+      ])
     );
 
     let lastErrorStatus = 500;
@@ -162,7 +170,7 @@ export const testAiConnection = async (req: Request, res: Response): Promise<voi
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
         const controller = new AbortController();
-        timeout = setTimeout(() => controller.abort(), 6000);
+        timeout = setTimeout(() => controller.abort(), 8000);
 
         const response = await fetch(url, {
           method: 'POST',
@@ -189,7 +197,11 @@ export const testAiConnection = async (req: Request, res: Response): Promise<voi
 
         if (response.ok) {
           const json: any = await response.json();
-          const reply = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'متصل';
+          const parts = json?.candidates?.[0]?.content?.parts || [];
+          const reply =
+            parts.find((p: any) => !p?.thought && typeof p?.text === 'string')?.text?.trim() ||
+            parts[0]?.text?.trim() ||
+            'متصل';
 
           res.json({
             success: true,
@@ -217,7 +229,7 @@ export const testAiConnection = async (req: Request, res: Response): Promise<voi
       message: lastErrorMessage,
     });
   } catch (error: any) {
-    console.error('[Test AI Connection Error]:', error);
+    console.error('[خطأ فحص اتصال الذكاء الاصطناعي]:', error);
     res.status(500).json({
       success: false,
       message: 'تعذر الاتصال بخدمة Google Gemini AI',

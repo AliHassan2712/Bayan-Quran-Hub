@@ -1,13 +1,46 @@
-import { AIPlanAdvice, TargetPace } from '../types/weeklyPlan.js';
-import { envConfig } from '../config/env.js';
+import {
+  AIPlanAdvice,
+  DailyTargetStatus,
+  DayOfWeek,
+  IDailyPlanTarget,
+  QuranRangeTarget,
+  TargetPace,
+} from '../types/weeklyPlan.js';
+import { QURAN_SURAHS, getSurahByNameOrNumber } from '../constants/quranData.js';
+import { AIServiceUnavailableError, callGeminiJSON } from './geminiClient.js';
 
-interface StudentContextForAI {
+// أيام الدراسة الافتراضية من الأحد إلى الخميس
+const DEFAULT_STUDY_DAYS: DayOfWeek[] = [
+  DayOfWeek.SUNDAY,
+  DayOfWeek.MONDAY,
+  DayOfWeek.TUESDAY,
+  DayOfWeek.WEDNESDAY,
+  DayOfWeek.THURSDAY,
+];
+
+// إزاحة كل يوم مقارنة ببداية الأسبوع (الأحد = 0) لحساب التواريخ بدقة
+const DAY_OFFSETS: Record<DayOfWeek, number> = {
+  [DayOfWeek.SUNDAY]: 0,
+  [DayOfWeek.MONDAY]: 1,
+  [DayOfWeek.TUESDAY]: 2,
+  [DayOfWeek.WEDNESDAY]: 3,
+  [DayOfWeek.THURSDAY]: 4,
+  [DayOfWeek.FRIDAY]: 5,
+  [DayOfWeek.SATURDAY]: 6,
+};
+
+export interface StudentContextForAI {
   studentName: string;
   currentLevel: string;
   memorizedJuzCount: number;
   currentSurah?: string;
   currentAyah?: number;
+  startSurahNumber?: number;
+  startAyahNumber?: number;
   startSurahName?: string;
+  weekStartDate: Date;
+  daysToInclude?: DayOfWeek[];
+  requestedPace?: TargetPace;
   recentSessions: Array<{
     score: number;
     memorizationMistakes: number;
@@ -16,188 +49,279 @@ interface StudentContextForAI {
     sessionType: string;
   }>;
   attendanceRate: number;
-  currentPace?: TargetPace;
+}
+
+export interface AIGeneratedPlanResult {
+  advice: AIPlanAdvice;
+  dailyTargets: IDailyPlanTarget[];
+  weekEndDate: Date;
+}
+
+interface RawGeminiPlanResponse {
+  learningVelocity: 'HIGH' | 'STEADY' | 'STRUGGLING';
+  recommendedPace: TargetPace;
+  primaryFocus: string;
+  pedagogicalAdvice: string;
+  parentAdvice: string;
+  dailyTargets: Array<{
+    dayOfWeek: DayOfWeek;
+    newMemorization?: {
+      surahNumber: number;
+      surahName?: string;
+      fromAyah: number;
+      toAyah: number;
+      description?: string;
+    };
+    minorReview?: {
+      surahNumber: number;
+      surahName?: string;
+      fromAyah: number;
+      toAyah: number;
+      description?: string;
+    } | null;
+    majorReview?: {
+      surahNumber: number;
+      surahName?: string;
+      fromAyah: number;
+      toAyah: number;
+      description?: string;
+    } | null;
+    notes?: string;
+  }>;
 }
 
 /**
- * Intelligent AI Pedagogical Plan Advisor
- * Connects to Google Gemini 1.5 if GEMINI_API_KEY is available,
- * or runs an internal pedagogical diagnostic engine.
+ * تنسيق وضبط نطاق الآيات القادم من الذكاء الاصطناعي مقابل بيانات المصحف المعتمدة
+ * لضمان عدم تجاوز عدد آيات أي سورة أو كتابة اسم سورة غير دقيق.
+ */
+function sanitizeQuranRange(
+  rawRange: any,
+  prefix?: string
+): QuranRangeTarget | undefined {
+  if (!rawRange || typeof rawRange !== 'object') return undefined;
+
+  const meta =
+    getSurahByNameOrNumber(rawRange.surahNumber) ||
+    getSurahByNameOrNumber(rawRange.surahName);
+
+  if (!meta) return undefined;
+
+  const fromAyah = Math.min(
+    meta.totalAyahs,
+    Math.max(1, Math.round(Number(rawRange.fromAyah) || 1))
+  );
+  const toAyah = Math.min(
+    meta.totalAyahs,
+    Math.max(fromAyah, Math.round(Number(rawRange.toAyah) || fromAyah))
+  );
+
+  const rangeText =
+    fromAyah === 1 && toAyah === meta.totalAyahs
+      ? `سورة ${meta.name} كاملة (1 - ${toAyah})`
+      : `سورة ${meta.name} (من الآية ${fromAyah} إلى الآية ${toAyah})`;
+
+  return {
+    surahNumber: meta.number,
+    surahName: meta.name,
+    fromAyah,
+    toAyah,
+    description:
+      typeof rawRange.description === 'string' && rawRange.description.trim().length > 3
+        ? rawRange.description.trim()
+        : prefix
+          ? `${prefix}: ${rangeText}`
+          : rangeText,
+  };
+}
+
+/**
+ * تجهيز مرجع السور القريبة من نقطة بداية الطالب لتزويد نموذج Gemini بأرقام الآيات الدقيقة
+ */
+function buildSurahReferenceContext(startSurahNumber: number): string {
+  const startIdx = Math.max(
+    0,
+    QURAN_SURAHS.findIndex((s) => s.number === startSurahNumber)
+  );
+  const prevIdx = Math.max(0, startIdx - 2);
+  const endIdx = Math.min(QURAN_SURAHS.length, startIdx + 8);
+
+  return QURAN_SURAHS.slice(prevIdx, endIdx)
+    .map((s) => `رقم ${s.number}: سورة ${s.name} (إجمالي الآيات: ${s.totalAyahs}، تبدأ بالجزء ${s.juzStart})`)
+    .join('\n');
+}
+
+/**
+ * المستشار التربوي الذكي لتوليد الخطط الأسبوعية بالكامل عبر Google Gemini AI
+ * يتطلب اتصالاً حياً بالإنترنت وواجهة Gemini؛ ويرفض إنشاء خطط وهمية عند انقطاع الشبكة.
  */
 export const consultAIForWeeklyPlan = async (
   context: StudentContextForAI
-): Promise<AIPlanAdvice> => {
-  const geminiApiKey = process.env.GEMINI_API_KEY;
+): Promise<AIGeneratedPlanResult> => {
+  const rawDays =
+    context.daysToInclude && context.daysToInclude.length > 0
+      ? context.daysToInclude
+      : DEFAULT_STUDY_DAYS;
 
-  if (geminiApiKey) {
-    try {
-      const response = await callGeminiAPI(context, geminiApiKey);
-      if (response) return response;
-    } catch (err) {
-      console.warn('[Gemini AI Plan Fallback]:', err);
-    }
-  }
+  // ترتيب أيام الدراسة زمنياً مع إزالة التكرار
+  const activeDays = [...new Set(rawDays)].sort(
+    (a, b) => (DAY_OFFSETS[a] ?? 0) - (DAY_OFFSETS[b] ?? 0)
+  );
 
-  // Fallback to internal heuristic pedagogical diagnostic engine
-  return generateInternalPedagogicalAdvice(context);
-};
+  const startSurahNum = Math.min(114, Math.max(1, context.startSurahNumber || 1));
+  const startSurahMeta = getSurahByNameOrNumber(startSurahNum) || QURAN_SURAHS[0];
+  const startAyah = Math.min(
+    startSurahMeta.totalAyahs,
+    Math.max(1, context.startAyahNumber || context.currentAyah || 1)
+  );
+  const targetSurahLabel = context.startSurahName || `سورة ${startSurahMeta.name}`;
 
-/**
- * Direct Google Gemini API caller
- */
-async function callGeminiAPI(
-  context: StudentContextForAI,
-  apiKey: string
-): Promise<AIPlanAdvice | null> {
-  const targetSurah = context.startSurahName || context.currentSurah || 'السورة المحددة';
+  const surahReference = buildSurahReferenceContext(startSurahNum);
+  const validPaceValues = Object.values(TargetPace).join(' | ');
+
   const prompt = `
-أنت خبير ومستشار تربوي متخصص في مراكز تحفيظ القرآن الكريم («منصة بَيَان»).
-المطلوب منك تحليل السجل الأكاديمي للطالب التالي واقتراح خطة الحفظ الأسبوعية التكيفية الأنسب له:
+أنت خبير ومخطط تربوي متخصص في مناهج تحفيظ القرآن الكريم في «منصة بَيَان».
+المطلوب منك تحليل السجل الأكاديمي للطالب وإنشاء خطة الحفظ والمراجعة الأسبوعية التكيفية كاملةً (التشخيص + جدول الأوراد اليومية).
 
 بيانات الطالب:
 - اسم الطالب: ${context.studentName}
 - المستوى القرآني: ${context.currentLevel}
 - عدد الأجزاء المحفوظة: ${context.memorizedJuzCount} جزء
-- المحطة الحالية للحفظ: ${context.currentSurah || targetSurah} (الآية ${context.currentAyah || 1})
-- السورة المحددة كنقطة انطلاق لهذا الأسبوع: ${targetSurah} (آية ${context.currentAyah || 1})
+- السورة المحددة للانطلاق: ${targetSurahLabel} (رقم السورة: ${startSurahMeta.number}، إجمالي آياتها: ${startSurahMeta.totalAyahs} آية)
+- آية البداية المحددة: الآية ${startAyah}
 - نسبة الحضور والالتزام: ${context.attendanceRate}%
-- آخر جلسات تسميع:
-${context.recentSessions.length > 0 ? context.recentSessions
-  .map(
-    (s, i) =>
-      `  جلسة ${i + 1}: درجة ${s.score}%، أخطاء حفظ: ${s.memorizationMistakes}، أخطاء تجويد: ${s.tajweedMistakes}، اجتاز: ${s.passed ? 'نعم' : 'لا'}`
-  )
-  .join('\n') : '  (طالب جديد لم يسجل جلسات تسميع سابقة بعد)'}
+${context.requestedPace ? `- الوتيرة المطلوبة من الشيخ المحفّظ: ${context.requestedPace} (التزم بها في توزيع الآيات)` : '- الوتيرة: اختر الوتيرة الأنسب بناءً على مستوى الطالب وأدائه'}
+- أيام الدراسة المطلوب التخطيط لها بالترتيب: ${activeDays.join(', ')}
+- آخر جلسات التسميع:
+${
+  context.recentSessions.length > 0
+    ? context.recentSessions
+        .map(
+          (s, i) =>
+            `  جلسة ${i + 1}: الدرجة ${s.score}%، أخطاء حفظ: ${s.memorizationMistakes}، أخطاء تجويد: ${s.tajweedMistakes}، اجتاز: ${s.passed ? 'نعم' : 'لا'}`
+        )
+        .join('\n')
+    : '  (طالب جديد لم تُسجل له جلسات تسميع سابقة بعد)'
+}
 
-المطلوب: أجب فقط بكائن JSON صالح بالبنية التالية دون أي نصوص إضافية:
+مرجع أعداد آيات السور القريبة للالتزام التام به وعدم تجاوز حدود الآيات:
+${surahReference}
+
+إرشادات التخطيط الدقيق:
+1. وزّع آيات الحفظ الجديد (newMemorization) بالتسلسل اليومي بدءاً من سورة ${startSurahMeta.name} آية ${startAyah}، وإذا اكتملت السورة انتقل تلقائياً للآية 1 من السورة التالية.
+2. حدد لكل يوم مراجعة صغرى (minorReview) متناسبة مع ما حُفظ حديثاً، ومراجعة كبرى (majorReview) إذا كان لدى الطالب أجزاء محفوظة سابقة (${context.memorizedJuzCount} أجزاء) وإلا اجعل majorReview تساوي null.
+3. احرص على أن يكون عدد الآيات متوازناً مع الوتيرة الموصى بها (ربع صفحة ≈ 4 آيات، نصف صفحة ≈ 7-9 آيات، صفحة ≈ 12-18 آية، صفحتان ≈ 25-35 آية) ومع مراعاة قصر أو طول آيات السورة.
+4. أجب فقط بكائن JSON صالح دون أي نصوص إضافية أو علامات Markdown، بالبنية التالية تماماً:
 {
   "learningVelocity": "HIGH" | "STEADY" | "STRUGGLING",
-  "recommendedPace": "QUARTER_PAGE" | "HALF_PAGE" | "ONE_PAGE" | "TWO_PAGES" | "HALF_HIZB" | "ONE_HIZB",
-  "primaryFocus": "عبارة موجزة توضح التركيز الأساسي لهذا الأسبوع مع ذكر ${targetSurah}",
-  "pedagogicalAdvice": "نصيحة تربوية وتوجيهية موجهة للشيخ المحفّظ داخل الحلقة لتسديد مسار الطالب في حفظ ${targetSurah} (2-3 أسطر باللغة العربية الفصحى)",
-  "parentAdvice": "رسالة تحفيزية وتوجيهية مختصرة لولي الأمر للمتابعة والتشجيع في المنزل"
+  "recommendedPace": "${validPaceValues}",
+  "primaryFocus": "عبارة موجزة للتركيز الأساسي هذا الأسبوع مع ذكر ${targetSurahLabel}",
+  "pedagogicalAdvice": "نصيحة تربوية وتوجيهية موجهة للشيخ المحفّظ (2-3 أسطر بالعربية الفصحى)",
+  "parentAdvice": "رسالة متابعة وتشجيع مختصرة لولي الأمر في المنزل",
+  "dailyTargets": [
+    {
+      "dayOfWeek": "أحد أيام القائمة: ${activeDays.join(' | ')}",
+      "newMemorization": {
+        "surahNumber": 78,
+        "surahName": "النبأ",
+        "fromAyah": 1,
+        "toAyah": 15,
+        "description": "سورة النبأ (من الآية 1 إلى الآية 15)"
+      },
+      "minorReview": {
+        "surahNumber": 79,
+        "surahName": "النازعات",
+        "fromAyah": 1,
+        "toAyah": 20,
+        "description": "مراجعة صغرى: سورة النازعات (من 1 إلى 20)"
+      },
+      "majorReview": null,
+      "notes": "ملاحظة أو توجيه مختصر لهذا اليوم"
+    }
+  ]
 }
 `;
 
-  const modelsToTry = Array.from(
-    new Set([envConfig.geminiModel || 'gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
-  );
-  let json: any = null;
+  const parsed = await callGeminiJSON<RawGeminiPlanResponse>(prompt, {
+    temperature: 0.2,
+    maxOutputTokens: 3500,
+    timeoutMs: 18000,
+  });
 
-  for (const model of modelsToTry) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6000);
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.2,
-          },
-        }),
-        signal: controller.signal,
-      });
+  if (!parsed || !Array.isArray(parsed.dailyTargets) || parsed.dailyTargets.length === 0) {
+    throw new AIServiceUnavailableError(
+      'لم يتمكن محرك الذكاء الاصطناعي من إرجاع جدول أوراد مكتمل. يرجى المحاولة مرة أخرى.'
+    );
+  }
 
-      if (res.ok) {
-        json = await res.json();
-        break;
-      }
-    } catch {
-      continue;
-    } finally {
-      clearTimeout(timeout);
+  // ضبط تاريخ بداية الأسبوع عند منتصف الليل UTC
+  const anchorDate = new Date(context.weekStartDate);
+  anchorDate.setUTCHours(0, 0, 0, 0);
+
+  // ربط كل يوم دراسي مطلوب بالهدف اليومي الذي أنشأه الذكاء الاصطناعي مع التحقق من حدود الآيات
+  const dailyTargets: IDailyPlanTarget[] = activeDays.map((day, index) => {
+    const rawTarget =
+      parsed.dailyTargets.find((t) => t.dayOfWeek === day) || parsed.dailyTargets[index];
+
+    if (!rawTarget || !rawTarget.newMemorization) {
+      throw new AIServiceUnavailableError(
+        'استجابة الذكاء الاصطناعي غير مكتملة لبعض أيام الخطة. يرجى إعادة التوليد.'
+      );
     }
-  }
 
-  if (!json) return null;
+    const newMemorization = sanitizeQuranRange(rawTarget.newMemorization);
+    if (!newMemorization) {
+      throw new AIServiceUnavailableError(
+        'ورد الحفظ الجديد المولّد بالذكاء الاصطناعي يحتوي على سورة غير صالحة. يرجى إعادة المحاولة.'
+      );
+    }
 
-  const rawText: string | undefined = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) return null;
+    const minorReview = sanitizeQuranRange(rawTarget.minorReview, 'مراجعة صغرى');
+    const majorReview = sanitizeQuranRange(rawTarget.majorReview, 'تثبيت ومراجعة كبرى');
 
-  let cleaned = rawText.trim();
-  if (cleaned.startsWith('```json')) {
-    cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-  } else if (cleaned.startsWith('```')) {
-    cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
-  }
+    const dayOffset = DAY_OFFSETS[day] ?? index;
+    const targetDate = new Date(anchorDate);
+    targetDate.setDate(anchorDate.getDate() + dayOffset);
 
-  const parsed = JSON.parse(cleaned);
-  console.log(`[Gemini AI Success]: Diagnosed learning velocity '${parsed.learningVelocity}' for student: ${context.studentName}`);
+    return {
+      dayOfWeek: day,
+      date: targetDate,
+      newMemorization,
+      minorReview,
+      majorReview,
+      status: DailyTargetStatus.PENDING,
+      notes: typeof rawTarget.notes === 'string' ? rawTarget.notes.trim() : '',
+    };
+  });
 
-  return {
-    learningVelocity: parsed.learningVelocity || 'STEADY',
-    primaryFocus: parsed.primaryFocus || 'تثبيت المحفوظ مع التقدم المتوازن',
-    recommendedPace: parsed.recommendedPace || TargetPace.ONE_PAGE,
-    pedagogicalAdvice: parsed.pedagogicalAdvice || '',
-    parentAdvice: parsed.parentAdvice || '',
-    generatedByAI: true,
-  };
-}
+  const maxOffset = Math.max(...activeDays.map((d) => DAY_OFFSETS[d] ?? 0));
+  const weekEndDate = new Date(anchorDate);
+  weekEndDate.setDate(anchorDate.getDate() + maxOffset);
+  weekEndDate.setUTCHours(23, 59, 59, 999);
 
-/**
- * Heuristic Pedagogical Rule Engine
- * Ensures 100% reliable pedagogical intelligence even without an external API key
- */
-function generateInternalPedagogicalAdvice(
-  context: StudentContextForAI
-): AIPlanAdvice {
-  const sessions = context.recentSessions;
-  const avgScore =
-    sessions.length > 0
-      ? Math.round(sessions.reduce((acc, s) => acc + s.score, 0) / sessions.length)
-      : 85;
+  const recommendedPace = Object.values(TargetPace).includes(parsed.recommendedPace)
+    ? parsed.recommendedPace
+    : context.requestedPace || TargetPace.ONE_PAGE;
 
-  const totalMemMistakes = sessions.reduce((acc, s) => acc + s.memorizationMistakes, 0);
-  const totalTajweedMistakes = sessions.reduce((acc, s) => acc + s.tajweedMistakes, 0);
-  const failedCount = sessions.filter((s) => !s.passed).length;
+  const learningVelocity = ['HIGH', 'STEADY', 'STRUGGLING'].includes(parsed.learningVelocity)
+    ? parsed.learningVelocity
+    : 'STEADY';
 
-  const surahLabel = context.startSurahName || context.currentSurah || 'المقرر المحدد';
-
-  let velocity: 'HIGH' | 'STEADY' | 'STRUGGLING' = 'STEADY';
-  let recommendedPace: TargetPace = TargetPace.ONE_PAGE;
-  let primaryFocus = `إتقان ${surahLabel} بتدرج متوازن مع مراجعة تثبيتية`;
-  let pedagogicalAdvice = '';
-  let parentAdvice = '';
-
-  if (avgScore >= 95 && failedCount === 0 && context.attendanceRate >= 90) {
-    velocity = 'HIGH';
-    recommendedPace = TargetPace.TWO_PAGES;
-    primaryFocus = `تكثيف إنجاز ${surahLabel} ورفع وتيرة الحفظ`;
-    pedagogicalAdvice = `الطالب ${context.studentName} يُظهر استيعاباً فائقاً وإتقاناً في ضبط ${surahLabel} وتجويدها (متوسط ${avgScore}%). نوصي برفع الوتيرة إلى صفحتين ومكافأته معنوياً في الحلقة لتعزيز شعلة التميز.`;
-    parentAdvice = `ما شاء الله تبارك الله، ابنكم متفوق ومتميز جداً في حلقته القرآنية أثناء تسميع ${surahLabel}. استمروا في تشجيعه وإشعاره بالفخر بما يُنجز.`;
-  } else if (avgScore < 75 || failedCount >= 2 || totalMemMistakes > totalTajweedMistakes * 2) {
-    velocity = 'STRUGGLING';
-    recommendedPace = TargetPace.HALF_PAGE;
-    primaryFocus = `تثبيت ${surahLabel} وتدارك التعثر وتكثيف المراجعة`;
-    pedagogicalAdvice = `يُلاحظ تكرار التردد في ضبط أواخر آيات ${surahLabel} (متوسط ${avgScore}%). نوصي بخفض وتيرة الحفظ الجديد إلى نصف وجه لتخفيف الضغط، وتخصيص ربع ساعة إضافية للمراجعة الثنائية مع زميل متميز.`;
-    parentAdvice = `يرجى مساعدة الطالب في المنزل عبر الاستماع لورده اليومي من ${surahLabel} لمدة 10 دقائق بعد صلاة العصر، وحثه على التكرار دون توبيخ أو مقارنة بالآخرين.`;
-  } else if (totalTajweedMistakes > totalMemMistakes) {
-    velocity = 'STEADY';
-    recommendedPace = TargetPace.ONE_PAGE;
-    primaryFocus = `التركيز على أحكام التجويد ومخارج الحروف في ${surahLabel}`;
-    pedagogicalAdvice = `حفظ الطالب لـ ${surahLabel} جيد ومتصل، لكن يُلحظ تساهل في تطبيق أحكام المدود والغدد. نوصي باستماع الطالب لتلاوة الشيخ الحصري أو المنشاوي المرتل لنفس السورة قبل التسميع المباشر.`;
-    parentAdvice = `الابن يحفظ باجتهاد في ${surahLabel}، ومطلوب في البيت تشغيل المصحف المرتل برواية حفص بصوت واضح أثناء مراجعته لتثبيت النطق الصحيح.`;
-  } else {
-    velocity = 'STEADY';
-    recommendedPace = TargetPace.ONE_PAGE;
-    primaryFocus = `تدرج مستقر ومتوازن في حفظ ${surahLabel} مع مراجعة القديم`;
-    pedagogicalAdvice = `أداء الطالب منتظم ومستقر في حلقة التحفيظ. استمر على وتيرة الوجه الواحد يومياً في ${surahLabel} مع الحرص على ربط أول الوجه بآخره قبل الانتقال لما بعده.`;
-    parentAdvice = `جهودكم مع الابن مباركة، الاستمرار على هذا النمط من الحضور ومتابعة حفظ ${surahLabel} سيمكنه من إتمام ورده الأسبوعي بإتقان.`;
-  }
+  console.log(
+    `[نجاح Gemini AI]: تم إنشاء خطة أسبوعية ذكية كاملة لـ ${context.studentName} بسرعة تعلم '${learningVelocity}'`
+  );
 
   return {
-    learningVelocity: velocity,
-    primaryFocus,
-    recommendedPace,
-    pedagogicalAdvice,
-    parentAdvice,
-    generatedByAI: false,
+    advice: {
+      learningVelocity,
+      primaryFocus: parsed.primaryFocus || `تثبيت وحفظ ${targetSurahLabel} بتدرج متوازن`,
+      recommendedPace,
+      pedagogicalAdvice:
+        parsed.pedagogicalAdvice || 'متابعة التسميع اليومي مع التركيز على تثبيت أواخر الآيات.',
+      parentAdvice:
+        parsed.parentAdvice || 'تشجيع الطالب ومتابعة تلاوة ورده اليومي في المنزل.',
+      generatedByAI: true,
+    },
+    dailyTargets,
+    weekEndDate,
   };
-}
+};

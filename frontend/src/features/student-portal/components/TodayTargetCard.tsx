@@ -152,7 +152,7 @@ export const TodayTargetCard: React.FC<TodayTargetCardProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs p-6 sm:p-8 space-y-6 [direction:rtl]">
-      {/* Target Header */}
+      {/* ترويسة الهدف */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-stone-500 font-medium">
@@ -178,7 +178,7 @@ export const TodayTargetCard: React.FC<TodayTargetCardProps> = ({
         </div>
       </div>
 
-      {/* Target Pillars (Clean, Restrained Breakdown) */}
+      {/* ركائز الهدف (تفصيل منظم وهادئ) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {pillars.map((pillar) => {
           const Icon = pillar.icon;
@@ -234,7 +234,7 @@ export const TodayTargetCard: React.FC<TodayTargetCardProps> = ({
         })}
       </div>
 
-      {/* Completion Status OR Ready Toggle */}
+      {/* حالة الإتمام أو مفتاح الجاهزية */}
       {isCompleted ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
           <div className="flex items-center gap-2.5">
@@ -297,7 +297,7 @@ export const TodayTargetCard: React.FC<TodayTargetCardProps> = ({
         </div>
       )}
 
-      {/* Embedded Quran Reader Modal */}
+      {/* نافذة قارئ القرآن المدمجة */}
       <QuranReaderModal
         isOpen={isReaderOpen}
         onClose={() => setIsReaderOpen(false)}

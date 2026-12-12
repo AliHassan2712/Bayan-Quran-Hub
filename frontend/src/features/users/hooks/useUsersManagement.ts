@@ -19,7 +19,7 @@ export const useUsersManagement = (enabled: boolean = true) => {
     []
   );
 
-  // Generic DataTable hook managing search, debounce, filters, and pagination
+  // خطاف DataTable العام لإدارة البحث وتأخير الإدخال (debounce) والمرشحات وترقيم الصفحات
   const {
     items: users,
     pagination,
@@ -43,12 +43,12 @@ export const useUsersManagement = (enabled: boolean = true) => {
   const setSelectedRole = (role: string) => setFilter('role', role);
   const counts = extraData.counts as RoleCounts | undefined;
 
-  // Modal States
+  // حالات النوافذ المنبثقة
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [userToEdit, setUserToEdit] = useState<ManagedUser | null>(null);
   const [userToDelete, setUserToDelete] = useState<ManagedUser | null>(null);
 
-  // Actions
+  // الإجراءات
   const handleToggleStatus = async (userId: string) => {
     try {
       await userService.toggleUserStatus(userId);
@@ -108,7 +108,7 @@ export const useUsersManagement = (enabled: boolean = true) => {
     isLoading,
     errorMessage,
     successMessage,
-    // Search, Filter, Pagination
+    // البحث والتصفية والترقيم
     searchTerm,
     setSearchTerm,
     selectedRole,
@@ -116,22 +116,22 @@ export const useUsersManagement = (enabled: boolean = true) => {
     currentPage,
     setCurrentPage: setPage,
     setPage,
-    // Create Modal
+    // نافذة الإنشاء
     isModalOpen: isCreateModalOpen,
     openModal: () => setIsCreateModalOpen(true),
     closeModal: () => setIsCreateModalOpen(false),
     onUserCreated: handleUserCreated,
-    // Edit Modal
+    // نافذة التعديل
     userToEdit,
     openEditModal: (user: ManagedUser) => setUserToEdit(user),
     closeEditModal: () => setUserToEdit(null),
     onUpdateUser: handleUpdateUser,
-    // Delete Modal
+    // نافذة الحذف
     userToDelete,
     openDeleteModal: (user: ManagedUser) => setUserToDelete(user),
     closeDeleteModal: () => setUserToDelete(null),
     onDeleteUser: handleDeleteUser,
-    // Status & Refresh
+    // الحالة والتحديث
     toggleStatus: handleToggleStatus,
     refreshUsers: refetch,
   };

@@ -1,5 +1,5 @@
 /**
- * Core User Roles supported across the Bayan Quran Hub ecosystem
+ * أدوار المستخدمين الأساسية المدعومة عبر منظومة منصة بَيَان
  */
 export enum UserRole {
   ADMIN = 'ADMIN',
@@ -12,7 +12,7 @@ export enum UserRole {
 }
 
 /**
- * Human-readable Arabic labels for each role
+ * تسميات عربية واضحة ومقروءة لكل دور
  */
 export const ROLE_LABELS: Record<UserRole, string> = {
   [UserRole.ADMIN]: 'مدير المركز (Admin)',
@@ -25,7 +25,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 /**
- * Visual styling theme for badges according to role
+ * نمط التنسيق البصري للشارات وفقًا للدور
  */
 export const ROLE_BADGE_VARIANTS: Record<
   UserRole,

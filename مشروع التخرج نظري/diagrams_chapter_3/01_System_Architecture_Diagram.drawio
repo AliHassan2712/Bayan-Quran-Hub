@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net" modified="2026-11-13T16:00:00.000Z" agent="BayanPlatform" version="21.0.0" type="device">
+  <diagram id="01_System_Architecture_Diagram" name="01_System_Architecture_Diagram">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="2" value="BAYAN QURAN HUB - MULTI-TIER SYSTEM ARCHITECTURE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="50" y="25" width="1400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="1. CLIENT &amp;amp; PRESENTATION TIER&#xa;• Teacher Touch Terminal&#xa;• Student PIN Kiosk&#xa;• Parent Mobile PWA&#xa;• Admin &amp;amp; Supervisor Control Hub" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#000000;strokeWidth=2;align=left;spacingLeft=20;fontStyle=0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="100" width="1400" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="2. APPLICATION &amp;amp; GATEWAY TIER (Next.js 14 App Router, SSR, NextAuth.js, Zod API Route Handlers)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#000000;strokeWidth=2;align=left;spacingLeft=20;fontStyle=0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="260" width="1400" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="3. BUSINESS SERVICES &amp;amp; LOGIC TIER (Recitation Engine, Attendance Service, Spaced Repetition, Financials, Audit)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#000000;strokeWidth=2;align=left;spacingLeft=20;fontStyle=0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="420" width="1400" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="4. EXTERNAL AI &amp;amp; REAL-TIME BROKERS (Gemini 1.5 Flash API, Socket.io Server, WhatsApp Notifications)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#000000;strokeWidth=2;align=left;spacingLeft=20;fontStyle=0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="580" width="1400" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="5. PERSISTENCE &amp;amp; DATABASE TIER (PostgreSQL Relational DB, MongoDB Document Store, Redis Cache)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#000000;strokeWidth=2;align=left;spacingLeft=20;fontStyle=0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="740" width="1400" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" edge="1" source="3" target="4" style="strokeColor=#000000;strokeWidth=2;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" edge="1" source="4" target="5" style="strokeColor=#000000;strokeWidth=2;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" edge="1" source="5" target="6" style="strokeColor=#000000;strokeWidth=2;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" edge="1" source="6" target="7" style="strokeColor=#000000;strokeWidth=2;" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

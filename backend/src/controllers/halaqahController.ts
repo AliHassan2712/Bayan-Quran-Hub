@@ -13,7 +13,7 @@ import {
 import { UserRole } from '../types/auth.js';
 import { paginateModel, parsePaginationParams } from '../utils/pagination.js';
 
-// Input Validation Schemas
+// مخططات التحقق من المدخلات
 const scheduleSchema = z.object({
   days: z.array(z.nativeEnum(ScheduleDay)).min(1, 'يجب تحديد يوم واحد على الأقل في الجدول'),
   startTime: z.string().min(1, 'وقت بداية الحلقة مطلوب'),
@@ -35,7 +35,7 @@ const createHalaqahSchema = z.object({
 
 const updateHalaqahSchema = createHalaqahSchema.partial();
 
-// 1. List Halaqat with Pagination, Search, and Filtering
+// 1. عرض قائمة الحلقات مع التصفح بالصفحات والبحث والتصفية
 export const getHalaqat = async (req: Request, res: Response): Promise<void> => {
   try {
     const { status, level, gender, teacherId } = req.query;
@@ -60,13 +60,13 @@ export const getHalaqat = async (req: Request, res: Response): Promise<void> => 
       filter.teacher = teacherId;
     }
 
-    // Base filter for metrics scoping: teachers only see their own metrics
+    // مرشح أساسي لتحديد نطاق المقاييس: يرى المعلمون مقاييسهم الخاصة فقط
     const baseMetricFilter: any = {};
     if (currentUserRole === UserRole.TEACHER) {
       baseMetricFilter.teacher = currentUserId;
     }
 
-    // Compute quick metrics concurrently
+    // حساب المقاييس السريعة بشكل متزامن
     const [totalHalaqat, activeHalaqat, maleHalaqat, femaleHalaqat, halaqatByLevel] = await Promise.all([
       Halaqah.countDocuments(baseMetricFilter),
       Halaqah.countDocuments({ ...baseMetricFilter, status: HalaqahStatus.ACTIVE }),
@@ -155,7 +155,7 @@ export const getHalaqat = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-// 2. Get Single Halaqah By ID
+// 2. جلب حلقة واحدة بواسطة المعرّف ID
 export const getHalaqahById = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -226,7 +226,7 @@ export const getHalaqahById = async (req: Request, res: Response): Promise<void>
   }
 };
 
-// 3. Create Halaqah (Admin & Registrar only)
+// 3. إنشاء حلقة (Admin و Registrar فقط)
 export const createHalaqah = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = createHalaqahSchema.safeParse(req.body);
@@ -250,7 +250,7 @@ export const createHalaqah = async (req: Request, res: Response): Promise<void> 
       description,
     } = parseResult.data;
 
-    // Verify teacher exists and has TEACHER role
+    // التحقق من وجود المعلم وأنه يحمل دور TEACHER
     const teacher = await User.findById(teacherId);
     if (!teacher || teacher.role !== UserRole.TEACHER) {
       res.status(400).json({
@@ -260,7 +260,7 @@ export const createHalaqah = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Rule: Teacher can only belong to ONE active halaqah
+    // قاعدة: لا يمكن للمعلم الانتماء إلا لحلقة نشطة واحدة فقط
     const existingHalaqahWithTeacher = await Halaqah.findOne({
       teacher: teacherId,
       status: HalaqahStatus.ACTIVE,
@@ -273,7 +273,7 @@ export const createHalaqah = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Verify supervisor if provided
+    // التحقق من المشرف إذا تم توفيره
     if (supervisorId) {
       const supervisor = await User.findById(supervisorId);
       if (!supervisor) {
@@ -329,7 +329,7 @@ export const createHalaqah = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-// 4. Update Halaqah (Admin & Registrar only)
+// 4. تحديث حلقة (Admin و Registrar فقط)
 export const updateHalaqah = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -354,7 +354,7 @@ export const updateHalaqah = async (req: Request, res: Response): Promise<void> 
 
     const data = parseResult.data;
 
-    // If teacher is being changed, verify
+    // إذا تم تغيير المعلم، فتحقق منه
     if (data.teacherId && data.teacherId !== halaqah.teacher?.toString()) {
       const teacher = await User.findById(data.teacherId);
       if (!teacher || teacher.role !== UserRole.TEACHER) {
@@ -365,7 +365,7 @@ export const updateHalaqah = async (req: Request, res: Response): Promise<void> 
         return;
       }
 
-      // Rule: Teacher can only belong to ONE active halaqah
+      // قاعدة: لا يمكن للمعلم الانتماء إلا لحلقة نشطة واحدة فقط
       const existingHalaqahWithTeacher = await Halaqah.findOne({
         teacher: data.teacherId,
         _id: { $ne: id },
@@ -393,10 +393,10 @@ export const updateHalaqah = async (req: Request, res: Response): Promise<void> 
     if (data.schedule) halaqah.schedule = data.schedule as any;
     if (data.description !== undefined) halaqah.description = data.description;
 
-    // Handle Halaqah Completion / Archival Workflow
+    // معالجة سير عمل إتمام / أرشفة الحلقة
     if (data.status && data.status !== halaqah.status) {
       if (data.status === HalaqahStatus.COMPLETED) {
-        // Archive enrolled students safely
+        // أرشفة الطلاب المسجلين بأمان
         const enrolledStudents = await Student.find({ currentHalaqah: halaqah._id });
         for (const st of enrolledStudents) {
           st.previousHalaqat.push({
@@ -445,7 +445,7 @@ export const updateHalaqah = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-// 5. Delete Halaqah (Admin only)
+// 5. حذف حلقة (Admin فقط)
 export const deleteHalaqah = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -482,7 +482,7 @@ export const deleteHalaqah = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-// 6. Get Teacher Assignments (Teacher to Halaqah 1:1 mapping)
+// 6. جلب تعيينات المعلمين (ربط المعلم بالحلقة بعلاقة 1:1)
 export const getTeacherAssignments = async (req: Request, res: Response): Promise<void> => {
   try {
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
@@ -524,7 +524,7 @@ export const getTeacherAssignments = async (req: Request, res: Response): Promis
   }
 };
 
-// 7. Get Eligible Students For Halaqah (Strict Gender Match & Active Status)
+// 7. جلب الطلاب المؤهلين للحلقة (تطابق الجنس الصارم والحالة النشطة)
 export const getEligibleStudentsForHalaqah = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -537,7 +537,7 @@ export const getEligibleStudentsForHalaqah = async (req: Request, res: Response)
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    // Enforce teacher isolation: Teacher can only inspect eligible students for their own halaqah
+    // فرض عزل المعلمين: يمكن للمعلم فحص الطلاب المؤهلين لحلقته فقط
     if (currentUserRole === UserRole.TEACHER) {
       const teacherId = halaqah.teacher
         ? (halaqah.teacher as any)._id?.toString() || halaqah.teacher.toString()
@@ -551,13 +551,13 @@ export const getEligibleStudentsForHalaqah = async (req: Request, res: Response)
       }
     }
 
-    // STRICT GENDER MATCH:
-    // Male halaqah -> ONLY MALE students
-    // Female halaqah -> ONLY FEMALE students
+    // تطابق الجنس الصارم:
+    // حلقة الذكور -> طلاب MALE فقط
+    // حلقة الإناث -> طالبات FEMALE فقط
     const targetGender = halaqah.gender || HalaqahGender.MALE;
 
-    // Fetch students of matching gender who are either unassigned or from other halaqat (for transfer)
-    // Security: NEVER project studentPin here to prevent credential theft
+    // جلب الطلاب من الجنس المطابق غير المسجلين أو المنتمين لحلقات أخرى (للنقل)
+    // الأمان: لا تُرجع حقل studentPin هنا أبدًا لمنع سرقة بيانات الاعتماد
     const students = await Student.find({
       enrollmentStatus: EnrollmentStatus.ACTIVE,
       gender: targetGender,
@@ -600,7 +600,7 @@ export const getEligibleStudentsForHalaqah = async (req: Request, res: Response)
   }
 };
 
-// 8. Assign/Enroll Existing Students into Halaqah (Batch or Single)
+// 8. تعيين/تسجيل الطلاب الحاليين في حلقة (دفعة واحدة أو طالب منفرد)
 const assignStudentsSchema = z.object({
   studentIds: z.array(z.string().min(1)).min(1, 'يرجى تحديد طالب واحد على الأقل للإلحاق بالحلقة'),
 });
@@ -626,7 +626,7 @@ export const assignStudentsToHalaqah = async (req: Request, res: Response): Prom
 
     const { studentIds } = parseResult.data;
 
-    // Recalculate true active count in DB
+    // إعادة حساب العدد النشط الفعلي في قاعدة البيانات
     const currentActiveCount = await Student.countDocuments({
       currentHalaqah: halaqah._id,
       enrollmentStatus: EnrollmentStatus.ACTIVE,
@@ -641,7 +641,7 @@ export const assignStudentsToHalaqah = async (req: Request, res: Response): Prom
       return;
     }
 
-    // Verify all students exist and strictly match the halaqah gender
+    // التحقق من وجود جميع الطلاب وتطابقهم الصارم مع جنس الحلقة
     const studentsToAssign = await Student.find({ _id: { $in: studentIds } }).populate('user', 'name');
     if (studentsToAssign.length !== studentIds.length) {
       res.status(404).json({ success: false, message: 'بعض الطلاب المحددين غير موجودين في النظام' });
@@ -663,7 +663,7 @@ export const assignStudentsToHalaqah = async (req: Request, res: Response): Prom
       }
     }
 
-    // Process assignment / transfer
+    // معالجة التعيين / النقل
     for (const student of studentsToAssign) {
       const oldHalaqahId = student.currentHalaqah ? student.currentHalaqah.toString() : '';
       if (oldHalaqahId && oldHalaqahId !== halaqah._id.toString()) {
@@ -673,7 +673,7 @@ export const assignStudentsToHalaqah = async (req: Request, res: Response): Prom
           leftAt: new Date(),
           reason: 'نقل وإلحاق بحلقة جديدة',
         });
-        // Decrement old halaqah
+        // إنقاص عدد الحلقة القديمة
         await Halaqah.findByIdAndUpdate(oldHalaqahId, { $inc: { currentEnrolledCount: -1 } });
       }
 
@@ -682,7 +682,7 @@ export const assignStudentsToHalaqah = async (req: Request, res: Response): Prom
       await student.save();
     }
 
-    // Recalculate true halaqah enrolled count
+    // إعادة حساب العدد الفعلي للمسجلين في الحلقة
     const updatedActiveCount = await Student.countDocuments({
       currentHalaqah: halaqah._id,
       enrollmentStatus: EnrollmentStatus.ACTIVE,

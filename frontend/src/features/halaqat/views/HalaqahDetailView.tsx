@@ -75,11 +75,11 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Modals state
+  // حالة النوافذ المنبثقة
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  // Student Roster & Enroll Modal state
+  // حالة قائمة طلاب الحلقة ونافذة التسجيل
   const [enrolledStudents, setEnrolledStudents] = useState<StudentItem[]>([]);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
@@ -154,7 +154,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
     Record<string, { halaqahId: string; halaqahName: string }>
   >({});
 
-  // Load teachers list for editing modal
+  // تحميل قائمة المعلمين لنافذة التعديل
   const fetchTeachers = useCallback(async () => {
     if (!canManage) return;
     try {
@@ -297,7 +297,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Breadcrumbs Navigation */}
+      {/* 1. شريط مسار التنقل */}
       <div className="flex items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 text-slate-500 font-medium">
           <Link
@@ -339,7 +339,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         )}
       </div>
 
-      {/* Notifications */}
+      {/* الإشعارات */}
       {successMessage && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-2.5">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -354,10 +354,10 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         </div>
       )}
 
-      {/* 2. Top Header Card */}
+      {/* 2. بطاقة الترويسة العلوية */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          {/* Main Info */}
+          {/* المعلومات الرئيسية */}
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-bayan-olive-50 text-bayan-olive-900 font-black text-2xl sm:text-3xl flex items-center justify-center border border-bayan-olive-200/80 shadow-sm shrink-0">
               <BookOpen className="w-8 h-8 sm:w-10 sm:h-10 text-bayan-olive-800" />
@@ -369,19 +369,19 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
                   {halaqah.name}
                 </h1>
 
-                {/* Level Badge */}
+                {/* شارة المستوى */}
                 <span
                   className={`inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold border ${levelBadge.bg} ${levelBadge.text} ${levelBadge.border}`}
                 >
                   {HALAQAH_LEVEL_LABELS[halaqah.level] || halaqah.level}
                 </span>
 
-                {/* Gender Badge */}
+                {/* شارة الجنس */}
                 <span className="inline-flex items-center px-3 py-1 rounded-xl text-xs font-bold border bg-slate-50 text-slate-700 border-slate-200">
                   {HALAQAH_GENDER_LABELS[halaqah.gender] || halaqah.gender}
                 </span>
 
-                {/* Status Badge */}
+                {/* شارة الحالة */}
                 {halaqah.status === HalaqahStatus.ACTIVE ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -403,7 +403,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
             </div>
           </div>
 
-          {/* Action Buttons */}
+          {/* أزرار الإجراءات */}
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <Link
               href={`/dashboard/attendance?halaqahId=${halaqah.id}`}
@@ -446,7 +446,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         </div>
       </div>
 
-      {/* 3. Four Information Cards (Serene Row) */}
+      {/* 3. أربع بطاقات معلومات (صف هادئ ومتناسق) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Card 1: الشيخ المحفّظ */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-2.5 hover:border-slate-300 transition-all">
@@ -588,9 +588,9 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         </div>
       </div>
 
-      {/* 4. Detailed Sections: Description & Enrolled Students */}
+      {/* 4. الأقسام التفصيلية: الوصف والطلاب المسجلون */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Description & Curriculum Notes (1 col) */}
+        {/* العمود الأيمن: الوصف وملاحظات المنهج (عمود واحد) */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center gap-2 text-slate-900 font-extrabold text-sm border-b border-slate-100 pb-3">
             <Info className="w-4 h-4 text-bayan-olive-800" />
@@ -607,7 +607,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
           </div>
         </div>
 
-        {/* Right Column: Enrolled Students List Live Roster (2 cols) */}
+        {/* العمود الأيسر: قائمة الطلاب المسجلين المباشرة (عمودان) */}
         <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
@@ -778,7 +778,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         </div>
       </div>
 
-      {/* Edit Modal */}
+      {/* نافذة التعديل */}
       {isEditModalOpen && (
         <EditHalaqahModal
           halaqah={halaqah}
@@ -790,7 +790,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         />
       )}
 
-      {/* Delete Modal */}
+      {/* نافذة الحذف */}
       {isDeleteModalOpen && (
         <DeleteHalaqahModal
           halaqah={halaqah}
@@ -800,7 +800,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         />
       )}
 
-      {/* Assign Existing Students to this Halaqah Modal (Choosing students by criteria) */}
+      {/* نافذة تعيين طلاب حاليين لهذه الحلقة (اختيار الطلاب حسب المعايير) */}
       {isAssignModalOpen && halaqah && (
         <AssignStudentsModal
           isOpen={isAssignModalOpen}
@@ -815,7 +815,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         />
       )}
 
-      {/* Enroll Student to this Halaqah Modal */}
+      {/* نافذة تسجيل طالب في هذه الحلقة */}
       {isEnrollModalOpen && (
         <EnrollStudentModal
           isOpen={isEnrollModalOpen}
@@ -828,7 +828,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         />
       )}
 
-      {/* Edit / Transfer Student Modal */}
+      {/* نافذة تعديل أو نقل طالب */}
       {selectedStudentForEdit && (
         <EditStudentModal
           isOpen={!!selectedStudentForEdit}
@@ -840,7 +840,7 @@ export const HalaqahDetailView: React.FC<HalaqahDetailViewProps> = ({ halaqahId 
         />
       )}
 
-      {/* Live Recitation Modal */}
+      {/* نافذة التسميع المباشر */}
       {selectedStudentForRecitation && (
         <LiveRecitationModal
           isOpen={!!selectedStudentForRecitation}

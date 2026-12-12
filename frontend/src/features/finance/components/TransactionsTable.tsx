@@ -37,17 +37,17 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((tx) => {
-      // Type filter
+      // مُرشّح نوع المعاملة
       if (filterType !== 'ALL' && tx.type !== filterType) return false;
 
-      // Halaqah filter
+      // مُرشّح الحلقة
       if (selectedHalaqahId !== 'ALL') {
         if (!tx.targetHalaqah || tx.targetHalaqah._id !== selectedHalaqahId) {
           return false;
         }
       }
 
-      // Search term
+      // عبارة البحث
       if (searchTerm.trim()) {
         const q = searchTerm.toLowerCase().trim();
         const receiptMatch = tx.receiptNumber.toLowerCase().includes(q);
@@ -97,9 +97,9 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      {/* Table Filter Bar */}
+      {/* شريط تصفية الجدول */}
       <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        {/* Type Filter Pills */}
+        {/* أزرار تصفية نوع المعاملة */}
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl w-fit">
           <button
             type="button"
@@ -138,9 +138,9 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
           </button>
         </div>
 
-        {/* Halaqah & Search Filters */}
+        {/* مُرشّحات الحلقة والبحث */}
         <div className="flex flex-wrap items-center gap-3">
-          {/* Halaqah Dropdown */}
+          {/* القائمة المنسدلة للحلقة */}
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-slate-400 shrink-0" />
             <select
@@ -157,7 +157,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
             </select>
           </div>
 
-          {/* Search Box */}
+          {/* مربع البحث */}
           <div className="relative flex-1 sm:w-64">
             <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -169,7 +169,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
             />
           </div>
 
-          {/* Export Excel Button */}
+          {/* زر التصدير إلى Excel */}
           <button
             type="button"
             onClick={handleExportExcel}
@@ -182,7 +182,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
         </div>
       </div>
 
-      {/* Table Body */}
+      {/* جسم الجدول */}
       <div className="overflow-x-auto">
         <table className="w-full text-right border-collapse">
           <thead>
@@ -221,14 +221,14 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                     key={tx._id}
                     className="hover:bg-slate-50/70 transition-colors group font-medium"
                   >
-                    {/* Receipt Number */}
+                    {/* رقم السند */}
                     <td className="py-3.5 px-5 font-mono font-bold text-slate-900">
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px]">
                         {tx.receiptNumber}
                       </span>
                     </td>
 
-                    {/* Type & Category */}
+                    {/* النوع والتصنيف */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-1.5">
                         {isIncome ? (
@@ -240,7 +240,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Donor or Beneficiary */}
+                    {/* المتبرع أو المستفيد */}
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-900">
                         {isIncome
@@ -254,7 +254,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                       )}
                     </td>
 
-                    {/* Target Halaqah */}
+                    {/* الحلقة المستهدفة */}
                     <td className="py-3.5 px-4">
                       {tx.targetHalaqah ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-bayan-olive-50 text-bayan-olive-900 text-[11px] font-bold border border-bayan-olive-200/60">
@@ -268,7 +268,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                       )}
                     </td>
 
-                    {/* Amount */}
+                    {/* المبلغ */}
                     <td className="py-3.5 px-4">
                       <span
                         className={`text-sm font-black ${
@@ -281,12 +281,12 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Payment Method */}
+                    {/* طريقة الدفع */}
                     <td className="py-3.5 px-4 text-slate-600 font-semibold text-[11px]">
                       {PAYMENT_METHOD_LABELS[tx.paymentMethod] || 'نقدي'}
                     </td>
 
-                    {/* Date */}
+                    {/* التاريخ */}
                     <td className="py-3.5 px-4 text-slate-500 font-semibold text-[11px] whitespace-nowrap">
                       {new Date(tx.transactionDate).toLocaleDateString('ar-EG', {
                         year: 'numeric',
@@ -295,7 +295,7 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                       })}
                     </td>
 
-                    {/* Print Action */}
+                    {/* إجراء الطباعة */}
                     <td className="py-3.5 px-5 text-center">
                       <button
                         type="button"

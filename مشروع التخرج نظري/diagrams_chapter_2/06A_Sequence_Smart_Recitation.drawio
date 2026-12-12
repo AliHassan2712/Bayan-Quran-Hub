@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-13T14:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="seq_recitation" name="06A - Smart Recitation Sequence">
+    <mxGraphModel dx="1350" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1350" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="ll_teacher" value="Teacher" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="210" width="100" height="660" as="geometry" /></mxCell>
+        <mxCell id="ll_ui" value=":ClientApp&#xa;(Next.js 15)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="270" y="210" width="130" height="660" as="geometry" /></mxCell>
+        <mxCell id="ll_auth" value=":AuthMiddleware&#xa;(JWT &amp; RBAC)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="490" y="210" width="130" height="660" as="geometry" /></mxCell>
+        <mxCell id="ll_ctrl" value=":RecitationCtrl&#xa;(Express API)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="710" y="210" width="140" height="660" as="geometry" /></mxCell>
+        <mxCell id="ll_warn" value=":EarlyWarning&#xa;(Heuristic Engine)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="940" y="210" width="140" height="660" as="geometry" /></mxCell>
+        <mxCell id="ll_db" value=":MongoDB Atlas&#xa;(Cloud Database)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1160" y="210" width="120" height="660" as="geometry" /></mxCell>
+
+        <mxCell id="msg_1" value="1: submitRecitation(data)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_teacher" target="ll_ui"><mxGeometry relative="1" as="geometry"><mxPoint y="290" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_2" value="2: POST /api/recitations [Bearer JWT]" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ui" target="ll_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="320" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_3" value="3: verifyToken() &amp; checkRole('teacher')" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_auth" target="ll_ctrl"><mxGeometry relative="1" as="geometry"><mxPoint y="350" as="offset" /></mxGeometry></mxCell>
+
+        <mxCell id="msg_4" value="4: validateSurahAyahs(surah, start, end)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ctrl" target="ll_ctrl">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="830" y="380" /><mxPoint x="830" y="405" /></Array><mxPoint y="380" as="offset" /></mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg_5" value="5: insertOne(sessionRecord)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ctrl" target="ll_db"><mxGeometry relative="1" as="geometry"><mxPoint y="440" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_6" value="6: sessionSavedAck" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_db" target="ll_ctrl"><mxGeometry relative="1" as="geometry"><mxPoint y="470" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_7" value="7: evaluatePerformance(studentId, score)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ctrl" target="ll_warn"><mxGeometry relative="1" as="geometry"><mxPoint y="510" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_8" value="8: [score &lt; 75%] createAlertRecord()" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#b85450;strokeWidth=1.5;" edge="1" parent="1" source="ll_warn" target="ll_db"><mxGeometry relative="1" as="geometry"><mxPoint y="550" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_9" value="9: warningStatus {alertTriggered: bool}" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_warn" target="ll_ctrl"><mxGeometry relative="1" as="geometry"><mxPoint y="600" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_10" value="10: 201 Created {session, masteryPercentage}" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#2D5A27;strokeWidth=1.5;" edge="1" parent="1" source="ll_ctrl" target="ll_ui"><mxGeometry relative="1" as="geometry"><mxPoint y="660" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="msg_11" value="11: showSuccessToast() &amp; updateQuranMap()" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ui" target="ll_teacher"><mxGeometry relative="1" as="geometry"><mxPoint y="700" as="offset" /></mxGeometry></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

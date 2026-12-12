@@ -6,6 +6,10 @@ import {
   AlertStatus,
 } from '../types/alert.js';
 
+/**
+ * مخطط تنبيهات الأداء والإنذار المبكر
+ * يوثّق مؤشرات التعثر، التوصية العلاجية المولدة بالذكاء الاصطناعي، ومسار المعالجة والإغلاق.
+ */
 const PerformanceAlertSchema = new Schema<IPerformanceAlert>(
   {
     student: {
@@ -48,6 +52,7 @@ const PerformanceAlertSchema = new Schema<IPerformanceAlert>(
       required: true,
       trim: true,
     },
+    // المقاييس الرقمية التي أدت لإطلاق الإنذار تلقائياً
     triggerMetrics: {
       consecutiveAbsences: { type: Number, default: 0 },
       attendanceRate: { type: Number, default: 100 },
@@ -57,6 +62,7 @@ const PerformanceAlertSchema = new Schema<IPerformanceAlert>(
       missedTargetsCount: { type: Number, default: 0 },
       daysSinceLastRecitation: { type: Number, default: 0 },
     },
+    // خطة التدخل العلاجي المقترحة من محرك الذكاء الاصطناعي
     aiRecommendedAction: {
       remedialFocus: { type: String, trim: true, default: '' },
       pedagogicalAction: { type: String, trim: true, default: '' },
@@ -93,6 +99,7 @@ const PerformanceAlertSchema = new Schema<IPerformanceAlert>(
       type: Date,
       default: null,
     },
+    // وزن رقمي لفرز الحالات الحرجة أولاً في الاستعلامات (1 = حرج، 4 = منخفض)
     severityWeight: {
       type: Number,
       default: 3,
@@ -113,6 +120,7 @@ const SEVERITY_WEIGHT_MAP: Record<AlertSeverity, number> = {
   [AlertSeverity.LOW]: 4,
 };
 
+// حساب وزن الخطورة تلقائياً قبل الحفظ لترتيب التنبيهات بدقة
 PerformanceAlertSchema.pre('save', function (next) {
   if (this.severity) {
     this.severityWeight = SEVERITY_WEIGHT_MAP[this.severity] || 3;
@@ -120,7 +128,7 @@ PerformanceAlertSchema.pre('save', function (next) {
   next();
 });
 
-// Compound partial unique index to strictly prevent duplicate active alerts of the same type for a student
+// فهرس فريد جزئي مركّب لمنع تكرار التنبيهات النشطة من نفس النوع لطالب واحد بشكل صارم
 PerformanceAlertSchema.index(
   { student: 1, type: 1 },
   {

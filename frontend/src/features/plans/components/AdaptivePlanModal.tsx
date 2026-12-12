@@ -14,7 +14,6 @@ import { planService } from '../services/plan.service';
 import { QURAN_SURAHS, formatStudentQuranLevel, formatMemorizedCount } from '@/shared';
 import {
   Sparkles,
-  Calendar,
   BookOpen,
   CheckCircle2,
   AlertCircle,
@@ -24,11 +23,11 @@ import {
   Bot,
   Brain,
   MessageSquareQuote,
-  ShieldCheck,
   ChevronDown,
   ChevronUp,
   GraduationCap,
   RotateCcw,
+  WifiOff,
 } from 'lucide-react';
 
 export interface StudentOption {
@@ -48,6 +47,7 @@ interface AdaptivePlanModalProps {
   onSuccess: (plan: WeeklyPlanItem) => void;
 }
 
+// تحويل اسم أو رقم السورة إلى رقم السورة المعتمد في المصحف
 const resolveSurahNumber = (surahIdentifier?: string | number): number => {
   if (!surahIdentifier) return 78;
   if (typeof surahIdentifier === 'number') return surahIdentifier;
@@ -71,14 +71,19 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   preselectedStudent,
   onSuccess,
 }) => {
-  // Form State
+  // حالة اتصال المتصفح بالإنترنت (الذكاء الاصطناعي يتطلب اتصالاً حياً بالشبكة)
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  // حالة حقول النموذج
   const [selectedStudentId, setSelectedStudentId] = useState<string>(() => {
     return preselectedStudent?.id || (studentsList.length > 0 ? studentsList[0].id : '');
   });
 
   const [weekStartDate, setWeekStartDate] = useState<string>(() => {
     const today = new Date();
-    const day = today.getDay(); // 0 is Sunday
+    const day = today.getDay(); // 0 يمثل يوم الأحد
     today.setDate(today.getDate() - day);
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -95,10 +100,10 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   const [targetPace, setTargetPace] = useState<TargetPace>(TargetPace.ONE_PAGE);
   const [startSurahNumber, setStartSurahNumber] = useState<number>(initialSurahNum);
   const [startAyahNumber, setStartAyahNumber] = useState<number>(initialAyahNum);
-  const [selectedDays, setSelectedDays] = useState<DayOfWeek[]>(DEFAULT_DAYS);
+  const [selectedDays] = useState<DayOfWeek[]>(DEFAULT_DAYS);
   const [notes, setNotes] = useState<string>('');
 
-  // AI & Generation State
+  // حالة نتائج الذكاء الاصطناعي والمعاينة
   const [previewTargets, setPreviewTargets] = useState<IDailyPlanTarget[] | null>(null);
   const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [aiAdvice, setAiAdvice] = useState<AIPlanAdvice | null>(null);
@@ -106,10 +111,31 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fine-tuning collapsible toggle
+  // إظهار أو إخفاء خيارات الضبط الطفيفة للمحفّظ
   const [isFineTuningOpen, setIsFineTuningOpen] = useState<boolean>(false);
 
-  // Sync selected student when preselectedStudent or studentsList changes
+  // مراقبة تغير حالة الاتصال بالإنترنت بشكل فوري
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => {
+      setIsOnline(false);
+      // مسح أي مسودة خطة معروضة عند انقطاع الإنترنت حتى لا تُعرض خطة غير مولدة حالياً
+      setPreviewTargets(null);
+      setAiAdvice(null);
+      setError(
+        'لا يوجد اتصال بالإنترنت. يتطلب إنشاء الخطة الأسبوعية اتصالاً نشطاً بالإنترنت لتشغيل محرك الذكاء الاصطناعي (Gemini AI).'
+      );
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // مزامنة الطالب المختار عند تغير القائمة أو الطالب المحدد مسبقاً
   useEffect(() => {
     if (preselectedStudent?.id) {
       setSelectedStudentId(preselectedStudent.id);
@@ -120,9 +146,9 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     } else {
       setSelectedStudentId('');
     }
-  }, [preselectedStudent, studentsList]);
+  }, [preselectedStudent, studentsList, selectedStudentId]);
 
-  // Synchronize starting Surah and Ayah whenever selected student changes
+  // مزامنة سورة وآية البداية عند تبديل الطالب
   useEffect(() => {
     const student =
       studentsList.find((s) => s.id === selectedStudentId) || preselectedStudent;
@@ -142,7 +168,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     }
   }, [selectedStudentId, studentsList, preselectedStudent]);
 
-  // Autonomous AI Generation Handler
+  // دالة استشارة الذكاء الاصطناعي لتوليد الخطة كاملةً (تتطلب إنترنت فعالاً)
   const generatePlanWithAI = useCallback(
     async (
       studentIdToUse: string,
@@ -151,6 +177,18 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
       overrideAyah?: number
     ) => {
       if (!studentIdToUse) return;
+
+      // التحقق المسبق من اتصال الإنترنت قبل أي محاولة توليد
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setIsOnline(false);
+        setPreviewTargets(null);
+        setAiAdvice(null);
+        setError(
+          'لا يوجد اتصال بالإنترنت. لا يمكن إنشاء الخطة الأسبوعية بدون اتصال نشط بخدمة الذكاء الاصطناعي (Gemini AI).'
+        );
+        return;
+      }
+
       setError(null);
       setIsAiLoading(true);
 
@@ -164,31 +202,40 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
           daysToInclude: selectedDays,
           startSurahNumber: surahToUse,
           startAyahNumber: ayahToUse,
+          ...(overridePace ? { targetPace: overridePace } : {}),
           saveImmediately: false,
         });
 
         const planData = res?.dailyTargets ? res : (res?.data || res);
 
-        if (planData?.aiAdvice) {
-          setAiAdvice(planData.aiAdvice);
-          const pace = overridePace || planData.aiAdvice.recommendedPace || TargetPace.ONE_PAGE;
-          setTargetPace(pace);
-          if (planData.aiAdvice.pedagogicalAdvice) {
-            setNotes(planData.aiAdvice.pedagogicalAdvice);
-          }
+        // التأكد من أن الخطة مولّدة فعلاً عبر الذكاء الاصطناعي وليس مصدر بديل
+        if (!planData?.aiAdvice?.generatedByAI || !Array.isArray(planData?.dailyTargets) || planData.dailyTargets.length === 0) {
+          setPreviewTargets(null);
+          setAiAdvice(null);
+          setError('تعذر استلام خطة صالحة من محرك الذكاء الاصطناعي. يرجى التأكد من الاتصال بالإنترنت وإعادة المحاولة.');
+          return;
+        }
+
+        setAiAdvice(planData.aiAdvice);
+        const pace = overridePace || planData.aiAdvice.recommendedPace || TargetPace.ONE_PAGE;
+        setTargetPace(pace);
+        if (planData.aiAdvice.pedagogicalAdvice) {
+          setNotes(planData.aiAdvice.pedagogicalAdvice);
         }
 
         if (planData?.studentInfo) {
           setStudentMeta(planData.studentInfo);
         }
 
-        if (Array.isArray(planData?.dailyTargets) && planData.dailyTargets.length > 0) {
-          setPreviewTargets(planData.dailyTargets);
-        }
+        setPreviewTargets(planData.dailyTargets);
       } catch (err: any) {
-        console.error('Failed to generate AI plan:', err);
+        console.error('فشل توليد الخطة بالذكاء الاصطناعي:', err);
+        // مسح أي معاينة سابقة لضمان عدم عرض خطة بدون اتصال بالذكاء الاصطناعي
+        setPreviewTargets(null);
+        setAiAdvice(null);
         setError(
-          err.response?.data?.message || err.message || 'فشل في تشخيص الطالب وتوليد الخطة بالـ AI'
+          err?.message ||
+            'تعذر الاتصال بخدمة الذكاء الاصطناعي (Gemini AI). تأكد من اتصال الإنترنت ثم أعد المحاولة.'
         );
       } finally {
         setIsAiLoading(false);
@@ -197,7 +244,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
     [weekStartDate, selectedDays, startSurahNumber, startAyahNumber]
   );
 
-  // Trigger AI generation automatically upon opening or changing selected student
+  // تشغيل التوليد التلقائي بالذكاء الاصطناعي فور فتح النافذة أو تغيير الطالب
   useEffect(() => {
     if (isOpen && selectedStudentId) {
       const student =
@@ -215,25 +262,28 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   const currentStudent =
     studentsList.find((s) => s.id === selectedStudentId) || preselectedStudent;
 
-  const toggleDay = (day: DayOfWeek) => {
-    setSelectedDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-    );
-  };
-
-  // Re-run AI generation on demand
+  // إعادة التوليد بالذكاء الاصطناعي عند الطلب (مثل تغيير الوتيرة)
   const handleRegenerateAI = () => {
     if (selectedStudentId) {
       generatePlanWithAI(selectedStudentId, targetPace);
     }
   };
 
-  // Official Approval & Activation
+  // اعتماد وحفظ الخطة المولدة بالذكاء الاصطناعي رسمياً في قاعدة البيانات
   const handleSaveAndApprove = async () => {
     if (!selectedStudentId) {
       setError('يرجى تحديد الطالب أولاً');
       return;
     }
+    if (!isOnline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      setError('لا يوجد اتصال بالإنترنت. يرجى استعادة الاتصال أولاً.');
+      return;
+    }
+    if (!previewTargets || !aiAdvice?.generatedByAI) {
+      setError('يجب توليد الخطة بنجاح عبر الذكاء الاصطناعي أولاً قبل اعتمادها.');
+      return;
+    }
+
     setError(null);
     setIsSubmitting(true);
 
@@ -246,7 +296,8 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
         startSurahNumber,
         startAyahNumber,
         notes,
-        aiRecommendation: aiAdvice || undefined,
+        aiRecommendation: aiAdvice,
+        dailyTargets: previewTargets,
         saveImmediately: true,
       });
 
@@ -254,14 +305,14 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
       onSuccess(savedPlan);
       onClose();
     } catch (err: any) {
-      console.error('Failed to save adaptive plan:', err);
-      setError(err.response?.data?.message || err.message || 'فشل في اعتماد وحفظ الخطة الأسبوعية');
+      console.error('فشل حفظ واعتماد الخطة الأسبوعية:', err);
+      setError(err?.message || 'فشل في اعتماد وحفظ الخطة الأسبوعية');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Ensure preselectedStudent is present in student options list
+  // دمج الطالب المحدد مسبقاً ضمن قائمة الخيارات إذا لم يكن موجوداً
   const combinedStudents = React.useMemo(() => {
     if (preselectedStudent && !studentsList.some((s) => s.id === preselectedStudent.id)) {
       return [preselectedStudent, ...studentsList];
@@ -272,7 +323,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="relative bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
+        {/* رأس النافذة */}
         <div className="p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#1C4B33] text-white flex items-center justify-center shadow-sm">
@@ -285,11 +336,11 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                 </h2>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
                   <Sparkles className="w-3 h-3 text-emerald-600" />
-                  <span>توليد تلقائي ذكي</span>
+                  <span>Gemini AI حصراً</span>
                 </span>
               </div>
               <p className="text-xs text-slate-500 font-medium">
-                تحليل تلقائي لمستوى الطالب وسجل التسميع والحضور لاقتراح الخطة المثلى دون تدخل يدوي
+                تحليل تلقائي لمستوى الطالب وسجل التسميع والحضور لإنشاء خطة الأوراد عبر الذكاء الاصطناعي
               </p>
             </div>
           </div>
@@ -303,16 +354,30 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* محتوى النموذج */}
         <div className="p-6 sm:p-7 space-y-6 max-h-[75vh] overflow-y-auto">
           {error && (
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{error}</span>
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                {!isOnline ? (
+                  <WifiOff className="w-4 h-4 text-rose-600 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                )}
+                <span>{error}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRegenerateAI}
+                disabled={isAiLoading}
+                className="px-3 py-1.5 rounded-xl bg-white border border-rose-300 text-rose-800 text-xs font-black hover:bg-rose-100 transition-colors shrink-0 cursor-pointer"
+              >
+                إعادة المحاولة
+              </button>
             </div>
           )}
 
-          {/* 1. Student Selector */}
+          {/* 1. اختيار الطالب */}
           <div>
             <label className="block text-xs font-black text-slate-800 mb-1.5">
               الطالب المستهدف
@@ -350,7 +415,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
             )}
           </div>
 
-          {/* Starting Quranic Position Selector */}
+          {/* تحديد نقطة الانطلاق القرآنية */}
           <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 via-slate-50 to-emerald-50/80 border border-emerald-200/90 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
               <span className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
@@ -407,16 +472,16 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
             </div>
           </div>
 
-          {/* 2. AI Loading State or AI Diagnosis Result */}
+          {/* 2. حالة التحميل أو عرض تشخيص الذكاء الاصطناعي */}
           {isAiLoading ? (
             <div className="p-8 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-center space-y-3">
               <Loader2 className="w-8 h-8 animate-spin text-[#C28E5C] mx-auto" />
               <div className="space-y-1">
                 <h4 className="text-sm font-black text-amber-950">
-                  جاري تشخيص السجل الأكاديمي للطالب عبر الذكاء الاصطناعي...
+                  جاري تشخيص السجل الأكاديمي وبناء الخطة عبر الذكاء الاصطناعي...
                 </h4>
                 <p className="text-xs text-amber-800 max-w-md mx-auto">
-                  يقوم مستشار بَيَان الذكي (Google Gemini) بتحليل درجات التسميع السابقة، أخطاء الحفظ والتجويد، ونسبة الالتزام لاقتراح الوتيرة والأوراد تلقائياً.
+                  يقوم مستشار بَيَان الذكي (Google Gemini AI) بتحليل درجات التسميع السابقة، أخطاء الحفظ والتجويد، ونسبة الالتزام لتوليد الأوراد اليومية تلقائياً.
                 </p>
               </div>
             </div>
@@ -433,7 +498,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                         تشخيص المستشار التربوي الذكي بالذكاء الاصطناعي
                       </h4>
                       <span className="text-[10px] font-bold text-amber-800">
-                        {aiAdvice.generatedByAI ? 'Google Gemini 1.5 Live' : 'محرك بَيَان الذكي'}
+                        Google Gemini AI (متصل)
                       </span>
                     </div>
                   </div>
@@ -458,7 +523,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                   <span>مجال التركيز الأساسي: {aiAdvice.primaryFocus}</span>
                 </div>
 
-                {/* Pedagogical Advice for Teacher */}
+                {/* توجيه المستشار للمحفّظ */}
                 {aiAdvice.pedagogicalAdvice && (
                   <div className="text-xs space-y-1 bg-white/90 p-3.5 rounded-xl border border-amber-200/80">
                     <span className="font-black text-[#1C4B33] flex items-center gap-1">
@@ -471,7 +536,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                   </div>
                 )}
 
-                {/* Parent Message */}
+                {/* رسالة المتابعة لولي الأمر */}
                 {aiAdvice.parentAdvice && (
                   <div className="text-xs space-y-1 bg-white/90 p-3.5 rounded-xl border border-amber-200/80">
                     <span className="font-black text-amber-900 flex items-center gap-1">
@@ -487,7 +552,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
             )
           )}
 
-          {/* 3. Generated Daily Targets (5 Days) */}
+          {/* 3. جدول الأوراد اليومية المولد بالذكاء الاصطناعي */}
           {previewTargets && previewTargets.length > 0 && (
             <div className="space-y-3 pt-2">
               <div className="flex items-center justify-between">
@@ -496,7 +561,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                     جدول الأوراد الأسبوعية المقترحة ({previewTargets.length} أيام دراسية)
                   </span>
                   <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                    تم الحساب القرآني الدقيق
+                    مُنشأة بالكامل بواسطة Gemini AI
                   </span>
                 </div>
 
@@ -511,11 +576,11 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                 </button>
               </div>
 
-              {/* Fine-Tuning Collapsible Controls for Teacher */}
+              {/* خيارات ضبط المحفّظ قبل الاعتماد */}
               {isFineTuningOpen && (
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 animate-in fade-in duration-200 text-xs">
                   <span className="font-black text-slate-800 block">
-                    خيارات تعديل المحفّظ الطفيفة (اختياري قبل الاعتماد الرسمي):
+                    خيارات تعديل المحفّظ الطفيفة (تُعاد صياغتها عبر الذكاء الاصطناعي):
                   </span>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -559,13 +624,13 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
                       className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-3xs"
                     >
                       <RotateCcw className="w-3 h-3 text-[#C28E5C]" />
-                      <span>إعادة الحساب وفق التعديل</span>
+                      <span>إعادة توليد الخطة بالـ AI وفق التعديل</span>
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Targets Cards */}
+              {/* بطاقات الأوراد اليومية */}
               <div className="space-y-2">
                 {previewTargets.map((target, idx) => (
                   <div
@@ -607,7 +672,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
             </div>
           )}
 
-          {/* 4. Notes & Teacher Remarks */}
+          {/* 4. ملاحظات وتوجيهات الخطة */}
           <div>
             <label className="block text-xs font-black text-slate-800 mb-1.5">
               ملاحظات وتوجيهات الخطة الأسبوعية
@@ -622,7 +687,7 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
           </div>
         </div>
 
-        {/* Footer Actions */}
+        {/* أزرار التذييل */}
         <div className="p-5 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="text-xs text-slate-500 font-medium">
             بمجرد الاعتماد، ستُفعّل الخطة فوراً في ملف الطالب وتُسجّل في أرشيفه الأسبوعي الدائم.
@@ -641,7 +706,13 @@ export const AdaptivePlanModal: React.FC<AdaptivePlanModalProps> = ({
             <button
               type="button"
               onClick={handleSaveAndApprove}
-              disabled={isSubmitting || isAiLoading || !previewTargets}
+              disabled={
+                !isOnline ||
+                isSubmitting ||
+                isAiLoading ||
+                !previewTargets ||
+                !aiAdvice?.generatedByAI
+              }
               className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-[#1C4B33] hover:bg-[#143725] text-white text-xs sm:text-sm font-black transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (

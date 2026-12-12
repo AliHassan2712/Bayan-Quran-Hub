@@ -1,0 +1,21 @@
+<mxfile host="app.diagrams.net" modified="2026-11-13T16:00:00.000Z" agent="BayanPlatform" version="21.0.0" type="device">
+  <diagram id="04_UI_Mockup_Student_Portal" name="04_UI_Mockup_Student_Portal">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="2" value="UI/UX MOCKUP: STUDENT TOUCH PORTAL &amp;amp; 4-DIGIT PIN AUTHENTICATION" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="50" y="20" width="1400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="FAST TOUCH PIN AUTHENTICATION&#xa;• Avatar Profile Selection&#xa;• 4-Digit Numpad Grid (0-9, Clear, Enter)&#xa;• Instant Offline/Online Validation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="100" width="500" height="780" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="STUDENT MISSION &amp;amp; PROGRESS DASHBOARD&#xa;• Daily Quran Mission Card: Surah Al-Baqarah (1-25)&#xa;• Gamification Badges, XP &amp;amp; 18-Day Attendance Streak&#xa;• 30 Juz Visual Mastery Tracker with Completion Percentages" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#000000;strokeWidth=2;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="100" width="830" height="780" as="geometry"/>
+        </mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

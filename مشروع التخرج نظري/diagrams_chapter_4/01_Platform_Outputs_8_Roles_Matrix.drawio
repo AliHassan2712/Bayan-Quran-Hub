@@ -1,0 +1,51 @@
+<mxfile host="app.diagrams.net" modified="2026-11-13T17:30:00.000Z" agent="BayanPlatform" version="21.0.0" type="device">
+  <diagram id="01_Platform_Outputs_8_Roles_Matrix" name="01_Platform_Outputs_8_Roles_Matrix">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+    <mxCell id="title" value="Bayan Smart Platform: 8 Stakeholder Roles &amp; Integrated Deliverables Matrix" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=18;" vertex="1" parent="1">
+      <mxGeometry x="50" y="30" width="1400" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="hub" value="&lt;b&gt;Bayan Cloud Core Platform&lt;/b&gt;&lt;br&gt;Next.js &amp; TypeScript API Engine&lt;br&gt;RBAC &amp; JWT Security&lt;br&gt;Real-Time WebSocket Sync&lt;br&gt;&lt;font color='#00e676'&gt;&lt;b&gt;100% Deliverables Verified&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1a1a;fontColor=#FFFFFF;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="560" y="420" width="380" height="170" as="geometry"/>
+    </mxCell>
+    <mxCell id="r1" value="&lt;b&gt;1. Center Director (Admin)&lt;/b&gt;&lt;br&gt;• Executive Control Dashboard&lt;br&gt;• Early Warning Alert Feed&lt;br&gt;• Halaqat Inspection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="60" y="130" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r2" value="&lt;b&gt;2. Educational Supervisor&lt;/b&gt;&lt;br&gt;• Halaqat Quality Index&lt;br&gt;• Teacher Performance Evaluation&lt;br&gt;• Pedagogical Intervention" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="420" y="130" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r3" value="&lt;b&gt;3. Quran Teacher / Muhaffiz&lt;/b&gt;&lt;br&gt;• Smart Mus&#39;haf Recitation Workspace&lt;br&gt;• 1-Tap Attendance &amp; Grading&lt;br&gt;• Dual Error Tagging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="770" y="130" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r4" value="&lt;b&gt;4. Academic Registrar&lt;/b&gt;&lt;br&gt;• Student Admissions Archive&lt;br&gt;• Automated Section Placement&lt;br&gt;• Multi-Level Progression" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="1130" y="130" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r5" value="&lt;b&gt;5. Financial Accountant&lt;/b&gt;&lt;br&gt;• Tuition Fees &amp; Invoices&lt;br&gt;• Teacher Compensation Engine&lt;br&gt;• Digital Audit Receipts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="60" y="750" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r6" value="&lt;b&gt;6. Student (Touch Kiosk)&lt;/b&gt;&lt;br&gt;• PIN Touch Authentication&lt;br&gt;• Daily Mission Hub&lt;br&gt;• 30-Juz Progress &amp; Badges" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="420" y="750" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r7" value="&lt;b&gt;7. Parent (Partner Portal)&lt;/b&gt;&lt;br&gt;• Real-Time Recitation Score Alerts&lt;br&gt;• Instant Absence SMS Alerts&lt;br&gt;• Home Revision Tracker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="770" y="750" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <mxCell id="r8" value="&lt;b&gt;8. Automated EWE / AI Engine&lt;/b&gt;&lt;br&gt;• Multi-Tier Early Warning Heuristics&lt;br&gt;• Spaced Repetition Scheduler&lt;br&gt;• Dropout Risk Forecasting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="1130" y="750" width="310" height="130" as="geometry"/>
+    </mxCell>
+    <!-- Connectors -->
+    <mxCell id="e1" edge="1" parent="1" source="r1" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" edge="1" parent="1" source="r2" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" edge="1" parent="1" source="r3" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e4" edge="1" parent="1" source="r4" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e5" edge="1" parent="1" source="r5" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e6" edge="1" parent="1" source="r6" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e7" edge="1" parent="1" source="r7" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e8" edge="1" parent="1" source="r8" target="hub" style="strokeColor=#000000;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

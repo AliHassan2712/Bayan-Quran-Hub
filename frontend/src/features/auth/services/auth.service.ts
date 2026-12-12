@@ -44,8 +44,8 @@ export const authService = {
   },
 
   async getMe(): Promise<AuthUser | null> {
-    // Throws ApiError on failure — a 401 carries a reason code (error.code) so
-    // callers can distinguish "session ended" from any other error.
+    // يرمي ApiError عند الفشل — يحمل الرمز 401 رمز سبب (error.code) بحيث
+    // يتمكن المستدعون من تمييز "انتهت الجلسة" عن أي خطأ آخر.
     const response = await apiClient.get<AuthUser>(API_ROUTES.AUTH.ME);
     return response.data ?? null;
   },
@@ -57,7 +57,7 @@ export const authService = {
       );
       return response.data ?? undefined;
     } catch {
-      // Logout succeeds locally even if the server is unreachable
+      // ينجح تسجيل الخروج محليًا حتى لو تعذر الوصول إلى الخادم
       return undefined;
     }
   },

@@ -66,7 +66,7 @@ async function runTests() {
   }
 
   try {
-    // 1. Fetch test teachers & halaqat
+    // 1. جلب المعلمين والحلقات التجريبية
     const [teacher1, teacher2] = await User.find({ role: UserRole.TEACHER }).limit(2);
     if (!teacher1 || !teacher2) {
       throw new Error('Need at least two seeded teachers');
@@ -78,12 +78,12 @@ async function runTests() {
       throw new Error('Need at least two halaqat with different teachers');
     }
 
-    // Find student in halaqah 1 and student in halaqah 2
+    // البحث عن طالب في الحلقة 1 وطالب في الحلقة 2
     let studentH1 = await Student.findOne({ currentHalaqah: halaqah1._id });
     let studentH2 = await Student.findOne({ currentHalaqah: halaqah2._id });
 
     if (!studentH1) {
-      // Reassign or find any student
+      // إعادة تعيين أو إيجاد أي طالب
       studentH1 = await Student.findOne();
       if (studentH1) {
         studentH1.currentHalaqah = halaqah1._id as any;
@@ -104,9 +104,9 @@ async function runTests() {
       throw new Error('Need at least two students in different halaqat');
     }
 
-    // --- TEST 1: Teacher IDOR Protection in generateStudentMonthlyReport (C1) ---
+    // --- اختبار 1: حماية المعلم من ثغرة IDOR في generateStudentMonthlyReport (C1) ---
     console.log('\n[1] Teacher IDOR Isolation on AI Report Generation:');
-    // Teacher 1 attempts to generate report for Student in Halaqah 2 (Forbidden)
+    // المعلم 1 يحاول إصدار تقرير لطالب في الحلقة 2 (محظور)
     const { req: t1FailReq, res: t1FailRes, getStatusCode: getT1FailStatus, getData: getT1FailData } =
       createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -120,7 +120,7 @@ async function runTests() {
       getT1FailData()
     );
 
-    // Teacher 1 generates report for Student in own Halaqah 1 (Allowed)
+    // المعلم 1 يصدر تقريرًا لطالب في حلقته الحلقة 1 (مسموح)
     const { req: t1PassReq, res: t1PassRes, getStatusCode: getT1PassStatus, getData: getT1PassData } =
       createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -139,7 +139,7 @@ async function runTests() {
       getT1PassData()?.data
     );
 
-    // Test in-memory cache hit on second identical call
+    // اختبار إصابة الذاكرة المؤقتة في الاستدعاء الثاني المتطابق
     const { req: cacheReq, res: cacheRes, getStatusCode: getCacheStatus, getData: getCacheData } =
       createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -154,12 +154,12 @@ async function runTests() {
       getCacheData()?.message
     );
 
-    // --- TEST 2: Student & Parent Access Control in generateStudentMonthlyReport ---
+    // --- اختبار 2: التحكم في وصول الطالب وولي الأمر في generateStudentMonthlyReport ---
     console.log('\n[2] Student & Parent Access Control:');
     const studentUser = studentH1.user?.toString();
     const strangerStudentUser = new mongoose.Types.ObjectId().toString();
 
-    // Student requesting own report -> 200 OK
+    // طلب الطالب لتقريره الخاص -> 200 OK
     const { req: stPassReq, res: stPassRes, getStatusCode: getStPassStatus } =
       createMockReqRes(
         { id: studentUser, role: UserRole.STUDENT },
@@ -169,7 +169,7 @@ async function runTests() {
     await generateStudentMonthlyReport(stPassReq, stPassRes);
     assert('Student requesting own report receives 200 OK', getStPassStatus() === 200);
 
-    // Student requesting someone else's report -> 403 Forbidden
+    // طلب الطالب لتقرير شخص آخر -> 403 Forbidden
     const { req: stFailReq, res: stFailRes, getStatusCode: getStFailStatus } =
       createMockReqRes(
         { id: strangerStudentUser, role: UserRole.STUDENT },
@@ -179,7 +179,7 @@ async function runTests() {
     await generateStudentMonthlyReport(stFailReq, stFailRes);
     assert('Student requesting another student report receives 403 Forbidden', getStFailStatus() === 403);
 
-    // Parent requesting stranger child -> 403 Forbidden
+    // طلب ولي الأمر لتقرير طالب غير تابع له -> 403 Forbidden
     const strangerParent = new mongoose.Types.ObjectId().toString();
     const { req: pFailReq, res: pFailRes, getStatusCode: getPFailStatus } =
       createMockReqRes(
@@ -190,7 +190,7 @@ async function runTests() {
     await generateStudentMonthlyReport(pFailReq, pFailRes);
     assert('Parent requesting non-child student receives 403 Forbidden', getPFailStatus() === 403);
 
-    // --- TEST 3: Invalid studentId Validation ---
+    // --- اختبار 3: التحقق من عدم صلاحية studentId ---
     console.log('\n[3] Input Validation on studentId:');
     const { req: badIdReq, res: badIdRes, getStatusCode: getBadIdStatus } =
       createMockReqRes(
@@ -211,7 +211,7 @@ async function runTests() {
     await generateStudentMonthlyReport(nonExistReq, nonExistRes);
     assert('Non-existent studentId returns 404 Not Found', getNonExistStatus() === 404);
 
-    // --- TEST 4: Leaderboard Aggregations & Sanitization (H2, M1, M6) ---
+    // --- اختبار 4: تجميعات لوحة الشرف وتنقية المدخلات (H2, M1, M6) ---
     console.log('\n[4] Leaderboard Performance & Sanitization:');
     const { req: lbReq, res: lbRes, getStatusCode: getLbStatus, getData: getLbData } =
       createMockReqRes(
@@ -236,7 +236,7 @@ async function runTests() {
       );
     }
 
-    // Negative limit sanitization
+    // تنقية قيمة limit السالبة
     const { req: negLimReq, res: negLimRes, getStatusCode: getNegLimStatus, getData: getNegLimData } =
       createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -252,7 +252,7 @@ async function runTests() {
       getNegLimData()?.data?.leaderboard?.length
     );
 
-    // Invalid gender sanitization
+    // تنقية قيمة gender غير الصالحة
     const { req: invGenReq, res: invGenRes, getData: getInvGenData } =
       createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -267,7 +267,7 @@ async function runTests() {
       getInvGenData()?.data?.gender
     );
 
-    // --- TEST 5: Analytics Overview Role Scoping ---
+    // --- اختبار 5: تحديد نطاق الصلاحيات حسب الدور في النظرة العامة للتحليلات ---
     console.log('\n[5] Analytics Overview Role Scoping:');
     const { req: anAdminReq, res: anAdminRes, getStatusCode: getAnAdminStatus, getData: getAnAdminData } =
       createMockReqRes({ id: new mongoose.Types.ObjectId().toString(), role: UserRole.ADMIN });
@@ -286,7 +286,7 @@ async function runTests() {
     await getAnalyticsOverview(anTeacherReq, anTeacherRes);
     assert('Teacher receives 200 OK with scoped analytics', getAnTeacherStatus() === 200);
 
-    // --- TEST 6: Students List Scoping for Reports ---
+    // --- اختبار 6: تحديد نطاق قائمة الطلاب للتقارير ---
     console.log('\n[6] Students Dropdown List Scoping:');
     const { req: slTReq, res: slTRes, getStatusCode: getSlTStatus, getData: getSlTData } =
       createMockReqRes({ id: teacher1._id.toString(), role: UserRole.TEACHER });
@@ -299,8 +299,8 @@ async function runTests() {
       getSlTData()?.data?.[0]
     );
 
-    // --- TEST 7: AI Heuristic Fallback Report Engine ---
-    console.log('\n[7] Heuristic Fallback Engine Testing:');
+    // --- الاختبار 7: التحقق من اشتراط الذكاء الاصطناعي الحقيقي في توليد التقارير ---
+    console.log('\n[7] فحص اشتراط الذكاء الاصطناعي للتقارير:');
     const mockContext: StudentReportContext = {
       studentId: studentH1._id.toString(),
       studentName: 'أحمد المقرئ',
@@ -330,12 +330,18 @@ async function runTests() {
       alertsCount: 0,
     };
 
-    const fallbackReport = await generateStudentAIReport(mockContext);
+    let reportResult: any = null;
+    let threwAiError = false;
+    try {
+      reportResult = await generateStudentAIReport(mockContext);
+    } catch (err: any) {
+      threwAiError = err?.name === 'AIServiceUnavailableError';
+    }
+
     assert(
-      'Fallback report accurately recognizes zero sessions and assigns grade C',
-      fallbackReport.overallGrade === 'يحتاج متابعة وتثبيت (C)' &&
-        fallbackReport.generatedByAI === false,
-      fallbackReport
+      'توليد التقرير يتم عبر Gemini AI أو يرفض العمل عند انقطاع الاتصال',
+      threwAiError || reportResult?.generatedByAI === true,
+      reportResult || { threwAiError }
     );
 
   } catch (error: any) {

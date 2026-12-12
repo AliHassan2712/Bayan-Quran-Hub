@@ -28,7 +28,7 @@ export const SettingsView: React.FC = () => {
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // AI Connection Test state
+  // حالة اختبار الاتصال بالذكاء الاصطناعي
   const [testingAi, setTestingAi] = useState(false);
   const [aiTestResult, setAiTestResult] = useState<AiTestResult | null>(null);
   const [aiTestError, setAiTestError] = useState<string | null>(null);
@@ -107,7 +107,7 @@ export const SettingsView: React.FC = () => {
 
   return (
     <div className="space-y-6 [direction:rtl]">
-      {/* Top Header */}
+      {/* الترويسة العلوية */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[#1C4B33] tracking-tight">
@@ -118,7 +118,7 @@ export const SettingsView: React.FC = () => {
           </p>
         </div>
 
-        {/* Global Save Button */}
+        {/* زر الحفظ العام */}
         <button
           type="button"
           onClick={handleSave}
@@ -139,7 +139,7 @@ export const SettingsView: React.FC = () => {
         </button>
       </div>
 
-      {/* Success / Error Banners */}
+      {/* لافتات النجاح / الخطأ */}
       {saveSuccess && (
         <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-black flex items-center gap-2 animate-in fade-in duration-200">
           <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -154,7 +154,7 @@ export const SettingsView: React.FC = () => {
         </div>
       )}
 
-      {/* Tabs Navigation */}
+      {/* شريط التبويبات */}
       <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-2">
         <button
           type="button"
@@ -209,7 +209,7 @@ export const SettingsView: React.FC = () => {
         </button>
       </div>
 
-      {/* Tab 1: Center Identity & Profile */}
+      {/* التبويب 1: هوية المركز وملفه التعريفي */}
       {activeTab === 'profile' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-2xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
@@ -223,7 +223,7 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Center Name */}
+            {/* اسم المركز */}
             <div>
               <label className="block text-xs font-black text-stone-800 mb-1.5">
                 اسم المركز القرآني الرسمي:
@@ -236,7 +236,7 @@ export const SettingsView: React.FC = () => {
               />
             </div>
 
-            {/* Slogan */}
+            {/* الشعار اللفظي */}
             <div>
               <label className="block text-xs font-black text-stone-800 mb-1.5">
                 الشعار اللفظي أو الرؤية:
@@ -249,7 +249,7 @@ export const SettingsView: React.FC = () => {
               />
             </div>
 
-            {/* Phone */}
+            {/* رقم الهاتف */}
             <div>
               <label className="block text-xs font-black text-stone-800 mb-1.5">
                 رقم هاتف المركز / الواتساب:
@@ -265,7 +265,7 @@ export const SettingsView: React.FC = () => {
               </div>
             </div>
 
-            {/* Email */}
+            {/* البريد الإلكتروني */}
             <div>
               <label className="block text-xs font-black text-stone-800 mb-1.5">
                 البريد الإلكتروني الرسمي:
@@ -281,7 +281,7 @@ export const SettingsView: React.FC = () => {
               </div>
             </div>
 
-            {/* Address */}
+            {/* العنوان */}
             <div className="md:col-span-2">
               <label className="block text-xs font-black text-stone-800 mb-1.5">
                 مقر المركز والعنوان:
@@ -300,7 +300,7 @@ export const SettingsView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 2: Academic & Quranic Policies */}
+      {/* التبويب 2: السياسات الأكاديمية والقرآنية */}
       {activeTab === 'academic' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-2xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
@@ -314,7 +314,7 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Minimum Passing Score */}
+            {/* الحد الأدنى لدرجة النجاح */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 space-y-2">
               <label className="block text-xs font-black text-[#1C4B33]">
                 درجة الاجتياز الصغرى في جلسات التسميع (%):
@@ -346,7 +346,7 @@ export const SettingsView: React.FC = () => {
               </span>
             </div>
 
-            {/* Max Memorization Mistakes */}
+            {/* الحد الأقصى لأخطاء الحفظ */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 space-y-2">
               <label className="block text-xs font-black text-[#1C4B33]">
                 الحد الأقصى لأخطاء الحفظ المسموحة بالجلسة:
@@ -372,7 +372,7 @@ export const SettingsView: React.FC = () => {
               </span>
             </div>
 
-            {/* Max Tajweed Mistakes */}
+            {/* الحد الأقصى لأخطاء التجويد */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 space-y-2">
               <label className="block text-xs font-black text-[#1C4B33]">
                 الحد الأقصى لأخطاء التجويد والمخارج المسموحة:
@@ -398,7 +398,7 @@ export const SettingsView: React.FC = () => {
               </span>
             </div>
 
-            {/* Consecutive Fails Alert Threshold */}
+            {/* عتبة تنبيه الإخفاقات المتتالية */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 space-y-2">
               <label className="block text-xs font-black text-[#1C4B33]">
                 مرات الرسوب المتتالية لإطلاق إنذار التعثر:
@@ -427,7 +427,7 @@ export const SettingsView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: AI & Gemini Settings */}
+      {/* التبويب 3: إعدادات الذكاء الاصطناعي و Gemini */}
       {activeTab === 'ai' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-2xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
@@ -440,7 +440,7 @@ export const SettingsView: React.FC = () => {
             </p>
           </div>
 
-          {/* Model Status Card */}
+          {/* بطاقة حالة النموذج */}
           <div className="p-5 rounded-2xl bg-linear-to-r from-[#FAF5EB] to-white border border-[#C28E5C]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -449,7 +449,7 @@ export const SettingsView: React.FC = () => {
                   <span>النموذج المعتمد:</span>
                 </span>
                 <select
-                  value={settings.aiSettings.modelName || 'gemini-3.6-flash'}
+                  value={settings.aiSettings.modelName || 'gemini-3.5-flash-lite'}
                   onChange={(e) =>
                     setSettings({
                       ...settings,
@@ -461,9 +461,10 @@ export const SettingsView: React.FC = () => {
                   }
                   className="text-xs font-mono font-bold bg-white px-3 py-1.5 rounded-xl border border-[#C28E5C]/35 text-stone-900 focus:outline-hidden focus:ring-2 focus:ring-[#1C4B33]/20"
                 >
-                  <option value="gemini-3.6-flash">gemini-3.6-flash (الموصى به — سرعة واستقرار)</option>
-                  <option value="gemini-3.5-flash">gemini-3.5-flash (مستقر وسريع)</option>
-                  <option value="gemini-3.8-flash">gemini-3.8-flash (الأحدث لمهام الذكاء العالي)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الموصى به — الأسرع والأكثر استقراراً)</option>
+                  <option value="gemini-3.5-flash">gemini-3.5-flash (متوازن وعالي الدقة)</option>
+                  <option value="gemini-3.6-flash">gemini-3.6-flash (تحليل متقدم)</option>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash (أحدث جيل للمهام المعقدة)</option>
                   <option value="gemini-flash-latest">gemini-flash-latest (تحديث تلقائي)</option>
                 </select>
               </div>
@@ -492,7 +493,7 @@ export const SettingsView: React.FC = () => {
             </button>
           </div>
 
-          {/* AI Test Feedback */}
+          {/* نتائج اختبار الذكاء الاصطناعي */}
           {aiTestResult && (
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-bold flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -515,7 +516,7 @@ export const SettingsView: React.FC = () => {
             </div>
           )}
 
-          {/* Feature Toggles */}
+          {/* مفاتيح تفعيل المزايا */}
           <div className="space-y-4 pt-2">
             <label className="flex items-center justify-between p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 cursor-pointer">
               <div>
@@ -570,7 +571,7 @@ export const SettingsView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 4: Student Access & PIN Security */}
+      {/* التبويب 4: وصول الطلاب وأمان رمز الدخول (PIN) */}
       {activeTab === 'security' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/90 shadow-2xs space-y-6">
           <div className="border-b border-stone-100 pb-4">
@@ -584,7 +585,7 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* PIN Length */}
+            {/* طول رمز الدخول (PIN) */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 space-y-2">
               <label className="block text-xs font-black text-[#1C4B33]">
                 طول رمز الـ PIN السريع (عدد الخانات):
@@ -602,7 +603,7 @@ export const SettingsView: React.FC = () => {
               </span>
             </div>
 
-            {/* Max PIN Attempts */}
+            {/* الحد الأقصى لمحاولات إدخال رمز الدخول (PIN) */}
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-stone-200 space-y-2">
               <label className="block text-xs font-black text-[#1C4B33]">
                 الحد الأقصى للمحاولات الخاطئة المتتالية:

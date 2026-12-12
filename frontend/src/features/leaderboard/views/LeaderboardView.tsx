@@ -56,7 +56,7 @@ export const LeaderboardView: React.FC = () => {
 
   return (
     <div className="space-y-6 [direction:rtl]">
-      {/* Top Banner */}
+      {/* الشريط العلوي */}
       <div className="bg-gradient-to-r from-bayan-olive-950 via-bayan-olive-900 to-bayan-olive-800 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden border border-bayan-gold-500/20">
         <div className="absolute top-0 left-0 w-80 h-80 bg-bayan-gold-500/10 rounded-full blur-3xl -translate-x-20 -translate-y-20 pointer-events-none" />
 
@@ -86,9 +86,9 @@ export const LeaderboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* Control Switchers: Gender Tabs & Period Filter */}
+      {/* أزرار التبديل: تبويبات الجنس ومُرشّح الفترة */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs">
-        {/* Gender Tabs */}
+        {/* تبويبات الجنس */}
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
           <button
             type="button"
@@ -115,7 +115,7 @@ export const LeaderboardView: React.FC = () => {
           </button>
         </div>
 
-        {/* Teacher Halaqah Scope Selector */}
+        {/* محدد نطاق حلقة المعلم */}
         {isTeacher && user?.halaqahId && (
           <div className="flex items-center gap-1.5 p-1 bg-amber-50/80 border border-amber-300/80 rounded-xl">
             <button
@@ -143,7 +143,7 @@ export const LeaderboardView: React.FC = () => {
           </div>
         )}
 
-        {/* Period Switcher */}
+        {/* مبدّل الفترة الزمنية */}
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
@@ -174,7 +174,7 @@ export const LeaderboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* Error Banner */}
+      {/* لافتة الخطأ */}
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -191,7 +191,7 @@ export const LeaderboardView: React.FC = () => {
         </div>
       )}
 
-      {/* Loading Indicator */}
+      {/* مؤشر التحميل */}
       {loading && !data && (
         <div className="p-16 text-center bg-white rounded-3xl border border-slate-200 shadow-2xs">
           <Loader2 className="w-9 h-9 animate-spin text-bayan-olive-900 mx-auto mb-3" />
@@ -204,18 +204,18 @@ export const LeaderboardView: React.FC = () => {
         </div>
       )}
 
-      {/* Main Leaderboard Display */}
+      {/* العرض الرئيسي للوحة الصدارة */}
       {data && (
         <div className="space-y-6">
-          {/* 1. The Podium (Top 3) */}
+          {/* 1. منصة التتويج (أفضل 3 طلاب) */}
           <LeaderboardPodium podium={data.podium} gender={data.gender} />
 
-          {/* 2. Top 10 Table */}
+          {/* 2. جدول أفضل 10 طلاب */}
           <LeaderboardTable students={data.leaderboard} gender={data.gender} />
         </div>
       )}
 
-      {/* Printable Poster Modal */}
+      {/* نافذة الملصق القابل للطباعة */}
       <PrintableLeaderboardPoster
         data={data}
         isOpen={isPosterModalOpen}

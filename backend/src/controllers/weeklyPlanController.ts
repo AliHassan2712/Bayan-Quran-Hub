@@ -13,13 +13,14 @@ import {
   UpdateDailyTargetStatusPayload,
   UpdateWeeklyPlanPayload,
 } from '../types/weeklyPlan.js';
-import { generateAdaptiveWeeklyTargets } from '../services/adaptivePlanService.js';
 import { consultAIForWeeklyPlan } from '../services/aiPlanAdvisorService.js';
+import { AIServiceUnavailableError } from '../services/geminiClient.js';
 import { RecitationSession } from '../models/RecitationSession.js';
 import { AttendanceRecord } from '../models/AttendanceRecord.js';
 import { AttendanceStatus } from '../types/attendance.js';
 import { getSurahByNameOrNumber } from '../constants/quranData.js';
 
+// توحيد التاريخ إلى بداية اليوم بتوقيت UTC لتفادي فروق المناطق الزمنية عند المقارنة
 const normalizeToStartOfDay = (dateInput?: string | Date): Date => {
   const d = dateInput ? new Date(dateInput) : new Date();
   d.setUTCHours(0, 0, 0, 0);
@@ -27,8 +28,104 @@ const normalizeToStartOfDay = (dateInput?: string | Date): Date => {
 };
 
 /**
+ * تجميع السياق الأكاديمي الحقيقي للطالب (التسميع، الحضور، ونقطة الانطلاق القرآنية) لتمريره إلى الذكاء الاصطناعي
+ */
+async function buildStudentAIContext(
+  student: any,
+  weekStartDate: Date,
+  options: {
+    startSurahNumber?: number;
+    startAyahNumber?: number;
+    daysToInclude?: any[];
+    requestedPace?: TargetPace;
+  }
+) {
+  const studentId = student._id.toString();
+
+  // جلب آخر 8 جلسات تسميع وسجلات الحضور لحساب الالتزام والأداء الفعلي
+  const [recentSessions, attendanceRecords] = await Promise.all([
+    RecitationSession.find({ student: studentId })
+      .sort({ sessionDate: -1 })
+      .limit(8)
+      .select('score memorizationMistakes tajweedMistakes passed sessionType'),
+    AttendanceRecord.find({ student: studentId }),
+  ]);
+
+  let presentOrLate = 0;
+  attendanceRecords.forEach((r) => {
+    if (
+      r.status === AttendanceStatus.PRESENT ||
+      r.status === AttendanceStatus.LATE
+    ) {
+      presentOrLate++;
+    }
+  });
+
+  const attendanceRate =
+    attendanceRecords.length > 0
+      ? Math.round((presentOrLate / attendanceRecords.length) * 100)
+      : 100;
+
+  // تحديد سورة وآية الانطلاق من الطلب الصريح أو من تقدم الطالب المسجل
+  let startSurah = options.startSurahNumber;
+  if (!startSurah && student.currentProgress?.surah) {
+    const meta = getSurahByNameOrNumber(student.currentProgress.surah);
+    if (meta) startSurah = meta.number;
+  }
+  if (!startSurah) {
+    if (
+      student.currentLevel === 'TALQEEN_BEGINNER' ||
+      student.currentLevel === 'JUZ_AMMA_TABARAK'
+    ) {
+      startSurah = 78; // سورة النبأ (بداية جزء عم)
+    } else {
+      startSurah = 1;
+    }
+  }
+
+  const startAyah =
+    options.startAyahNumber ||
+    Number(student.currentProgress?.ayah) ||
+    1;
+
+  const startSurahMeta = getSurahByNameOrNumber(startSurah);
+  const startSurahName = startSurahMeta ? `سورة ${startSurahMeta.name}` : `سورة ${startSurah}`;
+  const studentName = (student.user as any)?.name || 'طالب';
+
+  return {
+    studentName,
+    startSurah,
+    startAyah,
+    startSurahName,
+    attendanceRate,
+    recentSessionsCount: recentSessions.length,
+    aiInput: {
+      studentName,
+      currentLevel: student.currentLevel,
+      memorizedJuzCount: student.memorizedJuzCount || 0,
+      currentSurah: student.currentProgress?.surah || startSurahName,
+      currentAyah: startAyah,
+      startSurahNumber: startSurah,
+      startAyahNumber: startAyah,
+      startSurahName,
+      weekStartDate,
+      daysToInclude: options.daysToInclude,
+      requestedPace: options.requestedPace,
+      recentSessions: recentSessions.map((s) => ({
+        score: s.score,
+        memorizationMistakes: s.memorizationMistakes,
+        tajweedMistakes: s.tajweedMistakes,
+        passed: s.passed,
+        sessionType: s.sessionType,
+      })),
+      attendanceRate,
+    },
+  };
+}
+
+/**
  * 1. POST /api/plans
- * Manually create a weekly plan for a student
+ * إنشاء خطة أسبوعية يدوياً لطالب محدد
  */
 export const createWeeklyPlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -70,12 +167,13 @@ export const createWeeklyPlan = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    // Verify student belongs to this halaqah
+    // التحقق من انتماء الطالب للحلقة المحددة
     if (student.currentHalaqah?.toString() !== payload.halaqahId) {
       res.status(400).json({ success: false, message: 'الطالب غير مسجل في هذه الحلقة' });
       return;
     }
 
+    // التحقق من صلاحية المحفّظ على الحلقة
     const currentUserRole = (req as any).user?.role;
     if (currentUserRole === 'TEACHER') {
       if (halaqah.teacher?.toString() !== currentUserId) {
@@ -89,7 +187,7 @@ export const createWeeklyPlan = async (req: Request, res: Response): Promise<voi
     endDate.setDate(startDate.getDate() + 6);
     endDate.setUTCHours(23, 59, 59, 999);
 
-    // Deactivate previous active plans for the same student on this start date
+    // إلغاء تفعيل أي خطة نشطة سابقة لنفس الطالب في نفس بداية الأسبوع
     await WeeklyPlan.updateMany(
       {
         student: payload.studentId,
@@ -133,7 +231,7 @@ export const createWeeklyPlan = async (req: Request, res: Response): Promise<voi
       data: populated,
     });
   } catch (error: any) {
-    console.error('[Create Weekly Plan Error]:', error);
+    console.error('[خطأ إنشاء الخطة الأسبوعية]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في إنشاء الخطة الأسبوعية',
@@ -144,7 +242,7 @@ export const createWeeklyPlan = async (req: Request, res: Response): Promise<voi
 
 /**
  * 2. POST /api/plans/adaptive/generate
- * Auto-generate an adaptive weekly plan based on student current progress
+ * اعتماد وحفظ خطة الذكاء الاصطناعي الأسبوعية (أو توليدها عبر Gemini AI إذا لم تُرسل أهداف مولدة مسبقاً)
  */
 export const generateAdaptivePlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -159,7 +257,7 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
     if (!payload.studentId || !payload.weekStartDate) {
       res.status(400).json({
         success: false,
-        message: 'بيانات التوليد التكيفي غير مكتملة (معرف الطالب وتاريخ البداية مطلوبان)',
+        message: 'بيانات الخطة غير مكتملة (معرف الطالب وتاريخ البداية مطلوبان)',
       });
       return;
     }
@@ -208,37 +306,46 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
 
     const weekStartDate = normalizeToStartOfDay(payload.weekStartDate);
 
-    // Resolve starting point: override or student currentProgress
-    let startSurah = payload.startSurahNumber;
-    if (!startSurah && student.currentProgress?.surah) {
-      const meta = getSurahByNameOrNumber(student.currentProgress.surah);
-      if (meta) startSurah = meta.number;
-    }
-    if (!startSurah) {
-      if (
-        student.currentLevel === 'TALQEEN_BEGINNER' ||
-        student.currentLevel === 'JUZ_AMMA_TABARAK'
-      ) {
-        startSurah = 78; // سورة النبأ (بداية جزء عم)
-      } else {
-        startSurah = 1;
-      }
+    // إذا كانت الأهداف اليومية المولدة بالذكاء الاصطناعي مرفقة وموثقة نعتمدها مباشرة، وإلا نستدعي الذكاء الاصطناعي الحقيقي
+    const hasVerifiedAiDraft =
+      Array.isArray(payload.dailyTargets) &&
+      payload.dailyTargets.length > 0 &&
+      payload.aiRecommendation?.generatedByAI === true;
+
+    let dailyTargets: any[];
+    let weekEndDate: Date;
+    let aiAdvice = payload.aiRecommendation;
+    let studentMetaForPreview: any = null;
+
+    if (hasVerifiedAiDraft) {
+      dailyTargets = payload.dailyTargets!.map((t) => ({
+        ...t,
+        date: normalizeToStartOfDay(t.date),
+        status: DailyTargetStatus.PENDING,
+      }));
+      const maxTime = Math.max(...dailyTargets.map((t) => new Date(t.date).getTime()));
+      weekEndDate = new Date(maxTime);
+      weekEndDate.setUTCHours(23, 59, 59, 999);
+    } else {
+      const ctx = await buildStudentAIContext(student, weekStartDate, {
+        startSurahNumber: payload.startSurahNumber,
+        startAyahNumber: payload.startAyahNumber,
+        daysToInclude: payload.daysToInclude,
+        requestedPace: payload.targetPace,
+      });
+      const aiResult = await consultAIForWeeklyPlan(ctx.aiInput);
+      dailyTargets = aiResult.dailyTargets;
+      weekEndDate = aiResult.weekEndDate;
+      aiAdvice = aiResult.advice;
+      studentMetaForPreview = {
+        id: student._id.toString(),
+        name: ctx.studentName,
+        currentLevel: student.currentLevel,
+        memorizedJuzCount: student.memorizedJuzCount,
+      };
     }
 
-    const startAyah =
-      payload.startAyahNumber ||
-      Number(student.currentProgress?.ayah) ||
-      1;
-
-    const { dailyTargets, weekEndDate } = generateAdaptiveWeeklyTargets({
-      weekStartDate,
-      targetPace: payload.targetPace || TargetPace.ONE_PAGE,
-      daysToInclude: payload.daysToInclude,
-      startSurahNumber: startSurah,
-      startAyahNumber: startAyah,
-      currentLevel: student.currentLevel,
-      memorizedJuzCount: student.memorizedJuzCount || 0,
-    });
+    const resolvedPace = payload.targetPace || aiAdvice?.recommendedPace || TargetPace.ONE_PAGE;
 
     const planData: any = {
       student: student._id,
@@ -246,20 +353,17 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
       teacher: halaqah.teacher || currentUserId,
       weekStartDate,
       weekEndDate,
-      title: payload.aiRecommendation
-        ? `خطة الحفظ الذكية بالـ AI - ${payload.aiRecommendation.primaryFocus}`
-        : `خطة الحفظ التكيفية (${payload.targetPace || TargetPace.ONE_PAGE})`,
-      targetPace: payload.targetPace || TargetPace.ONE_PAGE,
+      title: `خطة الحفظ الذكية بالـ AI - ${aiAdvice?.primaryFocus || 'خطة أسبوعية متكيفة'}`,
+      targetPace: resolvedPace,
       dailyTargets,
       status: PlanStatus.ACTIVE,
-      notes: payload.notes || payload.aiRecommendation?.pedagogicalAdvice || '',
-      aiRecommendation: payload.aiRecommendation,
+      notes: payload.notes || aiAdvice?.pedagogicalAdvice || '',
+      aiRecommendation: aiAdvice,
       createdBy: currentUserId,
     };
 
-    // If caller wants to save immediately to DB
+    // حفظ الخطة واعتمادها مباشرة في قاعدة البيانات
     if (payload.saveImmediately) {
-      // Cancel previous active plan for same week
       await WeeklyPlan.updateMany(
         {
           student: student._id,
@@ -280,19 +384,20 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
 
       res.status(201).json({
         success: true,
-        message: 'تم توليد واعتماد الخطة الأسبوعية التكيفية بنجاح',
+        message: 'تم توليد واعتماد خطة الذكاء الاصطناعي الأسبوعية بنجاح',
         data: populated,
       });
       return;
     }
 
-    // Otherwise return preview for teacher inspection
+    // إرجاع معاينة الخطة للمحفّظ قبل الاعتماد النهائي
     res.json({
       success: true,
-      message: 'تم توليد مسودة الخطة التكيفية بنجاح للمراجعة والاعتماد',
+      message: 'تم توليد مسودة الخطة الذكية بنجاح للمراجعة والاعتماد',
       data: {
         ...planData,
-        studentInfo: {
+        aiAdvice,
+        studentInfo: studentMetaForPreview || {
           id: student._id.toString(),
           name: (student.user as any)?.name || 'طالب',
           currentLevel: student.currentLevel,
@@ -306,10 +411,18 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
       },
     });
   } catch (error: any) {
-    console.error('[Generate Adaptive Plan Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ توليد الخطة التكيفية]:', error);
     res.status(500).json({
       success: false,
-      message: 'فشل في توليد الخطة الأسبوعية التكيفية',
+      message: 'فشل في توليد الخطة الأسبوعية بالذكاء الاصطناعي',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
@@ -317,7 +430,7 @@ export const generateAdaptivePlan = async (req: Request, res: Response): Promise
 
 /**
  * 2.b POST /api/plans/adaptive/ai-recommendation
- * Consult AI Pedagogical Advisor to diagnose student and recommend personalized plan
+ * استشارة المستشار التربوي (Gemini AI) لتشخيص الطالب وإنشاء خطته الأسبوعية كاملةً
  */
 export const generateAIPlanRecommendation = async (
   req: Request,
@@ -335,6 +448,7 @@ export const generateAIPlanRecommendation = async (
       daysToInclude,
       startSurahNumber,
       startAyahNumber,
+      targetPace,
       saveImmediately,
     } = req.body;
 
@@ -370,84 +484,17 @@ export const generateAIPlanRecommendation = async (
       }
     }
 
-    // 1. Fetch recent recitation sessions (up to 8)
-    const recentSessions = await RecitationSession.find({ student: studentId })
-      .sort({ sessionDate: -1 })
-      .limit(8)
-      .select('score memorizationMistakes tajweedMistakes passed sessionType');
-
-    // 2. Fetch attendance history to calculate attendance rate
-    const attendanceRecords = await AttendanceRecord.find({ student: studentId });
-    let presentOrLate = 0;
-    attendanceRecords.forEach((r) => {
-      if (
-        r.status === AttendanceStatus.PRESENT ||
-        r.status === AttendanceStatus.LATE
-      ) {
-        presentOrLate++;
-      }
-    });
-    const attendanceRate =
-      attendanceRecords.length > 0
-        ? Math.round((presentOrLate / attendanceRecords.length) * 100)
-        : 100;
-
     const targetStartDate = normalizeToStartOfDay(weekStartDate);
-
-    // 3. Resolve starting surah/ayah from explicit payload, or student's currentProgress
-    let startSurah = startSurahNumber;
-    if (!startSurah && student.currentProgress?.surah) {
-      const meta = getSurahByNameOrNumber(student.currentProgress.surah);
-      if (meta) startSurah = meta.number;
-    }
-    if (!startSurah) {
-      if (
-        student.currentLevel === 'TALQEEN_BEGINNER' ||
-        student.currentLevel === 'JUZ_AMMA_TABARAK'
-      ) {
-        startSurah = 78; // سورة النبأ (بداية جزء عم)
-      } else {
-        startSurah = 1;
-      }
-    }
-
-    const startAyah =
-      startAyahNumber ||
-      Number(student.currentProgress?.ayah) ||
-      1;
-
-    const startSurahMeta = getSurahByNameOrNumber(startSurah);
-    const startSurahName = startSurahMeta ? `سورة ${startSurahMeta.name}` : `سورة ${startSurah}`;
-
-    // 4. Consult AI Advisor with real Quran position context
-    const studentName = (student.user as any)?.name || 'طالب';
-    const aiAdvice = await consultAIForWeeklyPlan({
-      studentName,
-      currentLevel: student.currentLevel,
-      memorizedJuzCount: student.memorizedJuzCount || 0,
-      currentSurah: student.currentProgress?.surah || startSurahName,
-      currentAyah: startAyah,
-      startSurahName,
-      recentSessions: recentSessions.map((s) => ({
-        score: s.score,
-        memorizationMistakes: s.memorizationMistakes,
-        tajweedMistakes: s.tajweedMistakes,
-        passed: s.passed,
-        sessionType: s.sessionType,
-      })),
-      attendanceRate,
-    });
-
-    // 5. Generate verified Quran targets matching AI recommended pace
-    const { dailyTargets, weekEndDate } = generateAdaptiveWeeklyTargets({
-      weekStartDate: targetStartDate,
-      targetPace: aiAdvice.recommendedPace,
+    const ctx = await buildStudentAIContext(student, targetStartDate, {
+      startSurahNumber,
+      startAyahNumber,
       daysToInclude,
-      startSurahNumber: startSurah,
-      startAyahNumber: startAyah,
-      currentLevel: student.currentLevel,
-      memorizedJuzCount: student.memorizedJuzCount || 0,
+      requestedPace: targetPace,
     });
+
+    // استدعاء Gemini AI لتشخيص مستوى الطالب وبناء جدول الأوراد اليومية كاملاً
+    const aiResult = await consultAIForWeeklyPlan(ctx.aiInput);
+    const { advice: aiAdvice, dailyTargets, weekEndDate } = aiResult;
 
     const planData = {
       student: student._id,
@@ -493,21 +540,21 @@ export const generateAIPlanRecommendation = async (
 
     res.json({
       success: true,
-      message: 'تم توليد الخطة الذكية وتشخيص مستوى الطالب بنجاح',
+      message: 'تم توليد الخطة الذكية وتشخيص مستوى الطالب بالذكاء الاصطناعي بنجاح',
       data: {
         ...planData,
         aiAdvice,
         studentInfo: {
           id: student._id.toString(),
-          name: studentName,
+          name: ctx.studentName,
           currentLevel: student.currentLevel,
           memorizedJuzCount: student.memorizedJuzCount,
           currentProgress: student.currentProgress,
-          startSurah,
-          startSurahName,
-          startAyah,
-          attendanceRate,
-          recentSessionsCount: recentSessions.length,
+          startSurah: ctx.startSurah,
+          startSurahName: ctx.startSurahName,
+          startAyah: ctx.startAyah,
+          attendanceRate: ctx.attendanceRate,
+          recentSessionsCount: ctx.recentSessionsCount,
         },
         halaqahInfo: {
           id: halaqahObj._id.toString(),
@@ -517,7 +564,15 @@ export const generateAIPlanRecommendation = async (
       },
     });
   } catch (error: any) {
-    console.error('[AI Plan Recommendation Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ توصية خطة الذكاء الاصطناعي]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استشارة وتوليد خطة الذكاء الاصطناعي',
@@ -528,7 +583,7 @@ export const generateAIPlanRecommendation = async (
 
 /**
  * 3. GET /api/plans/student/:studentId/active
- * Get currently active weekly plan for a student
+ * جلب الخطة الأسبوعية النشطة الحالية للطالب (أو أحدث خطة مسجلة)
  */
 export const getStudentActivePlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -548,6 +603,7 @@ export const getStudentActivePlan = async (req: Request, res: Response): Promise
       return;
     }
 
+    // حماية الوصول والتحقق من الصلاحيات لمنع الوصول غير المصرح به (IDOR)
     if (currentUserRole === 'STUDENT') {
       if (studentDoc.user?.toString() !== currentUserId) {
         res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على خطة طالب آخر' });
@@ -567,7 +623,7 @@ export const getStudentActivePlan = async (req: Request, res: Response): Promise
       }
     }
 
-    // Try finding an ACTIVE plan first, or the most recent one
+    // البحث عن خطة نشطة أولاً، وإلا جلب أحدث خطة محفوظة
     let plan = await WeeklyPlan.findOne({
       student: studentId,
       status: PlanStatus.ACTIVE,
@@ -596,7 +652,7 @@ export const getStudentActivePlan = async (req: Request, res: Response): Promise
       data: plan,
     });
   } catch (error: any) {
-    console.error('[Get Student Active Plan Error]:', error);
+    console.error('[خطأ جلب الخطة النشطة للطالب]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع الخطة الأسبوعية للطالب',
@@ -607,7 +663,7 @@ export const getStudentActivePlan = async (req: Request, res: Response): Promise
 
 /**
  * 4. GET /api/plans/student/:studentId/history
- * Get paginated history of weekly plans for a student
+ * استرجاع سجل الخطط الأسبوعية للطالب مع التقسيم لصفحات
  */
 export const getStudentPlansHistory = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -676,7 +732,7 @@ export const getStudentPlansHistory = async (req: Request, res: Response): Promi
       },
     });
   } catch (error: any) {
-    console.error('[Get Student Plans History Error]:', error);
+    console.error('[خطأ جلب سجل خطط الطالب]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع سجل خطط الطالب',
@@ -687,7 +743,7 @@ export const getStudentPlansHistory = async (req: Request, res: Response): Promi
 
 /**
  * 5. GET /api/plans/halaqah/:halaqahId
- * Get weekly plans of all students in a halaqah for a specific week
+ * استرجاع خطط جميع طلاب حلقة محددة لأسبوع أو حالة معينة
  */
 export const getHalaqahWeeklyPlans = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -734,7 +790,7 @@ export const getHalaqahWeeklyPlans = async (req: Request, res: Response): Promis
       data: plans,
     });
   } catch (error: any) {
-    console.error('[Get Halaqah Weekly Plans Error]:', error);
+    console.error('[خطأ جلب خطط الحلقة الأسبوعية]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع خطط الحلقة الأسبوعية',
@@ -745,7 +801,7 @@ export const getHalaqahWeeklyPlans = async (req: Request, res: Response): Promis
 
 /**
  * 6. PATCH /api/plans/:id/daily-target
- * Sheikh marks a specific daily target as completed, partial, or missed
+ * تحديث حالة إنجاز ورد يوم محدد (مُنجز، جزئي، فائت) من قبل المحفّظ
  */
 export const updateDailyTargetStatus = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -818,7 +874,7 @@ export const updateDailyTargetStatus = async (req: Request, res: Response): Prom
       data: plan,
     });
   } catch (error: any) {
-    console.error('[Update Daily Target Error]:', error);
+    console.error('[خطأ تحديث حالة الورد اليومي]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في تحديث حالة الورد اليومي',
@@ -829,7 +885,7 @@ export const updateDailyTargetStatus = async (req: Request, res: Response): Prom
 
 /**
  * 7. PATCH /api/plans/:id
- * Update title, status, or notes of a weekly plan
+ * تعديل عنوان أو حالة أو ملاحظات الخطة الأسبوعية
  */
 export const updateWeeklyPlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -881,7 +937,7 @@ export const updateWeeklyPlan = async (req: Request, res: Response): Promise<voi
       data: plan,
     });
   } catch (error: any) {
-    console.error('[Update Weekly Plan Error]:', error);
+    console.error('[خطأ تحديث الخطة الأسبوعية]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في تحديث بيانات الخطة الأسبوعية',
@@ -892,7 +948,7 @@ export const updateWeeklyPlan = async (req: Request, res: Response): Promise<voi
 
 /**
  * 8. DELETE /api/plans/:id
- * Delete a weekly plan
+ * حذف خطة أسبوعية من النظام
  */
 export const deleteWeeklyPlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -933,7 +989,7 @@ export const deleteWeeklyPlan = async (req: Request, res: Response): Promise<voi
       message: 'تم حذف الخطة الأسبوعية بنجاح',
     });
   } catch (error: any) {
-    console.error('[Delete Weekly Plan Error]:', error);
+    console.error('[خطأ حذف الخطة الأسبوعية]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في حذف الخطة الأسبوعية',

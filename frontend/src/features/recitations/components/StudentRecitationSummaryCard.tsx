@@ -70,9 +70,9 @@ export const StudentRecitationSummaryCard: React.FC<StudentRecitationSummaryCard
         </div>
       </div>
 
-      {/* 4 Stat Cards */}
+      {/* 4 بطاقات إحصائية */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        {/* Card 1: Average Score */}
+        {/* البطاقة 1: متوسط الدرجات */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
           <span className="text-[11px] font-bold text-slate-500 block">
             متوسط الدرجات العام
@@ -85,7 +85,7 @@ export const StudentRecitationSummaryCard: React.FC<StudentRecitationSummaryCard
           </div>
         </div>
 
-        {/* Card 2: Memorization Mistakes */}
+        {/* البطاقة 2: أخطاء الحفظ */}
         <div className="p-4 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-1">
           <span className="text-[11px] font-bold text-rose-800 block">
             إجمالي أخطاء الحفظ
@@ -100,7 +100,7 @@ export const StudentRecitationSummaryCard: React.FC<StudentRecitationSummaryCard
           </div>
         </div>
 
-        {/* Card 3: Tajweed Mistakes */}
+        {/* البطاقة 3: أخطاء التجويد */}
         <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-1">
           <span className="text-[11px] font-bold text-amber-800 block">
             إجمالي أخطاء التجويد
@@ -114,7 +114,7 @@ export const StudentRecitationSummaryCard: React.FC<StudentRecitationSummaryCard
           </div>
         </div>
 
-        {/* Card 4: New vs Review */}
+        {/* البطاقة 4: الجديد مقابل المراجعة */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
           <span className="text-[11px] font-bold text-slate-500 block">
             توزيع الجلسات
@@ -136,7 +136,7 @@ export const StudentRecitationSummaryCard: React.FC<StudentRecitationSummaryCard
         </div>
       </div>
 
-      {/* Latest Session Banner */}
+      {/* شريط آخر جلسة */}
       {latest && (
         <div className="p-3.5 rounded-2xl bg-bayan-olive-50/60 border border-bayan-olive-200/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">

@@ -99,7 +99,7 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
                     key={alert._id || alert.id}
                     className="hover:bg-slate-50/80 transition-colors group"
                   >
-                    {/* Student & Halaqah */}
+                    {/* الطالب والحلقة */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-bayan-olive/10 text-bayan-olive flex items-center justify-center font-bold text-xs shrink-0">
@@ -126,14 +126,14 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Alert Type */}
+                    {/* نوع التنبيه */}
                     <td className="py-3 px-3">
                       <span className="inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px] border border-slate-200/60">
                         {ALERT_TYPE_LABELS[alert.type] || alert.type}
                       </span>
                     </td>
 
-                    {/* Severity Badge */}
+                    {/* شارة الخطورة */}
                     <td className="py-3 px-3 text-center">
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black ${severityCfg.badgeBg}`}
@@ -142,7 +142,7 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Trigger Metric */}
+                    {/* مؤشر التفعيل */}
                     <td className="py-3 px-3">
                       {alert.triggerMetrics ? (
                         <div className="text-[11px] font-bold text-slate-700">
@@ -178,7 +178,7 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
                       )}
                     </td>
 
-                    {/* AI Remedial Recommendation */}
+                    {/* التوصية العلاجية بالذكاء الاصطناعي */}
                     <td className="py-3 px-3">
                       {alert.aiRecommendedAction ? (
                         <div className="max-w-xs">
@@ -197,7 +197,7 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
                       )}
                     </td>
 
-                    {/* Status */}
+                    {/* الحالة */}
                     <td className="py-3 px-3 text-center">
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold border ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}
@@ -206,12 +206,12 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Date */}
+                    {/* التاريخ */}
                     <td className="py-3 px-3 text-center text-slate-400 font-medium text-[11px] whitespace-nowrap">
                       {formattedDate}
                     </td>
 
-                    {/* Action */}
+                    {/* الإجراء */}
                     <td className="py-3 px-4 text-center">
                       {canManage ? (
                         <button
@@ -240,7 +240,7 @@ export const PerformanceAlertsTable: React.FC<PerformanceAlertsTableProps> = ({
         </div>
       </div>
 
-      {/* Remedial Intervention Modal */}
+      {/* نافذة التدخل العلاجي */}
       {selectedAlert && (
         <RemedialInterventionModal
           alert={selectedAlert}

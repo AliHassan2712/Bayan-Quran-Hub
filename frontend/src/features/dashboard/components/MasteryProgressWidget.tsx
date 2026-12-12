@@ -42,7 +42,7 @@ export const MasteryProgressWidget: React.FC = () => {
               </span>
             </div>
 
-            {/* Progress Bar Container */}
+            {/* حاوية شريط التقدم */}
             <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-l from-bayan-olive-800 to-bayan-gold-500 rounded-full transition-all duration-500"

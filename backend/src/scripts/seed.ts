@@ -192,7 +192,7 @@ const seedUsers = async () => {
       }
     }
 
-    // Seed Sample Halaqat with 1:1 Teacher assignment
+    // بذر حلقات تجريبية مع تعيين المعلمين بعلاقة 1:1
     const teacher1 = await User.findOne({ email: 'teacher@bayan.com' });
     const teacher2 = await User.findOne({ email: 'teacher2@bayan.com' });
     const teacher3 = await User.findOne({ email: 'teacher3@bayan.com' });
@@ -259,7 +259,7 @@ const seedUsers = async () => {
           await Halaqah.create(hData);
           console.log(`[Created]: Halaqah "${hData.name}"`);
         } else {
-          // Ensure teacher is updated to the unique teacher
+          // التأكد من تحديث المعلم إلى المعلم الفريد
           existing.teacher = hData.teacher as any;
           await existing.save();
           console.log(`[Updated]: Halaqah "${hData.name}" assigned to unique teacher.`);
@@ -267,7 +267,7 @@ const seedUsers = async () => {
       }
     }
 
-    // Seed Sample Student Profiles
+    // بذر ملفات طلاب تجريبية
     const halaqahNour = await Halaqah.findOne({ name: { $regex: 'حلقة النور الجامعة' } });
     const halaqahAsim = await Halaqah.findOne({ name: { $regex: 'حلقة الإمام عاصم' } });
     const halaqahBaraem = await Halaqah.findOne({ name: { $regex: 'حلقة الفاتحة للبراعم' } });
@@ -349,7 +349,7 @@ const seedUsers = async () => {
         }
       }
 
-      // Sync active student counts to halaqat
+      // مزامنة أعداد الطلاب النشطين مع الحلقات
       const allHalaqat = await Halaqah.find();
       for (const h of allHalaqat) {
         const count = await Student.countDocuments({
@@ -361,7 +361,7 @@ const seedUsers = async () => {
         console.log(`[Synced]: Halaqah "${h.name}" active students: ${count}/${h.capacity}`);
       }
 
-      // Seed sample recitation sessions
+      // بذر جلسات تسميع تجريبية
       const teacher1 = await User.findOne({ email: 'teacher@bayan.com' });
       const teacher2 = await User.findOne({ email: 'teacher2@bayan.com' });
       const seededStudents = await Student.find().populate('user');
@@ -479,7 +479,7 @@ const seedUsers = async () => {
           }
         }
 
-        // 7. Seed Sample Attendance Records
+        // 7. بذر سجلات حضور تجريبية
         const today = new Date();
         today.setUTCHours(0, 0, 0, 0);
 
@@ -521,7 +521,7 @@ const seedUsers = async () => {
             notes: 'عذر مرضي مقدم مسبقاً من ولي الأمر',
             recordedBy: teacherUser._id,
           },
-          // Yesterday records
+          // سجلات الأمس
           {
             student: student1._id,
             halaqah: student1.currentHalaqah,
@@ -569,7 +569,7 @@ const seedUsers = async () => {
         }
       }
 
-      // 8. Seed Adaptive Weekly Plans for enrolled students
+      // 8. بذر خطط أسبوعية تكيفية للطلاب المسجلين
       console.log('\n[Seeding]: Seeding Adaptive Weekly Plans...');
       const adminUser = await User.findOne({ role: UserRole.ADMIN });
       const sundayThisWeek = new Date();
@@ -619,7 +619,7 @@ const seedUsers = async () => {
       }
     }
 
-    // 9. Seed Sample Financial Transactions (Mosque Donations & Halaqat Expenses)
+    // 9. بذر معاملات مالية تجريبية (تبرعات المسجد ومصروفات الحلقات)
     console.log('\n[Seeding]: Seeding Mosque Financial Transactions & Budgets...');
     const accountantUser = await User.findOne({ role: UserRole.ACCOUNTANT }) || await User.findOne({ role: UserRole.ADMIN });
     const halaqatList = await Halaqah.find();
@@ -682,7 +682,7 @@ const seedUsers = async () => {
           recordedBy: accountantUser._id,
           transactionDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
         },
-        // Expenses
+        // المصروفات
         {
           receiptNumber: 'EXP-2026-0001',
           type: TransactionType.EXPENSE,
@@ -742,7 +742,7 @@ const seedUsers = async () => {
       }
     }
 
-    // 10. Seed Sample System & Role Notifications
+    // 10. بذر إشعارات نظام وأدوار تجريبية
     const existingNotificationCount = await Notification.countDocuments();
     if (existingNotificationCount === 0) {
       const sampleNotifications = [

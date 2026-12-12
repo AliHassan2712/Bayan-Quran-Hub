@@ -49,11 +49,11 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
   parents,
   preselectedHalaqahId,
 }) => {
-  // Mode: direct creation vs existing user link
+  // الوضع: إنشاء مباشر مقابل ربط حساب مستخدم حالي
   const [useExistingAccount, setUseExistingAccount] = useState(false);
   const [userId, setUserId] = useState('');
 
-  // Primary fields
+  // الحقول الأساسية
   const [name, setName] = useState('');
   const [studentPin, setStudentPin] = useState('');
   const [halaqahId, setHalaqahId] = useState(preselectedHalaqahId || '');
@@ -74,13 +74,13 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Helper to generate 4-digit PIN
+  // دالة مساعدة لتوليد رمز دخول (PIN) من 4 أرقام
   const generatePin = () => {
     const pin = Math.floor(1000 + Math.random() * 9000).toString();
     setStudentPin(pin);
   };
 
-  // Reset form when modal opens
+  // إعادة تعيين النموذج عند فتح النافذة المنبثقة
   useEffect(() => {
     if (isOpen) {
       setName('');
@@ -89,7 +89,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
       setHalaqahId(initialHalaqahId);
       setParentId('');
 
-      // Auto-set student gender according to preselected halaqah
+      // تعيين جنس الطالب تلقائيًا وفقًا للحلقة المحددة مسبقًا
       const preHalaqah = activeHalaqat.find((h) => (h.id || (h as any)._id) === initialHalaqahId);
       if (preHalaqah && preHalaqah.gender === 'FEMALE') {
         setGender(StudentGender.FEMALE);
@@ -212,7 +212,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         )}
 
-        {/* 1. Student Name & Quick PIN */}
+        {/* 1. اسم الطالب ورمز الدخول السريع (PIN) */}
         {!useExistingAccount ? (
           <div className="space-y-4 bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100/80">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -231,7 +231,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
                 />
               </div>
 
-              {/* 4-digit PIN */}
+              {/* رمز الدخول (PIN) المكون من 4 أرقام */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-800 flex items-center gap-1">
@@ -289,7 +289,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         )}
 
-        {/* Optional toggle for pre-existing unassigned accounts */}
+        {/* خيار تبديل اختياري للحسابات المسبقة غير المعينة */}
         {availableUsers.length > 0 && (
           <div className="text-left">
             <button
@@ -304,7 +304,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         )}
 
-        {/* 2. Target Halaqah & Parent */}
+        {/* 2. الحلقة المستهدفة وولي الأمر */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -364,7 +364,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 3. Gender & Quran Level */}
+        {/* 3. الجنس والمستوى القرآني */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
@@ -429,7 +429,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 4. Memorized Juz Count & Current Progress */}
+        {/* 4. عدد الأجزاء المحفوظة والتقدم الحالي */}
         <div className="bg-slate-50/70 p-3.5 rounded-2xl border border-slate-200/80 space-y-3">
           <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <BookOpen className="w-4 h-4 text-bayan-olive" />
@@ -487,7 +487,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 5. Contact & Address */}
+        {/* 5. بيانات التواصل والعنوان */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -518,7 +518,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           </div>
         </div>
 
-        {/* 6. Notes */}
+        {/* 6. الملاحظات */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-bayan-olive" />
@@ -533,7 +533,7 @@ export const EnrollStudentModal: React.FC<EnrollStudentModalProps> = ({
           />
         </div>
 
-        {/* Modal Actions */}
+        {/* أزرار إجراءات النافذة */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
           <Button
             type="button"

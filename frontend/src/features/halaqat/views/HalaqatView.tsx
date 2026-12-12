@@ -47,16 +47,16 @@ export const HalaqatView: React.FC = () => {
     isLoading,
     errorMessage,
     successMessage,
-    // Search & Filter
+    // البحث والتصفية
     searchTerm,
     setSearchTerm,
     selectedGender,
     setSelectedGender,
     setPage,
-    // View Switcher
+    // مبدّل طريقة العرض
     viewMode,
     setViewMode,
-    // Modals
+    // النوافذ المنبثقة
     isCreateModalOpen,
     openCreateModal,
     closeCreateModal,
@@ -71,7 +71,7 @@ export const HalaqatView: React.FC = () => {
     onDeleteHalaqah,
   } = useHalaqatManagement(true);
 
-  // If user is a teacher, redirect directly to their halaqah details page!
+  // إذا كان المستخدم معلماً، يتم توجيهه مباشرة إلى صفحة تفاصيل حلقته!
   useEffect(() => {
     if (isTeacher) {
       if (user?.halaqahId) {
@@ -93,7 +93,7 @@ export const HalaqatView: React.FC = () => {
     );
   }
 
-  // Gender tabs: Boys, Girls, All
+  // تبويبات الجنس: البنين، البنات، الكل
   const genderTabs = [
     { label: 'كافة الحلقات', value: 'ALL', count: metrics?.totalHalaqat },
     {
@@ -115,7 +115,7 @@ export const HalaqatView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Header */}
+      {/* 1. الترويسة */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/70 shadow-xs">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
@@ -141,7 +141,7 @@ export const HalaqatView: React.FC = () => {
         )}
       </div>
 
-      {/* Notifications */}
+      {/* الإشعارات */}
       {successMessage && (
         <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-800 text-xs font-semibold flex items-center gap-2.5 animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -156,7 +156,7 @@ export const HalaqatView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Top 4 KPI Metrics (Serene Executive Row) */}
+      {/* 2. مؤشرات الأداء الأربعة في الأعلى (صف تنفيذي هادئ) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
@@ -203,9 +203,9 @@ export const HalaqatView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Toolbar: Search, Gender Tabs, and View Switcher */}
+      {/* 3. شريط الأدوات: البحث وتبويبات الجنس ومبدّل العرض */}
       <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
-        {/* Universal FilterTabs for Boys / Girls */}
+        {/* تبويبات التصفية العامة للبنين والبنات */}
         <FilterTabs
           tabs={genderTabs}
           selected={selectedGender}
@@ -213,7 +213,7 @@ export const HalaqatView: React.FC = () => {
         />
 
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-3 border-t border-slate-100">
-          {/* Universal SearchBar */}
+          {/* شريط البحث العام */}
           <div className="w-full lg:max-w-md">
             <SearchBar
               value={searchTerm}
@@ -223,7 +223,7 @@ export const HalaqatView: React.FC = () => {
             />
           </div>
 
-          {/* View Mode Toggle */}
+          {/* تبديل وضع العرض */}
           <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60 self-end lg:self-auto">
             <button
               type="button"
@@ -256,7 +256,7 @@ export const HalaqatView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Main Content: Grid vs Table vs Empty State */}
+      {/* 4. المحتوى الرئيسي: شبكة مقابل جدول مقابل حالة الفراغ */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -312,7 +312,7 @@ export const HalaqatView: React.FC = () => {
         />
       )}
 
-      {/* 5. Pagination */}
+      {/* 5. ترقيم الصفحات */}
       {pagination && (
         <div className="pt-2">
           <Pagination
@@ -323,7 +323,7 @@ export const HalaqatView: React.FC = () => {
         </div>
       )}
 
-      {/* 6. Modals */}
+      {/* 6. النوافذ المنبثقة */}
       <CreateHalaqahModal
         isOpen={isCreateModalOpen}
         onClose={closeCreateModal}

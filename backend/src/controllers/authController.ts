@@ -19,7 +19,7 @@ import {
 } from '../utils/sessionCookies.js';
 
 
-// Input Validation Schemas
+// مخططات التحقق من المدخلات
 const loginSchema = z.object({
   email: z.string().email('البريد الإلكتروني غير صحيح'),
   password: z.string().min(6, 'كلمة المرور يجب أن لا تقل عن 6 أحرف'),
@@ -54,7 +54,7 @@ const adminResetPasswordSchema = z.object({
   newPassword: z.string().min(6, 'كلمة المرور الجديدة يجب أن لا تقل عن 6 أحرف'),
 });
 
-// Helper to sign JWT
+// دالة مساعدة لتوقيع JWT
 const generateToken = (userId: string, role: UserRole, email: string, tokenVersion: number = 0): string => {
   return jwt.sign(
     { userId, role, email, tokenVersion },
@@ -63,7 +63,7 @@ const generateToken = (userId: string, role: UserRole, email: string, tokenVersi
   );
 };
 
-// 1. Login Controller
+// 1. متحكم تسجيل الدخول
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = loginSchema.safeParse(req.body);
@@ -148,8 +148,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 };
 
 /**
- * 1.5 Quick PIN Login for Students
- * Allows children to log in with an identifier (Name, Phone, or Email) and a 4-digit PIN
+ * 1.5 تسجيل الدخول السريع برمز PIN للطلاب
+ * يتيح للأطفال تسجيل الدخول باستخدام معرّف (الاسم أو رقم الهاتف أو البريد الإلكتروني) ورمز PIN من 4 أرقام
  */
 export const studentPinLogin = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -175,13 +175,13 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
 
     let user: any = null;
 
-    // 1. Direct search by unique 4-digit studentPin
+    // 1. البحث المباشر باستخدام رمز studentPin الفريد المكون من 4 أرقام
     user = await User.findOne({
       role: UserRole.STUDENT,
       studentPin: cleanPin,
     });
 
-    // 2. If not found by PIN alone, but identifier was provided (email, phone, name), verify student
+    // 2. إذا لم يُعثر عليه برمز PIN وحده، ولكن تم تقديم المعرّف (email أو phone أو name)، تحقق من الطالب
     if (!user && identifier) {
       const cleanIdentifier = String(identifier).trim();
       const candidateUser = await User.findOne({
@@ -243,7 +243,7 @@ export const studentPinLogin = async (req: Request, res: Response): Promise<void
   }
 };
 
-// 2. Get Current User (GetMe)
+// 2. جلب بيانات المستخدم الحالي (GetMe)
 export const getMe = async (req: Request, res: Response): Promise<void> => {
   try {
     res.json({
@@ -258,7 +258,7 @@ export const getMe = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-// 3. Create User (Admin & Registrar only)
+// 3. إنشاء مستخدم (Admin و Registrar فقط)
 export const createUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = createUserSchema.safeParse(req.body);
@@ -276,9 +276,9 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
     let finalPin = studentPin?.trim() || '';
     let passwordToHash = password?.trim() || '';
 
-    // Specialized flow for Student accounts
+    // مسار مخصص لحسابات الطلاب
     if (role === UserRole.STUDENT) {
-      // 1. Resolve student 4-digit PIN
+      // 1. تحديد رمز PIN للطالب المكون من 4 أرقام
       if (finalPin) {
         const existingPinUser = await User.findOne({ studentPin: finalPin });
         if (existingPinUser) {
@@ -289,7 +289,7 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
           return;
         }
       } else {
-        // Auto-generate a unique 4-digit PIN using cryptographically secure random integers
+        // توليد رمز PIN فريد من 4 أرقام تلقائيًا باستخدام أعداد صحيحة عشوائية آمنة تشفيريًا
         let generatedPin = '';
         let isUnique = false;
         let attempts = 0;
@@ -313,7 +313,7 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
         finalPin = generatedPin;
       }
 
-      // 2. Resolve email (auto-generate internal identity if not provided)
+      // 2. تحديد البريد الإلكتروني (توليد هوية داخلية تلقائيًا إذا لم يتم توفيره)
       if (!finalEmail) {
         finalEmail = `student_${Date.now().toString().slice(-6)}_${crypto.randomInt(100, 1000)}@bayan.local`;
       } else {
@@ -327,10 +327,10 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
         }
       }
 
-      // 3. Password: Use PIN as default password credential for students
+      // 3. كلمة المرور: استخدام رمز PIN كبيانات اعتماد افتراضية لكلمة مرور الطلاب
       passwordToHash = passwordToHash || finalPin;
     } else {
-      // Flow for Staff/Parents
+      // مسار الموظفين وأولياء الأمور
       if (!finalEmail) {
         res.status(400).json({
           success: false,
@@ -357,7 +357,7 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
       }
     }
 
-    // Hash password
+    // تجزئة كلمة المرور
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(passwordToHash, salt);
 
@@ -415,7 +415,7 @@ export const createUser = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-// 4. List Users with Pagination, Search, and Filters
+// 4. عرض قائمة المستخدمين مع التصفح بالصفحات والبحث والتصفية
 export const getUsers = async (req: Request, res: Response): Promise<void> => {
   try {
     const { role, isActive, includeStudents } = req.query;
@@ -425,7 +425,7 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
     if (role && role !== 'ALL' && Object.values(UserRole).includes(role as UserRole)) {
       filter.role = role;
     } else if (includeStudents !== 'true') {
-      // Exclude students from general staff & accounts view
+      // استبعاد الطلاب من العرض العام للموظفين والحسابات
       filter.role = { $ne: UserRole.STUDENT };
     }
 
@@ -433,7 +433,7 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
       filter.isActive = isActive === 'true';
     }
 
-    // Role counts & active counts for summary cards and tabs
+    // أعداد الأدوار والحسابات النشطة لبطاقات الملخص والتبويبات
     const [roleCountsGroup, totalActiveCount] = await Promise.all([
       User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
       User.countDocuments(filter.role ? { isActive: true, role: filter.role } : { isActive: true, role: { $ne: UserRole.STUDENT } }),
@@ -460,7 +460,7 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
     });
     roleCounts.ALL = allStaffCount;
 
-    // Use universal paginateModel utility
+    // استخدام أداة paginateModel العامة
     const paginatedResult = await paginateModel(User, {
       page,
       limit,
@@ -511,7 +511,7 @@ export const getUsers = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-// 4.1 Get Single User By ID
+// 4.1 جلب مستخدم واحد بواسطة المعرّف ID
 export const getUserById = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -555,7 +555,7 @@ export const getUserById = async (req: Request, res: Response): Promise<void> =>
   }
 };
 
-// 5. Toggle User Active Status (Admin only)
+// 5. تبديل حالة تفعيل المستخدم (Admin فقط)
 export const toggleUserStatus = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -569,7 +569,7 @@ export const toggleUserStatus = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    // Prevent deactivating own account
+    // منع تعطيل الحساب الشخصي للمستخدم نفسه
     if (req.user?.id === user._id.toString()) {
       res.status(400).json({
         success: false,
@@ -580,8 +580,8 @@ export const toggleUserStatus = async (req: Request, res: Response): Promise<voi
 
     user.isActive = !user.isActive;
 
-    // Policy: deactivation ends existing sessions immediately; the bump also
-    // prevents old sessions from resurrecting if the account is reactivated.
+    // السياسة: ينهي التعطيل الجلسات القائمة فورًا؛ كما تمنع ترقية النسخة
+    // عودة الجلسات القديمة للعمل إذا أُعيد تفعيل الحساب.
     if (!user.isActive) {
       user.tokenVersion = (user.tokenVersion || 0) + 1;
     }
@@ -605,7 +605,7 @@ export const toggleUserStatus = async (req: Request, res: Response): Promise<voi
   }
 };
 
-// 5.1. Update User (Admin & Registrar)
+// 5.1. تحديث بيانات المستخدم (Admin و Registrar)
 export const updateUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -624,13 +624,13 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
     if (role && Object.values(UserRole).includes(role as UserRole) && user.role !== (role as UserRole)) {
       user.role = role as UserRole;
 
-      // Policy: role change forces a clean re-login so the UI matches the new
-      // permissions instead of fighting backend 403s with a stale token.
+      // السياسة: يفرض تغيير الدور إعادة تسجيل دخول نظيفة حتى تتطابق واجهة المستخدم مع
+      // الصلاحيات الجديدة بدلًا من مواجهة أخطاء 403 من الخادم الخلفي برمز قديم.
       user.tokenVersion = (user.tokenVersion || 0) + 1;
     }
     if (phone !== undefined) user.phone = phone.trim();
 
-    // Student PIN update
+    // تحديث رمز PIN للطالب
     if (user.role === UserRole.STUDENT && studentPin !== undefined && studentPin !== null) {
       const cleanPin = String(studentPin).trim();
       if (cleanPin) {
@@ -660,13 +660,13 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
         user.passwordHash = await bcrypt.hash(cleanPin, salt);
         user.mustChangePassword = false;
 
-        // Policy: admin credential reset invalidates the student's live sessions
-        // (same semantics as the parent quick-PIN reset).
+        // السياسة: تُبطل إعادة تعيين بيانات الاعتماد من قِبل المدير الجلسات النشطة للطالب
+        // (نفس دلالة إعادة تعيين رمز PIN السريع من قِبل ولي الأمر).
         user.tokenVersion = (user.tokenVersion || 0) + 1;
       }
     }
 
-    // Student parent update
+    // تحديث ولي أمر الطالب
     if (user.role === UserRole.STUDENT && parentId !== undefined) {
       user.parent = parentId ? (parentId as any) : undefined;
       const stDoc = await Student.findOne({ user: id });
@@ -698,7 +698,7 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
       user.email = email.toLowerCase().trim();
     }
 
-    // Reset password / credentials if requested by admin
+    // إعادة تعيين كلمة المرور / بيانات الاعتماد إذا طلب المدير ذلك
     let generatedTempPassword: string | undefined = undefined;
     if (resetPasswordToDefault) {
       const salt = await bcrypt.genSalt(10);
@@ -714,7 +714,7 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
         user.mustChangePassword = true;
       }
 
-      // Policy: temp-password generation invalidates the user's live sessions.
+      // السياسة: يُبطل توليد كلمة المرور المؤقتة الجلسات النشطة للمستخدم.
       user.tokenVersion = (user.tokenVersion || 0) + 1;
     }
 
@@ -754,7 +754,7 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-// 5.2. Delete User (Admin only)
+// 5.2. حذف المستخدم (Admin فقط)
 export const deleteUser = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -768,7 +768,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    // Prevent deleting own account
+    // منع حذف الحساب الشخصي للمستخدم نفسه
     if (req.user?.id === user._id.toString()) {
       res.status(400).json({
         success: false,
@@ -792,7 +792,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-// 5.3. First Time Change Password
+// 5.3. تغيير كلمة المرور لأول مرة
 export const firstTimeChangePassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const { currentPassword, newPassword } = req.body;
@@ -837,8 +837,8 @@ export const firstTimeChangePassword = async (req: Request, res: Response): Prom
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
-    // Policy: rotate the session so the user stays logged in on this device,
-    // while every other device holding the old token is rejected (version bump).
+    // السياسة: تدوير الجلسة بحيث يبقى المستخدم مسجلًا للدخول على هذا الجهاز،
+    // بينما يتم رفض أي جهاز آخر يحمل الرمز القديم (ترقية النسخة).
     issueSessionCookie(res, generateToken(user._id.toString(), user.role, user.email, user.tokenVersion || 0));
 
     res.json({
@@ -854,7 +854,7 @@ export const firstTimeChangePassword = async (req: Request, res: Response): Prom
   }
 };
 
-// 6. Change Password (Self)
+// 6. تغيير كلمة المرور (ذاتي)
 export const changePassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = changePasswordSchema.safeParse(req.body);
@@ -891,7 +891,7 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
-    // Policy: rotate the session — current device stays logged in, other devices die.
+    // السياسة: تدوير الجلسة — يبقى الجهاز الحالي مسجلًا للدخول، وتنتهي جلسات الأجهزة الأخرى.
     issueSessionCookie(res, generateToken(user._id.toString(), user.role, user.email, user.tokenVersion || 0));
 
     res.json({
@@ -907,16 +907,16 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
   }
 };
 
-// 7. Logout (Clears HttpOnly Cookie)
-// If a parent-return cookie exists (parent was impersonating a child), logout
-// restores the parent's own session instead of ending it.
+// 7. تسجيل الخروج (مسح ملف تعريف الارتباط HttpOnly)
+// إذا وُجد ملف تعريف ارتباط لعودة ولي الأمر (كان ولي الأمر ينتحل جلسة طفل)، فإن تسجيل الخروج
+// يستعيد جلسة ولي الأمر الخاصة بدلًا من إنهائها.
 export const logout = async (req: Request, res: Response): Promise<void> => {
   const returnToken = readCookie(req, RETURN_COOKIE_NAME);
 
   if (returnToken) {
     try {
-      // Only restore a return token that is still cryptographically alive;
-      // a dead one falls through to a normal logout instead of bouncing.
+      // استعادة رمز العودة فقط إذا كان لا يزال صالحًا تشفيريًا؛
+      // أما الرمز المنتهي فيمضي إلى تسجيل خروج عادي بدلًا من الارتداد.
       jwt.verify(returnToken, envConfig.jwtSecret, { algorithms: ['HS256'] });
       issueSessionCookie(res, returnToken);
       clearReturnCookie(res);
@@ -938,7 +938,7 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
-// 8. Forgot Password (Request 6-digit OTP with Cooldown Timer and Email Check)
+// 8. نسيت كلمة المرور (طلب رمز تحقق OTP من 6 أرقام مع مؤقت تهدئة وفحص البريد الإلكتروني)
 export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = forgotPasswordSchema.safeParse(req.body);
@@ -953,7 +953,7 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
     const { email } = parseResult.data;
     const user = await User.findOne({ email: email.toLowerCase() });
 
-    // 1. Verify if email exists or not (prevent account enumeration)
+    // 1. التحقق من وجود البريد الإلكتروني أم لا (منع تعداد الحسابات)
     if (!user) {
       res.json({
         success: true,
@@ -966,8 +966,8 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
       return;
     }
 
-    // 2. Cooldown Timer: Prevent spamming within 60 seconds
-    const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
+    // 2. مؤقت التهدئة: منع الإرسال المتكرر خلال 60 ثانية
+    const RESEND_COOLDOWN_MS = 60 * 1000; // 60 ثانية
     if (user.resetPasswordOtpLastSentAt) {
       const timeSinceLastSent = Date.now() - user.resetPasswordOtpLastSentAt.getTime();
       if (timeSinceLastSent < RESEND_COOLDOWN_MS) {
@@ -981,12 +981,12 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
       }
     }
 
-    // 3. Generate cryptographically secure 6-digit numeric OTP code
+    // 3. توليد رمز OTP رقمي من 6 أرقام آمن تشفيريًا
     const otp = crypto.randomInt(100000, 1000000).toString();
 
-    // Store OTP, reset attempts to 0, 10-minute expiration, and update lastSentAt
+    // تخزين رمز OTP، وإعادة تعيين المحاولات إلى 0، وصلاحية لمدة 10 دقائق، وتحديث lastSentAt
     user.resetPasswordOtp = otp;
-    user.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    user.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 دقائق
     user.resetPasswordOtpAttempts = 0;
     user.resetPasswordOtpLastSentAt = new Date();
     await user.save();
@@ -1014,7 +1014,7 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
   }
 };
 
-// 8.5. Verify OTP
+// 8.5. التحقق من رمز OTP
 export const verifyOtp = async (req: Request, res: Response): Promise<void> => {
   try {
     const { email, otp } = req.body;
@@ -1081,7 +1081,7 @@ export const verifyOtp = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // OTP is valid
+    // رمز OTP صالح
     res.json({
       success: true,
       message: 'تم التحقق من رمز التأكيد بنجاح',
@@ -1095,7 +1095,7 @@ export const verifyOtp = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-// 9. Reset Password (Verify OTP with Attempts Limit and update password)
+// 9. إعادة تعيين كلمة المرور (التحقق من OTP مع حد المحاولات وتحديث كلمة المرور)
 export const resetPassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const parseResult = resetPasswordSchema.safeParse(req.body);
@@ -1118,7 +1118,7 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Check if OTP was requested
+    // التحقق مما إذا كان قد تم طلب رمز OTP
     if (!user.resetPasswordOtp || !user.resetPasswordOtpExpires) {
       res.status(400).json({
         success: false,
@@ -1127,7 +1127,7 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Check OTP expiration
+    // التحقق من انتهاء صلاحية رمز OTP
     if (user.resetPasswordOtpExpires < new Date()) {
       user.resetPasswordOtp = undefined;
       user.resetPasswordOtpExpires = undefined;
@@ -1139,7 +1139,7 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Check Attempts Limit (Max 5 attempts)
+    // التحقق من حد المحاولات (بحد أقصى 5 محاولات)
     const MAX_ATTEMPTS = 5;
     if ((user.resetPasswordOtpAttempts || 0) >= MAX_ATTEMPTS) {
       user.resetPasswordOtp = undefined;
@@ -1152,7 +1152,7 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Verify OTP code
+    // التحقق من صحة رمز OTP
     if (user.resetPasswordOtp !== otp.trim()) {
       user.resetPasswordOtpAttempts = (user.resetPasswordOtpAttempts || 0) + 1;
       await user.save();
@@ -1167,12 +1167,12 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    // Valid OTP! Hash new password and invalidate previous sessions
+    // رمز OTP صالح! تجزئة كلمة المرور الجديدة وإبطال الجلسات السابقة
     const salt = await bcrypt.genSalt(10);
     user.passwordHash = await bcrypt.hash(newPassword, salt);
     user.tokenVersion = (user.tokenVersion || 0) + 1;
 
-    // Clear OTP fields
+    // مسح حقول رمز OTP
     user.resetPasswordOtp = undefined;
     user.resetPasswordOtpExpires = undefined;
     user.resetPasswordOtpAttempts = 0;
@@ -1192,7 +1192,7 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-// 10. Admin Reset User Password
+// 10. إعادة تعيين كلمة مرور المستخدم من قِبل المدير
 export const adminResetPassword = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;

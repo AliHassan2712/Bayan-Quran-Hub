@@ -91,7 +91,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden [direction:rtl]"
       >
-        {/* Header */}
+        {/* الترويسة */}
         <div className="px-6 py-5 bg-gradient-to-r from-rose-950 via-rose-900 to-rose-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-white/10 text-rose-300 flex items-center justify-center">
@@ -113,7 +113,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* جسم النموذج */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
@@ -121,7 +121,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
             </div>
           )}
 
-          {/* Amount & Date */}
+          {/* المبلغ والتاريخ */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -151,7 +151,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
             </div>
           </div>
 
-          {/* Beneficiary Name & Category */}
+          {/* اسم المستفيد والتصنيف */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -185,7 +185,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
             </div>
           </div>
 
-          {/* Target Halaqah & Payment Method */}
+          {/* الحلقة المستهدفة وطريقة الدفع */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -223,7 +223,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
             </div>
           </div>
 
-          {/* Notes */}
+          {/* الملاحظات */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
               البيان والتفاصيل
@@ -237,7 +237,7 @@ export const CreateExpenseModal: React.FC<CreateExpenseModalProps> = ({
             />
           </div>
 
-          {/* Actions */}
+          {/* الإجراءات */}
           <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
             <button
               type="button"

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 750" width="1250" height="750">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&amp;display=swap');
+      text { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; }
+      .fig-tag { font-size: 12px; font-weight: 700; fill: #C28E5C; letter-spacing: 0.5px; text-transform: uppercase; }
+      .main-title { font-size: 19px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sub-title { font-size: 13px; font-weight: 500; fill: #334155; text-anchor: middle; }
+      .legend-title { font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.5px; }
+      .label { font-size: 11.5px; fill: #1e293b; }
+      .label-bold { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .small { font-size: 10px; fill: #475569; }
+      .code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; fill: #0f172a; }
+      .line { stroke: #1e293b; stroke-width: 1.6; fill: none; }
+      .dashed-line { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 5,4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85450" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2D5A27" />
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#475569" stroke-width="1.5" />
+    </marker>
+    <marker id="open-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#b85450" stroke-width="1.5" />
+    </marker>
+    <marker id="inherit-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+    </marker>
+    <marker id="comp-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" />
+    </marker>
+    <marker id="aggr-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+    </marker>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1C4B33" />
+      <stop offset="100%" stop-color="#2D5A27" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1250" height="750" fill="#FAF7F2" rx="10" />
+  <rect width="1250-2" height="750-2" x="1" y="1" fill="none" stroke="#E2DCD5" stroke-width="1.2" rx="10" />
+
+  <!-- Top Title Banner -->
+  <rect x="25" y="18" width="1200" height="58" rx="8" fill="#ffffff" stroke="#E2DCD5" stroke-width="1.2" />
+  <rect x="25" y="18" width="8" height="58" rx="4" fill="url(#headerGrad)" />
+  <text x="45" y="38" class="fig-tag">Figure 2-6C</text>
+  <text x="625" y="42" class="main-title">Attendance Marking &amp; Instant Parent Alert Sequence Diagram</text>
+  <text x="625" y="63" class="sub-title">Atomic Bulk Upsert &amp; Real-Time Socket.io Absence Event Broadcasting</text>
+
+  <!-- Diagram Inner Content -->
+  
+  <g transform="translate(60, 160)">
+    <rect x="0" y="0" width="110" height="42" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" />
+    <text x="55" y="26" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Teacher</text>
+    <line x1="55" y1="42" x2="55" y2="480" stroke="#82b366" stroke-width="1.5" stroke-dasharray="5,5" />
+
+    <rect x="220" y="0" width="130" height="42" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6" />
+    <text x="285" y="19" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Attendance UI</text>
+    <text x="285" y="34" font-size="9" fill="#1e3a8a" text-anchor="middle">:Next.js Client</text>
+    <line x1="285" y1="42" x2="285" y2="480" stroke="#6c8ebf" stroke-width="1.5" stroke-dasharray="5,5" />
+
+    <rect x="460" y="0" width="140" height="42" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6" />
+    <text x="530" y="19" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Attendance API</text>
+    <text x="530" y="34" font-size="9" fill="#1e3a8a" text-anchor="middle">:Express Service</text>
+    <line x1="530" y1="42" x2="530" y2="480" stroke="#6c8ebf" stroke-width="1.5" stroke-dasharray="5,5" />
+
+    <rect x="710" y="0" width="150" height="42" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" />
+    <text x="785" y="19" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Socket.io Service</text>
+    <text x="785" y="34" font-size="9" fill="#b45309" text-anchor="middle">:Gateway Gateway</text>
+    <line x1="785" y1="42" x2="785" y2="480" stroke="#d6b656" stroke-width="1.5" stroke-dasharray="5,5" />
+
+    <rect x="970" y="0" width="130" height="42" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.6" />
+    <text x="1035" y="19" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Parent Portal</text>
+    <text x="1035" y="34" font-size="9" fill="#7f1d1d" text-anchor="middle">:Mobile Device</text>
+    <line x1="1035" y1="42" x2="1035" y2="480" stroke="#b85450" stroke-width="1.5" stroke-dasharray="5,5" />
+
+    <line x1="55" y1="90" x2="285" y2="90" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="170" y="82" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">1: submitDailyRoster(records[])</text>
+
+    <line x1="285" y1="130" x2="530" y2="130" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="407" y="122" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">2: POST /api/attendance/bulk {records}</text>
+
+    <path d="M 530 155 L 570 155 L 570 175 L 530 175" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="580" y="168" font-size="9.5" font-weight="700" fill="#1C4B33">3: bulkWrite(upsert: true, date: today)</text>
+
+    <line x1="530" y1="210" x2="785" y2="210" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrow)" />
+    <text x="657" y="202" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">4: filterAbsentRecords()</text>
+
+    <line x1="785" y1="250" x2="1035" y2="250" stroke="#b85450" stroke-width="1.8" marker-end="url(#arrow-red)" />
+    <text x="910" y="242" font-size="10" font-weight="700" fill="#b85450" text-anchor="middle">5: emitToParentRoom(parentId, 'ABSENCE_ALERT')</text>
+
+    <line x1="1035" y1="290" x2="785" y2="290" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#open-arrow)" />
+    <text x="910" y="282" font-size="9.5" fill="#475569" text-anchor="middle">6: ackDelivery()</text>
+
+    <line x1="530" y1="340" x2="285" y2="340" stroke="#2D5A27" stroke-width="1.8" stroke-dasharray="4,4" marker-end="url(#open-arrow)" />
+    <text x="407" y="332" font-size="10" font-weight="700" fill="#2D5A27" text-anchor="middle">7: 200 OK {savedCount, alertsTriggered}</text>
+
+    <line x1="285" y1="390" x2="55" y2="390" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="4,4" marker-end="url(#open-arrow)" />
+    <text x="170" y="382" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">8: lockGrid &amp; displayCheckmarkBanner()</text>
+  </g>
+
+</svg>

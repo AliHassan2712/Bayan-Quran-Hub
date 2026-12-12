@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-13T14:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="seq_auth" name="06B - Multi-Role Authentication Sequence">
+    <mxGraphModel dx="1250" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="ll_usr_auth" value="User / Student" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="160" width="110" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_portal_auth" value=":AuthPortalUI&#xa;(Next.js)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="300" y="160" width="120" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_handler_auth" value=":AuthRouteHandler&#xa;(Next.js App Router)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="540" y="160" width="140" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_bcrypt" value=":Bcrypt &amp; JWT&#xa;(Crypto Service)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="790" y="160" width="130" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_db_auth" value=":UserDB&#xa;(MongoDB)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1030" y="160" width="110" height="600" as="geometry" /></mxCell>
+
+        <mxCell id="m_a1" value="1: enterCredentials(email, password) OR enterStudentPin(pin)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_usr_auth" target="ll_portal_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="240" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a2" value="2: POST /api/auth/login {payload}" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_portal_auth" target="ll_handler_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="270" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a3" value="3: findOne({email}) OR findOne({studentPin})" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_handler_auth" target="ll_db_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="300" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a4" value="4: return userDoc" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_db_auth" target="ll_handler_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="330" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a5" value="5: comparePassword(hash, plain)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_handler_auth" target="ll_bcrypt"><mxGeometry relative="1" as="geometry"><mxPoint y="360" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a6" value="6: passwordMatch = true" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_bcrypt" target="ll_handler_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="390" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a7" value="7: signJWT({userId, role, halaqahId})" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_handler_auth" target="ll_bcrypt"><mxGeometry relative="1" as="geometry"><mxPoint y="420" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a8" value="8: return tokenString" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_bcrypt" target="ll_handler_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="450" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a9" value="9: Set-Cookie: token (HttpOnly, Secure) + 200 OK" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#2D5A27;strokeWidth=1.8;" edge="1" parent="1" source="ll_handler_auth" target="ll_portal_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="490" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="m_a10" value="10: redirect(roleBasedDashboardUrl)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_portal_auth" target="ll_usr_auth"><mxGeometry relative="1" as="geometry"><mxPoint y="530" as="offset" /></mxGeometry></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

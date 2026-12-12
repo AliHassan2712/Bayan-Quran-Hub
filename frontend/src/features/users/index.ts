@@ -1,22 +1,22 @@
-// Types
+// الأنواع (Types)
 export * from './types/user.types';
 
-// Schemas
+// المخططات (Schemas)
 export * from './schemas/user.schema';
 
-// Services
+// الخدمات (Services)
 export * from './services/user.service';
 
-// Hooks
+// الخطافات (Hooks)
 export * from './hooks/useUsersManagement';
 
-// Components
+// المكونات (Components)
 export * from './components/UsersTable';
 export * from './components/CreateUserModal';
 export * from './components/EditUserModal';
 export * from './components/DeleteUserModal';
 
-// Views
+// العروض (Views)
 export * from './views/UsersManagementSection';
 export * from './views/UserDetailView';
 

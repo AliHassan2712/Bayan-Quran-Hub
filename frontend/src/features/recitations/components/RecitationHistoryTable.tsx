@@ -101,7 +101,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
 
             return (
               <tr key={s.id} className="hover:bg-slate-50/70 transition-colors">
-                {/* Date */}
+                {/* التاريخ */}
                 <td className="py-3.5 pr-2 whitespace-nowrap">
                   <div className="font-bold text-slate-800">{dateStr}</div>
                   <div className="text-[10px] text-slate-400 font-mono">
@@ -112,7 +112,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   </div>
                 </td>
 
-                {/* Student */}
+                {/* الطالب */}
                 {!compact && (
                   <td className="py-3.5 px-3 whitespace-nowrap">
                     {s.student ? (
@@ -137,7 +137,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                 )}
                 
 
-                {/* Halaqah */}
+                {/* الحلقة */}
                 {!compact && (
                   <td className="py-3.5 px-3 whitespace-nowrap">
                     <span className="font-medium text-slate-600">
@@ -146,7 +146,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   </td>
                 )}
 
-                {/* Session Type */}
+                {/* نوع الجلسة */}
                 <td className="py-3.5 px-3 whitespace-nowrap">
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold border ${typeBadge.bg} ${typeBadge.text} ${typeBadge.border}`}
@@ -155,7 +155,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   </span>
                 </td>
 
-                {/* Range in Quran & Plan Link */}
+                {/* النطاق في القرآن الكريم وربط الخطة */}
                 <td className="py-3.5 px-3">
                   <div className="font-extrabold text-slate-900 text-xs">
                     {s.fromSurah === s.toSurah ? (
@@ -176,7 +176,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   )}
                 </td>
 
-                {/* Mistakes Counts */}
+                {/* عدد الأخطاء */}
                 <td className="py-3.5 px-3 text-center whitespace-nowrap">
                   <div className="inline-flex items-center gap-1.5 font-mono text-xs">
                     <span
@@ -202,7 +202,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   </div>
                 </td>
 
-                {/* Score & Rating */}
+                {/* الدرجة والتقييم */}
                 <td className="py-3.5 px-3 text-center whitespace-nowrap">
                   <div className="inline-flex flex-col items-center gap-1">
                     <span
@@ -217,7 +217,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   </div>
                 </td>
 
-                {/* Teacher Notes */}
+                {/* ملاحظات المعلم */}
                 <td className="py-3.5 px-3 max-w-[200px]">
                   {s.notes ? (
                     <p className="text-[11px] text-slate-600 truncate" title={s.notes}>
@@ -228,7 +228,7 @@ export const RecitationHistoryTable: React.FC<RecitationHistoryTableProps> = ({
                   )}
                 </td>
 
-                {/* Actions */}
+                {/* الإجراءات */}
                 {onDelete && (
                   <td className="py-3.5 pl-2 text-left whitespace-nowrap">
                     <button

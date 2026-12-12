@@ -1,7 +1,7 @@
 /**
- * Design System - Color Tokens
- * Single Source of Truth for Bayan Quran Hub's color palette.
- * To change the platform theme, update values here.
+ * نظام التصميم - رموز الألوان (Color Tokens)
+ * المصدر الموحد للوحة ألوان منصة بَيَان.
+ * لتغيير سمة المنصة، قم بتحديث القيم هنا.
  */
 
 export const COLOR_TOKENS = {
@@ -43,7 +43,7 @@ export const COLOR_TOKENS = {
     subtle: '#F1EFEA',     // Subtle Neutral Border/Hover
   },
 
-  // Neutral Slate for Text and Borders
+  // رمادي أردوازي محايد للنصوص والحدود
   neutral: {
     50: '#F8FAFC',
     100: '#F1F5F9',

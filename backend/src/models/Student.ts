@@ -137,7 +137,7 @@ const studentSchema = new Schema<IStudent>(
   }
 );
 
-// Compound index for querying active students per halaqah
+// فهرس مركّب للاستعلام عن الطلاب النشطين لكل حلقة
 studentSchema.index({ currentHalaqah: 1, enrollmentStatus: 1 });
 
 export const Student = mongoose.model<IStudent>('Student', studentSchema);

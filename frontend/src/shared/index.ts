@@ -1,11 +1,11 @@
-// Design System & Design Tokens
+// نظام التصميم ورموز التصميم
 export * from './design-system';
 
-// Shared Constants
+// الثوابت المشتركة
 export * from './constants/routes.constant';
 export * from './constants/quran.constant';
 
-// Shared UI Components
+// مكونات واجهة المستخدم المشتركة
 export * from './components/ui/Button';
 export * from './components/ui/Input';
 export * from './components/ui/Badge';
@@ -15,15 +15,15 @@ export * from './components/ui/Pagination';
 export * from './components/ui/SearchBar';
 export * from './components/ui/FilterTabs';
 
-// Shared Lib & Utils
+// المكتبات والأدوات المساعدة المشتركة
 export * from './lib/utils';
 export * from './lib/api-client';
 
-// Shared Universal Hooks
+// الخطافات (Hooks) الشاملة المشتركة
 export * from './hooks/useDebounce';
 export * from './hooks/useDataTable';
 export * from './hooks/useServiceWorker';
 
-// Shared Types
+// الأنواع (Types) المشتركة
 export * from './types/api.types';
 export * from './types/roles.types';

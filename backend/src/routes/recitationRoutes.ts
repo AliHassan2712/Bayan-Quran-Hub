@@ -13,10 +13,10 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// All recitation routes require authentication
+// تتطلب جميع مسارات التسميع المصادقة
 router.use(authenticate);
 
-// 1. Get today's sessions for a halaqah
+// 1. جلب جلسات اليوم لحلقة
 router.get(
   '/halaqah/:halaqahId/today',
   authorizeRoles(
@@ -28,7 +28,7 @@ router.get(
   getHalaqahTodayRecitations
 );
 
-// 2. Get student recitation summary and metrics
+// 2. جلب ملخص ومقاييس تسميع الطالب
 router.get(
   '/student/:studentId/summary',
   authorizeRoles(
@@ -41,7 +41,7 @@ router.get(
   getStudentRecitationSummary
 );
 
-// 3. List recitations with filtering & pagination
+// 3. عرض قائمة التسميعات مع التصفية والتصفح بالصفحات
 router.get(
   '/',
   authorizeRoles(
@@ -55,14 +55,14 @@ router.get(
   getRecitations
 );
 
-// 4. Create new recitation session
+// 4. إنشاء جلسة تسميع جديدة
 router.post(
   '/',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER),
   createRecitation
 );
 
-// 5. Get single recitation session details
+// 5. جلب تفاصيل جلسة تسميع واحدة
 router.get(
   '/:id',
   authorizeRoles(
@@ -75,14 +75,14 @@ router.get(
   getRecitationById
 );
 
-// 6. Update recitation session
+// 6. تحديث جلسة تسميع
 router.put(
   '/:id',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER),
   updateRecitation
 );
 
-// 7. Delete recitation session
+// 7. حذف جلسة تسميع
 router.delete(
   '/:id',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.TEACHER),

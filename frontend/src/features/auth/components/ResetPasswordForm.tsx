@@ -45,7 +45,7 @@ export const ResetPasswordForm: React.FC = () => {
         newPassword: data.newPassword,
       });
 
-      // Redirect to login with reset=success query param
+      // إعادة التوجيه إلى صفحة تسجيل الدخول مع معامل الاستعلام reset=success
       router.push(`${APP_ROUTES.LOGIN}?reset=success`);
     } catch (err: any) {
       setError('root', {
@@ -58,7 +58,7 @@ export const ResetPasswordForm: React.FC = () => {
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 w-full" noValidate>
-        {/* Root Error Alert */}
+        {/* تنبيه الخطأ الجذري */}
         {errors.root?.message && (
           <div
             role="alert"
@@ -69,7 +69,7 @@ export const ResetPasswordForm: React.FC = () => {
           </div>
         )}
 
-        {/* Email Field */}
+        {/* حقل البريد الإلكتروني */}
         <div>
           <Input
             id="reset-email"
@@ -83,7 +83,7 @@ export const ResetPasswordForm: React.FC = () => {
           />
         </div>
 
-        {/* OTP Field */}
+        {/* حقل رمز OTP */}
         <div>
           <Input
             id="reset-otp"
@@ -99,7 +99,7 @@ export const ResetPasswordForm: React.FC = () => {
           />
         </div>
 
-        {/* New Password */}
+        {/* كلمة المرور الجديدة */}
         <div>
           <Input
             id="reset-new-password"
@@ -123,7 +123,7 @@ export const ResetPasswordForm: React.FC = () => {
           />
         </div>
 
-        {/* Confirm Password */}
+        {/* تأكيد كلمة المرور */}
         <div>
           <Input
             id="reset-confirm-password"
@@ -147,7 +147,7 @@ export const ResetPasswordForm: React.FC = () => {
           />
         </div>
 
-        {/* Submit Button */}
+        {/* زر الإرسال */}
         <div className="mt-2 space-y-3">
           <Button
             type="submit"

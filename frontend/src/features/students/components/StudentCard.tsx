@@ -55,11 +55,11 @@ export const StudentCard: React.FC<StudentCardProps> = ({
 
   return (
     <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs hover:shadow-md hover:border-slate-300/80 transition-all duration-200 flex flex-col justify-between group space-y-3.5">
-      {/* 1. Header: Avatar + Student Name + Level & Status */}
+      {/* 1. الترويسة: الصورة الرمزية + اسم الطالب + المستوى والحالة */}
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Calm Tactile Avatar */}
+            {/* صورة رمزية هادئة المظهر */}
             <div className="w-11 h-11 rounded-xl bg-bayan-olive/8 text-bayan-olive border border-bayan-olive/15 flex items-center justify-center shrink-0 font-bold text-sm select-none">
               {studentInitials}
             </div>
@@ -78,7 +78,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
             </div>
           </div>
 
-          {/* Restrained Status Pill */}
+          {/* شارة حالة منضبطة */}
           <div className="shrink-0">
             {student.enrollmentStatus === EnrollmentStatus.ACTIVE ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
@@ -99,7 +99,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
           </div>
         </div>
 
-        {/* PIN Token (if present) */}
+        {/* رمز الدخول (PIN) إن وُجد */}
         {(student.user?.studentPin || student.studentPin) && (
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-600 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-md">
@@ -111,7 +111,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
         )}
       </div>
 
-      {/* 2. Halaqah & Teacher Row */}
+      {/* 2. صف الحلقة والمعلم */}
       <div className="flex items-center gap-2.5 text-xs text-slate-700 pt-3 border-t border-slate-100">
         <div className="w-7 h-7 rounded-lg bg-bayan-olive/8 text-bayan-olive flex items-center justify-center shrink-0">
           <GraduationCap className="w-4 h-4" />
@@ -130,7 +130,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
         </div>
       </div>
 
-      {/* 3. Memorization Progress (Serene Hairline) */}
+      {/* 3. تقدم الحفظ (خط فاصل هادئ) */}
       <div className="space-y-2 pt-3 border-t border-slate-100">
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-slate-600 flex items-center gap-1.5">
@@ -158,7 +158,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
         )}
       </div>
 
-      {/* 4. Guardian & Contact (Unobtrusive) */}
+      {/* 4. ولي الأمر والتواصل (بشكل غير متكلف) */}
       {(student.parent || student.emergencyPhone || student.user?.phone) && (
         <div className="flex items-center justify-between gap-2 text-xs text-slate-500 pt-2.5 border-t border-slate-100">
           {student.parent ? (
@@ -176,7 +176,7 @@ export const StudentCard: React.FC<StudentCardProps> = ({
         </div>
       )}
 
-      {/* 5. Footer: Academic Profile Link + Management Actions */}
+      {/* 5. التذييل: رابط الملف الأكاديمي + إجراءات الإدارة */}
       <div className="flex items-center justify-between pt-3 border-t border-slate-100 mt-auto">
         <Link
           href={`/dashboard/students/${student.id}`}

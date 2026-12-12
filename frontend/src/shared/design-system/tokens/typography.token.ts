@@ -1,20 +1,20 @@
 /**
- * Design System - Typography Tokens
- * Single Source of Truth for platform typography, fonts, and scales.
+ * نظام التصميم - رموز الخطوط والطباعة (Typography Tokens)
+ * المصدر الموحد لخطوط المنصة وأحجامها وتدرجاتها.
  */
 
 export const TYPOGRAPHY_TOKENS = {
   // Font Families (الخطوط المعتمدة)
   fontFamily: {
-    // Primary UI Font for modern Arabic interfaces
+    // خط واجهة المستخدم الأساسي للواجهات العربية الحديثة
     sans: 'var(--font-sans), Tajawal, system-ui, -apple-system, sans-serif',
-    // Elegant Traditional Naskh for Quranic Verses and Titles
+    // خط نسخ تقليدي أنيق للآيات القرآنية والعناوين
     quran: 'var(--font-quran), Amiri, "Traditional Arabic", serif',
-    // Monospace for codes, tokens, emails, numbers
+    // خط أحادي العرض للأكواد والرموز والبريد الإلكتروني والأرقام
     mono: 'var(--font-mono), "Fira Code", monospace',
   },
 
-  // Font Sizes with Line Heights
+  // أحجام الخطوط مع ارتفاعات الأسطر
   fontSize: {
     '2xs': ['0.6875rem', { lineHeight: '0.875rem' }], // 11px
     xs: ['0.75rem', { lineHeight: '1rem' }],           // 12px
@@ -27,7 +27,7 @@ export const TYPOGRAPHY_TOKENS = {
     '4xl': ['2.25rem', { lineHeight: '2.5rem' }],      // 36px
   },
 
-  // Font Weights
+  // أوزان الخطوط
   fontWeight: {
     normal: '400',
     medium: '500',

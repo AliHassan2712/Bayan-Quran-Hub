@@ -44,7 +44,7 @@ export const useLoginForm = () => {
         password: data.password,
       });
 
-      // Refresh session state and redirect with open-redirect defense
+      // تحديث حالة الجلسة وإعادة التوجيه مع الحماية من إعادة التوجيه المفتوحة
       await refreshUser();
       const rawCallbackUrl = searchParams.get('callbackUrl');
       const isSafeRelativeUrl =

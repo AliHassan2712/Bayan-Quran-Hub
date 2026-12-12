@@ -58,7 +58,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 1. Profile Header Banner */}
+      {/* 1. شريط ترويسة الملف الشخصي */}
       <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -112,9 +112,9 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
         </div>
       </div>
 
-      {/* 2. Key Academic Indicators (KPIs) */}
+      {/* 2. المؤشرات الأكاديمية الرئيسية (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Memorization Progress */}
+        {/* تقدم الحفظ */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
             <span className="flex items-center gap-1.5">
@@ -134,7 +134,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
           </div>
         </div>
 
-        {/* Current Recitation Position */}
+        {/* موضع التسميع الحالي */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-1">
           <div className="flex items-center gap-1.5 text-slate-500 text-xs font-bold">
             <BookOpen className="w-4 h-4 text-bayan-olive" />
@@ -149,7 +149,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
           </p>
         </div>
 
-        {/* Current Halaqah */}
+        {/* الحلقة الحالية */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-1">
           <div className="flex items-center gap-1.5 text-slate-500 text-xs font-bold">
             <GraduationCap className="w-4 h-4 text-bayan-olive" />
@@ -172,7 +172,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
           )}
         </div>
 
-        {/* Enrollment Date */}
+        {/* تاريخ الالتحاق */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-1">
           <div className="flex items-center gap-1.5 text-slate-500 text-xs font-bold">
             <Calendar className="w-4 h-4 text-bayan-olive" />
@@ -191,9 +191,9 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
         </div>
       </div>
 
-      {/* 3. Detailed Academic and Guardian Dossier */}
+      {/* 3. الملف الأكاديمي وبيانات ولي الأمر التفصيلية */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Contact & Guardian Card */}
+        {/* بطاقة التواصل وولي الأمر */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <h3 className="text-sm font-black text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
             <Users className="w-4 h-4 text-bayan-olive" />
@@ -240,7 +240,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
           </div>
         </div>
 
-        {/* Guidance Notes & Pedagogical Record */}
+        {/* الملاحظات التوجيهية والسجل التربوي */}
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <h3 className="text-sm font-black text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
             <FileText className="w-4 h-4 text-bayan-olive" />
@@ -261,7 +261,7 @@ export const StudentProfileCard: React.FC<StudentProfileCardProps> = ({
         </div>
       </div>
 
-      {/* 4. Previous Halaqat History (Transfer Log) */}
+      {/* 4. سجل الحلقات السابقة (سجل التنقلات) */}
       {student.previousHalaqat && student.previousHalaqat.length > 0 && (
         <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <h3 className="text-sm font-black text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">

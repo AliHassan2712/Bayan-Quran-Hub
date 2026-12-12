@@ -28,7 +28,7 @@ interface CreateUserModalProps {
   onSuccess: (userName: string, role: UserRole) => void;
 }
 
-// Available staff & parent roles (Students managed exclusively in Student Affairs)
+// أدوار الموظفين وأولياء الأمور المتاحة (تُدار شؤون الطلاب حصريًا من قسم شؤون الطلاب)
 const STAFF_ROLES: UserRole[] = [
   UserRole.TEACHER,
   UserRole.PARENT,
@@ -152,7 +152,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {/* Notice for Students */}
+        {/* إشعار خاص بالطلاب */}
         <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center justify-between text-xs text-emerald-900">
           <div className="flex items-center gap-2">
             <GraduationCap className="w-4 h-4 text-bayan-olive shrink-0" />
@@ -168,7 +168,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
           </Link>
         </div>
 
-        {/* Server error */}
+        {/* خطأ من الخادم */}
         {errors.root && (
           <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -176,7 +176,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
           </div>
         )}
 
-        {/* 1. Role Selection Grid */}
+        {/* 1. شبكة اختيار الدور */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700">
             الدور الوظيفي / الصلاحية <span className="text-red-500">*</span>
@@ -227,7 +227,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
           </div>
         </div>
 
-        {/* 2. Personal & Account Information */}
+        {/* 2. المعلومات الشخصية ومعلومات الحساب */}
         <div className="space-y-3 pt-2 border-t border-slate-100">
           <Input
             label="الاسم الكامل"
@@ -255,7 +255,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
             />
           </div>
 
-          {/* Password with toggle */}
+          {/* كلمة المرور مع زر الإظهار والإخفاء */}
           <div className="relative">
             <Input
               label="كلمة المرور المؤقتة"
@@ -281,7 +281,7 @@ export const CreateUserModal: React.FC<CreateUserModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Actions */}
+        {/* أزرار إجراءات النافذة */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
           <Button
             type="button"

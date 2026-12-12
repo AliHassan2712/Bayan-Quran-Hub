@@ -78,7 +78,7 @@ export const StudentBadgesView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 [direction:rtl] max-w-5xl mx-auto">
-      {/* Apple-Style Quiet Page Header */}
+      {/* ترويسة صفحة هادئة وبسيطة */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 pb-2">
         <div className="space-y-1">
           <span className="text-xs font-semibold text-stone-500 block">
@@ -113,7 +113,7 @@ export const StudentBadgesView: React.FC = () => {
         </div>
       </header>
 
-      {/* Badges Grid */}
+      {/* شبكة الشارات */}
       <MotivationalBadgesGrid badges={badges} />
     </div>
   );

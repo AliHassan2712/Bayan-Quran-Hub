@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="50" y="25" width="1400" height="65" rx="8" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="58" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold">Future Roadmap: AI-Powered Quranic Speech Recognition (QASR) Architecture</text>
+  <text x="750" y="78" text-anchor="middle" fill="#cccccc" font-size="13">Automated Oral Verification, Phoneme Extraction &amp; Tajweed Rule Analysis</text>
+
+  <!-- LAYER 1: Audio Ingestion -->
+  <g transform="translate(60, 110)" filter="url(#shadow)">
+    <rect x="0" y="0" width="1380" height="150" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <rect x="0" y="0" width="1380" height="35" rx="8" fill="#000000"/>
+    <text x="20" y="24" fill="#ffffff" font-size="14" font-weight="bold">Layer 1: Audio Capture &amp; Client Ingestion Stream</text>
+
+    <!-- Sub-boxes -->
+    <g transform="translate(30, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">High-Fidelity Audio Stream</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• WebRTC / Native Mic Stream</text>
+      <text x="15" y="66" fill="#555555" font-size="11.5">• 44.1 kHz, 16-bit PCM Linear Mono</text>
+    </g>
+    <g transform="translate(485, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Acoustic Preprocessing</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Ambient Noise Suppression (Mosque echo)</text>
+      <text x="15" y="66" fill="#555555" font-size="11.5">• Automatic Gain Control (AGC)</text>
+    </g>
+    <g transform="translate(940, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Voice Activity Detection (VAD)</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Silence Trimming &amp; Ayah Segmentation</text>
+      <text x="15" y="66" fill="#00796b" font-size="11.5" font-weight="bold">• Breath &amp; Pause Detection (Waqf Rules)</text>
+    </g>
+  </g>
+  <path d="M 750 260 L 750 290" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- LAYER 2: Acoustic & Phonetic Model -->
+  <g transform="translate(60, 290)" filter="url(#shadow)">
+    <rect x="0" y="0" width="1380" height="150" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <rect x="0" y="0" width="1380" height="35" rx="8" fill="#000000"/>
+    <text x="20" y="24" fill="#ffffff" font-size="14" font-weight="bold">Layer 2: Deep Learning Acoustic &amp; Phonetic Encoder</text>
+
+    <g transform="translate(30, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Time-Frequency Representation</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• 80-Channel Log-Mel Filterbanks</text>
+      <text x="15" y="66" fill="#555555" font-size="11.5">• Fast Fourier Transform (FFT) Windowing</text>
+    </g>
+    <g transform="translate(485, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Conformer / Transformer Encoder</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Bidirectional Multi-Head Self-Attention</text>
+      <text x="15" y="66" fill="#555555" font-size="11.5">• Depthwise Convolutional Feature Maps</text>
+    </g>
+    <g transform="translate(940, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Phoneme &amp; Haraka Tokenizer</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Arabic Consonants &amp; Diacritics Mapping</text>
+      <text x="15" y="66" fill="#00796b" font-size="11.5" font-weight="bold">• Frame-level Phoneme Probability Matrix</text>
+    </g>
+  </g>
+  <path d="M 750 440 L 750 470" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- LAYER 3: Tajweed Verification Rules Engine -->
+  <g transform="translate(60, 470)" filter="url(#shadow)">
+    <rect x="0" y="0" width="1380" height="170" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <rect x="0" y="0" width="1380" height="35" rx="8" fill="#000000"/>
+    <text x="20" y="24" fill="#ffffff" font-size="14" font-weight="bold">Layer 3: Specialized Quranic Tajweed &amp; Makhraj Rules Engine</text>
+
+    <!-- 4 Rule Modules -->
+    <g transform="translate(25, 50)">
+      <rect x="0" y="0" width="310" height="100" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="26" fill="#000000" font-size="12" font-weight="bold">Ghunnah Chronometer</text>
+      <text x="15" y="46" fill="#555555" font-size="11">• Measures duration of nasal sound</text>
+      <text x="15" y="64" fill="#555555" font-size="11">• Evaluates 2-harakat standard</text>
+      <text x="15" y="82" fill="#00796b" font-size="11" font-weight="bold">• Noon &amp; Meem Mushaddadah</text>
+    </g>
+    <g transform="translate(365, 50)">
+      <rect x="0" y="0" width="310" height="100" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="26" fill="#000000" font-size="12" font-weight="bold">Madd Extender Evaluator</text>
+      <text x="15" y="46" fill="#555555" font-size="11">• Formant elongation analysis</text>
+      <text x="15" y="64" fill="#555555" font-size="11">• Distinguishes 2, 4, 5, 6 Harakat</text>
+      <text x="15" y="82" fill="#00796b" font-size="11" font-weight="bold">• Muttasil / Munfasil / Lazim</text>
+    </g>
+    <g transform="translate(705, 50)">
+      <rect x="0" y="0" width="310" height="100" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="26" fill="#000000" font-size="12" font-weight="bold">Makharij &amp; Sifat Detector</text>
+      <text x="15" y="46" fill="#555555" font-size="11">• Qalqalah pulse frequency</text>
+      <text x="15" y="64" fill="#555555" font-size="11">• Tafkheem (heavy) vs Tarqeeq (light)</text>
+      <text x="15" y="82" fill="#00796b" font-size="11" font-weight="bold">• Throat / Tongue letter shift</text>
+    </g>
+    <g transform="translate(1045, 50)">
+      <rect x="0" y="0" width="310" height="100" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="26" fill="#000000" font-size="12" font-weight="bold">Lahn Jali &amp; Khafi Classifier</text>
+      <text x="15" y="46" fill="#555555" font-size="11">• Diacritic vowel substitution check</text>
+      <text x="15" y="64" fill="#555555" font-size="11">• Missing word / letter detection</text>
+      <text x="15" y="82" fill="#d32f2f" font-size="11" font-weight="bold">• Crucial theological safeguard</text>
+    </g>
+  </g>
+  <path d="M 750 640 L 750 670" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- LAYER 4: Tanzil Alignment & Feedback -->
+  <g transform="translate(60, 670)" filter="url(#shadow)">
+    <rect x="0" y="0" width="1380" height="150" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <rect x="0" y="0" width="1380" height="35" rx="8" fill="#000000"/>
+    <text x="20" y="24" fill="#ffffff" font-size="14" font-weight="bold">Layer 4: Tanzil Uthmani Alignment &amp; Adaptive Educational Feedback</text>
+
+    <g transform="translate(30, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Tanzil Alignment Engine</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Dynamic Time Warping (DTW) with Quran text</text>
+      <text x="15" y="66" fill="#555555" font-size="11.5">• 100% Verified Uthmani Mus'haf Database</text>
+    </g>
+    <g transform="translate(485, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Visual Mus'haf Feedback UI</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Live Word Highlighting (Green / Red / Amber)</text>
+      <text x="15" y="66" fill="#555555" font-size="11.5">• Precise Ayah &amp; Word Error Tooltip</text>
+    </g>
+    <g transform="translate(940, 50)">
+      <rect x="0" y="0" width="410" height="80" rx="6" fill="#ffffff" stroke="#cccccc"/>
+      <text x="15" y="28" fill="#000000" font-size="13" font-weight="bold">Cloud Portfolio Sync</text>
+      <text x="15" y="48" fill="#555555" font-size="11.5">• Syncs results to Bayan Student Ledger</text>
+      <text x="15" y="66" fill="#00796b" font-size="11.5" font-weight="bold">• Auto-generates oral pronunciation drills</text>
+    </g>
+  </g>
+
+  <!-- Bottom Deployment Roadmap -->
+  <rect x="50" y="850" width="1400" height="65" rx="8" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="880" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="bold">Implementation Roadmap: Offline-First Hybrid Architecture (On-Device Mobile Edge AI + Cloud Fallback)</text>
+  <text x="750" y="902" text-anchor="middle" fill="#00e676" font-size="12">Designed to empower students during home preparation and assist teachers inside the mosque</text>
+</svg>

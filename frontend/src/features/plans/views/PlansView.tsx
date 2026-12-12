@@ -60,7 +60,7 @@ export const PlansView: React.FC = () => {
     user?.role === UserRole.REGISTRAR ||
     user?.role === UserRole.TEACHER;
 
-  // Selected filters
+  // عوامل التصفية المختارة
   const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>(() => {
     if (initialHalaqahId) return initialHalaqahId;
     if (user?.role === UserRole.TEACHER && user?.halaqahId) return user.halaqahId;
@@ -68,30 +68,30 @@ export const PlansView: React.FC = () => {
   });
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
 
-  // Keep selectedHalaqahId in sync if teacher's halaqahId loads later
+  // إبقاء selectedHalaqahId متزامناً إذا تم تحميل halaqahId الخاص بالمعلم لاحقاً
   useEffect(() => {
     if (isTeacher && user?.halaqahId && !selectedHalaqahId) {
       setSelectedHalaqahId(user.halaqahId);
     }
   }, [isTeacher, user?.halaqahId, selectedHalaqahId]);
 
-  // Halaqat & Students lists
+  // قوائم الحلقات والطلاب
   const [halaqat, setHalaqat] = useState<HalaqahOption[]>([]);
   const [halaqahStudents, setHalaqahStudents] = useState<StudentOption[]>([]);
   const [isLoadingHalaqat, setIsLoadingHalaqat] = useState<boolean>(true);
 
-  // Plans state
+  // حالة الخطط
   const [plans, setPlans] = useState<WeeklyPlanItem[]>([]);
   const [isLoadingData, setIsLoadingData] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Modals state
+  // حالة النوافذ المنبثقة
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [preselectedStudentForModal, setPreselectedStudentForModal] = useState<StudentOption | null>(null);
   const [activePlanDetail, setActivePlanDetail] = useState<WeeklyPlanItem | null>(null);
   const [isUpdatingTarget, setIsUpdatingTarget] = useState<string | null>(null);
 
-  // 1. Fetch active halaqat
+  // 1. جلب الحلقات النشطة
   useEffect(() => {
     setIsLoadingHalaqat(true);
     halaqahService
@@ -112,7 +112,7 @@ export const PlansView: React.FC = () => {
       .finally(() => setIsLoadingHalaqat(false));
   }, []);
 
-  // 2. Load halaqah students & plans strictly for the selected halaqah
+  // 2. تحميل طلاب الحلقة وخططهم للحلقة المختارة حصراً
   const loadHalaqahData = useCallback(async (halaqahId: string) => {
     if (!halaqahId) {
       setPlans([]);
@@ -151,7 +151,7 @@ export const PlansView: React.FC = () => {
     }
   }, [selectedHalaqahId, loadHalaqahData]);
 
-  // Build mapping between halaqah students and their plans
+  // بناء ربط بين طلاب الحلقة وخططهم
   const studentPlansMap = new Map<string, WeeklyPlanItem>();
   plans.forEach((p) => {
     const studentObj = p.student as any;
@@ -161,7 +161,7 @@ export const PlansView: React.FC = () => {
     }
   });
 
-  // Combine halaqah students with their plans
+  // دمج طلاب الحلقة مع خططهم
   const rosterRows = halaqahStudents.map((st) => {
     const plan = studentPlansMap.get(st.id.toString()) || null;
     return {
@@ -170,7 +170,7 @@ export const PlansView: React.FC = () => {
     };
   });
 
-  // Filter roster by plan status
+  // تصفية القائمة حسب حالة الخطة
   const filteredRoster = rosterRows.filter(({ plan }) => {
     if (selectedStatus === 'ALL') return true;
     if (selectedStatus === 'WITHOUT_PLAN') return !plan || plan.status !== PlanStatus.ACTIVE;
@@ -179,7 +179,7 @@ export const PlansView: React.FC = () => {
     return true;
   });
 
-  // KPI calculations
+  // حسابات مؤشرات الأداء
   const totalStudentsInHalaqah = halaqahStudents.length;
   const activePlansCount = plans.filter((p) => p.status === PlanStatus.ACTIVE).length;
   const completedPlansCount = plans.filter((p) => p.status === PlanStatus.COMPLETED).length;
@@ -191,7 +191,7 @@ export const PlansView: React.FC = () => {
         )
       : 0;
 
-  // Single Day Target Status Update
+  // تحديث حالة هدف يوم واحد
   const handleUpdateTargetStatus = async (
     planId: string,
     dayOfWeek: DayOfWeek,
@@ -206,14 +206,14 @@ export const PlansView: React.FC = () => {
         status: newStatus,
       });
 
-      // Update in main list
+      // التحديث في القائمة الرئيسية
       setPlans((prev) =>
         prev.map((p) =>
           (p._id || p.id) === (updatedPlan._id || updatedPlan.id) ? updatedPlan : p
         )
       );
 
-      // Update in active detail modal
+      // التحديث في نافذة التفاصيل النشطة
       if (
         activePlanDetail &&
         (activePlanDetail._id || activePlanDetail.id) === (updatedPlan._id || updatedPlan.id)
@@ -229,7 +229,7 @@ export const PlansView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Header Banner */}
+      {/* 1. لافتة الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#1C4B33] text-white flex items-center justify-center shadow-xs">
@@ -263,10 +263,10 @@ export const PlansView: React.FC = () => {
         )}
       </div>
 
-      {/* 2. Control Bar: Halaqah and Status Filters */}
+      {/* 2. شريط التحكم: مُرشّحات الحلقة والحالة */}
       <div className="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          {/* Halaqah Selector or Locked Teacher Badge */}
+          {/* محدد الحلقة أو شارة المعلم المثبتة */}
           <div className="flex-1 min-w-[280px]">
             <label className="block text-xs font-semibold text-stone-700 mb-1.5">
               {isTeacher ? 'حلقتي القرآنية' : 'الحلقة القرآنية'}
@@ -303,7 +303,7 @@ export const PlansView: React.FC = () => {
             )}
           </div>
 
-          {/* Status Filter Tabs */}
+          {/* تبويبات تصفية الحالة */}
           <div>
             <label className="block text-xs font-semibold text-stone-700 mb-1.5">
               تصفية طلاب الحلقة
@@ -358,7 +358,7 @@ export const PlansView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. KPI Metrics Row */}
+      {/* 3. صف مقاييس مؤشرات الأداء */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
           <span className="text-xs font-semibold text-stone-500 mb-1">طلاب الحلقة المقيدون</span>
@@ -390,7 +390,7 @@ export const PlansView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Organized Students Weekly Plans Table */}
+      {/* 4. جدول الخطط الأسبوعية المنظم للطلاب */}
       {isLoadingData ? (
         <div className="bg-white rounded-3xl p-12 border border-slate-200/80 shadow-2xs text-center space-y-4">
           <Loader2 className="w-9 h-9 animate-spin text-bayan-olive-800 mx-auto" />
@@ -471,7 +471,7 @@ export const PlansView: React.FC = () => {
                     ? PLAN_STATUS_BADGES[plan.status] || PLAN_STATUS_BADGES[PlanStatus.ACTIVE]
                     : { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200' };
 
-                  // Get first day new memorization target as week summary
+                  // جلب هدف الحفظ الجديد لليوم الأول كملخص للأسبوع
                   const firstTarget = plan?.dailyTargets?.[0]?.newMemorization;
                   const weekSummary = plan
                     ? firstTarget
@@ -492,12 +492,12 @@ export const PlansView: React.FC = () => {
                       key={studentId}
                       className="hover:bg-slate-50/80 transition-colors group"
                     >
-                      {/* Index */}
+                      {/* التسلسل */}
                       <td className="py-4 px-4 text-center text-xs font-bold text-slate-400">
                         {index + 1}
                       </td>
 
-                      {/* Student info */}
+                      {/* معلومات الطالب */}
                       <td className="py-4 px-4">
                         <div className="flex flex-col">
                           <Link
@@ -515,7 +515,7 @@ export const PlansView: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* Target Summary */}
+                      {/* ملخص الهدف */}
                       <td className="py-4 px-4">
                         {plan ? (
                           <div className="flex items-center gap-1.5">
@@ -537,7 +537,7 @@ export const PlansView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Pace */}
+                      {/* الوتيرة */}
                       <td className="py-4 px-4 text-center">
                         {plan ? (
                           <span className="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1C4B33]/10 text-[#1C4B33] border border-[#1C4B33]/20">
@@ -548,7 +548,7 @@ export const PlansView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Completion Rate */}
+                      {/* نسبة الإنجاز */}
                       <td className="py-4 px-4 text-center">
                         {plan ? (
                           <div className="inline-flex flex-col items-center gap-1">
@@ -567,7 +567,7 @@ export const PlansView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Plan Status */}
+                      {/* حالة الخطة */}
                       <td className="py-4 px-4 text-center">
                         {plan ? (
                           <span
@@ -582,7 +582,7 @@ export const PlansView: React.FC = () => {
                         )}
                       </td>
 
-                      {/* Action Button */}
+                      {/* زر الإجراء */}
                       <td className="py-4 px-4 text-center">
                         {plan ? (
                           <button
@@ -618,11 +618,11 @@ export const PlansView: React.FC = () => {
         </div>
       )}
 
-      {/* 5. Focused Student Plan Details Modal (Clean & Distraction-Free!) */}
+      {/* 5. نافذة تفاصيل خطة الطالب المركّزة (نظيفة وخالية من المشتتات!) */}
       {activePlanDetail && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="relative bg-white rounded-3xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
+            {/* ترويسة النافذة */}
             <div className="p-5 sm:p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-[#1C4B33] text-white flex items-center justify-center shadow-sm">
@@ -666,9 +666,9 @@ export const PlansView: React.FC = () => {
               </button>
             </div>
 
-            {/* Modal Body: Daily Targets List */}
+            {/* جسم النافذة: قائمة الأهداف اليومية */}
             <div className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              {/* AI Recommendation Callout if present */}
+              {/* صندوق توصية الذكاء الاصطناعي إن وجدت */}
               {activePlanDetail.aiRecommendation && (
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50/90 via-orange-50/80 to-amber-50/90 border border-amber-200 text-xs space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -717,7 +717,7 @@ export const PlansView: React.FC = () => {
                 </div>
               )}
 
-              {/* Day-by-Day Cards */}
+              {/* بطاقات اليوم تلو الآخر */}
               <div className="space-y-3">
                 <span className="text-xs font-black text-slate-800 block">
                   الأوراد اليومية وإنجاز التسميع:
@@ -731,7 +731,7 @@ export const PlansView: React.FC = () => {
                       key={idx}
                       className="p-4 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs"
                     >
-                      {/* Day Name and Ranges */}
+                      {/* اسم اليوم والنطاقات */}
                       <div className="space-y-1.5 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="px-3 py-1 rounded-xl bg-[#1C4B33] text-white text-xs font-black">
@@ -752,7 +752,7 @@ export const PlansView: React.FC = () => {
                           )}
                         </div>
 
-                        {/* Range tags */}
+                        {/* وسوم النطاقات */}
                         <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
                           {target.newMemorization && (
                             <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold">
@@ -772,9 +772,9 @@ export const PlansView: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* 3 Status Buttons: Done / Partial / Missed */}
+                      {/* 3 أزرار للحالة: مكتمل / جزئي / فائت */}
                       <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-2xl border border-slate-200 shrink-0 self-start md:self-center">
-                        {/* COMPLETED */}
+                        {/* حالة: مُنجز */}
                         <button
                           type="button"
                           disabled={!canManage || isDayPending}
@@ -795,7 +795,7 @@ export const PlansView: React.FC = () => {
                           <span>مُنجز</span>
                         </button>
 
-                        {/* PARTIAL */}
+                        {/* حالة: إنجاز جزئي */}
                         <button
                           type="button"
                           disabled={!canManage || isDayPending}
@@ -816,7 +816,7 @@ export const PlansView: React.FC = () => {
                           <span>جزئي</span>
                         </button>
 
-                        {/* MISSED */}
+                        {/* حالة: فائت */}
                         <button
                           type="button"
                           disabled={!canManage || isDayPending}
@@ -843,7 +843,7 @@ export const PlansView: React.FC = () => {
               </div>
             </div>
 
-            {/* Modal Footer */}
+            {/* تذييل النافذة */}
             <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
               <button
                 type="button"
@@ -857,7 +857,7 @@ export const PlansView: React.FC = () => {
         </div>
       )}
 
-      {/* 6. Create Adaptive Plan Modal */}
+      {/* 6. نافذة إنشاء خطة تكيفية */}
       {isCreateModalOpen && (
         <AdaptivePlanModal
           isOpen={isCreateModalOpen}

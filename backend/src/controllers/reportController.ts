@@ -6,16 +6,17 @@ import { AttendanceRecord } from '../models/AttendanceRecord.js';
 import { WeeklyPlan } from '../models/WeeklyPlan.js';
 import { PerformanceAlert } from '../models/PerformanceAlert.js';
 import { Halaqah } from '../models/Halaqah.js';
-import { User } from '../models/User.js';
 import { AttendanceStatus } from '../types/attendance.js';
 import { AlertStatus } from '../types/alert.js';
 import { PlanStatus } from '../types/weeklyPlan.js';
 import {
+  generateInstitutionalAnalyticsAIInsights,
   generateStudentAIReport,
   StudentReportContext,
 } from '../services/aiReportService.js';
+import { AIServiceUnavailableError } from '../services/geminiClient.js';
 
-// In-memory cache for recent AI reports: `${studentId}:${month}` -> { data, expiresAt }
+// ذاكرة تخزين مؤقتة لتقارير الذكاء الاصطناعي لتقليل تكرار الاستدعاءات لنفس الطالب والشهر
 interface CachedReport {
   data: any;
   expiresAt: number;
@@ -42,7 +43,7 @@ function setCachedReport(key: string, data: any, ttlMs: number = 10 * 60 * 1000)
 
 /**
  * 1. POST /api/reports/student-monthly
- * Generates an in-depth AI performance report for a specific student
+ * توليد تقرير أداء شهري شامل لطالب محدد باستخدام الذكاء الاصطناعي (Gemini AI)
  */
 export const generateStudentMonthlyReport = async (
   req: Request,
@@ -60,7 +61,7 @@ export const generateStudentMonthlyReport = async (
     }
 
     const student = await Student.findById(studentId)
-      .populate('user', 'name email phone') // Security: studentPin deliberately excluded
+      .populate('user', 'name email phone') // أمان: استبعاد رمز الدخول السريع studentPin
       .populate({
         path: 'currentHalaqah',
         select: 'name level teacher',
@@ -78,7 +79,7 @@ export const generateStudentMonthlyReport = async (
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    // Access Control & IDOR Protection
+    // التحقق من الصلاحيات ومنع الوصول غير المصرح به لبيانات طلاب آخرين (IDOR)
     if (currentUserRole === 'STUDENT') {
       const studentUserId = (student.user as any)?._id?.toString() || (student.user as any)?.toString();
       if (studentUserId !== currentUserId) {
@@ -103,10 +104,10 @@ export const generateStudentMonthlyReport = async (
       }
     }
 
-    // Check in-memory report cache before synthesizing via Gemini
+    // التحقق من وجود تقرير مولد بالذكاء الاصطناعي في الذاكرة المؤقتة
     const cacheKey = `${studentId}:${month || 'CURRENT'}`;
     const cachedResponse = getCachedReport(cacheKey);
-    if (cachedResponse) {
+    if (cachedResponse?.report?.generatedByAI) {
       res.json({
         success: true,
         message: 'تم استرجاع التقرير التحليلي من الذاكرة المؤقتة',
@@ -119,7 +120,7 @@ export const generateStudentMonthlyReport = async (
     const halaqah: any = student.currentHalaqah;
     const teacher: any = halaqah?.teacher;
 
-    // Fetch recitation sessions (past 30-60 days)
+    // جلب أحدث جلسات التسميع للطالب لحساب مؤشرات الإتقان
     const recitations = await RecitationSession.find({ student: studentId })
       .sort({ sessionDate: -1 })
       .limit(20);
@@ -151,7 +152,7 @@ export const generateStudentMonthlyReport = async (
 
     const recentScores = recitations.slice(0, 6).map((r) => r.score);
 
-    // Fetch attendance records
+    // جلب سجلات الحضور والانضباط
     const attendanceRecords = await AttendanceRecord.find({ student: studentId })
       .sort({ date: -1 })
       .limit(30);
@@ -172,13 +173,13 @@ export const generateStudentMonthlyReport = async (
     const presentOrLate = presentDays + lateDays;
     const attendanceRate = totalDays > 0 ? Math.round((presentOrLate / totalDays) * 100) : 0;
 
-    // Active Weekly Plan
+    // جلب الخطة الأسبوعية النشطة
     const activePlan = await WeeklyPlan.findOne({
       student: studentId,
       status: PlanStatus.ACTIVE,
     }).select('title targetPace overallCompletionRate');
 
-    // Open Alerts count
+    // حساب التنبيهات المفتوحة للطالب
     const alertsCount = await PerformanceAlert.countDocuments({
       student: studentId,
       status: { $in: [AlertStatus.OPEN, AlertStatus.IN_PROGRESS] },
@@ -221,20 +222,28 @@ export const generateStudentMonthlyReport = async (
       alertsCount,
     };
 
-    // Synthesize report via Gemini or internal engine
+    // توليد التقرير التربوي عبر Gemini AI حصراً
     const report = await generateStudentAIReport(context);
     const responseData = { context, report };
 
-    // Cache the report for 10 minutes
+    // حفظ التقرير في الذاكرة المؤقتة لمدة 10 دقائق
     setCachedReport(cacheKey, responseData);
 
     res.json({
       success: true,
-      message: 'تم توليد التقرير التحليلي بنجاح',
+      message: 'تم توليد التقرير التحليلي بالذكاء الاصطناعي بنجاح',
       data: responseData,
     });
   } catch (error: any) {
-    console.error('[Generate Student Monthly Report Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ توليد التقرير الشهري للطالب]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في توليد تقرير الأداء للطالب',
@@ -245,7 +254,7 @@ export const generateStudentMonthlyReport = async (
 
 /**
  * 2. GET /api/reports/analytics-overview
- * System-wide institutional analytics for managers, supervisors, and teachers
+ * التحليلات المؤسسية الشاملة المدعومة بتحليل وقراءة الذكاء الاصطناعي (Gemini AI)
  */
 export const getAnalyticsOverview = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -256,17 +265,19 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
     let studentFilter: any = {};
     let attendanceFilter: any = {};
     let alertFilter: any = {};
+    let scopeLabel = 'كافة حلقات المركز';
 
     if (currentUserRole === 'TEACHER') {
-      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
+      const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id name');
       const myHalaqahIds = myHalaqat.map((h) => h._id);
       recitationFilter = { teacher: currentUserId };
       studentFilter = { currentHalaqah: { $in: myHalaqahIds } };
       attendanceFilter = { halaqah: { $in: myHalaqahIds } };
       alertFilter = { halaqah: { $in: myHalaqahIds } };
+      scopeLabel = myHalaqat.map((h) => h.name).join('، ') || 'حلقة المعلم';
     }
 
-    // 1. Recitation progression across last 6 weeks
+    // 1. تطور درجات التسميع خلال آخر 6 أسابيع
     const now = new Date();
     const sixWeeksAgo = new Date();
     sixWeeksAgo.setDate(now.getDate() - 42);
@@ -276,7 +287,7 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
       sessionDate: { $gte: sixWeeksAgo },
     }).sort({ sessionDate: 1 });
 
-    // Bucket into 6 weekly intervals
+    // تقسيم الجلسات إلى 6 فترات أسبوعية متتالية
     const weeklyBuckets: Array<{
       weekLabel: string;
       totalSessions: number;
@@ -314,7 +325,7 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
       });
     }
 
-    // 2. Quran Levels distribution
+    // 2. توزيع الطلاب حسب المستويات القرآنية
     const levelCounts = await Student.aggregate([
       ...(Object.keys(studentFilter).length > 0 ? [{ $match: studentFilter }] : []),
       { $group: { _id: '$currentLevel', count: { $sum: 1 } } },
@@ -327,7 +338,7 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
       percentage: totalStudents > 0 ? Math.round((lc.count / totalStudents) * 100) : 0,
     }));
 
-    // 3. Attendance distribution across all records
+    // 3. توزيع سجلات الحضور والانضباط
     const attendanceStats = await AttendanceRecord.aggregate([
       ...(Object.keys(attendanceFilter).length > 0 ? [{ $match: attendanceFilter }] : []),
       { $group: { _id: '$status', count: { $sum: 1 } } },
@@ -358,7 +369,7 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
           )
         : 100;
 
-    // 4. Mistake ratios
+    // 4. نسب أخطاء الحفظ مقابل التجويد
     const allRecitationsCount = await RecitationSession.countDocuments(recitationFilter);
     const mistakeSums = await RecitationSession.aggregate([
       ...(Object.keys(recitationFilter).length > 0 ? [{ $match: recitationFilter }] : []),
@@ -382,7 +393,7 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
       totalMistakes: totalMem + totalTaj,
     };
 
-    // 5. Open vs Resolved alerts
+    // 5. إحصائيات تنبيهات الإنذار المبكر المفتوحة والمعالجة
     const [openAlerts, resolvedAlerts] = await Promise.all([
       PerformanceAlert.countDocuments({
         ...alertFilter,
@@ -394,25 +405,48 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
       }),
     ]);
 
+    const attendanceSummary = {
+      ...attendanceBreakdown,
+      overallRate: overallAttendanceRate,
+    };
+    const alertsSummary = {
+      open: openAlerts,
+      resolved: resolvedAlerts,
+    };
+
+    // 6. إسناد تحليل البيانات وتقديم التوصيات الاستراتيجية إلى محرك الذكاء الاصطناعي (Gemini AI)
+    const aiInsights = await generateInstitutionalAnalyticsAIInsights({
+      scopeLabel,
+      totalRecitationsCount: allRecitationsCount,
+      weeklyProgress: weeklyBuckets,
+      levelDistribution,
+      attendance: attendanceSummary,
+      mistakeRatio,
+      alerts: alertsSummary,
+    });
+
     res.json({
       success: true,
       data: {
         weeklyProgress: weeklyBuckets,
         levelDistribution,
-        attendance: {
-          ...attendanceBreakdown,
-          overallRate: overallAttendanceRate,
-        },
+        attendance: attendanceSummary,
         mistakeRatio,
-        alerts: {
-          open: openAlerts,
-          resolved: resolvedAlerts,
-        },
+        alerts: alertsSummary,
         totalRecitationsCount: allRecitationsCount,
+        aiInsights,
       },
     });
   } catch (error: any) {
-    console.error('[Get Analytics Overview Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ جلب التحليلات الإحصائية العامة]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في جلب التحليلات الإحصائية العامة',
@@ -423,7 +457,7 @@ export const getAnalyticsOverview = async (req: Request, res: Response): Promise
 
 /**
  * 3. GET /api/reports/students-list
- * Helper endpoint returning list of active students for dropdown selection
+ * جلب قائمة الطلاب النشطين لاختيارهم في شاشة التقارير حسب صلاحية المستخدم
  */
 export const getStudentsForReports = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -443,7 +477,7 @@ export const getStudentsForReports = async (req: Request, res: Response): Promis
     }
 
     const students = await Student.find(filter)
-      .populate('user', 'name email phone') // Security: studentPin excluded
+      .populate('user', 'name email phone') // أمان: استبعاد رمز studentPin
       .populate('currentHalaqah', 'name')
       .sort({ createdAt: -1 });
 
@@ -462,7 +496,7 @@ export const getStudentsForReports = async (req: Request, res: Response): Promis
       data: list,
     });
   } catch (error: any) {
-    console.error('[Get Students For Reports Error]:', error);
+    console.error('[خطأ جلب قائمة الطلاب للتقارير]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في جلب قائمة الطلاب للتقارير',
@@ -472,13 +506,12 @@ export const getStudentsForReports = async (req: Request, res: Response): Promis
 
 /**
  * 4. GET /api/reports/leaderboard
- * Top-Rated Students Honor Roll (فرسان القرآن وحافظات القرآن)
- * Filters: gender (MALE | FEMALE), period (MONTHLY | ALL_TIME), limit (1-50)
- * Optimized: Single aggregations for recitations and attendance (O(1) queries instead of 2N+1)
+ * حساب وترتيب لوحة الشرف وأوائل الطلاب (فرسان القرآن وحافظات القرآن)
+ * باستخدام تجميع MongoDB Aggregation لتجنب مشكلة استعلامات N+1.
  */
 export const getLeaderboard = async (req: Request, res: Response): Promise<void> => {
   try {
-    // Sanitize query parameters
+    // تنقية معاملات التصفية والحد الأقصى للنتائج
     const gender = req.query.gender === 'FEMALE' ? 'FEMALE' : 'MALE';
     const period = req.query.period === 'ALL_TIME' ? 'ALL_TIME' : 'MONTHLY';
     const halaqahId = req.query.halaqahId as string;
@@ -510,7 +543,7 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
 
     const studentIds = students.map((s) => s._id);
 
-    // 1. Single aggregation on RecitationSession for all eligible students
+    // تجميع إحصائيات التسميع والحضور باستعلام واحد لكل منهما
     const [recStats, attStats] = await Promise.all([
       RecitationSession.aggregate([
         {
@@ -530,7 +563,6 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
           },
         },
       ]),
-      // 2. Single aggregation on AttendanceRecord for all eligible students
       AttendanceRecord.aggregate([
         {
           $match: {
@@ -556,7 +588,7 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
       ]),
     ]);
 
-    // Build lookup maps in O(N)
+    // بناء خرائط البحث السريع O(N)
     const recMap = new Map<string, { total: number; passed: number; avgScore: number }>();
     for (const r of recStats) {
       const sId = r._id.toString();
@@ -571,7 +603,7 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
       attMap.set(sId, { total: a.totalAttendance, present: a.presentCount, rate });
     }
 
-    // Assemble scores in-memory
+    // حساب الدرجة المركبة لكل طالب (40% تسميع + 35% أجزاء محفوظة + 25% حضور)
     const scoredStudents = students.map((st) => {
       const sId = st._id.toString();
       const rData = recMap.get(sId);
@@ -580,18 +612,17 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
       const totalRecitations = rData?.total || 0;
       const passedRecitations = rData?.passed || 0;
 
-      // Fairness: In monthly leaderboard, if student has 0 recitations, baseline is 0 (not 85!)
+      // تحقيق العدالة: الطالب بدون تسميع خلال الشهر يحصل على 0 في متوسط الشهر
       const avgScore =
         totalRecitations > 0
           ? rData!.avgScore
           : period === 'MONTHLY'
           ? 0
-          : 85; // baseline only for all-time view
+          : 85;
 
       const totalAttendance = aData?.total || 0;
       const attendanceRate = totalAttendance > 0 ? aData!.rate : 100;
 
-      // Composite Score: 40% Recitation + 35% Progress + 25% Attendance
       const memRate = Math.min(100, Math.round(((st.memorizedJuzCount || 0) / 30) * 100));
       const compositeScore = Math.round(
         avgScore * 0.4 + memRate * 0.35 + attendanceRate * 0.25
@@ -629,7 +660,7 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
       };
     });
 
-    // Sort by composite score descending, then by average score descending
+    // الترتيب تنازلياً حسب الدرجة المركبة ثم متوسط التسميع
     scoredStudents.sort((a, b) => {
       if (b.compositeScore !== a.compositeScore) {
         return b.compositeScore - a.compositeScore;
@@ -637,7 +668,6 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
       return b.averageScore - a.averageScore;
     });
 
-    // Assign 1-indexed ranks
     const rankedStudents = scoredStudents.slice(0, limit).map((s, idx) => ({
       ...s,
       rank: idx + 1,
@@ -661,7 +691,7 @@ export const getLeaderboard = async (req: Request, res: Response): Promise<void>
       },
     });
   } catch (error: any) {
-    console.error('[Get Leaderboard Error]:', error);
+    console.error('[خطأ حساب لوحة الشرف]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في حساب وتوليد لوحة الشرف وأوائل الطلاب',

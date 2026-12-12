@@ -1,14 +1,14 @@
 import { Request, Response } from 'express';
 
 /**
- * Central session-cookie mechanism — the single way any route starts, rotates,
- * or tears down a session. Policy: any path that issues a session MUST go
- * through these helpers so cookie options never drift between paths.
+ * آلية ملفات تعريف الارتباط المركزية للجلسة — الطريقة الوحيدة لبدء أي مسار للجلسة
+ * أو تدويرها أو إنهائها. السياسة: أي مسار يصدر جلسة يجب أن يمر عبر هذه الدوال
+ * المساعدة حتى لا تختلف خيارات ملفات تعريف الارتباط بين المسارات.
  */
 export const SESSION_COOKIE_NAME = 'bayan_token';
 export const RETURN_COOKIE_NAME = 'bayan_return_token';
-export const SESSION_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-export const RETURN_COOKIE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes
+export const SESSION_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 أيام
+export const RETURN_COOKIE_MAX_AGE_MS = 30 * 60 * 1000; // 30 دقيقة
 
 const cookieOptions = (maxAgeMs: number) => ({
   httpOnly: true,

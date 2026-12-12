@@ -48,17 +48,17 @@ export const RecitationsView: React.FC = () => {
   });
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Filters state
+  // حالة عوامل التصفية
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [selectedRating, setSelectedRating] = useState<string>('ALL');
   const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>('ALL');
 
-  // Aux state for Live Recitation modal
+  // حالة مساعدة لنافذة التسميع المباشر
   const [studentsList, setStudentsList] = useState<StudentOption[]>([]);
   const [halaqatList, setHalaqatList] = useState<HalaqahOption[]>([]);
 
-  // Modals
+  // النوافذ المنبثقة
   const [isLiveModalOpen, setIsLiveModalOpen] = useState<boolean>(false);
   const [sessionToDelete, setSessionToDelete] = useState<RecitationSessionItem | null>(null);
 
@@ -69,7 +69,7 @@ export const RecitationsView: React.FC = () => {
     user?.role === UserRole.SUPERVISOR ||
     user?.role === UserRole.TEACHER;
 
-  // Fetch aux data (students & halaqat)
+  // جلب البيانات المساعدة (الطلاب والحلقات)
   useEffect(() => {
     studentService
       .getStudents({ limit: 100 })
@@ -99,7 +99,7 @@ export const RecitationsView: React.FC = () => {
       .catch((err) => console.error('Failed to load halaqat for recitation modal:', err));
   }, []);
 
-  // Fetch recitation sessions
+  // جلب جلسات التسميع
   const fetchSessions = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -123,7 +123,7 @@ export const RecitationsView: React.FC = () => {
     fetchSessions();
   }, [fetchSessions]);
 
-  // Client-side search filtering by student name or teacher
+  // التصفية من جهة العميل حسب اسم الطالب أو المعلم
   const filteredSessions = useMemo(() => {
     if (!searchQuery.trim()) return sessions;
     const q = searchQuery.trim().toLowerCase();
@@ -165,7 +165,7 @@ export const RecitationsView: React.FC = () => {
     selectedHalaqahId !== 'ALL' ||
     searchQuery.trim() !== '';
 
-  // KPI Calculations across loaded sessions
+  // حسابات مؤشرات الأداء عبر الجلسات المحملة
   const totalMemorizationMistakes = sessions.reduce(
     (acc, s) => acc + (s.memorizationMistakes || 0),
     0
@@ -181,7 +181,7 @@ export const RecitationsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Header & Live Recitation Launch */}
+      {/* 1. الترويسة وإطلاق التسميع المباشر */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/80">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-bayan-olive mb-1">
@@ -215,7 +215,7 @@ export const RecitationsView: React.FC = () => {
         )}
       </div>
 
-      {/* Success Notification */}
+      {/* إشعار النجاح */}
       {successMessage && (
         <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-2xs animate-fadeIn">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -223,9 +223,9 @@ export const RecitationsView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Top Summary KPI Cards */}
+      {/* 2. بطاقات ملخص مؤشرات الأداء الرئيسية العلوية */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total */}
+        {/* البطاقة 1: الإجمالي */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-500">إجمالي الجلسات</span>
@@ -239,7 +239,7 @@ export const RecitationsView: React.FC = () => {
           <div className="text-[11px] font-bold text-slate-400">سجل التسميع المعتمد</div>
         </div>
 
-        {/* Card 2: Average Score */}
+        {/* البطاقة 2: متوسط الدرجات */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-500">متوسط الدرجات</span>
@@ -253,7 +253,7 @@ export const RecitationsView: React.FC = () => {
           <div className="text-[11px] font-bold text-emerald-700/80">معدل الإتقان العام</div>
         </div>
 
-        {/* Card 3: Memorization Mistakes */}
+        {/* البطاقة 3: أخطاء الحفظ */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-500">أخطاء الحفظ المرصودة</span>
@@ -267,7 +267,7 @@ export const RecitationsView: React.FC = () => {
           <div className="text-[11px] font-bold text-rose-700/80">نسيان وتوقف وتردد</div>
         </div>
 
-        {/* Card 4: Tajweed Mistakes */}
+        {/* البطاقة 4: أخطاء التجويد */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-slate-500">أخطاء التجويد المرصودة</span>
@@ -282,10 +282,10 @@ export const RecitationsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Filters Bar */}
+      {/* 3. شريط عوامل التصفية */}
       <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          {/* Search Input */}
+          {/* حقل البحث */}
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -306,9 +306,9 @@ export const RecitationsView: React.FC = () => {
             )}
           </div>
 
-          {/* Filter Dropdowns */}
+          {/* قوائم التصفية المنسدلة */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Halaqah (Admins/Supervisors only) */}
+            {/* الحلقة (للمشرفين والمديرين فقط) */}
             {!isTeacher && (
               <select
                 value={selectedHalaqahId}
@@ -327,7 +327,7 @@ export const RecitationsView: React.FC = () => {
               </select>
             )}
 
-            {/* Session Type */}
+            {/* نوع الجلسة */}
             <select
               value={selectedType}
               onChange={(e) => {
@@ -344,7 +344,7 @@ export const RecitationsView: React.FC = () => {
               ))}
             </select>
 
-            {/* Rating */}
+            {/* التقييم */}
             <select
               value={selectedRating}
               onChange={(e) => {
@@ -361,7 +361,7 @@ export const RecitationsView: React.FC = () => {
               ))}
             </select>
 
-            {/* Reset Filters */}
+            {/* إعادة تعيين المرشحات */}
             {hasActiveFilters && (
               <button
                 type="button"
@@ -377,7 +377,7 @@ export const RecitationsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Main History Table */}
+      {/* 4. جدول السجل الرئيسي */}
       <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
         <RecitationHistoryTable
           sessions={filteredSessions}
@@ -396,7 +396,7 @@ export const RecitationsView: React.FC = () => {
         )}
       </div>
 
-      {/* 5. Modals */}
+      {/* 5. النوافذ المنبثقة */}
       {isLiveModalOpen && (
         <LiveRecitationModal
           isOpen={isLiveModalOpen}

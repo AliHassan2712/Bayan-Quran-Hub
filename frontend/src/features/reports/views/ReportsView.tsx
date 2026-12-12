@@ -25,21 +25,21 @@ export const ReportsView: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'ai-reports' | 'analytics'>('ai-reports');
 
-  // Students list state
+  // قائمة الطلاب لاختيارهم في شاشة التقارير
   const [students, setStudents] = useState<ReportStudentOption[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState<string>('');
 
-  // AI Report state (Only generated upon explicit button click)
+  // حالة التقرير الذكي (يُولّد فقط عند ضغط المستخدم على الزر وبوجود اتصال بالذكاء الاصطناعي)
   const [reportData, setReportData] = useState<StudentMonthlyReportResponse | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
 
-  // Analytics state
+  // حالة التحليلات المؤسسية المدعومة بالذكاء الاصطناعي
   const [analytics, setAnalytics] = useState<InstitutionalAnalytics | null>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
-  // Load students for dropdown
+  // جلب قائمة الطلاب المتاحين للمستخدم الحالي
   useEffect(() => {
     let mounted = true;
     reportService
@@ -52,26 +52,40 @@ export const ReportsView: React.FC = () => {
         }
       })
       .catch((err) => {
-        console.error('Failed to load students for reports:', err);
+        console.error('فشل جلب قائمة الطلاب للتقارير:', err);
       });
     return () => {
       mounted = false;
     };
   }, []);
 
-  // Generate AI report for student ONLY when called by user action
+  // توليد التقرير الشهري بالذكاء الاصطناعي عند طلب المستخدم
   const handleGenerateReport = useCallback(
     async (studentId: string, month: string) => {
       if (!studentId) return;
+
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        setReportData(null);
+        setReportError(
+          'لا يوجد اتصال بالإنترنت. يتطلب توليد التقرير التحليلي اتصالاً نشطاً بمحرك الذكاء الاصطناعي (Gemini AI).'
+        );
+        return;
+      }
 
       setIsGenerating(true);
       setReportError(null);
 
       try {
         const result = await reportService.generateStudentMonthlyReport(studentId, month);
+        if (!result?.report?.generatedByAI) {
+          setReportData(null);
+          setReportError('تعذر التحقق من توليد التقرير عبر الذكاء الاصطناعي.');
+          return;
+        }
         setReportData(result);
       } catch (err: any) {
-        setReportError(err?.message || 'تعذر توليد التقرير الذكي، يرجى المحاولة لاحقاً');
+        setReportData(null);
+        setReportError(err?.message || 'تعذر توليد التقرير الذكي، يرجى التأكد من اتصال الإنترنت والمحاولة لاحقاً');
       } finally {
         setIsGenerating(false);
       }
@@ -79,29 +93,38 @@ export const ReportsView: React.FC = () => {
     []
   );
 
-  // Load Institutional Analytics
+  // جلب التحليلات المؤسسية وقراءتها عبر الذكاء الاصطناعي
   const loadAnalytics = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setAnalytics(null);
+      setAnalyticsError(
+        'لا يوجد اتصال بالإنترنت. تتطلب التحليلات الذكية اتصالاً نشطاً بمحرك الذكاء الاصطناعي (Gemini AI).'
+      );
+      return;
+    }
+
     setLoadingAnalytics(true);
     setAnalyticsError(null);
     try {
       const data = await reportService.getAnalyticsOverview();
       setAnalytics(data);
     } catch (err: any) {
-      setAnalyticsError(err?.message || 'فشل في تحميل التحليلات الإحصائية');
+      setAnalytics(null);
+      setAnalyticsError(err?.message || 'فشل في تحميل التحليلات الإحصائية الذكية');
     } finally {
       setLoadingAnalytics(false);
     }
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'analytics' && !analytics && !loadingAnalytics) {
+    if (activeTab === 'analytics' && !analytics && !loadingAnalytics && !analyticsError) {
       loadAnalytics();
     }
-  }, [activeTab, analytics, loadingAnalytics, loadAnalytics]);
+  }, [activeTab, analytics, loadingAnalytics, analyticsError, loadAnalytics]);
 
   return (
     <div className="space-y-6 [direction:rtl]">
-      {/* Top Header & Tab Navigation */}
+      {/* الترويسة العلوية وأزرار التبديل بين التبويبات */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[#1C4B33] tracking-tight">
@@ -114,7 +137,7 @@ export const ReportsView: React.FC = () => {
           </p>
         </div>
 
-        {/* Tab Switcher */}
+        {/* شريط التبديل بين التقارير والتحليلات */}
         <div className="flex items-center bg-[#FAF5EB] p-1 rounded-2xl border border-[#C28E5C]/35">
           <button
             type="button"
@@ -144,10 +167,10 @@ export const ReportsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab 1: AI Performance Reports */}
+      {/* التبويب الأول: تقارير الأداء الذكية */}
       {activeTab === 'ai-reports' && (
         <div className="space-y-6">
-          {/* Student Selector Card */}
+          {/* بطاقة اختيار الطالب */}
           <StudentSelectorCard
             students={students}
             selectedStudentId={selectedStudentId}
@@ -159,7 +182,7 @@ export const ReportsView: React.FC = () => {
             isGenerating={isGenerating}
           />
 
-          {/* Error Banner */}
+          {/* شريط عرض الأخطاء */}
           {reportError && (
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -169,14 +192,14 @@ export const ReportsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleGenerateReport(selectedStudentId, 'الشهر الحالي')}
-                className="px-3 py-1 bg-white border border-rose-300 rounded-lg text-xs font-bold hover:bg-rose-100 transition-colors"
+                className="px-3 py-1 bg-white border border-rose-300 rounded-lg text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer"
               >
                 إعادة المحاولة
               </button>
             </div>
           )}
 
-          {/* Empty State before User Clicks Generate */}
+          {/* الحالة الابتدائية قبل الضغط على زر التوليد */}
           {!reportData && !isGenerating && !reportError && (
             <div className="p-10 text-center bg-white rounded-3xl border border-stone-200/90 shadow-2xs">
               <div className="w-14 h-14 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/35 flex items-center justify-center text-2xl mx-auto mb-3 shadow-2xs">
@@ -191,7 +214,7 @@ export const ReportsView: React.FC = () => {
             </div>
           )}
 
-          {/* Loading Indicator */}
+          {/* مؤشر التحميل أثناء الاستعلام من Gemini */}
           {isGenerating && !reportData && (
             <div className="p-12 text-center bg-white rounded-3xl border border-[#C28E5C]/30 shadow-xs">
               <Loader2 className="w-8 h-8 animate-spin text-[#1C4B33] mx-auto mb-3" />
@@ -204,7 +227,7 @@ export const ReportsView: React.FC = () => {
             </div>
           )}
 
-          {/* AI Report Card */}
+          {/* عرض التقرير المولّد */}
           {reportData && (
             <AiReportCard
               data={reportData}
@@ -215,14 +238,14 @@ export const ReportsView: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 2: Institutional Analytics & KPIs */}
+      {/* التبويب الثاني: التحليلات والمؤشرات العامة بالذكاء الاصطناعي */}
       {activeTab === 'analytics' && (
         <div>
           {loadingAnalytics && (
             <div className="p-12 text-center bg-white rounded-3xl border border-stone-200 shadow-xs">
               <Loader2 className="w-8 h-8 animate-spin text-[#1C4B33] mx-auto mb-3" />
               <span className="text-xs text-stone-700 font-bold">
-                جاري تحميل التحليلات الإحصائية العامة...
+                جاري تحليل المؤشرات الإحصائية عبر Gemini AI...
               </span>
             </div>
           )}
@@ -236,7 +259,7 @@ export const ReportsView: React.FC = () => {
               <button
                 type="button"
                 onClick={loadAnalytics}
-                className="px-3 py-1 bg-white border border-rose-300 rounded-lg text-xs font-bold hover:bg-rose-100 transition-colors"
+                className="px-3 py-1 bg-white border border-rose-300 rounded-lg text-xs font-bold hover:bg-rose-100 transition-colors cursor-pointer"
               >
                 إعادة التحميل
               </button>

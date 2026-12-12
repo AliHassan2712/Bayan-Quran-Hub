@@ -51,7 +51,7 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
 
   return (
     <header className="h-16 bg-white/80 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
-      {/* Right: Breadcrumb & Mobile Menu Button */}
+      {/* اليمين: مسار التنقل وزر قائمة الجوال */}
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenSidebar}
@@ -76,9 +76,9 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
         </nav>
       </div>
 
-      {/* Left: Notifications, Avatar & Logout Button */}
+      {/* اليسار: الإشعارات والصورة الرمزية وزر تسجيل الخروج */}
       <div className="flex items-center gap-2.5">
-        {/* Offline Connectivity Status Pill */}
+        {/* مؤشر حالة الاتصال بالإنترنت */}
         {!isOnline && (
           <div
             title="أنت في وضع عدم الاتصال حالياً"
@@ -89,11 +89,11 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
           </div>
         )}
 
-        {/* Real-time In-App Notification Bell */}
+        {/* جرس الإشعارات الفورية داخل التطبيق */}
 
         <NotificationBell />
 
-        {/* User Initial Avatar */}
+        {/* الصورة الرمزية بالأحرف الأولى للمستخدم */}
         <div
           title={user.name}
           className="w-8 h-8 rounded-lg bg-[#1C4B33] text-[#C28E5C] font-bold text-xs flex items-center justify-center shadow-xs select-none"
@@ -101,7 +101,7 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
           {user.name.charAt(0)}
         </div>
 
-        {/* Minimal Logout Button */}
+        {/* زر تسجيل الخروج المختصر */}
         <button
           onClick={onLogout}
           title="تسجيل الخروج"

@@ -73,12 +73,12 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({
       <div
         className={`flex-1 rounded-3xl border ${placeStyles.border} ${placeStyles.bg} ${placeStyles.shadow} p-5 flex flex-col justify-between items-center text-center relative overflow-hidden transition-transform hover:-translate-y-1 duration-200 ${heightClass}`}
       >
-        {/* Glow & Sparkle on 1st place */}
+        {/* توهج وبريق للمركز الأول */}
         {place === 1 && (
           <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
         )}
 
-        {/* Place Rank Pill */}
+        {/* شارة ترتيب المركز */}
         <div className="flex items-center gap-1.5 z-10">
           <span
             className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider ${placeStyles.badgeBg}`}
@@ -87,7 +87,7 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({
           </span>
         </div>
 
-        {/* Avatar & Crown */}
+        {/* الصورة الرمزية والتاج */}
         <div className="relative my-3 z-10">
           <div
             className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-bayan-olive-900 text-bayan-gold-400 font-black text-xl sm:text-2xl flex items-center justify-center shadow-md ${placeStyles.ring}`}
@@ -102,7 +102,7 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({
           </div>
         </div>
 
-        {/* Name and Halaqah */}
+        {/* الاسم والحلقة */}
         <div className="space-y-1 z-10 w-full px-2">
           <h3 className="text-sm sm:text-base font-black text-slate-900 truncate">
             {student.studentName}
@@ -115,7 +115,7 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({
           </p>
         </div>
 
-        {/* Score & Badge Title */}
+        {/* النتيجة وعنوان الشارة */}
         <div className="w-full mt-3 pt-3 border-t border-slate-200/70 space-y-1.5 z-10">
           <div className="inline-block px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shadow-2xs">
             {student.badgeTitle}
@@ -144,13 +144,13 @@ export const LeaderboardPodium: React.FC<LeaderboardPodiumProps> = ({
 
   return (
     <div className="flex flex-col sm:flex-row items-end justify-center gap-4 py-4 max-w-4xl mx-auto">
-      {/* 2nd Place (Silver - on the right in RTL or left in desktop) */}
+      {/* المركز الثاني (فضي - على اليمين في RTL أو اليسار على سطح المكتب) */}
       {renderCard(second, 2, 'h-[340px] sm:order-1')}
 
-      {/* 1st Place (Gold - Tallest in the center) */}
+      {/* المركز الأول (ذهبي - الأطول في المنتصف) */}
       {renderCard(first, 1, 'h-[370px] sm:order-2')}
 
-      {/* 3rd Place (Bronze) */}
+      {/* المركز الثالث (برونزي) */}
       {renderCard(third, 3, 'h-[320px] sm:order-3')}
     </div>
   );

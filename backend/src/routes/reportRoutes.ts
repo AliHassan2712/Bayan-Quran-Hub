@@ -11,10 +11,10 @@ import {
 
 const router = Router();
 
-// Protect all report routes
+// حماية جميع مسارات التقارير
 router.use(authenticate);
 
-// 1. Generate in-depth AI performance report for a student (Rate limited and role checked)
+// 1. توليد تقرير أداء معمّق بالذكاء الاصطناعي لطالب (محدّد بمعدل الطلبات ومدقق الصلاحية)
 router.post(
   '/student-monthly',
   reportLimiter,
@@ -29,14 +29,14 @@ router.post(
   generateStudentMonthlyReport
 );
 
-// 2. Fetch center-wide statistical analytics (Staff only)
+// 2. جلب التحليلات الإحصائية على مستوى المركز (للموظفين فقط)
 router.get(
   '/analytics-overview',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
   getAnalyticsOverview
 );
 
-// 3. Dropdown list of students for report selection
+// 3. قائمة منسدلة بالطلاب لاختيار التقرير
 router.get(
   '/students-list',
   authorizeRoles(
@@ -50,7 +50,7 @@ router.get(
   getStudentsForReports
 );
 
-// 4. Honor Roll & Leaderboard (Open to all authenticated roles)
+// 4. لوحة الشرف وقائمة المتصدرين (متاحة لجميع الأدوار المصادق عليها)
 router.get('/leaderboard', getLeaderboard);
 
 export default router;

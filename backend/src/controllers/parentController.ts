@@ -27,7 +27,7 @@ import {
 
 /**
  * 1. GET /api/parent/children
- * Retrieve all children belonging to the authenticated parent with 360° academic summary
+ * استرجاع جميع الأبناء التابعين لولي الأمر المصادق عليه مع ملخص أكاديمي شامل 360°
  */
 export const getParentChildren = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -47,7 +47,7 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
       ? new Types.ObjectId(parentUserId)
       : null;
 
-    // 1. Auto-sync any student user linked to this parent
+    // 1. المزامنة التلقائية لأي مستخدم طالب مرتبط بولي الأمر هذا
     const linkedChildUsers = await User.find({
       role: UserRole.STUDENT,
       $or: [
@@ -75,7 +75,7 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
       }
     }
 
-    // 2. Query all students belonging to this parent
+    // 2. الاستعلام عن جميع الطلاب التابعين لولي الأمر هذا
     const childUserIds = linkedChildUsers.map((u) => u._id);
     const parentQuery: any[] = [
       { parent: parentUserId },
@@ -106,7 +106,7 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
       students.map(async (st) => {
         const studentId = st._id.toString();
 
-        // 1. Recitation summary
+        // 1. ملخص التسميع
         const [recitations, totalRecitationsCount] = await Promise.all([
           RecitationSession.find({ student: studentId })
             .sort({ sessionDate: -1 })
@@ -135,7 +135,7 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
             ? Math.round(recitations.reduce((acc, r) => acc + r.score, 0) / recitations.length)
             : 0;
 
-        // 2. Attendance summary
+        // 2. ملخص الحضور
         const [attendanceRecords, totalAttendanceCount] = await Promise.all([
           AttendanceRecord.find({ student: studentId }).sort({ date: -1 }).limit(10),
           AttendanceRecord.countDocuments({ student: studentId }),
@@ -156,13 +156,13 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
             ? Math.round((presentOrLate / attendanceRecords.length) * 100)
             : 100;
 
-        // 3. Active Weekly Plan
+        // 3. الخطة الأسبوعية النشطة
         const activePlan = await WeeklyPlan.findOne({
           student: studentId,
           status: PlanStatus.ACTIVE,
         }).select('title targetPace dailyTargets overallCompletionRate weekStartDate weekEndDate aiRecommendation');
 
-        // 4. Open Early Warning Alerts
+        // 4. تنبيهات الإنذار المبكر المفتوحة
         const openAlertsCount = await PerformanceAlert.countDocuments({
           student: studentId,
           status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
@@ -212,7 +212,7 @@ export const getParentChildren = async (req: Request, res: Response): Promise<vo
 
 /**
  * 2. POST /api/parent/children/:studentId/switch-token
- * One-Click Child Switch: Generate an authentication token for the child so the parent can launch the child's portal directly
+ * التبديل السريع لحساب الابن بنقرة واحدة: توليد رمز مصادقة للابن ليتمكن ولي الأمر من فتح بوابة الابن مباشرة
  */
 export const generateChildSwitchToken = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -247,7 +247,7 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
 
     const childUser: any = student.user;
 
-    // Ensure child account never triggers mandatory password change modal
+    // ضمان عدم تفعيل نافذة تغيير كلمة المرور الإلزامي لحساب الابن أبدًا
     if (childUser.mustChangePassword) {
       await User.findByIdAndUpdate(childUser._id, { mustChangePassword: false });
       childUser.mustChangePassword = false;
@@ -267,9 +267,9 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
       { expiresIn: '8h', algorithm: 'HS256' }
     );
 
-    // Preserve the parent's own session in a short-lived return cookie so they
-    // can exit the child's session without re-entering credentials. Bounded to
-    // 30 minutes to limit how long the parent session stays re-enterable here.
+    // حفظ جلسة ولي الأمر الخاصة في ملف تعريف ارتباط عودة قصير الأمد ليتمكن
+    // من الخروج من جلسة الابن دون إعادة إدخال بيانات الاعتماد. محدّد بـ
+    // 30 دقيقة لتقييد مدة بقاء جلسة ولي الأمر قابلة لإعادة الدخول هنا.
     const parentToken = readCookie(req, SESSION_COOKIE_NAME);
     if (parentToken) {
       issueReturnCookie(res, parentToken);
@@ -299,7 +299,7 @@ export const generateChildSwitchToken = async (req: Request, res: Response): Pro
 
 /**
  * 3. PATCH /api/parent/children/:studentId/quick-pin
- * Quick PIN/Password reset by parent without OTP or email requirements
+ * إعادة تعيين سريعة لرمز PIN/كلمة المرور من قِبل ولي الأمر دون الحاجة لرمز OTP أو بريد إلكتروني
  */
 export const updateChildQuickPin = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -343,7 +343,7 @@ export const updateChildQuickPin = async (req: Request, res: Response): Promise<
       return;
     }
 
-    // Check if another student already has this exact 4-digit PIN
+    // التحقق مما إذا كان طالب آخر يمتلك رمز PIN هذا المكون من 4 أرقام بالفعل
     const existingWithPin = await User.findOne({
       _id: { $ne: student.user },
       studentPin: cleanPin,
@@ -385,7 +385,7 @@ export const updateChildQuickPin = async (req: Request, res: Response): Promise<
 
 /**
  * 4. POST /api/parent/children/:studentId/excuse-absence
- * Submit an absence excuse from parent directly into attendance record
+ * تقديم عذر غياب من ولي الأمر مباشرة إلى سجل الحضور
  */
 export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -447,7 +447,7 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
 
     targetDate.setUTCHours(0, 0, 0, 0);
 
-    // Find attendance record for this student on this date
+    // العثور على سجل الحضور لهذا الطالب في هذا التاريخ
     let record = await AttendanceRecord.findOne({
       student: studentId,
       date: targetDate,
@@ -468,7 +468,7 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
       });
     }
 
-    // Reactive Integration: Update any open ATTENDANCE_DROP alert with the parent's excuse note
+    // التكامل التفاعلي: تحديث أي تنبيه ATTENDANCE_DROP مفتوح بملاحظة عذر ولي الأمر
     await PerformanceAlert.updateMany(
       {
         student: studentId,
@@ -482,7 +482,7 @@ export const submitAbsenceExcuse = async (req: Request, res: Response): Promise<
       }
     );
 
-    // Notify teacher and admin of the submitted excuse
+    // إشعار المعلم والمدير بالعذر المقدّم
     const studentUser = await User.findById(student.user);
     const studentName = studentUser?.name || 'طالب';
     dispatchNotification({

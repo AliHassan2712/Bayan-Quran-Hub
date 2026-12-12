@@ -14,7 +14,7 @@ const REPORTS_ENDPOINTS = {
 
 export const reportService = {
   /**
-   * Generates or fetches an AI-powered student monthly performance report
+   * ينشئ أو يجلب تقرير الأداء الشهري للطالب المدعوم بالذكاء الاصطناعي
    */
   async generateStudentMonthlyReport(
     studentId: string,
@@ -33,7 +33,7 @@ export const reportService = {
   },
 
   /**
-   * Fetches center-wide institutional analytics and trends
+   * يجلب التحليلات والاتجاهات المؤسسية على مستوى المركز بالكامل
    */
   async getAnalyticsOverview(): Promise<InstitutionalAnalytics> {
     const response = await apiClient.get<InstitutionalAnalytics>(
@@ -48,7 +48,7 @@ export const reportService = {
   },
 
   /**
-   * Fetches list of active students for dropdown selector
+   * يجلب قائمة الطلاب النشطين للقائمة المنسدلة للاختيار
    */
   async getStudentsForReports(): Promise<ReportStudentOption[]> {
     const response = await apiClient.get<ReportStudentOption[]>(

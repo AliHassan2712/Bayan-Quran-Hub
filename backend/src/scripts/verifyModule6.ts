@@ -71,7 +71,7 @@ async function runTests() {
   }
 
   try {
-    // 1. Fetch test users
+    // 1. جلب المستخدمين التجريبيين
     let accountant = await User.findOne({ role: UserRole.ACCOUNTANT });
     if (!accountant) {
       accountant = await User.create({
@@ -88,7 +88,7 @@ async function runTests() {
       throw new Error('Seed data required: halaqah and student must exist');
     }
 
-    // --- TEST 1: Receipt Number Generation Sequence and Year Isolation (C1, H1) ---
+    // --- اختبار 1: تسلسل توليد أرقام الإيصالات وعزل السنوات (C1, H1) ---
     console.log('\n[1] Receipt Number Generation Sequence & Year Mismatch:');
     const don2026_1 = await (FinancialTransaction as any).generateReceiptNumber(
       TransactionType.INCOME,
@@ -120,7 +120,7 @@ async function runTests() {
       don2025
     );
 
-    // --- TEST 2: Record Valid Donation with Fractional Amount ---
+    // --- اختبار 2: تسجيل تبرع صالح بمبلغ عشري ---
     console.log('\n[2] Record Valid Donation & Rounding:');
     const { req: donReq, res: donRes, getStatusCode: getDonStatus, getData: getDonData } =
       createMockReqRes(
@@ -151,7 +151,7 @@ async function runTests() {
       getDonData()?.data?.receiptNumber
     );
 
-    // --- TEST 3: Validation - Negative, Infinite, or Zero Amount (H2) ---
+    // --- اختبار 3: التحقق من الصحة - مبلغ سالب أو لا نهائي أو صفري (H2) ---
     console.log('\n[3] Validation Bounds on Amount:');
     const { req: negReq, res: negRes, getStatusCode: getNegStatus, getData: getNegData } =
       createMockReqRes(
@@ -177,7 +177,7 @@ async function runTests() {
     await recordDonation(zeroReq, zeroRes);
     assert('Zero amount rejected with 400', getZeroStatus() === 400, getZeroData());
 
-    // --- TEST 4: Validation - Entity Existence (Halaqah & Student) ---
+    // --- اختبار 4: التحقق من الصحة - وجود الكيان (الحلقة والطالب) ---
     console.log('\n[4] Validation of Referenced Entities:');
     const fakeId = new mongoose.Types.ObjectId().toString();
     const { req: fakeHReq, res: fakeHRes, getStatusCode: getFakeHStatus, getData: getFakeHData } =
@@ -206,7 +206,7 @@ async function runTests() {
     await recordDonation(fakeSReq, fakeSRes);
     assert('Non-existent targetStudent rejected with 400', getFakeSStatus() === 400, getFakeSData());
 
-    // --- TEST 5: Validation - Date Limits (Future & Deep Past) ---
+    // --- اختبار 5: التحقق من الصحة - حدود التاريخ (المستقبل والماضي البعيد) ---
     console.log('\n[5] Date Limits Validation:');
     const futureDate = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
     const { req: futReq, res: futRes, getStatusCode: getFutStatus, getData: getFutData } =
@@ -236,7 +236,7 @@ async function runTests() {
     await recordDonation(oldReq, oldRes);
     assert('Old date prior to 2020 rejected with 400', getOldStatus() === 400, getOldData());
 
-    // --- TEST 6: Record Expense Validation ---
+    // --- اختبار 6: التحقق من صحة تسجيل المصروفات ---
     console.log('\n[6] Record Expense Validation:');
     const { req: expFailReq, res: expFailRes, getStatusCode: getExpFailStatus, getData: getExpFailData } =
       createMockReqRes(
@@ -244,7 +244,7 @@ async function runTests() {
         {},
         {
           amount: 75,
-          // beneficiaryName missing
+          // حقل beneficiaryName مفقود
           expenseCategory: ExpenseCategory.TEACHER_HONORARIUM,
         }
       );
@@ -271,7 +271,7 @@ async function runTests() {
       getExpData()?.data?.receiptNumber
     );
 
-    // --- TEST 7: Transactions List Pagination & Escaped Search (H3, M1) ---
+    // --- اختبار 7: ترقيم صفحات قائمة المعاملات والبحث الآمن مع تهريب المحارف (H3, M1) ---
     console.log('\n[7] Transactions List & Search Sanitization:');
     const { req: listReq, res: listRes, getStatusCode: getListStatus, getData: getListData } =
       createMockReqRes(
@@ -294,7 +294,7 @@ async function runTests() {
       getListData()?.pagination
     );
 
-    // Search with special regex characters that could crash or cause ReDoS if unescaped
+    // البحث باستخدام محارف تعبيرات نمطية خاصة قد تسبب تعطلًا أو ReDoS إذا لم يتم تهريبها
     const { req: searchReq, res: searchRes, getStatusCode: getSearchStatus, getData: getSearchData } =
       createMockReqRes(
         { id: accountant._id, role: UserRole.ACCOUNTANT },
@@ -309,7 +309,7 @@ async function runTests() {
       getSearchData()
     );
 
-    // --- TEST 8: Finance Overview Aggregation ---
+    // --- اختبار 8: تجميع النظرة العامة المالية ---
     console.log('\n[8] Finance Overview Aggregations:');
     const { req: ovReq, res: ovRes, getStatusCode: getOvStatus, getData: getOvData } =
       createMockReqRes({ id: accountant._id, role: UserRole.ACCOUNTANT });
@@ -332,7 +332,7 @@ async function runTests() {
       ov?.monthlyTrend?.length
     );
 
-    // --- TEST 9: Halaqat Budgets Optimized Aggregation ---
+    // --- اختبار 9: التجميع المحسّن لميزانيات الحلقات ---
     console.log('\n[9] Halaqat Budgets Aggregations (O(1) queries):');
     const { req: bReq, res: bRes, getStatusCode: getBStatus, getData: getBData } =
       createMockReqRes({ id: accountant._id, role: UserRole.ACCOUNTANT });

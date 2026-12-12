@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1050" width="1500" height="1050" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.1"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="50" y="20" width="1400" height="50" rx="6" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="52" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="bold" letter-spacing="1">BAYAN QURAN HUB - COMPLETE DATABASE ENTITY-RELATIONSHIP DIAGRAM (ERD)</text>
+
+  <!-- Table 1: USER -->
+  <g transform="translate(60, 95)" filter="url(#shadow)">
+    <rect x="0" y="0" width="260" height="200" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="260" height="32" rx="6" fill="#000000"/>
+    <text x="130" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">USER (Core Authentication)</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID / ObjectId</text>
+    <text x="15" y="75" fill="#000000" font-size="11">    fullName : String</text>
+    <text x="15" y="95" fill="#000000" font-size="11">    email : String (Unique)</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    passwordHash : String</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    role : Enum(Admin, Teacher...)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    phone : String</text>
+    <text x="15" y="175" fill="#000000" font-size="11">    createdAt : Timestamp</text>
+  </g>
+
+  <!-- Table 2: TEACHER -->
+  <g transform="translate(390, 95)" filter="url(#shadow)">
+    <rect x="0" y="0" width="240" height="150" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="240" height="32" rx="6" fill="#000000"/>
+    <text x="120" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">TEACHER</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  userId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11">    ijazaDetails : String</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    maxHalaqat : Integer</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    status : Enum(Active, Inactive)</text>
+  </g>
+
+  <!-- Table 3: HALAQAH -->
+  <g transform="translate(700, 95)" filter="url(#shadow)">
+    <rect x="0" y="0" width="260" height="180" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="260" height="32" rx="6" fill="#000000"/>
+    <text x="130" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">HALAQAH (Study Circle)</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11">    name : String</text>
+    <text x="15" y="95" fill="#000000" font-size="11" font-weight="bold">FK  teacherId : UUID</text>
+    <text x="15" y="115" fill="#000000" font-size="11" font-weight="bold">FK  supervisorId : UUID</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    scheduleTime : String</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    capacity : Integer</text>
+    <text x="15" y="170" fill="#000000" font-size="11">    level : Enum(Beginner, Khatem)</text>
+  </g>
+
+  <!-- Table 4: STUDENT -->
+  <g transform="translate(60, 370)" filter="url(#shadow)">
+    <rect x="0" y="0" width="270" height="210" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="270" height="32" rx="6" fill="#000000"/>
+    <text x="135" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">STUDENT</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  userId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11" font-weight="bold">FK  parentId : UUID</text>
+    <text x="15" y="115" fill="#000000" font-size="11" font-weight="bold">FK  halaqahId : UUID</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    studentPin : String (Hashed)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    dateOfBirth : Date</text>
+    <text x="15" y="175" fill="#000000" font-size="11">    totalMemorizedJuz : Float</text>
+    <text x="15" y="195" fill="#000000" font-size="11">    currentMasteryRate : Float</text>
+  </g>
+
+  <!-- Table 5: RECITATION_SESSION -->
+  <g transform="translate(420, 370)" filter="url(#shadow)">
+    <rect x="0" y="0" width="280" height="220" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="280" height="32" rx="6" fill="#000000"/>
+    <text x="140" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">RECITATION_SESSION</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  studentId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11" font-weight="bold">FK  teacherId : UUID</text>
+    <text x="15" y="115" fill="#000000" font-size="11" font-weight="bold">FK  halaqahId : UUID</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    surahNumber : Integer (1-114)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    startAyah : Integer</text>
+    <text x="15" y="175" fill="#000000" font-size="11">    endAyah : Integer</text>
+    <text x="15" y="195" fill="#000000" font-size="11">    totalScore : Float (0-100)</text>
+    <text x="15" y="212" fill="#000000" font-size="11">    sessionDate : Timestamp</text>
+  </g>
+
+  <!-- Table 6: RECITATION_ERROR -->
+  <g transform="translate(780, 370)" filter="url(#shadow)">
+    <rect x="0" y="0" width="250" height="170" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="250" height="32" rx="6" fill="#000000"/>
+    <text x="125" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">RECITATION_ERROR (Composed)</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  sessionId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11">    ayahNumber : Integer</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    wordIndex : Integer</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    errorType : Enum(Hifz, Tajweed)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    isCorrected : Boolean</text>
+  </g>
+
+  <!-- Table 7: ATTENDANCE_RECORD -->
+  <g transform="translate(1110, 95)" filter="url(#shadow)">
+    <rect x="0" y="0" width="250" height="170" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="250" height="32" rx="6" fill="#000000"/>
+    <text x="125" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">ATTENDANCE_RECORD</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  studentId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11" font-weight="bold">FK  halaqahId : UUID</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    date : Date</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    status : Enum(Present, Absent..)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    notes : String</text>
+  </g>
+
+  <!-- Table 8: WEEKLY_PLAN -->
+  <g transform="translate(60, 680)" filter="url(#shadow)">
+    <rect x="0" y="0" width="270" height="170" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="270" height="32" rx="6" fill="#000000"/>
+    <text x="135" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">WEEKLY_PLAN (AI Generated)</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  studentId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11">    weekStartDate : Date</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    weekEndDate : Date</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    status : Enum(Draft, Approved..)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    promptVersion : String</text>
+  </g>
+
+  <!-- Table 9: PLAN_DAY_TARGET -->
+  <g transform="translate(420, 680)" filter="url(#shadow)">
+    <rect x="0" y="0" width="270" height="180" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="270" height="32" rx="6" fill="#000000"/>
+    <text x="135" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">PLAN_DAY_TARGET (Composed)</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  planId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11">    dayOfWeek : Enum(Sun, Mon..)</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    targetType : Enum(New, Review)</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    surahNumber : Integer</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    startAyah : Integer</text>
+    <text x="15" y="170" fill="#000000" font-size="11">    isCompleted : Boolean</text>
+  </g>
+
+  <!-- Table 10: PERFORMANCE_ALERT -->
+  <g transform="translate(780, 680)" filter="url(#shadow)">
+    <rect x="0" y="0" width="270" height="170" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="270" height="32" rx="6" fill="#000000"/>
+    <text x="135" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">PERFORMANCE_ALERT</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  studentId : UUID</text>
+    <text x="15" y="95" fill="#000000" font-size="11" font-weight="bold">FK  teacherId : UUID</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    ruleTriggered : String</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    severity : Enum(Low, High..)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    resolved : Boolean</text>
+  </g>
+
+  <!-- Table 11: FINANCIAL_TRANSACTION -->
+  <g transform="translate(1110, 370)" filter="url(#shadow)">
+    <rect x="0" y="0" width="260" height="190" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="260" height="32" rx="6" fill="#000000"/>
+    <text x="130" y="22" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">FINANCIAL_TRANSACTION</text>
+    <text x="15" y="55" fill="#000000" font-size="11" font-weight="bold">PK  id : UUID</text>
+    <text x="15" y="75" fill="#000000" font-size="11" font-weight="bold">FK  studentId : UUID (Optional)</text>
+    <text x="15" y="95" fill="#000000" font-size="11">    type : Enum(Income, Expense)</text>
+    <text x="15" y="115" fill="#000000" font-size="11">    category : Enum(Tuition, Salary)</text>
+    <text x="15" y="135" fill="#000000" font-size="11">    amount : Decimal(10,2)</text>
+    <text x="15" y="155" fill="#000000" font-size="11">    receiptNumber : String</text>
+    <text x="15" y="175" fill="#000000" font-size="11">    transactionDate : Date</text>
+  </g>
+
+  <!-- Relationships with Cardinality Labels -->
+  <!-- User to Student (1 to 1) -->
+  <path d="M 130 295 L 130 370" stroke="#000000" stroke-width="2"/>
+  <text x="140" y="335" fill="#000000" font-size="11" font-weight="bold">1 : 1 (User Profile)</text>
+
+  <!-- User to Teacher (1 to 1) -->
+  <path d="M 320 150 L 390 150" stroke="#000000" stroke-width="2"/>
+  <text x="345" y="140" fill="#000000" font-size="11" font-weight="bold">1 : 1</text>
+
+  <!-- Teacher to Halaqah (1 to N) -->
+  <path d="M 630 150 L 700 150" stroke="#000000" stroke-width="2"/>
+  <text x="650" y="140" fill="#000000" font-size="11" font-weight="bold">1 : N</text>
+
+  <!-- Halaqah to Student (1 to N) -->
+  <path d="M 720 275 L 720 330 L 250 330 L 250 370" fill="none" stroke="#000000" stroke-width="2"/>
+  <text x="450" y="325" fill="#000000" font-size="11" font-weight="bold">1 : N (Enrolled In)</text>
+
+  <!-- Student to RecitationSession (1 to N) -->
+  <path d="M 330 460 L 420 460" stroke="#000000" stroke-width="2"/>
+  <text x="360" y="450" fill="#000000" font-size="11" font-weight="bold">1 : N</text>
+
+  <!-- RecitationSession to RecitationError (1 to N Composition) -->
+  <path d="M 700 460 L 780 460" stroke="#000000" stroke-width="2"/>
+  <polygon points="700,460 708,455 716,460 708,465" fill="#000000"/>
+  <text x="725" y="450" fill="#000000" font-size="11" font-weight="bold">1 : N (*--)</text>
+
+  <!-- Student to Attendance (1 to N) -->
+  <path d="M 330 400 L 1150 400 L 1150 265" fill="none" stroke="#000000" stroke-width="2"/>
+  <text x="960" y="390" fill="#000000" font-size="11" font-weight="bold">1 : N (Daily Attendance)</text>
+
+  <!-- Student to WeeklyPlan (1 to N) -->
+  <path d="M 130 580 L 130 680" stroke="#000000" stroke-width="2"/>
+  <text x="140" y="630" fill="#000000" font-size="11" font-weight="bold">1 : N (Weekly Plans)</text>
+
+  <!-- WeeklyPlan to PlanDayTarget (1 to N Composition) -->
+  <path d="M 330 750 L 420 750" stroke="#000000" stroke-width="2"/>
+  <polygon points="330,750 338,745 346,750 338,755" fill="#000000"/>
+  <text x="355" y="740" fill="#000000" font-size="11" font-weight="bold">1 : 7 (*-- Daily)</text>
+
+  <!-- Student to PerformanceAlert (1 to N) -->
+  <path d="M 280 580 L 280 640 L 850 640 L 850 680" fill="none" stroke="#000000" stroke-width="2"/>
+  <text x="500" y="635" fill="#000000" font-size="11" font-weight="bold">1 : N (Early Warning Alerts)</text>
+
+  <!-- Student to FinancialTransaction (1 to N) -->
+  <path d="M 330 520 L 1110 520" stroke="#000000" stroke-width="2"/>
+  <text x="900" y="510" fill="#000000" font-size="11" font-weight="bold">1 : N (Tuition Vouchers)</text>
+</svg>

@@ -75,7 +75,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
           alert.status === AlertStatus.RESOLVED ? 'opacity-85 border-slate-200' : severityCfg.border
         }`}
       >
-        {/* Top Header Card */}
+        {/* بطاقة الترويسة العلوية */}
         <div className={`p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-slate-100 ${severityCfg.bg}/40`}>
           <div className="flex items-start sm:items-center gap-3">
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${severityCfg.bg} ${severityCfg.border} ${severityCfg.iconColor} shadow-2xs`}>
@@ -125,7 +125,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
             </div>
           </div>
 
-          {/* Quick Action Button */}
+          {/* زر الإجراء السريع */}
           {canManage && (
             <div className="flex items-center gap-2 w-full md:w-auto justify-end">
               <button
@@ -140,14 +140,14 @@ export const AlertCard: React.FC<AlertCardProps> = ({
           )}
         </div>
 
-        {/* Content Body */}
+        {/* محتوى البطاقة */}
         <div className="p-5 space-y-4">
           <div className="space-y-1.5">
             <h4 className="text-sm font-black text-slate-900">{alert.title}</h4>
             <p className="text-xs text-slate-600 leading-relaxed">{alert.description}</p>
           </div>
 
-          {/* Metrics Pills */}
+          {/* شارات المقاييس */}
           {alert.triggerMetrics && (
             <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
               {alert.triggerMetrics.consecutiveAbsences !== undefined &&
@@ -182,7 +182,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
             </div>
           )}
 
-          {/* AI Recommended Remedial Action Card */}
+          {/* بطاقة الإجراء العلاجي الموصى به بالذكاء الاصطناعي */}
           {alert.aiRecommendedAction && (
             <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-amber-50 border border-amber-200/90 text-xs space-y-2">
               <div className="flex items-center justify-between">
@@ -201,7 +201,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
                 </p>
               )}
 
-              {/* Expandable Extra AI Advice */}
+              {/* نصيحة إضافية قابلة للتوسيع من الذكاء الاصطناعي */}
               {isExpanded && (
                 <div className="pt-2 border-t border-amber-200/80 space-y-2 animate-in fade-in duration-200">
                   {alert.aiRecommendedAction.parentNotificationAdvice && (
@@ -231,7 +231,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
             </div>
           )}
 
-          {/* Resolution Notes If Resolved */}
+          {/* ملاحظات المعالجة في حال الحل */}
           {alert.status === AlertStatus.RESOLVED && alert.resolutionNotes && (
             <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs space-y-1">
               <span className="font-bold text-emerald-950 flex items-center gap-1">
@@ -247,7 +247,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
             </div>
           )}
 
-          {/* Card Footer Links */}
+          {/* روابط تذييل البطاقة */}
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
             {studentId && (
               <div className="flex items-center gap-3">
@@ -271,7 +271,7 @@ export const AlertCard: React.FC<AlertCardProps> = ({
         </div>
       </div>
 
-      {/* Modal */}
+      {/* النافذة المنبثقة */}
       {isModalOpen && (
         <RemedialInterventionModal
           alert={alert}

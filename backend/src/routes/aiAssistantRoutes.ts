@@ -7,7 +7,7 @@ const router = Router();
 
 /**
  * POST /api/ai/assistant
- * Conversational queries to Bayan AI Assistant (Grounded in center context)
+ * استعلامات حوارية لمساعد بَيَان الذكي (مرتكزة على سياق المركز)
  */
 router.post('/assistant', authenticate, aiChatLimiter, chatWithAssistant);
 

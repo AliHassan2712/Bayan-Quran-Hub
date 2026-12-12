@@ -76,7 +76,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                 key={student.id}
                 className="hover:bg-slate-50/70 transition-colors group"
               >
-                {/* 1. Student Identity */}
+                {/* 1. هوية الطالب */}
                 <td className="py-3.5 px-4">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-bayan-olive/8 border border-bayan-olive/15 flex items-center justify-center shrink-0 text-bayan-olive font-bold text-xs select-none">
@@ -113,7 +113,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                   </div>
                 </td>
 
-                {/* 2. Halaqah & Teacher */}
+                {/* 2. الحلقة والمعلم */}
                 <td className="py-3.5 px-4">
                   <div className="space-y-0.5">
                     {student.halaqah ? (
@@ -136,7 +136,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                   </div>
                 </td>
 
-                {/* 3. Level Badge */}
+                {/* 3. شارة المستوى */}
                 <td className="py-3.5 px-4">
                   <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100/80 text-slate-700 border border-slate-200/60">
                     {STUDENT_QURAN_LEVEL_LABELS[student.currentLevel as StudentQuranLevel] ||
@@ -144,7 +144,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                   </span>
                 </td>
 
-                {/* 4. Memorization Progress */}
+                {/* 4. تقدم الحفظ */}
                 <td className="py-3.5 px-4">
                   <div className="w-36 space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -174,7 +174,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                   </div>
                 </td>
 
-                {/* 5. Parent & Contact */}
+                {/* 5. ولي الأمر والتواصل */}
                 <td className="py-3.5 px-4">
                   <div className="space-y-0.5 text-xs">
                     {student.parent ? (
@@ -192,7 +192,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                   </div>
                 </td>
 
-                {/* 6. Status Badge */}
+                {/* 6. شارة الحالة */}
                 <td className="py-3.5 px-4">
                   {student.enrollmentStatus === EnrollmentStatus.ACTIVE ? (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
@@ -212,7 +212,7 @@ export const StudentsTable: React.FC<StudentsTableProps> = ({
                   )}
                 </td>
 
-                {/* 7. Actions */}
+                {/* 7. الإجراءات */}
                 <td className="py-3.5 px-4 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <Link

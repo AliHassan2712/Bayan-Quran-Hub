@@ -77,7 +77,7 @@ export const StudentRecordsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 [direction:rtl] max-w-5xl mx-auto">
-      {/* Apple-Style Quiet Page Header */}
+      {/* ترويسة صفحة هادئة وبسيطة */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 pb-2">
         <div className="space-y-1">
           <div className="text-xs font-semibold text-stone-500 flex items-center gap-2">
@@ -116,7 +116,7 @@ export const StudentRecordsView: React.FC = () => {
         </div>
       </header>
 
-      {/* Teacher Feedback & Recitations Log */}
+      {/* سجل التسميع وملاحظات المعلم */}
       <TeacherFeedbackCard stats={stats} halaqah={student.currentHalaqah} />
     </div>
   );

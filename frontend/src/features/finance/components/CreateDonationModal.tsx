@@ -88,7 +88,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden [direction:rtl]"
       >
-        {/* Header */}
+        {/* الترويسة */}
         <div className="px-6 py-5 bg-gradient-to-r from-bayan-olive-950 to-bayan-olive-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-bayan-gold-500/20 text-bayan-gold-400 flex items-center justify-center">
@@ -110,7 +110,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* جسم النموذج */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
@@ -118,7 +118,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
             </div>
           )}
 
-          {/* Amount & Date */}
+          {/* المبلغ والتاريخ */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -148,7 +148,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
             </div>
           </div>
 
-          {/* Donor Name & Phone */}
+          {/* اسم المتبرع ورقم الهاتف */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -177,7 +177,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
             </div>
           </div>
 
-          {/* Category & Payment Method */}
+          {/* التصنيف وطريقة الدفع */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -214,7 +214,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
             </div>
           </div>
 
-          {/* Target Halaqah (If specific sponsorship) */}
+          {/* الحلقة المستهدفة (في حال الكفالة المخصصة) */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
               تخصيص الدعم لحلقة معينة بالمسجد (اختياري)
@@ -233,7 +233,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
             </select>
           </div>
 
-          {/* Notes */}
+          {/* الملاحظات */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
               البيان / ملاحظات السند
@@ -247,7 +247,7 @@ export const CreateDonationModal: React.FC<CreateDonationModalProps> = ({
             />
           </div>
 
-          {/* Actions */}
+          {/* الإجراءات */}
           <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
             <button
               type="button"

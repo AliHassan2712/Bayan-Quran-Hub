@@ -39,7 +39,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
   teachers,
   teacherAssignments = {},
 }) => {
-  // Find first available teacher safely
+  // إيجاد أول معلم متاح بأمان
   const availableTeachers = teachers.filter((t) => {
     const tid = String(t.id || (t as any)._id);
     return !teacherAssignments[tid];
@@ -63,7 +63,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // When modal opens or teachers update, select first available teacher
+  // عند فتح النافذة أو تحديث قائمة المعلمين، يتم اختيار أول معلم متاح
   useEffect(() => {
     if (isOpen) {
       setError(null);
@@ -103,7 +103,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
       return;
     }
 
-    // Check if teacher is assigned to another active halaqah
+    // التحقق مما إذا كان المعلم معيناً في حلقة نشطة أخرى
     if (teacherAssignments[teacherId]) {
       setError(
         `الشيخ المحدد مفرّغ بالفعل لـ "${teacherAssignments[teacherId].halaqahName}". يرجى اختيار محفّظ متاح.`
@@ -157,7 +157,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           </div>
         )}
 
-        {/* 1. Basic Info: Name & Teacher */}
+        {/* 1. المعلومات الأساسية: الاسم والمعلم */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="اسم الحلقة القرآنية *"
@@ -210,9 +210,9 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           </div>
         </div>
 
-        {/* 2. Gender & Capacity (All halaqat are comprehensive by default) */}
+        {/* 2. الجنس والسعة (جميع الحلقات شاملة افتراضياً) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Gender */}
+          {/* الجنس */}
           <div className="space-y-1.5 text-right">
             <label className="text-xs font-bold text-slate-700 block">
               الفئة المستهدفة *
@@ -230,7 +230,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
             </p>
           </div>
 
-          {/* Capacity */}
+          {/* السعة الاستيعابية */}
           <Input
             label="الطاقة الاستيعابية (طلاب) *"
             type="number"
@@ -242,7 +242,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           />
         </div>
 
-        {/* 3. Schedule: Days Presets & Selector */}
+        {/* 3. الجدول: القوالب الجاهزة ومحدد الأيام */}
         <div className="space-y-2 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -250,7 +250,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
               <span>أيام انعقاد الحلقة *</span>
             </span>
 
-            {/* Quick Presets */}
+            {/* قوالب جاهزة سريعة */}
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] text-slate-400">نماذج سريعة:</span>
               <button
@@ -282,7 +282,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
             </div>
           </div>
 
-          {/* Day Pills */}
+          {/* أزرار الأيام */}
           <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 pt-1">
             {Object.values(ScheduleDay).map((day) => {
               const isSelected = days.includes(day);
@@ -305,7 +305,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           </div>
         </div>
 
-        {/* 4. Time & Room */}
+        {/* 4. الوقت والقاعة */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input
             label="من الساعة *"
@@ -332,7 +332,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           />
         </div>
 
-        {/* 5. Optional Notes */}
+        {/* 5. ملاحظات اختيارية */}
         <div className="space-y-1 text-right">
           <label className="text-xs font-bold text-slate-700 block">
             وصف أو ملاحظات إضافية (اختياري)
@@ -346,7 +346,7 @@ export const CreateHalaqahModal: React.FC<CreateHalaqahModalProps> = ({
           />
         </div>
 
-        {/* Actions */}
+        {/* الإجراءات */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
           <Button
             type="button"

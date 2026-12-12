@@ -21,7 +21,7 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'md',
 }) => {
-  // ESC key listener to close modal
+  // مستمع مفتاح ESC لإغلاق النافذة المنبثقة
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -50,7 +50,7 @@ export const Modal: React.FC<ModalProps> = ({
           maxWidthClasses[maxWidth]
         )}
       >
-        {/* Header */}
+        {/* الترويسة */}
         <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 shrink-0">
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
@@ -70,7 +70,7 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         </div>
 
-        {/* Content */}
+        {/* المحتوى */}
         <div className="p-6 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>

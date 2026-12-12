@@ -26,7 +26,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      {/* Intro Note */}
+      {/* ملاحظة تمهيدية */}
       <div className="bg-[#FAF5EB] rounded-2xl p-4 border border-bayan-gold-400/30 flex items-start gap-3 text-xs">
         <Building2 className="w-5 h-5 text-bayan-olive-900 shrink-0 mt-0.5" />
         <div>
@@ -39,7 +39,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
         </div>
       </div>
 
-      {/* Cards Grid */}
+      {/* شبكة البطاقات */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {budgets.map((b) => {
           const isSurplus = b.netBalance >= 0;
@@ -50,7 +50,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
               className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all p-5 flex flex-col justify-between"
             >
               <div>
-                {/* Header: Halaqah Title & Level */}
+                {/* الترويسة: عنوان الحلقة والمستوى */}
                 <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
                   <div>
                     <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
@@ -72,7 +72,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
                   </span>
                 </div>
 
-                {/* Teacher and Capacity Info */}
+                {/* معلومات المعلم والسعة الاستيعابية */}
                 <div className="py-3 space-y-1.5 text-xs text-slate-600 border-b border-slate-100 font-semibold">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">المحفّظ المشرف:</span>
@@ -86,7 +86,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
                   </div>
                 </div>
 
-                {/* Financial Summary Figures */}
+                {/* أرقام الملخص المالي */}
                 <div className="py-3.5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500 font-bold flex items-center gap-1.5">
@@ -110,7 +110,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
                     </span>
                   </div>
 
-                  {/* Net Balance Pill */}
+                  {/* شارة صافي الرصيد */}
                   <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between mt-2">
                     <span className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
                       <Wallet className="w-4 h-4 text-slate-500" />
@@ -128,7 +128,7 @@ export const HalaqatBudgetGrid: React.FC<HalaqatBudgetGridProps> = ({
                 </div>
               </div>
 
-              {/* Action Buttons */}
+              {/* أزرار الإجراءات */}
               <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
                 <button
                   type="button"

@@ -8,7 +8,7 @@ import { authService } from '../services/auth.service';
 import { ApiError } from '@/shared';
 const AuthSessionContext = createContext<AuthContextState | undefined>(undefined);
 
-// Machine-readable 401 reason codes -> Arabic messages shown on the login page
+// رموز أسباب خطأ 401 المقروءة آليًا -> رسائل عربية تظهر في صفحة تسجيل الدخول
 const SESSION_END_MESSAGES: Record<string, string> = {
   ACCOUNT_DISABLED: 'تم تعطيل حسابك، يرجى مراجعة إدارة المركز',
   SESSION_INVALIDATED: 'انتهت جلستك بسبب تغيّر بيانات الحساب، يرجى تسجيل الدخول من جديد',
@@ -31,15 +31,15 @@ export const AuthSessionProvider: React.FC<{ children: React.ReactNode }> = ({ c
     } catch (error) {
       setUser(null);
 
-      // Loop-breaker: on session rejection, clear the dead HttpOnly cookie via
-      // the logout endpoint BEFORE any redirect, so the middleware can never
-      // bounce the user between /login and /dashboard.
+      // كاسر حلقة إعادة التوجيه: عند رفض الجلسة، يتم مسح ملف تعريف الارتباط HttpOnly المنتهي عبر
+      // نقطة نهاية تسجيل الخروج قبل أي إعادة توجيه، حتى لا يتمكن البرمجي الوسيط أبدًا من
+      // إرجاع المستخدم ذهابًا وإيابًا بين /login و /dashboard.
       if (error instanceof ApiError && error.status === 401) {
         const result = await authService.logout();
 
         if (result?.restoredParentSession) {
-          // Parent was impersonating a child whose session died; the server
-          // already restored the parent's cookie — reload into their dashboard.
+          // كان ولي الأمر يستخدم حساب ابن انتهت جلسته؛ أعاد الخادم
+          // بالفعل ملف تعريف ارتباط ولي الأمر — أعد التحميل إلى لوحة التحكم الخاصة به.
           window.location.assign(APP_ROUTES.FAMILY);
           return null;
         }
@@ -78,7 +78,7 @@ export const AuthSessionProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setSessionEndedNotice(null);
 
       if (result?.restoredParentSession) {
-        // Exiting an impersonated child session: back to the parent's account
+        // الخروج من جلسة ابن منتحلة: العودة إلى حساب ولي الأمر
         window.location.assign(APP_ROUTES.FAMILY);
         return;
       }

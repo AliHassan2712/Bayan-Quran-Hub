@@ -88,7 +88,7 @@ export const StudentPortalView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 [direction:rtl] max-w-5xl mx-auto">
-      {/* Student Switcher Bar (Only if multiple students assigned) */}
+      {/* شريط التبديل بين الطلاب (فقط عند إسناد أكثر من طالب) */}
       {availableStudents && availableStudents.length > 1 && (
         <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -112,7 +112,7 @@ export const StudentPortalView: React.FC = () => {
         </div>
       )}
 
-      {/* Apple-Style Quiet Page Header (No Artificial Box Container) */}
+      {/* ترويسة صفحة هادئة بأسلوب عصري (دون حاوية صندوقية مصطنعة) */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 pb-2">
         <div className="space-y-1">
           <div className="text-xs font-semibold text-stone-500 flex items-center gap-2">
@@ -134,7 +134,7 @@ export const StudentPortalView: React.FC = () => {
           </p>
         </div>
 
-        {/* Quiet Streak Token & Refresh */}
+        {/* شارة سلسلة الإنجاز الهادئة والتحديث */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <div className="inline-flex items-center gap-2 py-1.5 px-3 rounded-xl bg-amber-50/80 border border-amber-200/60 text-amber-900 text-xs font-bold">
             <span className="text-base leading-none">🔥</span>
@@ -157,13 +157,13 @@ export const StudentPortalView: React.FC = () => {
         </div>
       </header>
 
-      {/* Today's Target Card */}
+      {/* بطاقة هدف اليوم */}
       <TodayTargetCard
         target={todayTarget}
         onRefresh={() => loadJourney(selectedStudentId, true)}
       />
 
-      {/* Halaqah Weekly Schedule Card */}
+      {/* بطاقة الجدول الأسبوعي للحلقة */}
       <HalaqahScheduleCard currentHalaqah={student.currentHalaqah}
       />
     </div>

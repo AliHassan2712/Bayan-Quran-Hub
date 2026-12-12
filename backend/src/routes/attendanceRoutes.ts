@@ -11,37 +11,37 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// All attendance routes require authentication
+// تتطلب جميع مسارات الحضور المصادقة
 router.use(authenticate);
 
-// 1. Center-wide overview statistics (Admin, Supervisor, Registrar)
+// 1. إحصائيات النظرة العامة على مستوى المركز (Admin و Supervisor و Registrar)
 router.get(
   '/stats/overview',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR),
   getAttendanceOverviewStats
 );
 
-// 2. Halaqah attendance sheet for a date (Admin, Supervisor, Registrar, Teacher)
+// 2. كشف حضور الحلقة لتاريخ محدد (Admin و Supervisor و Registrar و Teacher)
 router.get(
   '/halaqah/:halaqahId',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
   getHalaqahAttendance
 );
 
-// 3. Record or update bulk attendance for halaqah (Admin, Supervisor, Registrar, Teacher)
+// 3. تسجيل أو تحديث الحضور الجماعي لحلقة (Admin و Supervisor و Registrar و Teacher)
 router.post(
   '/bulk',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),
   recordBulkAttendance
 );
 
-// 4. Student attendance history and stats (Accessible to authenticated users)
+// 4. سجل حضور الطالب وإحصائياته (متاح للمستخدمين المصادق عليهم)
 router.get(
   '/student/:studentId',
   getStudentAttendance
 );
 
-// 5. Update specific attendance record / excuse (Admin, Supervisor, Registrar, Teacher)
+// 5. تحديث سجل حضور محدد / عذر (Admin و Supervisor و Registrar و Teacher)
 router.patch(
   '/:id',
   authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR, UserRole.REGISTRAR, UserRole.TEACHER),

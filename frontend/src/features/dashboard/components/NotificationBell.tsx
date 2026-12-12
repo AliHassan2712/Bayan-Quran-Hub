@@ -44,19 +44,19 @@ export const NotificationBell: React.FC = () => {
         setUnreadCount(data.unreadCount || 0);
       }
     } catch (err) {
-      // Quiet fail during background polling to avoid interrupting UI
+      // تجاهل الأخطاء بصمت أثناء التحديث الدوري في الخلفية لتجنب مقاطعة الواجهة
       console.warn('[Notification Polling Notice]:', err);
     }
   };
 
-  // Initial fetch and 30s polling cycle
+  // الجلب الأولي ودورة التحديث كل 30 ثانية
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000); // 30 seconds polling
+    const interval = setInterval(fetchNotifications, 30000); // تحديث دوري كل 30 ثانية
     return () => clearInterval(interval);
   }, []);
 
-  // Handle click outside to close dropdown
+  // معالجة النقر خارج القائمة لإغلاقها
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -150,7 +150,7 @@ export const NotificationBell: React.FC = () => {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      {/* Bell Trigger Button */}
+      {/* زر أيقونة الجرس */}
       <button
         onClick={() => setIsOpen((prev) => !prev)}
         title="التنبيهات والإشعارات"
@@ -165,10 +165,10 @@ export const NotificationBell: React.FC = () => {
         )}
       </button>
 
-      {/* Dropdown Menu */}
+      {/* القائمة المنسدلة */}
       {isOpen && (
         <div className="absolute left-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-stone-200/90 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-          {/* Header */}
+          {/* الترويسة */}
           <div className="px-4 py-3 bg-stone-50/80 border-b border-stone-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-stone-900">التنبيهات المباشرة</span>
@@ -200,7 +200,7 @@ export const NotificationBell: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Staff Action: Send Notification */}
+          {/* إجراء سريع للموظفين: إرسال إشعار */}
           {canSend && (
             <div className="px-4 py-2 bg-gradient-to-r from-bayan-olive/10 to-amber-50/60 border-b border-slate-100 flex items-center justify-between">
               <span className="text-[11px] font-bold text-slate-700">
@@ -220,7 +220,7 @@ export const NotificationBell: React.FC = () => {
             </div>
           )}
 
-          {/* Notifications List */}
+          {/* قائمة الإشعارات */}
           <div className="max-h-96 overflow-y-auto divide-y divide-slate-100/80">
             {notifications.length === 0 ? (
               <div className="py-12 text-center text-slate-400">
@@ -242,7 +242,7 @@ export const NotificationBell: React.FC = () => {
                       !notif.isRead ? 'bg-amber-50/20' : ''
                     }`}
                   >
-                    {/* Icon Badge */}
+                    {/* شارة الأيقونة */}
                     <div
                       className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${getBadgeBg(
                         notif.type
@@ -251,7 +251,7 @@ export const NotificationBell: React.FC = () => {
                       {getIcon(notif.type)}
                     </div>
 
-                    {/* Content */}
+                    {/* المحتوى */}
                     <ContentWrapper
                       {...(wrapperProps as any)}
                       className="flex-1 min-w-0 cursor-pointer"
@@ -279,7 +279,7 @@ export const NotificationBell: React.FC = () => {
                       )}
                     </ContentWrapper>
 
-                    {/* Unread dot / Mark read button */}
+                    {/* نقطة غير مقروء / زر تحديد كمقروء */}
                     {!notif.isRead && (
                       <button
                         onClick={(e) => handleMarkAsRead(notif.id, e)}
@@ -294,7 +294,7 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
 
-          {/* Footer */}
+          {/* التذييل */}
           <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-medium">
             <span>تحديث تلقائي • منصة بَيَان</span>
             {canSend && (
@@ -313,7 +313,7 @@ export const NotificationBell: React.FC = () => {
         </div>
       )}
 
-      {/* Send Custom Notification Modal */}
+      {/* نافذة إرسال إشعار مخصص */}
       <SendNotificationModal
         isOpen={isSendModalOpen}
         onClose={() => setIsSendModalOpen(false)}

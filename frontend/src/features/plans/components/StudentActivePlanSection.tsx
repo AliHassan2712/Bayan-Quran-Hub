@@ -92,7 +92,7 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
 
   return (
     <div className="space-y-4">
-      {/* Header bar */}
+      {/* شريط الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-900 flex items-center justify-center border border-bayan-olive-200 shadow-2xs">
@@ -109,7 +109,7 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          {/* Tabs Switcher */}
+          {/* مبدّل التبويبات */}
           <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 text-xs font-bold">
             <button
               type="button"
@@ -149,7 +149,7 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
         </div>
       </div>
 
-      {/* Tab 1: Current Active Plan */}
+      {/* التبويب 1: الخطة النشطة الحالية */}
       {activeTab === 'CURRENT' && (
         <>
           {activePlan ? (
@@ -184,7 +184,7 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
         </>
       )}
 
-      {/* Tab 2: Historical Archive */}
+      {/* التبويب 2: الأرشيف التاريخي */}
       {activeTab === 'HISTORY' && (
         <StudentPlansHistoryCard
           key={historyKey}
@@ -193,7 +193,7 @@ export const StudentActivePlanSection: React.FC<StudentActivePlanSectionProps> =
         />
       )}
 
-      {/* Modal: AI Plan Generation & Teacher Fine-tuning */}
+      {/* النافذة المنبثقة: توليد الخطة بالذكاء الاصطناعي وضبط المعلم الدقيق */}
       {isModalOpen && (
         <AdaptivePlanModal
           isOpen={isModalOpen}

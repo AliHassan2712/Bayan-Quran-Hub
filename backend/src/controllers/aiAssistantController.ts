@@ -1,8 +1,10 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { askBayanAssistant } from '../services/bayanAssistantService.js';
+import { AIServiceUnavailableError } from '../services/geminiClient.js';
 import { UserRole } from '../types/auth.js';
 
+// مخطط التحقق من نص سؤال المستخدم المرسل للمساعد الذكي
 const chatRequestSchema = z.object({
   question: z
     .string({ required_error: 'نص السؤال مطلوب' })
@@ -13,7 +15,7 @@ const chatRequestSchema = z.object({
 
 /**
  * POST /api/ai/assistant
- * Handles conversational queries to Bayan AI Assistant
+ * معالجة الاستفسارات التفاعلية الموجهة لمساعد بَيَان الذكي (Gemini AI)
  */
 export const chatWithAssistant = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -51,7 +53,15 @@ export const chatWithAssistant = async (req: Request, res: Response): Promise<vo
       data: result,
     });
   } catch (error: any) {
-    console.error('[AI Assistant Controller Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ وحدة تحكم المساعد الذكي]:', error);
     res.status(500).json({
       success: false,
       message: 'تعذر معالجة سؤالك في الوقت الحالي، يرجى المحاولة لاحقاً',

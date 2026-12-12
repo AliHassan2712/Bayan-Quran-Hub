@@ -5,7 +5,7 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// Authenticated dashboard routes
+// مسارات لوحة التحكم المصادق عليها
 router.use(authenticate);
 
 router.get(

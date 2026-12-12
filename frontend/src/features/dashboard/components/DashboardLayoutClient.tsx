@@ -25,15 +25,15 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
   useEffect(() => {
     if (!isLoading && !user) {
-      // By now the 401 path in useAuthSession has already cleared the dead
-      // cookie server-side, so this push cannot oscillate with the middleware.
+      // في هذه المرحلة يكون مسار 401 في useAuthSession قد مسح بالفعل ملف تعريف الارتباط
+      // المنتهي من جهة الخادم، لذا لا يمكن لهذا الانتقال أن يتأرجح مع البرمجي الوسيط.
       router.push(
         sessionEndedNotice
           ? `${APP_ROUTES.LOGIN}?notice=${encodeURIComponent(sessionEndedNotice)}`
           : APP_ROUTES.LOGIN
       );
     } else if (user) {
-      // Students and child accounts are managed via PIN or parent and should not be forced into complex password changes
+      // حسابات الطلاب والأبناء تُدار عبر رمز PIN أو ولي الأمر ولا ينبغي إجبارها على تغييرات معقدة لكلمة المرور
       setMustChangePassword(!!user.mustChangePassword && user.role !== 'STUDENT');
     }
   }, [isLoading, user, router, sessionEndedNotice]);
@@ -52,7 +52,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
 
   return (
     <div className="min-h-screen flex bg-[#FAF7F2] text-stone-800 antialiased font-sans">
-      {/* 1. Persistent Sidebar */}
+      {/* 1. الشريط الجانبي الثابت */}
       <DashboardSidebar
         user={user}
         isOpen={sidebarOpen}
@@ -60,9 +60,9 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
         onLogout={logout}
       />
 
-      {/* 2. Main Area */}
+      {/* 2. المنطقة الرئيسية */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        {/* Persistent Top Navbar */}
+        {/* شريط التنقل العلوي الثابت */}
         <DashboardNavbar
           user={user}
           onOpenSidebar={() => setSidebarOpen(true)}
@@ -70,16 +70,16 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
           isOnline={isOnline}
         />
 
-        {/* Dynamic Page Content */}
+        {/* محتوى الصفحة الديناميكي */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8">
           {children}
         </main>
       </div>
 
-      {/* 3. PWA In-App Install Prompt Banner */}
+      {/* 3. لافتة طلب تثبيت تطبيق الويب التقدمي (PWA) داخل التطبيق */}
       <InstallPromptBanner />
 
-      {/* 4. Obligatory First-Time Password Change Modal */}
+      {/* 4. نافذة تغيير كلمة المرور الإلزامي عند الدخول الأول */}
       <FirstTimePasswordModal
         isOpen={mustChangePassword}
         onSuccess={async () => {
@@ -88,7 +88,7 @@ export const DashboardLayoutClient: React.FC<DashboardLayoutClientProps> = ({
         }}
       />
 
-      {/* 5. Conversational AI Assistant Floating Drawer */}
+      {/* 5. الدرج العائم للمساعد الذكي التحاوري */}
 
       <BayanAiAssistantDrawer />
     </div>

@@ -29,10 +29,10 @@ app.use(helmet());
 const PORT = envConfig.port;
 const CLIENT_URL = envConfig.clientUrl;
 
-// Connect Database
+// الاتصال بقاعدة البيانات
 connectDB();
 
-// Middlewares
+// البرمجيات الوسيطة (Middlewares)
 app.use(
   cors({
     origin: [CLIENT_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'],
@@ -41,13 +41,13 @@ app.use(
 );
 app.use(express.json());
 
-// Request logger for dev
+// مسجّل الطلبات لبيئة التطوير
 app.use((req: Request, _res: Response, next: NextFunction) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
 
-// Routes
+// المسارات (Routes)
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
@@ -73,7 +73,7 @@ app.use('/api/finance', financeRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/ai', aiAssistantRoutes);
 
-// 404 Handler
+// معالج 404 (غير موجود)
 app.use((_req: Request, res: Response) => {
   res.status(404).json({
     success: false,
@@ -81,7 +81,7 @@ app.use((_req: Request, res: Response) => {
   });
 });
 
-// Global Error Handler
+// معالج الأخطاء العام
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error('[Unhandled Server Error]:', err);
   res.status(500).json({
@@ -91,7 +91,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   });
 });
 
-// Start Server
+// تشغيل الخادم
 app.listen(PORT, () => {
   console.log(`\n==================================================`);
   console.log(`  Bayan Quran Hub Backend Server is Running!`);

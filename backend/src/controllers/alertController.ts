@@ -5,11 +5,12 @@ import { PerformanceAlert } from '../models/PerformanceAlert.js';
 import { Halaqah } from '../models/Halaqah.js';
 import { Student } from '../models/Student.js';
 import { earlyWarningEngine } from '../services/earlyWarningEngine.js';
-import { AlertStatus, AlertSeverity, AlertType } from '../types/alert.js';
+import { AIServiceUnavailableError } from '../services/geminiClient.js';
+import { AlertStatus, AlertSeverity } from '../types/alert.js';
 
 /**
  * 1. GET /api/alerts
- * List performance alerts with flexible filtering and pagination
+ * استعراض قائمة تنبيهات التعثر الأكاديمي مع التصفية المرنة والترقيم
  */
 export const getAlerts = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -52,6 +53,7 @@ export const getAlerts = async (req: Request, res: Response): Promise<void> => {
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
+    // حصر تنبيهات المعلم بحلقاته المسندة إليه فقط
     if (currentUserRole === 'TEACHER') {
       const myHalaqat = await Halaqah.find({ teacher: currentUserId }).select('_id');
       const myHalaqahIds = myHalaqat.map((h) => h._id.toString());
@@ -70,7 +72,7 @@ export const getAlerts = async (req: Request, res: Response): Promise<void> => {
 
     const [alerts, total] = await Promise.all([
       PerformanceAlert.find(query)
-        .sort({ severityWeight: 1, createdAt: -1 }) // Sort critical first, then recent
+        .sort({ severityWeight: 1, createdAt: -1 }) // ترتيب الحالات الحرجة أولاً ثم الأحدث
         .skip(skip)
         .limit(limitNum)
         .populate({
@@ -99,7 +101,7 @@ export const getAlerts = async (req: Request, res: Response): Promise<void> => {
       },
     });
   } catch (error: any) {
-    console.error('[Get Alerts Error]:', error);
+    console.error('[خطأ استرجاع التنبيهات]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع تنبيهات التعثر الأكاديمي',
@@ -110,7 +112,7 @@ export const getAlerts = async (req: Request, res: Response): Promise<void> => {
 
 /**
  * 2. GET /api/alerts/stats
- * Overview KPIs for dashboard and top banners
+ * مؤشرات وإحصائيات التنبيهات للوحة التحكم والشريط العلوي
  */
 export const getAlertsStats = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -178,7 +180,7 @@ export const getAlertsStats = async (req: Request, res: Response): Promise<void>
       },
     });
   } catch (error: any) {
-    console.error('[Get Alerts Stats Error]:', error);
+    console.error('[خطأ إحصائيات التنبيهات]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع إحصائيات التنبيهات',
@@ -189,7 +191,7 @@ export const getAlertsStats = async (req: Request, res: Response): Promise<void>
 
 /**
  * 3. GET /api/alerts/student/:studentId
- * Get active alerts for a single student (for student dossier)
+ * جلب التنبيهات النشطة لطالب واحد (للعرض في ملف الطالب)
  */
 export const getStudentAlerts = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -209,6 +211,7 @@ export const getStudentAlerts = async (req: Request, res: Response): Promise<voi
       return;
     }
 
+    // التحقق من الصلاحيات لمنع الوصول غير المصرح به
     if (currentUserRole === 'PARENT') {
       if (studentDoc.parent?.toString() !== currentUserId) {
         res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على تنبيهات طالب ليس تحت ولايتك' });
@@ -241,7 +244,7 @@ export const getStudentAlerts = async (req: Request, res: Response): Promise<voi
       data: alerts,
     });
   } catch (error: any) {
-    console.error('[Get Student Alerts Error]:', error);
+    console.error('[خطأ جلب تنبيهات الطالب]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في استرجاع تنبيهات الطالب',
@@ -252,7 +255,7 @@ export const getStudentAlerts = async (req: Request, res: Response): Promise<voi
 
 /**
  * 4. POST /api/alerts/scan/halaqah/:halaqahId
- * Trigger early warning engine scan for all students in a halaqah
+ * تشغيل فحص محرك الإنذار المبكر والتحليل العلاجي الذكي لطلاب الحلقة
  */
 export const scanHalaqahAlerts = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -292,7 +295,15 @@ export const scanHalaqahAlerts = async (req: Request, res: Response): Promise<vo
       },
     });
   } catch (error: any) {
-    console.error('[Scan Halaqah Alerts Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ فحص إنذارات الحلقة]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل فحص إنذارات الحلقة',
@@ -303,7 +314,7 @@ export const scanHalaqahAlerts = async (req: Request, res: Response): Promise<vo
 
 /**
  * 5. POST /api/alerts/scan/student/:studentId
- * Trigger early warning scan for a single student
+ * تشغيل فحص محرك الإنذار المبكر لطالب واحد مع اقتراح التدخل العلاجي بالذكاء الاصطناعي
  */
 export const scanStudentAlerts = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -343,7 +354,15 @@ export const scanStudentAlerts = async (req: Request, res: Response): Promise<vo
       data: newAlerts,
     });
   } catch (error: any) {
-    console.error('[Scan Student Alerts Error]:', error);
+    if (error instanceof AIServiceUnavailableError) {
+      res.status(error.statusCode).json({
+        success: false,
+        code: error.code,
+        message: error.message,
+      });
+      return;
+    }
+    console.error('[خطأ فحص إنذارات الطالب]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل فحص إنذارات الطالب',
@@ -354,7 +373,7 @@ export const scanStudentAlerts = async (req: Request, res: Response): Promise<vo
 
 /**
  * 6. PATCH /api/alerts/:id/status
- * Acknowledge, Resolve with remediation notes, or Dismiss alert
+ * اعتماد أو معالجة أو إغلاق تنبيه التعثر مع توثيق ملاحظات التدخل العلاجي
  */
 export const updateAlertStatus = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -435,7 +454,7 @@ export const updateAlertStatus = async (req: Request, res: Response): Promise<vo
       data: populated,
     });
   } catch (error: any) {
-    console.error('[Update Alert Status Error]:', error);
+    console.error('[خطأ تحديث حالة التنبيه]:', error);
     res.status(500).json({
       success: false,
       message: 'فشل في تحديث حالة التنبيه',

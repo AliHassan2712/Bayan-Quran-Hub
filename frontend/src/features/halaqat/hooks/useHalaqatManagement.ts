@@ -28,15 +28,15 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
   const [teachers, setTeachers] = useState<ManagedUser[]>([]);
   const [isLoadingTeachers, setIsLoadingTeachers] = useState(false);
 
-  // View mode: 'grid' (cards) or 'table'
+  // وضع العرض: 'grid' (بطاقات) أو 'table' (جدول)
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
-  // Modals state
+  // حالة النوافذ المنبثقة
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [halaqahToEdit, setHalaqahToEdit] = useState<Halaqah | null>(null);
   const [halaqahToDelete, setHalaqahToDelete] = useState<Halaqah | null>(null);
 
-  // Stable fetcher for universal useDataTable hook
+  // دالة جلب مستقرة لخطاف useDataTable العام
   const fetchHalaqat = useCallback(
     (params: any) => halaqahService.getHalaqat(params),
     []
@@ -76,7 +76,7 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     Record<string, { halaqahId: string; halaqahName: string }>
   >({});
 
-  // Load teachers list for dropdowns (only for managers)
+  // تحميل قائمة المعلمين للقوائم المنسدلة (للمديرين فقط)
   const fetchTeachers = useCallback(async () => {
     if (!enabled || !canManage) return;
     setIsLoadingTeachers(true);
@@ -98,7 +98,7 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     fetchTeachers();
   }, [fetchTeachers]);
 
-  // CRUD Actions
+  // إجراءات الإنشاء والتعديل والحذف
   const handleCreateHalaqah = async (data: CreateHalaqahFormData) => {
     try {
       const created = await halaqahService.createHalaqah(data);
@@ -151,7 +151,7 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     isLoading,
     errorMessage,
     successMessage,
-    // Search, Filter, Pagination
+    // البحث والتصفية والترقيم
     searchTerm,
     setSearchTerm,
     selectedGender,
@@ -162,10 +162,10 @@ export const useHalaqatManagement = (enabled: boolean = true) => {
     setSelectedStatus,
     currentPage,
     setPage,
-    // View Switcher
+    // مبدّل طريقة العرض
     viewMode,
     setViewMode,
-    // Modals
+    // النوافذ المنبثقة
     isCreateModalOpen,
     openCreateModal: () => {
       fetchTeachers();

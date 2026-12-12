@@ -42,7 +42,7 @@ export const StudentSelectorCard: React.FC<StudentSelectorCardProps> = ({
           </div>
         </div>
 
-        {/* Action Button */}
+        {/* زر الإجراء */}
         <button
           type="button"
           onClick={() => {
@@ -67,9 +67,9 @@ export const StudentSelectorCard: React.FC<StudentSelectorCardProps> = ({
         </button>
       </div>
 
-      {/* Selectors Row */}
+      {/* صف محددات الاختيار */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5">
-        {/* Student Selector */}
+        {/* محدد اختيار الطالب */}
         <div>
           <label className="block text-xs font-black text-stone-800 mb-1.5">
             اختر الطالب المستهدف:
@@ -92,7 +92,7 @@ export const StudentSelectorCard: React.FC<StudentSelectorCardProps> = ({
           </div>
         </div>
 
-        {/* Period Selector */}
+        {/* محدد اختيار الفترة */}
         <div>
           <label className="block text-xs font-black text-stone-800 mb-1.5">
             الفترة / الشهر الدراسي:
@@ -111,7 +111,7 @@ export const StudentSelectorCard: React.FC<StudentSelectorCardProps> = ({
         </div>
       </div>
 
-      {/* Quick Summary Pill if Student Selected */}
+      {/* شارة الملخص السريع عند اختيار طالب */}
       {selectedStudent && (
         <div className="mt-4 p-3 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/30 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">

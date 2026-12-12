@@ -1,0 +1,35 @@
+<mxfile host="app.diagrams.net" modified="2026-11-13T17:30:00.000Z" agent="BayanPlatform" version="21.0.0" type="device">
+  <diagram id="03_Early_Warning_Decision_Tree_Tiers" name="03_Early_Warning_Decision_Tree_Tiers">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+    <mxCell id="title" value="Early Warning Engine (EWE): Multi-Tiered Decision Tree &amp; Interventions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=18;" vertex="1" parent="1">
+      <mxGeometry x="50" y="25" width="1400" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="root" value="&lt;b&gt;Daily Ingestion: Attendance Records &amp; Recitation Scores&lt;/b&gt;&lt;br&gt;Automated Heuristic Trigger Rules Evaluated at Session Close" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#00e676;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="480" y="110" width="540" height="70" as="geometry"/>
+    </mxCell>
+    <mxCell id="t1" value="&lt;b&gt;Tier 1: Green (Normal)&lt;/b&gt;&lt;br&gt;• Attendance ≥ 90%&lt;br&gt;• Grade ≥ 85%&lt;br&gt;• Zero Unexcused Absences&lt;br&gt;&lt;br&gt;&lt;b&gt;Action:&lt;/b&gt;&lt;br&gt;Badges, Milestone Certificate, Praise" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="60" y="250" width="310" height="500" as="geometry"/>
+    </mxCell>
+    <mxCell id="t2" value="&lt;b&gt;Tier 2: Yellow (Notice)&lt;/b&gt;&lt;br&gt;• 10-15% Score Drop (2 Days)&lt;br&gt;• 1 Unexcused Absence&lt;br&gt;&lt;br&gt;&lt;b&gt;Action:&lt;/b&gt;&lt;br&gt;Teacher Flag, Parent Gentle SMS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde7;strokeColor=#f57f17;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="415" y="250" width="310" height="500" as="geometry"/>
+    </mxCell>
+    <mxCell id="t3" value="&lt;b&gt;Tier 3: Orange (Warning)&lt;/b&gt;&lt;br&gt;• 2 Consecutive Absences&lt;br&gt;• Grade &lt; 70%&lt;br&gt;&lt;br&gt;&lt;b&gt;Action:&lt;/b&gt;&lt;br&gt;Urgent Parent Alert, Supervisor Feed, Intensive Spaced Plan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3e0;strokeColor=#e65100;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="775" y="250" width="310" height="500" as="geometry"/>
+    </mxCell>
+    <mxCell id="t4" value="&lt;b&gt;Tier 4: Red (Critical)&lt;/b&gt;&lt;br&gt;• 3+ Consecutive Absences&lt;br&gt;• Exam Failure (&lt;60%)&lt;br&gt;&lt;br&gt;&lt;b&gt;Action:&lt;/b&gt;&lt;br&gt;Alert to Director, Freeze New Hifz, Mandatory Meeting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#b71c1c;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="1130" y="250" width="310" height="500" as="geometry"/>
+    </mxCell>
+    <!-- Edges -->
+    <mxCell id="e1" edge="1" parent="1" source="root" target="t1" style="strokeColor=#2e7d32;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e2" edge="1" parent="1" source="root" target="t2" style="strokeColor=#f57f17;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e3" edge="1" parent="1" source="root" target="t3" style="strokeColor=#e65100;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    <mxCell id="e4" edge="1" parent="1" source="root" target="t4" style="strokeColor=#b71c1c;strokeWidth=2;"><mxGeometry relative="1" as="geometry"/></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

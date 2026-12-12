@@ -17,7 +17,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      {/* Table Header */}
+      {/* ترويسة الجدول */}
       <div className="p-5 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
@@ -38,7 +38,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
         </span>
       </div>
 
-      {/* Table Content */}
+      {/* محتوى الجدول */}
       <div className="overflow-x-auto">
         <table className="w-full text-right border-collapse">
           <thead>
@@ -76,7 +76,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       isTopThree ? 'bg-amber-50/20' : ''
                     }`}
                   >
-                    {/* Rank */}
+                    {/* الترتيب */}
                     <td className="py-3.5 px-5 text-center">
                       <span
                         className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-black ${rankPill}`}
@@ -85,7 +85,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Student Name & Title Badge */}
+                    {/* اسم الطالب وشارة اللقب */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-bayan-olive-900 text-bayan-gold-400 font-extrabold text-xs flex items-center justify-center shadow-2xs shrink-0">
@@ -102,7 +102,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Halaqah & Teacher */}
+                    {/* الحلقة والمعلم */}
                     <td className="py-3.5 px-4">
                       <span className="font-bold text-slate-800 block leading-tight">
                         {st.halaqahName}
@@ -112,7 +112,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Level & Memorized Juz */}
+                    {/* المستوى والأجزاء المحفوظة */}
                     <td className="py-3.5 px-4">
                       <span className="font-bold text-amber-700 block text-xs">
                         {st.memorizedJuzCount} أجزاء منجزة
@@ -122,7 +122,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Recitation Score */}
+                    {/* درجة التسميع */}
                     <td className="py-3.5 px-4">
                       <span className="font-black text-slate-900 text-sm">
                         {st.averageScore}%
@@ -132,7 +132,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Attendance Rate */}
+                    {/* نسبة الحضور */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -142,7 +142,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Composite Mastery Score */}
+                    {/* درجة الإتقان المركبة */}
                     <td className="py-3.5 px-5 text-center">
                       <div className="inline-flex items-center justify-center px-3 py-1 rounded-xl bg-bayan-olive-900 text-bayan-gold-400 font-black text-sm shadow-2xs">
                         {st.compositeScore}%

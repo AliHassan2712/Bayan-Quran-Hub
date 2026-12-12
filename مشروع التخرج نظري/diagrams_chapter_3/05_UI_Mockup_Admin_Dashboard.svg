@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <rect x="50" y="20" width="1400" height="50" rx="6" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="52" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="bold">UI/UX MOCKUP: EXECUTIVE &amp; SUPERVISORY CONTROL DASHBOARD</text>
+
+  <!-- Browser Frame -->
+  <rect x="50" y="85" width="1400" height="880" rx="8" fill="#F8FAFC" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+
+  <!-- Top Admin Bar -->
+  <rect x="50" y="85" width="1400" height="60" rx="8" fill="#000000"/>
+  <text x="80" y="122" fill="#FFFFFF" font-size="16" font-weight="bold">لوحة القيادة الإدارية والرقابية | BAYAN EXECUTIVE CONTROL</text>
+  <text x="960" y="122" fill="#FFFFFF" font-size="13">المستخدم: أ. د. قاسم زرندح (مدير المركز / المشرف العام)</text>
+  <circle cx="1400" cy="115" r="16" fill="#FFFFFF"/>
+  <text x="1400" y="120" text-anchor="middle" fill="#000000" font-size="11" font-weight="bold">ADMIN</text>
+
+  <!-- 4 Executive KPI Cards -->
+  <g transform="translate(70, 165)">
+    <!-- KPI 1 -->
+    <rect x="0" y="0" width="320" height="105" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="20" y="30" fill="#475569" font-size="11" font-weight="bold">TOTAL ENROLLED STUDENTS</text>
+    <text x="20" y="68" fill="#000000" font-size="32" font-weight="bold">428 طالب</text>
+    <text x="20" y="92" fill="#000000" font-size="11">▲ +12% نمو مقارنة بالشهر السابق</text>
+
+    <!-- KPI 2 -->
+    <rect x="345" y="0" width="320" height="105" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="365" y="30" fill="#475569" font-size="11" font-weight="bold">ACTIVE QURAN HALAQAT</text>
+    <text x="365" y="68" fill="#000000" font-size="32" font-weight="bold">18 حلقة</text>
+    <text x="365" y="92" fill="#000000" font-size="11">متوسط سعة الحلقة: 23.7 طالب</text>
+
+    <!-- KPI 3 -->
+    <rect x="690" y="0" width="320" height="105" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="710" y="30" fill="#475569" font-size="11" font-weight="bold">ATTENDANCE COMPLIANCE RATE</text>
+    <text x="710" y="68" fill="#000000" font-size="32" font-weight="bold">96.4%</text>
+    <text x="710" y="92" fill="#000000" font-size="11">اليوم: 412 حاضر | 16 غائب ومستأذن</text>
+
+    <!-- KPI 4 -->
+    <rect x="1035" y="0" width="325" height="105" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="1055" y="30" fill="#475569" font-size="11" font-weight="bold">AVERAGE MASTERY INDEX</text>
+    <text x="1055" y="68" fill="#000000" font-size="32" font-weight="bold">88.7%</text>
+    <text x="1055" y="92" fill="#000000" font-size="11">جلسات التسميع المعتمدة: 1,240 جلسة</text>
+  </g>
+
+  <!-- Left: Performance Comparison Analytics Chart (55% width) -->
+  <rect x="70" y="295" width="760" height="420" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="85" y="310" width="730" height="35" rx="4" fill="#000000"/>
+  <text x="450" y="333" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">HALAQAT MASTERY &amp; ATTENDANCE BENCHMARKING</text>
+
+  <!-- Simulated Bar Chart -->
+  <g transform="translate(100, 370)">
+    <!-- Axes -->
+    <line x1="40" y1="280" x2="680" y2="280" stroke="#000000" stroke-width="2"/>
+    <line x1="40" y1="40" x2="40" y2="280" stroke="#000000" stroke-width="2"/>
+    <text x="10" y="50" font-size="10" fill="#475569">100%</text>
+    <text x="15" y="110" font-size="10" fill="#475569">75%</text>
+    <text x="15" y="170" font-size="10" fill="#475569">50%</text>
+    <text x="15" y="230" font-size="10" fill="#475569">25%</text>
+
+    <!-- Bars for Halaqah 1 (النور) -->
+    <rect x="80" y="60" width="45" height="220" rx="3" fill="#000000"/>
+    <text x="102" y="50" text-anchor="middle" font-size="11" font-weight="bold">92%</text>
+    <text x="102" y="300" text-anchor="middle" font-size="11" font-weight="bold">ح. النور</text>
+
+    <!-- Bars for Halaqah 2 (الفرقان) -->
+    <rect x="190" y="75" width="45" height="205" rx="3" fill="#000000"/>
+    <text x="212" y="65" text-anchor="middle" font-size="11" font-weight="bold">86%</text>
+    <text x="212" y="300" text-anchor="middle" font-size="11" font-weight="bold">ح. الفرقان</text>
+
+    <!-- Bars for Halaqah 3 (ابن كثير) -->
+    <rect x="300" y="90" width="45" height="190" rx="3" fill="#000000"/>
+    <text x="322" y="80" text-anchor="middle" font-size="11" font-weight="bold">81%</text>
+    <text x="322" y="300" text-anchor="middle" font-size="11" font-weight="bold">ح. ابن كثير</text>
+
+    <!-- Bars for Halaqah 4 (عاصم) -->
+    <rect x="410" y="50" width="45" height="230" rx="3" fill="#000000"/>
+    <text x="432" y="40" text-anchor="middle" font-size="11" font-weight="bold">95%</text>
+    <text x="432" y="300" text-anchor="middle" font-size="11" font-weight="bold">ح. عاصم</text>
+
+    <!-- Bars for Halaqah 5 (نافع) -->
+    <rect x="520" y="110" width="45" height="170" rx="3" fill="#64748B"/>
+    <text x="542" y="100" text-anchor="middle" font-size="11" font-weight="bold">72%</text>
+    <text x="542" y="300" text-anchor="middle" font-size="11" font-weight="bold">ح. نافع ⚠️</text>
+  </g>
+
+  <!-- Right: Early Warning & Remedial Intervention Feed (45% width) -->
+  <rect x="850" y="295" width="580" height="420" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="865" y="310" width="550" height="35" rx="4" fill="#000000"/>
+  <text x="1140" y="333" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">EARLY WARNING &amp; INTERVENTION STREAM (ALERT FEED)</text>
+
+  <!-- Alert 1 (High Severity) -->
+  <rect x="870" y="360" width="540" height="70" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="890" y="385" fill="#DC2626" font-size="13" font-weight="bold">⚠️ إنذار حرج: الطالب عمر خالد (حلقة نافع)</text>
+  <text x="890" y="405" fill="#000000" font-size="11">السبب: انخفاض تقييم التسميع لـ 3 جلسات متتالية دون 70% + غياب يومين</text>
+  <rect x="1310" y="375" width="85" height="30" rx="4" fill="#DC2626"/>
+  <text x="1352" y="395" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">تدخل عاجل</text>
+
+  <!-- Alert 2 (Medium Severity) -->
+  <rect x="870" y="445" width="540" height="70" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="890" y="470" fill="#D97706" font-size="13" font-weight="bold">⚠️ تنبيه متوسط: الطالب بلال محمود (حلقة الفرقان)</text>
+  <text x="890" y="490" fill="#000000" font-size="11">السبب: تكرار الخطأ التجويدي (إدغام بغير غنة) في 4 مواضع متفرقة</text>
+  <rect x="1310" y="460" width="85" height="30" rx="4" fill="#D97706"/>
+  <text x="1352" y="480" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">تعديل الخطة</text>
+
+  <!-- Alert 3 (AI Plan Ready) -->
+  <rect x="870" y="530" width="540" height="70" rx="6" fill="#F1F5F9" stroke="#000000" stroke-width="1"/>
+  <text x="890" y="555" fill="#000000" font-size="13" font-weight="bold">🤖 تم توليد خطة مراجعة تكيفية جديدة: الطالب يوسف صالحة</text>
+  <text x="890" y="575" fill="#475569" font-size="11">محرك Gemini 1.5 اقترح تكثيف مراجعة سورة البقرة وتثبيت سورة النبأ</text>
+  <rect x="1310" y="545" width="85" height="30" rx="4" fill="#000000"/>
+  <text x="1352" y="565" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">اعتماد الخطة</text>
+
+  <!-- Bottom: Quick Financial & Administrative Bar -->
+  <rect x="70" y="735" width="1360" height="200" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="85" y="750" width="1330" height="32" rx="4" fill="#000000"/>
+  <text x="750" y="771" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">FINANCIAL &amp; ADMINISTRATIVE AUDIT OVERVIEW</text>
+
+  <g transform="translate(100, 800)" font-size="12">
+    <rect x="0" y="0" width="410" height="110" rx="6" fill="#F8FAFC" stroke="#000000" stroke-width="1"/>
+    <text x="20" y="30" fill="#475569" font-weight="bold">إجمالي إيرادات الاشتراكات الشهرية</text>
+    <text x="20" y="65" font-size="24" font-weight="bold">14,250 شيكل</text>
+    <text x="20" y="90" fill="#000000">تم تحصيل 92% من الرسوم المقررة</text>
+
+    <rect x="450" y="0" width="410" height="110" rx="6" fill="#F8FAFC" stroke="#000000" stroke-width="1"/>
+    <text x="470" y="30" fill="#475569" font-weight="bold">المصروفات ومكافآت المحفظين</text>
+    <text x="470" y="65" font-size="24" font-weight="bold">9,800 شيكل</text>
+    <text x="470" y="90" fill="#000000">صرف مكافآت 18 محفظاً وإدارياً</text>
+
+    <rect x="900" y="0" width="410" height="110" rx="6" fill="#F8FAFC" stroke="#000000" stroke-width="1"/>
+    <text x="920" y="30" fill="#475569" font-weight="bold">الفائض التشغيلي المتاح للمركز</text>
+    <text x="920" y="65" font-size="24" font-weight="bold">+ 4,450 شيكل</text>
+    <text x="920" y="90" fill="#000000">مخصص لتطوير المعامل والجوائز</text>
+  </g>
+</svg>

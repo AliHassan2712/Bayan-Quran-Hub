@@ -31,7 +31,7 @@ export const createUserSchema = z
         }
       }
     } else {
-      // For Staff, Supervisors, Teachers, Accountants, Parents
+      // للموظفين والمشرفين والمعلمين والمحاسبين وأولياء الأمور
       if (!data.email || data.email.trim() === '') {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

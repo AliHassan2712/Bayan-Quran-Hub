@@ -9,10 +9,10 @@ import {
 
 const router = Router();
 
-// Protect all settings routes
+// حماية جميع مسارات الإعدادات
 router.use(authenticate);
 
-// 1. Fetch settings (All authenticated staff can view)
+// 1. جلب الإعدادات (يمكن لجميع الموظفين المصادق عليهم عرضها)
 router.get(
   '/',
   authorizeRoles(
@@ -25,10 +25,10 @@ router.get(
   getSettings
 );
 
-// 2. Update settings (Admin only)
+// 2. تحديث الإعدادات (Admin فقط)
 router.put('/', authorizeRoles(UserRole.ADMIN), updateSettings);
 
-// 3. Test AI connectivity
+// 3. اختبار اتصال الذكاء الاصطناعي
 router.post('/test-ai', authorizeRoles(UserRole.ADMIN, UserRole.SUPERVISOR), testAiConnection);
 
 export default router;

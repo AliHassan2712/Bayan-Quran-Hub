@@ -20,7 +20,7 @@ export const QuickActionsBar: React.FC<QuickActionsBarProps> = ({
 
   return (
     <div className="bg-gradient-to-r from-bayan-olive-900 via-bayan-olive-850 to-bayan-olive-950 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-bayan-gold-500/20 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      {/* Decorative Quranic Motif Watermark */}
+      {/* علامة مائية بزخرفة قرآنية */}
       <div className="absolute -left-6 -bottom-8 opacity-10 text-bayan-gold-400 pointer-events-none">
         <Sparkles className="w-48 h-48" />
       </div>

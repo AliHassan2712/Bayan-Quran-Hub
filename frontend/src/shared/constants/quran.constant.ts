@@ -1,6 +1,6 @@
 /**
- * Quran Data and Constants for Bayan Quran Hub.
- * Single source of truth for Surah names, numbers, Juz, and Ayah counts.
+ * بيانات القرآن الكريم والثوابت الخاصة بمنصة بَيَان.
+ * مصدر موحد لأسماء السور وأرقامها والأجزاء وعدد الآيات.
  */
 
 export const QURAN_TOTAL_JUZ = 30;
@@ -163,7 +163,7 @@ export const getSurahByNumber = (num: number): QuranSurah | undefined => {
 };
 
 /**
- * Traditional Quranic Juz Names in Arabic
+ * أسماء أجزاء القرآن الكريم التقليدية باللغة العربية
  */
 export const ARABIC_JUZ_NAMES: Record<number, string> = {
   1: 'الجزء الأول (الم)',
@@ -209,8 +209,8 @@ export const getJuzDisplayName = (juzNumber: number): string => {
 };
 
 /**
- * Robust formatter for Student Quran Level to ensure no raw enum strings like
- * 'TALQEEN_BEGINNER' or 'JUSA_AMM' or 'JUZ_AMMA_TABARAK' are ever displayed to users.
+ * مُنسّق موثوق لمستوى الطالب في القرآن الكريم لضمان عدم عرض نصوص enum خام مثل
+ * 'TALQEEN_BEGINNER' أو 'JUSA_AMM' أو 'JUZ_AMMA_TABARAK' للمستخدمين مطلقًا.
  */
 export const formatStudentQuranLevel = (level?: string | null): string => {
   if (!level) return 'جزء عم (مبتدئ)';
@@ -263,7 +263,7 @@ export const formatStudentQuranLevel = (level?: string | null): string => {
 };
 
 /**
- * Human-friendly Halaqah level formatter
+ * مُنسّق لمستوى الحلقة بصيغة واضحة ومناسبة للمستخدم
  */
 export const formatHalaqahLevel = (level?: string | null): string => {
   if (!level) return '';
@@ -285,7 +285,7 @@ export const formatHalaqahLevel = (level?: string | null): string => {
 };
 
 /**
- * Format count of memorized Juz with authentic Arabic phrasing
+ * تنسيق عدد الأجزاء المحفوظة بصياغة عربية فصيحة
  */
 export const formatMemorizedCount = (count: number, currentLevel?: string): string => {
   const safeCount = Math.max(0, Math.min(30, Number(count) || 0));

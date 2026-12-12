@@ -68,7 +68,7 @@ export const StudentPlansHistoryCard: React.FC<StudentPlansHistoryCardProps> = (
 
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
-      {/* Header */}
+      {/* الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-900 flex items-center justify-center border border-amber-200/80 shadow-2xs">
@@ -88,7 +88,7 @@ export const StudentPlansHistoryCard: React.FC<StudentPlansHistoryCardProps> = (
         </div>
       </div>
 
-      {/* Loading state */}
+      {/* حالة التحميل */}
       {isLoading ? (
         <div className="py-12 flex flex-col items-center justify-center space-y-2 text-slate-400">
           <Loader2 className="w-7 h-7 animate-spin text-bayan-olive" />
@@ -136,7 +136,7 @@ export const StudentPlansHistoryCard: React.FC<StudentPlansHistoryCardProps> = (
                 key={planId}
                 className="rounded-2xl border border-slate-200/90 overflow-hidden bg-slate-50/50 hover:bg-white transition-all shadow-3xs"
               >
-                {/* Main Row */}
+                {/* الصف الرئيسي */}
                 <div className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -185,7 +185,7 @@ export const StudentPlansHistoryCard: React.FC<StudentPlansHistoryCardProps> = (
                     </div>
                   </div>
 
-                  {/* Completion Pill & Actions */}
+                  {/* شارة نسبة الإنجاز والإجراءات */}
                   <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end shrink-0">
                     <div className="flex items-center gap-2">
                       <div className="text-right">
@@ -215,10 +215,10 @@ export const StudentPlansHistoryCard: React.FC<StudentPlansHistoryCardProps> = (
                   </div>
                 </div>
 
-                {/* Collapsible Daily Targets & AI Guidance */}
+                {/* الأهداف اليومية وتوجيهات الذكاء الاصطناعي القابلة للطي */}
                 {isExpanded && (
                   <div className="border-t border-slate-200 p-4 bg-white space-y-4 animate-in fade-in duration-200">
-                    {/* AI Guidance if present */}
+                    {/* توجيهات الذكاء الاصطناعي إن وجدت */}
                     {plan.aiRecommendation && (
                       <div className="p-3.5 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-amber-50 border border-amber-200 text-xs space-y-1.5">
                         <div className="flex items-center justify-between font-black text-amber-950">
@@ -238,7 +238,7 @@ export const StudentPlansHistoryCard: React.FC<StudentPlansHistoryCardProps> = (
                       </div>
                     )}
 
-                    {/* Daily Targets List */}
+                    {/* قائمة الأهداف اليومية */}
                     <div className="space-y-2">
                       <span className="text-xs font-black text-slate-800 block">
                         أوراد الأيام المسجلة في هذا الأسبوع:

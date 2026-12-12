@@ -9,7 +9,7 @@ export interface AssistantChatResult {
 
 export const bayanAssistantService = {
   /**
-   * Ask Bayan AI Assistant a question
+   * طرح سؤال على المساعد الذكي لمنصة بَيَان
    */
   askQuestion: async (question: string): Promise<AssistantChatResult> => {
     const response = await apiClient.post<AssistantChatResult>('/api/ai/assistant', {

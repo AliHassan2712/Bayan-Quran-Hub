@@ -77,7 +77,7 @@ export const RemedialInterventionModal: React.FC<RemedialInterventionModalProps>
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="relative bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
+        {/* الترويسة */}
         <div className="p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs ${severityCfg.bg} ${severityCfg.iconColor} border ${severityCfg.border}`}>
@@ -107,7 +107,7 @@ export const RemedialInterventionModal: React.FC<RemedialInterventionModalProps>
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* جسم النموذج */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
@@ -115,13 +115,13 @@ export const RemedialInterventionModal: React.FC<RemedialInterventionModalProps>
             </div>
           )}
 
-          {/* Alert Summary Box */}
+          {/* صندوق ملخص التنبيه */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
             <h4 className="text-xs font-black text-slate-900">{alert.title}</h4>
             <p className="text-xs text-slate-600 leading-relaxed">{alert.description}</p>
           </div>
 
-          {/* AI Recommended Remedial Action */}
+          {/* الإجراء العلاجي الموصى به بالذكاء الاصطناعي */}
           {alert.aiRecommendedAction && (
             <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/50 to-amber-50 border border-amber-200 text-xs space-y-2.5">
               <div className="flex items-center gap-1.5 font-black text-amber-950">
@@ -145,7 +145,7 @@ export const RemedialInterventionModal: React.FC<RemedialInterventionModalProps>
             </div>
           )}
 
-          {/* Status Selection */}
+          {/* اختيار الحالة */}
           <div>
             <label className="block text-xs font-black text-slate-800 mb-1.5">
               تحديث حالة التنبيه والإنذار
@@ -177,7 +177,7 @@ export const RemedialInterventionModal: React.FC<RemedialInterventionModalProps>
             </div>
           </div>
 
-          {/* Resolution Notes */}
+          {/* ملاحظات المعالجة */}
           <div>
             <label className="block text-xs font-black text-slate-800 mb-1.5">
               توثيق الإجراء المتخذ والملاحظات العلاجية
@@ -192,7 +192,7 @@ export const RemedialInterventionModal: React.FC<RemedialInterventionModalProps>
             />
           </div>
 
-          {/* Actions */}
+          {/* الإجراءات */}
           <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
             <button
               type="button"

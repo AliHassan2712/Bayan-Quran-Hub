@@ -100,7 +100,7 @@ const halaqahSchema = new Schema<IHalaqah>(
   }
 );
 
-// Virtual index for quick search
+// فهرس افتراضي للبحث السريع
 halaqahSchema.index({ name: 'text', description: 'text' });
 
 export const Halaqah = mongoose.model<IHalaqah>('Halaqah', halaqahSchema);

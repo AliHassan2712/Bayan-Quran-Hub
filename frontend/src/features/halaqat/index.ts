@@ -1,16 +1,16 @@
-// Types
+// الأنواع (Types)
 export * from './types/halaqah.types';
 
-// Schemas
+// المخططات (Schemas)
 export * from './schemas/halaqah.schema';
 
-// Services
+// الخدمات (Services)
 export * from './services/halaqah.service';
 
-// Hooks
+// الخطافات (Hooks)
 export * from './hooks/useHalaqatManagement';
 
-// Components
+// المكونات (Components)
 export * from './components/HalaqahCard';
 export * from './components/HalaqatGrid';
 export * from './components/HalaqatTable';
@@ -19,6 +19,6 @@ export * from './components/EditHalaqahModal';
 export * from './components/DeleteHalaqahModal';
 export * from './components/AssignStudentsModal';
 
-// Views
+// العروض (Views)
 export * from './views/HalaqatView';
 export * from './views/HalaqahDetailView';

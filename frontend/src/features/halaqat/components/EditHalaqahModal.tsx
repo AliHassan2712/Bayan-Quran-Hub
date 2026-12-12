@@ -104,7 +104,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
       return;
     }
 
-    // Check if new teacher is already assigned to a DIFFERENT active halaqah
+    // التحقق مما إذا كان المعلم الجديد معيناً بالفعل في حلقة نشطة أخرى
     const assigned = teacherAssignments[teacherId];
     if (assigned && assigned.halaqahId !== halaqah.id) {
       setError(
@@ -159,7 +159,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
           </div>
         )}
 
-        {/* 1. Basic Info: Name & Teacher */}
+        {/* 1. المعلومات الأساسية: الاسم والمعلم */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="اسم الحلقة القرآنية *"
@@ -215,9 +215,9 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
           </div>
         </div>
 
-        {/* 2. Gender, Status & Capacity */}
+        {/* 2. الجنس والحالة والسعة */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Gender */}
+          {/* الجنس */}
           <div className="space-y-1.5 text-right">
             <label className="text-xs font-bold text-slate-700 block">
               الفئة *
@@ -232,7 +232,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
             </select>
           </div>
 
-          {/* Status */}
+          {/* الحالة */}
           <div className="space-y-1.5 text-right">
             <label className="text-xs font-bold text-slate-700 block">
               حالة الحلقة
@@ -250,7 +250,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
             </select>
           </div>
 
-          {/* Capacity */}
+          {/* السعة الاستيعابية */}
           <Input
             label="الطاقة الاستيعابية (طلاب) *"
             type="number"
@@ -262,7 +262,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
           />
         </div>
 
-        {/* 3. Schedule: Days Presets & Selector */}
+        {/* 3. الجدول: القوالب الجاهزة ومحدد الأيام */}
         <div className="space-y-2 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -270,7 +270,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
               <span>أيام انعقاد الحلقة *</span>
             </span>
 
-            {/* Quick Presets */}
+            {/* قوالب جاهزة سريعة */}
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] text-slate-400">نماذج سريعة:</span>
               <button
@@ -302,7 +302,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
             </div>
           </div>
 
-          {/* Day Pills */}
+          {/* أزرار الأيام */}
           <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 pt-1">
             {Object.values(ScheduleDay).map((day) => {
               const isSelected = days.includes(day);
@@ -325,7 +325,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
           </div>
         </div>
 
-        {/* 4. Time & Room */}
+        {/* 4. الوقت والقاعة */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Input
             label="من الساعة *"
@@ -351,7 +351,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
           />
         </div>
 
-        {/* 5. Optional Notes */}
+        {/* 5. ملاحظات اختيارية */}
         <div className="space-y-1 text-right">
           <label className="text-xs font-bold text-slate-700 block">
             وصف أو ملاحظات إضافية (اختياري)
@@ -365,7 +365,7 @@ export const EditHalaqahModal: React.FC<EditHalaqahModalProps> = ({
           />
         </div>
 
-        {/* Actions */}
+        {/* الإجراءات */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
           <Button
             type="button"

@@ -3,10 +3,10 @@ import type { NextRequest } from 'next/server';
 
 const AUTH_COOKIE_NAME = 'bayan_token';
 
-// Public Auth routes that logged-in users shouldn't access
+// مسارات المصادقة العامة التي لا ينبغي للمستخدمين المسجلين الوصول إليها
 const AUTH_ROUTES = ['/login', '/student-login', '/forgot-password', '/reset-password'];
 
-// Protected base paths that require an active session
+// المسارات الأساسية المحمية التي تتطلب جلسة نشطة
 const PROTECTED_PREFIXES = ['/dashboard'];
 
 interface JwtSessionPayload {
@@ -22,7 +22,7 @@ function parseJwtSession(token: string): JwtSessionPayload | null {
     const jsonStr = atob(base64);
     const parsed = JSON.parse(jsonStr);
     
-    // Check if token has expired
+    // التحقق مما إذا كانت صلاحية الرمز المميز (token) قد انتهت
     if (parsed.exp && Date.now() >= parsed.exp * 1000) {
       return null;
     }
@@ -42,19 +42,19 @@ export function middleware(request: NextRequest) {
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route);
   const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
-  // 1. If accessing a protected route without a valid/unexpired token -> Redirect to login
+  // 1. عند الوصول إلى مسار محمي بدون رمز مميز صالح/غير منتهي الصلاحية -> التوجيه إلى تسجيل الدخول
   if (isProtectedRoute && !isAuthenticated) {
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('callbackUrl', pathname);
     const response = NextResponse.redirect(loginUrl);
-    // If token was present but expired/invalid, clear the dead cookie
+    // إذا كان الرمز المميز موجودًا ولكنه منتهي الصلاحية أو غير صالح، يتم مسح ملف تعريف الارتباط المنتهي
     if (rawToken && !session) {
       response.cookies.delete(AUTH_COOKIE_NAME);
     }
     return response;
   }
 
-  // 2. If authenticated user tries to access auth routes -> Redirect to appropriate dashboard
+  // 2. إذا حاول مستخدم مصادق الوصول إلى مسارات المصادقة -> التوجيه إلى لوحة التحكم المناسبة
   if (isAuthRoute && isAuthenticated && session) {
     const role = session.role;
     if (role === 'STUDENT') {
@@ -69,7 +69,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
-  // 3. Strict Role-based Route Protection
+  // 3. حماية صارمة للمسارات القائمة على الأدوار
   if (isProtectedRoute && isAuthenticated && session) {
     const role = session.role;
 
@@ -84,7 +84,7 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/dashboard/family', request.url));
       }
     } else if (role === 'ACCOUNTANT') {
-      // Fix H4: Strictly allow home, finance, and leaderboard only. Disallow users, settings, halaqat, etc.
+      // إصلاح H4: السماح صراحةً بمسارات home و finance و leaderboard فقط، ومنع users و settings و halaqat وغيرها
       const isAccountantAllowed =
         pathname === '/dashboard' ||
         pathname.startsWith('/dashboard/finance') ||

@@ -6,6 +6,7 @@ import {
   MistakeType,
 } from '../types/recitation.js';
 
+// مخطط فرعي لتوثيق تفاصيل كل خطأ في الحفظ أو التجويد داخل الجلسة
 const MistakeDetailSchema = new Schema(
   {
     surah: { type: String, trim: true },
@@ -20,6 +21,10 @@ const MistakeDetailSchema = new Schema(
   { _id: false }
 );
 
+/**
+ * مخطط جلسة التسميع القرآنية
+ * يربط الطالب بالحلقة والمحفّظ والخطة الأسبوعية ويسجّل الدرجة وأخطاء الحفظ والتجويد.
+ */
 const RecitationSessionSchema = new Schema<IRecitationSession>(
   {
     student: {
@@ -40,6 +45,7 @@ const RecitationSessionSchema = new Schema<IRecitationSession>(
       required: [true, 'معرّف المحفّظ مطلوب'],
       index: true,
     },
+    // ربط الجلسة بالخطة الأسبوعية واليوم المستهدف لتحديث نسبة الإنجاز تلقائياً
     weeklyPlan: {
       type: Schema.Types.ObjectId,
       ref: 'WeeklyPlan',
@@ -135,7 +141,7 @@ const RecitationSessionSchema = new Schema<IRecitationSession>(
   }
 );
 
-// Compound indexes for high-speed queries in dashboards and reports
+// فهارس مركّبة للاستعلامات عالية السرعة في لوحات التحكم والتقارير
 RecitationSessionSchema.index({ student: 1, sessionDate: -1 });
 RecitationSessionSchema.index({ halaqah: 1, sessionDate: -1 });
 RecitationSessionSchema.index({ teacher: 1, sessionDate: -1 });

@@ -29,7 +29,7 @@ export const FinanceStatsHeader: React.FC<FinanceStatsHeaderProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Action Header Banner */}
+      {/* شريط عنوان الإجراءات */}
       <div className="bg-gradient-to-r from-bayan-olive-950 via-bayan-olive-900 to-bayan-olive-800 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden border border-bayan-gold-500/20">
         <div className="absolute top-0 left-0 w-80 h-80 bg-bayan-gold-500/10 rounded-full blur-3xl -translate-x-20 -translate-y-20 pointer-events-none" />
 
@@ -69,9 +69,9 @@ export const FinanceStatsHeader: React.FC<FinanceStatsHeaderProps> = ({
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
+      {/* شبكة بطاقات مؤشرات الأداء */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* 1. Net Fund Balance */}
+        {/* 1. صافي رصيد الصندوق */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500">رصيد صندوق الحلقات المتاح</span>
@@ -89,7 +89,7 @@ export const FinanceStatsHeader: React.FC<FinanceStatsHeaderProps> = ({
           </p>
         </div>
 
-        {/* 2. Total Donations Received */}
+        {/* 2. إجمالي التبرعات المستلمة */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500">إجمالي التبرعات والوقفيات</span>
@@ -105,7 +105,7 @@ export const FinanceStatsHeader: React.FC<FinanceStatsHeaderProps> = ({
           </p>
         </div>
 
-        {/* 3. Total Expenses Spent */}
+        {/* 3. إجمالي المصروفات المنفقة */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500">إجمالي المنصرف على الحلقات</span>
@@ -121,7 +121,7 @@ export const FinanceStatsHeader: React.FC<FinanceStatsHeaderProps> = ({
           </p>
         </div>
 
-        {/* 4. Sponsored Halaqat Count */}
+        {/* 4. عدد الحلقات المكفولة */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold text-slate-500">الحلقات المشمولة بالرعاية</span>

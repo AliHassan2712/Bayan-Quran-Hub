@@ -85,36 +85,36 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
   studentsList = [],
   halaqatList = [],
 }) => {
-  // 1. Selection State
+  // 1. حالة الاختيار
   const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>('');
   const [selectedStudentId, setSelectedStudentId] = useState<string>('');
   const [sessionType, setSessionType] = useState<RecitationType>(
     RecitationType.NEW_MEMORIZATION
   );
 
-  // 2. Quran Range State
+  // 2. حالة النطاق القرآني
   const [fromSurah, setFromSurah] = useState<string>('الفاتحة');
   const [fromAyah, setFromAyah] = useState<number>(1);
   const [toSurah, setToSurah] = useState<string>('الفاتحة');
   const [toAyah, setToAyah] = useState<number>(7);
 
-  // 3. Mistakes Counters
+  // 3. عدّادات الأخطاء
   const [memorizationMistakes, setMemorizationMistakes] = useState<number>(0);
   const [tajweedMistakes, setTajweedMistakes] = useState<number>(0);
   const [alertMistakes, setAlertMistakes] = useState<number>(0);
 
-  // 4. Notes & UX state
+  // 4. حالة الملاحظات وتجربة المستخدم
   const [notes, setNotes] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // 5. Active Weekly Plan Integration State
+  // 5. حالة التكامل مع الخطة الأسبوعية النشطة
   const [activePlan, setActivePlan] = useState<WeeklyPlanItem | null>(null);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(false);
   const [selectedPlanTargetDay, setSelectedPlanTargetDay] = useState<string | null>(null);
   const [planPrefilledNotice, setPlanPrefilledNotice] = useState<string | null>(null);
 
-  // Fetch active plan whenever selected student changes
+  // جلب الخطة النشطة كلما تغيّر الطالب المختار
   useEffect(() => {
     if (!selectedStudentId) {
       setActivePlan(null);
@@ -167,7 +167,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     };
   }, [selectedStudentId]);
 
-  // Helper to prefill Quran range directly from a weekly plan target
+  // دالة مساعدة لتعبئة النطاق القرآني مسبقاً من هدف الخطة الأسبوعية مباشرة
   const applyPlanTarget = (
     target: IDailyPlanTarget,
     type: RecitationType = RecitationType.NEW_MEMORIZATION
@@ -199,7 +199,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     }
   };
 
-  // Initialize or synchronize selections when modal opens or props change
+  // تهيئة أو مزامنة الاختيارات عند فتح النافذة أو تغيّر الخصائص
   useEffect(() => {
     if (!isOpen) return;
 
@@ -218,7 +218,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     }
   }, [isOpen, preselectedHalaqahId, preselectedStudent, halaqatList]);
 
-  // Compute filtered students list based on selected halaqah
+  // حساب قائمة الطلاب المصفاة بناءً على الحلقة المختارة
   const availableStudents = useMemo(() => {
     let list = [...studentsList];
     if (preselectedStudent && !list.some((s) => s.id === preselectedStudent.id)) {
@@ -234,7 +234,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     });
   }, [studentsList, selectedHalaqahId, preselectedStudent]);
 
-  // Find currently selected student object
+  // إيجاد كائن الطالب المختار حالياً
   const currentStudent = useMemo(() => {
     if (!selectedStudentId) return null;
     if (preselectedStudent && preselectedStudent.id === selectedStudentId) {
@@ -243,7 +243,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     return availableStudents.find((s) => s.id === selectedStudentId) || studentsList.find((s) => s.id === selectedStudentId) || null;
   }, [selectedStudentId, preselectedStudent, availableStudents, studentsList]);
 
-  // Auto-select when only one student is available and no student is selected yet
+  // التحديد التلقائي عند توفر طالب واحد فقط وعدم تحديد طالب بعد
   useEffect(() => {
     if (!selectedStudentId && availableStudents.length === 1) {
       setSelectedStudentId(availableStudents[0].id);
@@ -251,7 +251,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     }
   }, [availableStudents, selectedStudentId]);
 
-  // Helper to prefill Quran range from a student's currentProgress
+  // دالة مساعدة لتعبئة النطاق القرآني مسبقاً من currentProgress الخاص بالطالب
   const applyStudentProgress = (student: StudentOption) => {
     if (student.currentProgress?.surah) {
       const cleanSurah = student.currentProgress.surah.replace(/^سورة\s+/, '').trim();
@@ -268,17 +268,17 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     }
   };
 
-  // Handle halaqah change
+  // معالجة تغيير الحلقة
   const handleHalaqahChange = (hId: string) => {
     setSelectedHalaqahId(hId);
     setError(null);
 
-    // Keep preselected student if applicable
+    // الاحتفاظ بالطالب المحدد مسبقاً إن أمكن
     if (preselectedStudent && preselectedStudent.id === selectedStudentId) {
       return;
     }
 
-    // If current selected student is not in this new halaqah, reset student selection
+    // إذا لم يكن الطالب المختار حالياً ضمن هذه الحلقة الجديدة، يتم إعادة تعيين اختيار الطالب
     const studentInHalaqah = availableStudents.find(
       (s) => s.id === selectedStudentId && (!s.halaqahId || s.halaqahId.toString() === hId.toString())
     );
@@ -287,7 +287,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     }
   };
 
-  // Handle student change
+  // معالجة تغيير الطالب
   const handleStudentChange = (sId: string) => {
     setSelectedStudentId(sId);
     setError(null);
@@ -298,21 +298,21 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     }
   };
 
-  // Surah change handlers
+  // معالجات تغيير السورة
   const handleFromSurahChange = (surahName: string) => {
     setFromSurah(surahName);
-    // If toSurah was empty or matching old fromSurah, keep them in sync
+    // إذا كانت toSurah فارغة أو مطابقة للسورة السابقة fromSurah، تتم مزامنتهما
     if (!toSurah || toSurah === fromSurah) {
       setToSurah(surahName);
     }
   };
 
-  // Quick ayah additions
+  // إضافات الآيات السريعة
   const handleAddAyahs = (count: number) => {
     setToAyah(Math.max(1, fromAyah + count));
   };
 
-  // Real-time Score and Rating Calculation
+  // حساب الدرجة والتقييم لحظياً
   const deductions =
     memorizationMistakes * 3 + tajweedMistakes * 1.5 + alertMistakes * 0.5;
   const calculatedScore = Math.max(0, Math.min(100, Math.round(100 - deductions)));
@@ -328,12 +328,12 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
     calculatedRating !== RecitationRating.NEEDS_REPETITION && calculatedScore >= 65;
   const ratingBadge = RECITATION_RATING_BADGES[calculatedRating];
 
-  // Quick note tag helper
+  // أداة مساعدة لوسوم الملاحظات السريعة
   const addQuickNote = (tag: string) => {
     setNotes((prev) => (prev ? `${prev} • ${tag}` : tag));
   };
 
-  // Reset counters
+  // إعادة تعيين العدّادات
   const handleResetCounters = () => {
     setMemorizationMistakes(0);
     setTajweedMistakes(0);
@@ -400,7 +400,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
       maxWidth="2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Error Notification */}
+        {/* إشعار الخطأ */}
         {error && (
           <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-semibold flex items-center gap-2">
             <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -408,10 +408,10 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
         )}
 
-        {/* 1. DEPENDENT SELECTION: Step 1 Halaqah -> Step 2 Student */}
+        {/* 1. الاختيار المترابط: الخطوة 1 الحلقة -> الخطوة 2 الطالب */}
         <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-xs space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Step 1: Halaqah */}
+            {/* الخطوة 1: الحلقة */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-[#1C4B33]" />
@@ -434,7 +434,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
               </select>
             </div>
 
-            {/* Step 2: Student (Locked until halaqah is selected) */}
+            {/* الخطوة 2: الطالب (مقفل حتى يتم اختيار الحلقة) */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#C28E5C]" />
@@ -470,7 +470,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
             </div>
           </div>
 
-          {/* Student Milestone Chip (Appears once a student is chosen) */}
+          {/* شارة إنجاز الطالب (تظهر بمجرد اختيار الطالب) */}
           {currentStudent && (
             <div className="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
@@ -497,7 +497,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
             </div>
           )}
 
-          {/* Weekly Plan Integration Banner */}
+          {/* شريط التكامل مع الخطة الأسبوعية */}
           {currentStudent && (
             <div className="pt-2.5 border-t border-stone-100">
               {isLoadingPlan ? (
@@ -507,7 +507,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
                 </div>
               ) : activePlan && activePlan.dailyTargets && activePlan.dailyTargets.length > 0 ? (
                 <div className="p-3.5 rounded-xl bg-stone-50/70 border border-stone-200/80 space-y-2.5">
-                  {/* Home Preparation Notice Banner if student marked readiness */}
+                  {/* شريط إشعار التحضير المنزلي إذا حدد الطالب جاهزيته */}
                   {activePlan.dailyTargets.some(
                     (t) =>
                       t.notes &&
@@ -635,7 +635,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           )}
         </div>
 
-        {/* AI Plan Auto-fill Notice Banner */}
+        {/* شريط إشعار التعبئة التلقائية من خطة الذكاء الاصطناعي */}
         {planPrefilledNotice && (
           <div className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#C28E5C]/30 text-stone-800 text-xs font-medium flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -652,7 +652,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
         )}
 
-        {/* 2. Session Type Segmentation */}
+        {/* 2. تقسيم نوع الجلسة */}
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
             <GraduationCap className="w-3.5 h-3.5 text-[#1C4B33]" />
@@ -679,14 +679,14 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
         </div>
 
-        {/* 3. Quran Range Selector */}
+        {/* 3. محدد النطاق القرآني */}
         <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-stone-900 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-[#1C4B33]" />
               <span>نطاق المقطع المتلو</span>
             </h4>
-            {/* Quick preset buttons */}
+            {/* أزرار الاختصارات الجاهزة السريعة */}
             <div className="flex items-center gap-1">
               <span className="text-[11px] text-stone-400 font-medium ml-1">زيادة سريعة:</span>
               <button
@@ -714,7 +714,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* From */}
+            {/* من */}
             <div className="p-3 rounded-xl bg-stone-50/70 border border-stone-200/70 space-y-1.5">
               <span className="text-[11px] font-bold text-[#1C4B33] block">
                 موضع البداية
@@ -748,7 +748,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
               </div>
             </div>
 
-            {/* To */}
+            {/* إلى */}
             <div className="p-3 rounded-xl bg-stone-50/70 border border-stone-200/70 space-y-1.5">
               <span className="text-[11px] font-bold text-[#C28E5C] block">
                 موضع النهاية
@@ -784,7 +784,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
         </div>
 
-        {/* 4. Interactive Mistakes Counters */}
+        {/* 4. عدّادات الأخطاء التفاعلية */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-stone-900 flex items-center gap-1.5">
@@ -802,7 +802,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Memorization Mistakes */}
+            {/* أخطاء الحفظ */}
             <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 flex flex-col justify-between space-y-2.5 shadow-xs">
               <div>
                 <div className="flex items-center justify-between">
@@ -835,7 +835,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
               </div>
             </div>
 
-            {/* Tajweed Mistakes */}
+            {/* أخطاء التجويد */}
             <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 flex flex-col justify-between space-y-2.5 shadow-xs">
               <div>
                 <div className="flex items-center justify-between">
@@ -868,7 +868,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
               </div>
             </div>
 
-            {/* Alerts */}
+            {/* التنبيهات */}
             <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 flex flex-col justify-between space-y-2.5 shadow-xs">
               <div>
                 <div className="flex items-center justify-between">
@@ -903,7 +903,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
         </div>
 
-        {/* 5. Live Score & Performance Indicator */}
+        {/* 5. الدرجة المباشرة ومؤشر الأداء */}
         <div className="p-4 rounded-2xl bg-[#1C4B33] text-white space-y-3 shadow-xs border border-[#143725]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-stone-200 flex items-center gap-1.5">
@@ -950,14 +950,14 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           </div>
         </div>
 
-        {/* 6. Teacher Notes & Quick Guidance Pills */}
+        {/* 6. ملاحظات المعلم وشارات التوجيه السريعة */}
         <div className="space-y-2">
           <label className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-[#1C4B33]" />
             <span>توجيهات الشيخ لولي الأمر والبيت</span>
           </label>
 
-          {/* Quick Tags */}
+          {/* الوسوم السريعة */}
           <div className="flex flex-wrap gap-1.5 pb-0.5">
             {[
               'تلاوة متقنة وممتازة',
@@ -988,7 +988,7 @@ export const LiveRecitationModal: React.FC<LiveRecitationModalProps> = ({
           />
         </div>
 
-        {/* Action Buttons */}
+        {/* أزرار الإجراءات */}
         <div className="pt-3 flex items-center justify-end gap-3 border-t border-stone-200/80">
           <button
             type="button"

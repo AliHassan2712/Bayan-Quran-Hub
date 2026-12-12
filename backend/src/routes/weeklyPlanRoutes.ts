@@ -15,10 +15,10 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// All plan routes require authentication
+// تتطلب جميع مسارات الخطط المصادقة
 router.use(authenticate);
 
-// 1. Manually create weekly plan
+// 1. إنشاء خطة أسبوعية يدويًا
 router.post(
   '/',
   authorizeRoles(
@@ -30,7 +30,7 @@ router.post(
   createWeeklyPlan
 );
 
-// 2. Generate adaptive weekly plan preview or directly save
+// 2. توليد معاينة خطة أسبوعية تكيفية أو الحفظ مباشرةً
 router.post(
   '/adaptive/generate',
   authorizeRoles(
@@ -42,7 +42,7 @@ router.post(
   generateAdaptivePlan
 );
 
-// 2.b Generate AI pedagogical diagnosis and intelligent adaptive plan
+// 2.b توليد تشخيص تربوي بالذكاء الاصطناعي وخطة تكيفية ذكية
 router.post(
   '/adaptive/ai-recommendation',
   authorizeRoles(
@@ -54,7 +54,7 @@ router.post(
   generateAIPlanRecommendation
 );
 
-// 3. Get active weekly plan for a student (Accessible to student, parent, teacher, admin, supervisor, registrar)
+// 3. جلب الخطة الأسبوعية النشطة لطالب (متاحة للطالب وولي الأمر والمعلم والمدير والمشرف والمسجّل)
 router.get(
   '/student/:studentId/active',
   authorizeRoles(
@@ -68,7 +68,7 @@ router.get(
   getStudentActivePlan
 );
 
-// 4. Get student plan history
+// 4. جلب سجل خطط الطالب
 router.get(
   '/student/:studentId/history',
   authorizeRoles(
@@ -82,7 +82,7 @@ router.get(
   getStudentPlansHistory
 );
 
-// 5. Get halaqah plans for a week
+// 5. جلب خطط الحلقة لأسبوع محدد
 router.get(
   '/halaqah/:halaqahId',
   authorizeRoles(
@@ -94,7 +94,7 @@ router.get(
   getHalaqahWeeklyPlans
 );
 
-// 6. Update daily target completion status
+// 6. تحديث حالة إنجاز الهدف اليومي
 router.patch(
   '/:id/daily-target',
   authorizeRoles(
@@ -106,7 +106,7 @@ router.patch(
   updateDailyTargetStatus
 );
 
-// 7. Update weekly plan
+// 7. تحديث الخطة الأسبوعية
 router.patch(
   '/:id',
   authorizeRoles(
@@ -118,7 +118,7 @@ router.patch(
   updateWeeklyPlan
 );
 
-// 8. Delete weekly plan
+// 8. حذف الخطة الأسبوعية
 router.delete(
   '/:id',
   authorizeRoles(

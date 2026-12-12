@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-13T14:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="seq_ai_plan" name="06D - AI Plan Generation Sequence">
+    <mxGraphModel dx="1250" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="ll_sup_d" value="Supervisor" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="160" width="100" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_dash_d" value=":SupervisorDash&#xa;(Next.js)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="290" y="160" width="130" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_ai_d" value=":AIPlanAdvisor&#xa;(Service)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="530" y="160" width="130" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_gem_d" value=":Gemini 1.5 API&#xa;(Google Cloud)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="780" y="160" width="130" height="600" as="geometry" /></mxCell>
+        <mxCell id="ll_db_d" value=":WeeklyPlanDB&#xa;(MongoDB)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2D5A27;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1030" y="160" width="120" height="600" as="geometry" /></mxCell>
+
+        <mxCell id="md_1" value="1: triggerBatchPlanGeneration(halaqahId)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_sup_d" target="ll_dash_d"><mxGeometry relative="1" as="geometry"><mxPoint y="240" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_2" value="2: POST /api/ai/plans/generate" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_dash_d" target="ll_ai_d"><mxGeometry relative="1" as="geometry"><mxPoint y="270" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_3" value="3: constructPedagogicalPrompt(studentMetrics)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ai_d" target="ll_gem_d"><mxGeometry relative="1" as="geometry"><mxPoint y="310" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_4" value="4: returnStructuredJSONPlan(7DaysTargets)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_gem_d" target="ll_ai_d"><mxGeometry relative="1" as="geometry"><mxPoint y="350" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_5" value="5: renderDraftReviewTable()" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_ai_d" target="ll_dash_d"><mxGeometry relative="1" as="geometry"><mxPoint y="390" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_6" value="6: approveAndSign(modifiedTargets[])" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_sup_d" target="ll_dash_d"><mxGeometry relative="1" as="geometry"><mxPoint y="430" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_7" value="7: saveApprovedPlan(planDoc)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#2D5A27;strokeWidth=1.8;" edge="1" parent="1" source="ll_dash_d" target="ll_db_d"><mxGeometry relative="1" as="geometry"><mxPoint y="470" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="md_8" value="8: 201 Created {activePlanId}" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#2D5A27;strokeWidth=1.8;" edge="1" parent="1" source="ll_db_d" target="ll_dash_d"><mxGeometry relative="1" as="geometry"><mxPoint y="510" as="offset" /></mxGeometry></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -7,7 +7,7 @@ import {
 
 export const parentService = {
   /**
-   * Fetch all children associated with the authenticated parent
+   * جلب جميع الأبناء المرتبطين بولي الأمر المصادق عليه
    */
   async getChildren(): Promise<EnrichedChild[]> {
     const response = await apiClient.get<EnrichedChild[]>(
@@ -17,7 +17,7 @@ export const parentService = {
   },
 
   /**
-   * Generate one-click switch token and seamlessly enter child view
+   * إنشاء رمز تبديل بنقرة واحدة والدخول بسلاسة إلى واجهة الطالب للابن
    */
   async generateSwitchToken(studentId: string): Promise<SwitchTokenResponse> {
     const response = await apiClient.post<SwitchTokenResponse>(
@@ -30,7 +30,7 @@ export const parentService = {
   },
 
   /**
-   * Reset child 4-digit PIN directly
+   * إعادة تعيين رمز الدخول PIN المكون من 4 أرقام للابن مباشرة
    */
   async updateQuickPin(studentId: string, newPin: string): Promise<string> {
     const response = await apiClient.patch(
@@ -41,7 +41,7 @@ export const parentService = {
   },
 
   /**
-   * Submit an advance excuse for student absence
+   * تقديم عذر مسبق لغياب الطالب
    */
   async submitAbsenceExcuse(
     studentId: string,

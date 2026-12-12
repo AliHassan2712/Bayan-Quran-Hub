@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-opacity="0.1"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="50" y="25" width="1400" height="55" rx="6" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="58" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="bold" letter-spacing="1">BAYAN QURAN HUB - MULTI-TIER SYSTEM ARCHITECTURE</text>
+
+  <!-- Tier 1 -->
+  <rect x="50" y="105" width="1400" height="135" rx="8" fill="#F8FAFC" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="60" y="115" width="220" height="30" rx="4" fill="#000000"/>
+  <text x="170" y="135" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">1. CLIENT &amp; PRESENTATION TIER</text>
+
+  <rect x="80" y="155" width="280" height="70" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="220" y="180" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Teacher Touch Terminal</text>
+  <text x="220" y="202" text-anchor="middle" fill="#475569" font-size="11">Single-Tap Recitation &amp; Attendance</text>
+
+  <rect x="400" y="155" width="280" height="70" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="540" y="180" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Student Touch Kiosk / Portal</text>
+  <text x="540" y="202" text-anchor="middle" fill="#475569" font-size="11">4-Digit PIN Auth &amp; Daily Target</text>
+
+  <rect x="720" y="155" width="280" height="70" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="860" y="180" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Parent Mobile Web PWA</text>
+  <text x="860" y="202" text-anchor="middle" fill="#475569" font-size="11">Real-Time Alerts &amp; Progress History</text>
+
+  <rect x="1040" y="155" width="380" height="70" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="1230" y="180" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Admin &amp; Supervisor Control Hub</text>
+  <text x="1230" y="202" text-anchor="middle" fill="#475569" font-size="11">Analytics, Finance &amp; AI Approvals</text>
+
+  <!-- Connectors -->
+  <line x1="220" y1="225" x2="220" y2="280" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="540" y1="225" x2="540" y2="280" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="860" y1="225" x2="860" y2="280" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1230" y1="225" x2="1230" y2="280" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 2 -->
+  <rect x="50" y="280" width="1400" height="155" rx="8" fill="#F1F5F9" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="60" y="290" width="260" height="30" rx="4" fill="#000000"/>
+  <text x="190" y="310" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">2. APPLICATION &amp; GATEWAY TIER</text>
+
+  <rect x="80" y="335" width="310" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="235" y="360" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Next.js 14 App Router (SSR/RSC)</text>
+  <text x="235" y="380" text-anchor="middle" fill="#475569" font-size="11">Server-Side Page Generation</text>
+  <text x="235" y="400" text-anchor="middle" fill="#000000" font-size="11">Ultra-Low Latency Quran UI Render</text>
+
+  <rect x="420" y="335" width="300" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="570" y="360" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">NextAuth.js &amp; Security Layer</text>
+  <text x="570" y="380" text-anchor="middle" fill="#475569" font-size="11">JWT Token Validation &amp; Bcrypt</text>
+  <text x="570" y="400" text-anchor="middle" fill="#000000" font-size="11">RBAC Middleware Authorization</text>
+
+  <rect x="750" y="335" width="320" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="910" y="360" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Next.js REST API Route Handlers</text>
+  <text x="910" y="380" text-anchor="middle" fill="#475569" font-size="11">Zod Schema Validation &amp; Sanitization</text>
+  <text x="910" y="400" text-anchor="middle" fill="#000000" font-size="11">Endpoints: /api/recitations, /api/auth</text>
+
+  <rect x="1100" y="335" width="320" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="1260" y="360" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Static Asset CDN &amp; Mushaf Fonts</text>
+  <text x="1260" y="380" text-anchor="middle" fill="#475569" font-size="11">Uthmanic Hafs Font Glyphs</text>
+  <text x="1260" y="400" text-anchor="middle" fill="#000000" font-size="11">Edge Caching &amp; Offline Service Worker</text>
+
+  <!-- Connectors -->
+  <line x1="235" y1="435" x2="235" y2="480" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="570" y1="435" x2="570" y2="480" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="910" y1="435" x2="910" y2="480" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1260" y1="435" x2="1260" y2="480" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 3 -->
+  <rect x="50" y="480" width="1400" height="155" rx="8" fill="#F8FAFC" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="60" y="490" width="280" height="30" rx="4" fill="#000000"/>
+  <text x="200" y="510" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">3. BUSINESS SERVICES &amp; LOGIC TIER</text>
+
+  <rect x="80" y="535" width="240" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="200" y="560" text-anchor="middle" fill="#000000" font-size="12" font-weight="bold">Recitation &amp; Mushaf Engine</text>
+  <text x="200" y="580" text-anchor="middle" fill="#475569" font-size="10.5">Ayah Word Alignment</text>
+  <text x="200" y="598" text-anchor="middle" fill="#000000" font-size="10.5">Hifz &amp; Tajweed Error Logger</text>
+
+  <rect x="345" y="535" width="240" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="465" y="560" text-anchor="middle" fill="#000000" font-size="12" font-weight="bold">Attendance &amp; Alerts Service</text>
+  <text x="465" y="580" text-anchor="middle" fill="#475569" font-size="10.5">Single-Tap Roster Verification</text>
+  <text x="465" y="598" text-anchor="middle" fill="#000000" font-size="10.5">Unexcused Absence Trigger</text>
+
+  <rect x="610" y="535" width="260" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="740" y="560" text-anchor="middle" fill="#000000" font-size="12" font-weight="bold">Spaced Repetition &amp; AI Engine</text>
+  <text x="740" y="580" text-anchor="middle" fill="#475569" font-size="10.5">Forgetting Curve Calculator</text>
+  <text x="740" y="598" text-anchor="middle" fill="#000000" font-size="10.5">Adaptive Review Plan Generator</text>
+
+  <rect x="895" y="535" width="260" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="1025" y="560" text-anchor="middle" fill="#000000" font-size="12" font-weight="bold">Financial &amp; Billing Subsystem</text>
+  <text x="1025" y="580" text-anchor="middle" fill="#475569" font-size="10.5">Tuition Fee Vouchers &amp; Receipts</text>
+  <text x="1025" y="598" text-anchor="middle" fill="#000000" font-size="10.5">Expense Auditing &amp; Balances</text>
+
+  <rect x="1180" y="535" width="245" height="85" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="1302" y="560" text-anchor="middle" fill="#000000" font-size="12" font-weight="bold">Audit &amp; Reporting Engine</text>
+  <text x="1302" y="580" text-anchor="middle" fill="#475569" font-size="10.5">Historical Progress Analytics</text>
+  <text x="1302" y="598" text-anchor="middle" fill="#000000" font-size="10.5">Immutable Change Audit Logs</text>
+
+  <!-- Connectors -->
+  <line x1="740" y1="635" x2="740" y2="680" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="465" y1="635" x2="465" y2="680" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1025" y1="635" x2="1025" y2="680" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 4 -->
+  <rect x="50" y="680" width="1400" height="130" rx="8" fill="#F1F5F9" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="60" y="690" width="310" height="30" rx="4" fill="#000000"/>
+  <text x="215" y="710" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">4. EXTERNAL AI &amp; REAL-TIME BROKERS</text>
+
+  <rect x="80" y="730" width="390" height="65" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="275" y="755" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Google Gemini 1.5 Flash API</text>
+  <text x="275" y="775" text-anchor="middle" fill="#475569" font-size="11">Structured JSON Output Mode - Adaptive Review Scheduling</text>
+
+  <rect x="520" y="730" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="725" y="755" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Socket.io / WebSocket Server</text>
+  <text x="725" y="775" text-anchor="middle" fill="#475569" font-size="11">Bidirectional Live Sync to Guardian &amp; Supervisor Dashboards</text>
+
+  <rect x="980" y="730" width="440" height="65" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="1200" y="755" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">WhatsApp &amp; Push Notification Gateway</text>
+  <text x="1200" y="775" text-anchor="middle" fill="#475569" font-size="11">Automated Absence Alerting &amp; Monthly Performance Summary</text>
+
+  <!-- Connectors -->
+  <line x1="725" y1="810" x2="725" y2="845" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Tier 5 -->
+  <rect x="50" y="845" width="1400" height="130" rx="8" fill="#F8FAFC" stroke="#000000" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="60" y="855" width="280" height="30" rx="4" fill="#000000"/>
+  <text x="200" y="875" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">5. PERSISTENCE &amp; DATABASE TIER</text>
+
+  <rect x="80" y="895" width="410" height="65" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="285" y="920" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">PostgreSQL Relational DB (Prisma ORM)</text>
+  <text x="285" y="940" text-anchor="middle" fill="#475569" font-size="11">Users, RBAC, Halaqat, Attendance &amp; Financial Vouchers (ACID)</text>
+
+  <rect x="530" y="895" width="430" height="65" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="745" y="920" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">MongoDB Document Store (Mongoose ODM)</text>
+  <text x="745" y="940" text-anchor="middle" fill="#475569" font-size="11">Granular Recitation Logs, Word-Level Errors &amp; JSON Plans</text>
+
+  <rect x="1000" y="895" width="420" height="65" rx="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.5"/>
+  <text x="1210" y="920" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Cloud Storage &amp; Redis In-Memory Cache</text>
+  <text x="1210" y="940" text-anchor="middle" fill="#475569" font-size="11">Cached Quran Glyphs, Recitation Audio Snaps &amp; PDF Exports</text>
+</svg>

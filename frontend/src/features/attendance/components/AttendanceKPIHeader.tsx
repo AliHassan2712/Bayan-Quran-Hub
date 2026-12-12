@@ -27,7 +27,7 @@ interface AttendanceKPIHeaderProps {
   selectedHalaqahId: string;
   onSelectHalaqah: (id: string) => void;
   halaqat: HalaqahOption[];
-  selectedDate: string; // YYYY-MM-DD
+  selectedDate: string; // صيغة التاريخ YYYY-MM-DD
   onSelectDate: (date: string) => void;
   summary: HalaqahAttendanceSummary | null;
   onMarkAllPresent: () => void;
@@ -54,7 +54,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
   isTeacher = false,
   teacherHalaqahName,
 }) => {
-  // Date navigation helpers
+  // دوال مساعدة للتنقل بين التواريخ
   const handleDateShift = (days: number) => {
     const current = new Date(selectedDate);
     current.setDate(current.getDate() + days);
@@ -97,10 +97,10 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* 1. Control Bar: Halaqah selector, Date controls, Primary actions */}
+      {/* 1. شريط التحكم: محدد الحلقة، عناصر التحكم بالتاريخ، الإجراءات الأساسية */}
       <div className="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-          {/* Halaqah Dropdown or Locked Teacher Badge */}
+          {/* القائمة المنسدلة للحلقة أو شارة المعلم المقفلة */}
           <div className="flex-1 min-w-[280px]">
             <label className="block text-xs font-semibold text-stone-700 mb-1.5">
               {isTeacher ? 'حلقتي القرآنية' : 'الحلقة القرآنية المستهدفة'}
@@ -140,14 +140,14 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             )}
           </div>
 
-          {/* Date Picker & Navigator */}
+          {/* منتقي التاريخ وأداة التنقل */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <div>
               <label className="block text-xs font-semibold text-stone-700 mb-1.5">
                 تاريخ الجلسة القرآنية
               </label>
               <div className="flex items-center gap-1.5">
-                {/* Previous day (arrow points right in RTL) */}
+                {/* اليوم السابق (يتجه السهم لليمين في واجهة RTL) */}
                 <button
                   type="button"
                   onClick={() => handleDateShift(-1)}
@@ -166,7 +166,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
                   />
                 </div>
 
-                {/* Next day (arrow points left in RTL) */}
+                {/* اليوم التالي (يتجه السهم لليسار في واجهة RTL) */}
                 <button
                   type="button"
                   onClick={() => handleDateShift(1)}
@@ -189,7 +189,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             </div>
           </div>
 
-          {/* Actions: Mark all present + Save */}
+          {/* الإجراءات: تحضير الجميع كحاضرين + حفظ */}
           {canManage && (
             <div className="flex items-end gap-2 pt-1 lg:pt-0">
               <button
@@ -218,7 +218,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
           )}
         </div>
 
-        {/* Date human subtitle */}
+        {/* العنوان الفرعي المقروء للتاريخ */}
         <div className="text-xs text-stone-500 font-normal flex items-center gap-2 pt-1 border-t border-stone-100">
           <Calendar className="w-3.5 h-3.5 text-[#C28E5C]" />
           <span>سجل دوام: {formattedDate}</span>
@@ -230,10 +230,10 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
         </div>
       </div>
 
-      {/* 2. KPI Metrics Grid */}
+      {/* 2. شبكة مقاييس مؤشرات الأداء */}
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          {/* Total Students */}
+          {/* إجمالي الطلاب */}
           <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-stone-500 mb-2">
               <span className="text-xs font-semibold">إجمالي الحلقة</span>
@@ -247,7 +247,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             <span className="text-[11px] text-stone-400 font-normal mt-1">طالب مسجل</span>
           </div>
 
-          {/* Present */}
+          {/* حاضر */}
           <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-emerald-800 mb-2">
               <span className="text-xs font-semibold">الحاضرون</span>
@@ -266,7 +266,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             </span>
           </div>
 
-          {/* Absent */}
+          {/* غائب */}
           <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-rose-800 mb-2">
               <span className="text-xs font-semibold">الغائبون</span>
@@ -280,7 +280,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             <span className="text-[11px] text-stone-400 font-normal mt-1">غياب غير مبرر</span>
           </div>
 
-          {/* Late */}
+          {/* متأخر */}
           <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-amber-800 mb-2">
               <span className="text-xs font-semibold">المتأخرون</span>
@@ -294,7 +294,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             <span className="text-[11px] text-stone-400 font-normal mt-1">تأخر عن الموعد</span>
           </div>
 
-          {/* Excused */}
+          {/* بعذر */}
           <div className="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between text-stone-700 mb-2">
               <span className="text-xs font-semibold">المعذورون</span>
@@ -308,7 +308,7 @@ export const AttendanceKPIHeader: React.FC<AttendanceKPIHeaderProps> = ({
             <span className="text-[11px] text-stone-400 font-normal mt-1">غياب مبرر بعذر</span>
           </div>
 
-          {/* Attendance Rate */}
+          {/* نسبة الحضور */}
           <div className={`rounded-2xl p-4 border shadow-xs flex flex-col justify-between ${rateColor}`}>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold">نسبة الحضور</span>

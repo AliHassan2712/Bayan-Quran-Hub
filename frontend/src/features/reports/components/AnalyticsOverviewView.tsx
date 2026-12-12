@@ -6,10 +6,13 @@ import {
   Award,
   BookOpen,
   CalendarCheck,
-  AlertTriangle,
   CheckCircle2,
   Users,
   ShieldCheck,
+  Sparkles,
+  Bot,
+  Target,
+  AlertTriangle,
 } from 'lucide-react';
 import { InstitutionalAnalytics } from '../types/report.types';
 
@@ -27,9 +30,10 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
     mistakeRatio,
     alerts,
     totalRecitationsCount,
+    aiInsights,
   } = analytics;
 
-  // Compute SVG line chart coordinates for 6-week recitation trend
+  // حساب إحداثيات الرسم البياني الخطي لمسار التسميع خلال 6 أسابيع
   const maxScore = 100;
   const minScore = 60;
   const chartHeight = 140;
@@ -49,9 +53,88 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
 
   return (
     <div className="space-y-6 [direction:rtl]">
-      {/* 4 Summary Cards */}
+      {/* بطاقة التحليل الذكي والاستنتاجات الاستراتيجية المولدة بواسطة Gemini AI */}
+      {aiInsights && (
+        <div className="bg-gradient-to-br from-[#FAF7F2] via-white to-[#FAF5EB] rounded-3xl p-6 border border-[#C28E5C]/40 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C28E5C]/25 pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center shadow-xs">
+                <Bot className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-[#1C4B33] flex items-center gap-1.5">
+                  <span>القراءة التحليلية والتوصيات الاستراتيجية (Gemini AI)</span>
+                </h3>
+                <span className="text-[11px] font-bold text-[#8A633B]">
+                  تحليل ذكي مباشر مبني على السجلات الفعلية للحلقات والتسميع والحضور
+                </span>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
+              <span>محلل بالذكاء الاصطناعي</span>
+            </span>
+          </div>
+
+          <p className="text-xs sm:text-sm text-stone-900 font-bold leading-relaxed bg-white/80 p-4 rounded-2xl border border-stone-200/80">
+            {aiInsights.executiveSummary}
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-white border border-stone-200/80 space-y-1.5">
+              <span className="text-xs font-black text-[#1C4B33] flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-[#C28E5C]" />
+                <span>تحليل مسار الدرجات والتطور:</span>
+              </span>
+              <p className="text-xs text-stone-700 font-medium leading-relaxed">
+                {aiInsights.trendAnalysis}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white border border-stone-200/80 space-y-1.5">
+              <span className="text-xs font-black text-amber-950 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                <span>تشخيص التحديات ومواطن التحسين:</span>
+              </span>
+              <p className="text-xs text-stone-700 font-medium leading-relaxed">
+                {aiInsights.weaknessDiagnosis}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <span className="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                <span>التوصيات الاستراتيجية المقترحة:</span>
+              </span>
+              <ul className="space-y-1">
+                {aiInsights.strategicRecommendations.map((rec, i) => (
+                  <li key={i} className="text-xs text-emerald-950 font-bold flex items-start gap-1.5">
+                    <span className="text-emerald-700">•</span>
+                    <span>{rec}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#1C4B33] text-white flex flex-col justify-center space-y-1.5">
+              <span className="text-[11px] font-bold text-[#F5DEB3] flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-[#C28E5C]" />
+                <span>الاستشراف التربوي للشهر القادم:</span>
+              </span>
+              <p className="text-xs font-medium leading-relaxed text-stone-100">
+                {aiInsights.predictedOutlook}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4 بطاقات ملخصة للمؤشرات الرقمية */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Recitations */}
+        {/* إجمالي جلسات التسميع */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-stone-600 text-xs font-bold mb-2">
             <span>إجمالي جلسات التسميع</span>
@@ -65,7 +148,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
           </span>
         </div>
 
-        {/* Overall Attendance Rate */}
+        {/* معدل الانضباط بالحضور */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-stone-600 text-xs font-bold mb-2">
             <span>معدل الانضباط بالحضور</span>
@@ -79,7 +162,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
           </span>
         </div>
 
-        {/* Tajweed Accuracy */}
+        {/* نسبة أخطاء التجويد */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-stone-600 text-xs font-bold mb-2">
             <span>نسبة أخطاء التجويد</span>
@@ -93,7 +176,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
           </span>
         </div>
 
-        {/* Alerts Resolved */}
+        {/* التنبيهات المعالجة */}
         <div className="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-stone-600 text-xs font-bold mb-2">
             <span>التنبيهات المعالجة</span>
@@ -111,9 +194,9 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
         </div>
       </div>
 
-      {/* 2-Column Section: Recitation Trend + Level Distribution */}
+      {/* قسم من عمودين: مسار التسميع وتوزيع المستويات */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Recitation Score Trend (8 cols) */}
+        {/* مسار درجات التسميع الأسبوعية */}
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -130,7 +213,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
             </span>
           </div>
 
-          {/* Native SVG Chart */}
+          {/* مخطط SVG الأصلي */}
           <div className="w-full overflow-x-auto py-2">
             <svg
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
@@ -143,7 +226,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
                 </linearGradient>
               </defs>
 
-              {/* Grid Lines */}
+              {/* خطوط الشبكة المرجعية */}
               {[70, 80, 90, 100].map((gridScore) => {
                 const y = chartHeight - ((gridScore - minScore) / (maxScore - minScore)) * (chartHeight - 30) - 15;
                 return (
@@ -170,10 +253,10 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
                 );
               })}
 
-              {/* Area */}
+              {/* المساحة المظللة أسفل المنحنى */}
               {areaD && <path d={areaD} fill="url(#chartGradient)" />}
 
-              {/* Line */}
+              {/* الخط الرئيسي */}
               {pathD && (
                 <path
                   d={pathD}
@@ -185,7 +268,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
                 />
               )}
 
-              {/* Data points */}
+              {/* نقاط البيانات */}
               {points.map((p, i) => (
                 <g key={i}>
                   <circle
@@ -222,7 +305,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
             </svg>
           </div>
 
-          {/* Bottom Indicators */}
+          {/* مؤشرات الأسابيع الثلاثة الأخيرة */}
           <div className="grid grid-cols-3 gap-2 pt-4 border-t border-stone-100 text-center text-xs">
             {weeklyProgress.slice(-3).map((w, idx) => (
               <div key={idx} className="p-2 rounded-xl bg-[#FAF7F2]">
@@ -234,7 +317,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
           </div>
         </div>
 
-        {/* Level Distribution (5 cols) */}
+        {/* توزيع الطلاب حسب المستوى القرآني */}
         <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs flex flex-col justify-between">
           <div>
             <h3 className="text-sm font-black text-[#1C4B33] flex items-center gap-2 mb-1">
@@ -277,14 +360,14 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
           </div>
 
           <div className="mt-6 p-3.5 rounded-2xl bg-[#FAF5EB] border border-[#C28E5C]/30 text-xs text-[#8A633B] font-bold text-center">
-            تحديث البيانات يتم بصورة آلية وفورية مع كل جلسة تسميع
+            تحديث التحليلات يتم بصورة ذكية ومباشرة عبر محرك Gemini AI
           </div>
         </div>
       </div>
 
-      {/* Attendance & Mistake Ratio Cards */}
+      {/* بطاقات تفصيل الحضور وتصنيف الأخطاء */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Attendance Breakdown */}
+        {/* تفصيل الحضور */}
         <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs">
           <h3 className="text-sm font-black text-[#1C4B33] flex items-center gap-2 mb-4">
             <CalendarCheck className="w-4 h-4 text-[#C28E5C]" />
@@ -321,7 +404,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
             </div>
           </div>
 
-          {/* Progress Bar of Present vs Absences */}
+          {/* شريط التقدم المقارن للحضور والغياب */}
           <div className="w-full h-3 rounded-full bg-stone-100 overflow-hidden flex">
             <div
               className="bg-emerald-600 h-full"
@@ -347,7 +430,7 @@ export const AnalyticsOverviewView: React.FC<AnalyticsOverviewViewProps> = ({
           </div>
         </div>
 
-        {/* Mistake Distribution */}
+        {/* توزيع أخطاء التسميع */}
         <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs">
           <h3 className="text-sm font-black text-[#1C4B33] flex items-center gap-2 mb-4">
             <Award className="w-4 h-4 text-[#C28E5C]" />

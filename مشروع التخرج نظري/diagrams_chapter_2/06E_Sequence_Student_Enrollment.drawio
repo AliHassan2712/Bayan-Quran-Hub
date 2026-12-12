@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-13T14:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="seq_enrollment" name="06E - Student Enrollment Sequence">
+    <mxGraphModel dx="1250" dy="750" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="750" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="ll_reg_e" value="Registrar" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="160" width="100" height="580" as="geometry" /></mxCell>
+        <mxCell id="ll_form_e" value=":EnrollmentForm&#xa;(Next.js Client)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="290" y="160" width="130" height="580" as="geometry" /></mxCell>
+        <mxCell id="ll_api_e" value=":StudentCtrl&#xa;(Express API)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="530" y="160" width="130" height="580" as="geometry" /></mxCell>
+        <mxCell id="ll_hal_e" value=":HalaqahModel&#xa;(Capacity Validator)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="780" y="160" width="140" height="580" as="geometry" /></mxCell>
+        <mxCell id="ll_db_e" value=":StudentModel&#xa;(MongoDB Atlas)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#2D5A27;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1030" y="160" width="120" height="580" as="geometry" /></mxCell>
+
+        <mxCell id="me_1" value="1: submitRegistration(studentData, targetHalaqahId)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_reg_e" target="ll_form_e"><mxGeometry relative="1" as="geometry"><mxPoint y="240" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_2" value="2: POST /api/students/enroll" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_form_e" target="ll_api_e"><mxGeometry relative="1" as="geometry"><mxPoint y="270" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_3" value="3: checkCapacity(targetHalaqahId)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_api_e" target="ll_hal_e"><mxGeometry relative="1" as="geometry"><mxPoint y="300" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_4" value="4: return {enrolledCount: 18, maxCapacity: 20} (isAvailable=true)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_hal_e" target="ll_api_e"><mxGeometry relative="1" as="geometry"><mxPoint y="330" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_5" value="5: checkDuplicateStudent(nationalId, phone)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_api_e" target="ll_db_e"><mxGeometry relative="1" as="geometry"><mxPoint y="360" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_6" value="6: isUnique = true" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_db_e" target="ll_api_e"><mxGeometry relative="1" as="geometry"><mxPoint y="390" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_7" value="7: createStudentWithPin() &amp; incrementHalaqahCount()" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#2D5A27;strokeWidth=1.8;" edge="1" parent="1" source="ll_api_e" target="ll_db_e"><mxGeometry relative="1" as="geometry"><mxPoint y="430" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_8" value="8: 201 Created {studentId, studentPin}" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#2D5A27;strokeWidth=1.8;" edge="1" parent="1" source="ll_db_e" target="ll_api_e"><mxGeometry relative="1" as="geometry"><mxPoint y="470" as="offset" /></mxGeometry></mxCell>
+        <mxCell id="me_9" value="9: displayStudentCard(generatedPin)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#1e293b;strokeWidth=1.5;" edge="1" parent="1" source="ll_form_e" target="ll_reg_e"><mxGeometry relative="1" as="geometry"><mxPoint y="510" as="offset" /></mxGeometry></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

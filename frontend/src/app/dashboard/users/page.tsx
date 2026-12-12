@@ -36,12 +36,12 @@ export default function UsersManagementPage() {
     closeModal,
     toggleStatus,
     onUserCreated,
-    // Edit Modal
+    // نافذة التعديل
     userToEdit,
     openEditModal,
     closeEditModal,
     onUpdateUser,
-    // Delete Modal
+    // نافذة الحذف
     userToDelete,
     openDeleteModal,
     closeDeleteModal,
@@ -61,7 +61,7 @@ export default function UsersManagementPage() {
 
   return (
     <div className="space-y-6">
-      {/* Users Management Section */}
+      {/* قسم إدارة المستخدمين */}
       <UsersManagementSection
         users={users}
         pagination={pagination}
@@ -81,14 +81,14 @@ export default function UsersManagementPage() {
         onDelete={isAdmin ? openDeleteModal : undefined}
       />
 
-      {/* 1. Create User Modal */}
+      {/* 1. نافذة إنشاء مستخدم */}
       <CreateUserModal
         isOpen={isModalOpen}
         onClose={closeModal}
         onSuccess={onUserCreated}
       />
 
-      {/* 2. Edit User Modal */}
+      {/* 2. نافذة تعديل مستخدم */}
       <EditUserModal
         user={userToEdit}
         isOpen={!!userToEdit}
@@ -96,7 +96,7 @@ export default function UsersManagementPage() {
         onUpdate={onUpdateUser}
       />
 
-      {/* 3. Delete User Modal */}
+      {/* 3. نافذة حذف مستخدم */}
       <DeleteUserModal
         user={userToDelete}
         isOpen={!!userToDelete}

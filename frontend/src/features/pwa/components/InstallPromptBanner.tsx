@@ -22,7 +22,7 @@ export const InstallPromptBanner: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // 1. Check if already running in standalone PWA mode
+    // 1. التحقق مما إذا كان التطبيق يعمل بالفعل في وضع PWA المستقل
     const isStandaloneMode =
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as any).standalone === true ||
@@ -33,7 +33,7 @@ export const InstallPromptBanner: React.FC = () => {
       return;
     }
 
-    // 2. Check 7-day dismissal cooldown
+    // 2. التحقق من فترة التهدئة بعد الإغلاق لمدة 7 أيام
     const dismissedUntil = localStorage.getItem(DISMISS_KEY);
     if (dismissedUntil && Number(dismissedUntil) > Date.now()) {
       setDismissed(true);
@@ -42,7 +42,7 @@ export const InstallPromptBanner: React.FC = () => {
 
     setDismissed(false);
 
-    // 3. Detect iOS Safari
+    // 3. اكتشاف متصفح iOS Safari
     const ua = window.navigator.userAgent.toLowerCase();
     const isAppleDevice = /iphone|ipad|ipod/.test(ua);
     const isSafari = ua.includes('safari') && !ua.includes('crios') && !ua.includes('fxios');
@@ -50,7 +50,7 @@ export const InstallPromptBanner: React.FC = () => {
       setIsIOS(true);
     }
 
-    // 4. Listen for Chrome/Android/Desktop install prompt
+    // 4. الاستماع لمطالبة التثبيت على Chrome/Android/Desktop
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -83,25 +83,25 @@ export const InstallPromptBanner: React.FC = () => {
     }
   };
 
-  // Do not display if standalone or dismissed or unsupported
+  // عدم العرض إذا كان التطبيق في الوضع المستقل أو تم تجاهله أو غير مدعوم
   if (isStandalone || dismissed || (!deferredPrompt && !isIOS)) {
     return null;
   }
 
   return (
     <>
-      {/* Floating Install Toast / Banner */}
+      {/* شريط أو إشعار التثبيت العائم */}
       <aside
         aria-label="تثبيت تطبيق بيان"
         className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-white/95 backdrop-blur-md rounded-2xl border border-stone-200/90 shadow-xl p-4 [direction:rtl] transition-all animate-in fade-in slide-in-from-bottom-4 duration-300"
       >
         <div className="flex items-start gap-3">
-          {/* App Icon */}
+          {/* أيقونة التطبيق */}
           <div className="w-11 h-11 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold text-sm shrink-0 shadow-xs border border-[#143725]">
             <Sparkles className="w-5 h-5 text-[#C28E5C]" />
           </div>
 
-          {/* Text Description */}
+          {/* النص التوضيحي */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-xs text-stone-900 block truncate">
@@ -119,7 +119,7 @@ export const InstallPromptBanner: React.FC = () => {
               ثبّت التطبيق للوصول السريع بدون متصفح ومتابعة وردك القرآني بسهولة.
             </p>
 
-            {/* Action Buttons */}
+            {/* أزرار الإجراءات */}
             <div className="flex items-center gap-2 mt-3">
               <button
                 onClick={handleInstallClick}
@@ -140,7 +140,7 @@ export const InstallPromptBanner: React.FC = () => {
         </div>
       </aside>
 
-      {/* iOS Step-by-Step Installation Modal */}
+      {/* نافذة خطوات التثبيت على iOS خطوة بخطوة */}
       {showIosGuide && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4 [direction:rtl]">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 border border-stone-200 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">

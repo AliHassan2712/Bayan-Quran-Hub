@@ -68,7 +68,7 @@ async function runTests() {
   }
 
   try {
-    // 1. Fetch test teachers & halaqat
+    // 1. جلب المعلمين والحلقات التجريبية
     const [teacher1, teacher2] = await User.find({ role: UserRole.TEACHER }).limit(2);
     if (!teacher1 || !teacher2) {
       throw new Error('Need at least two seeded teachers');
@@ -86,7 +86,7 @@ async function runTests() {
       throw new Error('Need students enrolled in both halaqat');
     }
 
-    // Ensure student1 has a known parent or create/link one
+    // التأكد من وجود ولي أمر معروف للطالب student1 أو إنشاء ولي أمر وربطه به
     let parent1User: any = null;
     if (student1.parent) {
       parent1User = await User.findById(student1.parent);
@@ -99,7 +99,7 @@ async function runTests() {
       }
     }
 
-    // --- TEST 1: getStudentAlerts rejects unrelated parent with 403 ---
+    // --- اختبار 1: رفض getStudentAlerts لولي أمر غير مرتبط بالطالب برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.PARENT }, // unrelated user pretending to be parent
@@ -113,7 +113,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 2: getStudentAlerts allows legitimate parent with 200 ---
+    // --- اختبار 2: السماح عبر getStudentAlerts لولي الأمر المخوّل برمز 200 ---
     if (parent1User) {
       const mock = createMockReqRes(
         { id: parent1User._id.toString(), role: UserRole.PARENT },
@@ -129,7 +129,7 @@ async function runTests() {
       console.log('  ⚠️ SKIP T2: No parent user found in seeded database');
     }
 
-    // --- TEST 3: getStudentAlerts rejects outsider teacher with 403 ---
+    // --- اختبار 3: رفض getStudentAlerts لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -143,7 +143,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 4: scanHalaqahAlerts rejects outsider teacher with 403 ---
+    // --- اختبار 4: رفض scanHalaqahAlerts لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -157,7 +157,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 5: scanHalaqahAlerts allows halaqah teacher with 200 ---
+    // --- اختبار 5: السماح عبر scanHalaqahAlerts لمعلم الحلقة برمز 200 ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -171,7 +171,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 6: scanStudentAlerts rejects outsider teacher with 403 ---
+    // --- اختبار 6: رفض scanStudentAlerts لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -185,8 +185,8 @@ async function runTests() {
       );
     }
 
-    // --- Create a test alert for halaqah 1 ---
-    // First remove any existing test alert of this type
+    // --- إنشاء تنبيه تجريبي للحلقة 1 ---
+    // إزالة أي تنبيه تجريبي حالي من هذا النوع أولاً
     await PerformanceAlert.deleteMany({
       student: student1._id,
       type: AlertType.ATTENDANCE_DROP,
@@ -203,7 +203,7 @@ async function runTests() {
       status: AlertStatus.OPEN,
     });
 
-    // --- TEST 7: updateAlertStatus rejects outsider teacher with 403 ---
+    // --- اختبار 7: رفض updateAlertStatus لمعلم من خارج الحلقة برمز 403 ---
     {
       const mock = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
@@ -218,12 +218,12 @@ async function runTests() {
       );
     }
 
-    // --- TEST 8: updateAlertStatus rejects RESOLVED without resolutionNotes with 400 ---
+    // --- اختبار 8: رفض updateAlertStatus لحالة RESOLVED دون resolutionNotes برمز 400 ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
         { id: testAlert._id.toString() },
-        { status: AlertStatus.RESOLVED, resolutionNotes: '   ' } // empty notes
+        { status: AlertStatus.RESOLVED, resolutionNotes: '   ' } // ملاحظات فارغة
       );
       await updateAlertStatus(mock.req, mock.res);
       assert(
@@ -233,7 +233,7 @@ async function runTests() {
       );
     }
 
-    // --- TEST 9: updateAlertStatus allows authorized teacher with valid resolutionNotes ---
+    // --- اختبار 9: السماح عبر updateAlertStatus للمعلم المخوّل مع resolutionNotes صالحة ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -251,9 +251,9 @@ async function runTests() {
       );
     }
 
-    // --- TEST 10: Partial unique index prevents duplicate active alerts of same type ---
+    // --- اختبار 10: الفهرس الفريد الجزئي يمنع تكرار التنبيهات النشطة من النوع نفسه ---
     {
-      // Create first active alert
+      // إنشاء أول تنبيه نشط
       const activeAlert1 = await PerformanceAlert.create({
         student: student1._id,
         halaqah: halaqah1._id,
@@ -289,13 +289,13 @@ async function runTests() {
         'Duplicate error 11000 caught as expected'
       );
 
-      // Cleanup
+      // تنظيف البيانات التجريبية
       await PerformanceAlert.findByIdAndDelete(activeAlert1._id);
     }
 
-    // --- TEST 11: Auto-resolve for RETENTION_STAGNATION upon recent recitation ---
+    // --- اختبار 11: المعالجة التلقائية لتنبيه RETENTION_STAGNATION عند تسجيل تسميع حديث ---
     {
-      // Create an open stagnation alert
+      // إنشاء تنبيه ركود مفتوح
       const stagAlert = await PerformanceAlert.create({
         student: student1._id,
         halaqah: halaqah1._id,
@@ -307,7 +307,7 @@ async function runTests() {
         status: AlertStatus.OPEN,
       });
 
-      // Ensure student has a recent recitation (e.g. today)
+      // التأكد من وجود تسميع حديث للطالب (مثل اليوم)
       await RecitationSession.create({
         student: student1._id,
         halaqah: halaqah1._id,
@@ -323,7 +323,7 @@ async function runTests() {
         sessionType: RecitationType.NEW_MEMORIZATION,
       });
 
-      // Run early warning scan for this student
+      // تشغيل فحص الإنذار المبكر لهذا الطالب
       await earlyWarningEngine.scanStudent(student1._id.toString());
 
       const reloadedStagAlert = await PerformanceAlert.findById(stagAlert._id);
@@ -333,11 +333,11 @@ async function runTests() {
         reloadedStagAlert?.status
       );
 
-      // Cleanup
+      // تنظيف البيانات التجريبية
       await PerformanceAlert.findByIdAndDelete(stagAlert._id);
     }
 
-    // --- TEST 12: Severity sorting order (severityWeight 1, 2, 3, 4) ---
+    // --- اختبار 12: ترتيب الفرز حسب الخطورة (severityWeight 1, 2, 3, 4) ---
     {
       const mock = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -353,7 +353,7 @@ async function runTests() {
       );
     }
 
-    // Cleanup test alert
+    // تنظيف التنبيه التجريبي
     await PerformanceAlert.findByIdAndDelete(testAlert._id);
   } catch (err: any) {
     console.error('Test execution error:', err);

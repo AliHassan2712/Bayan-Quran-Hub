@@ -1,4 +1,3 @@
-import { Types } from 'mongoose';
 import { Student } from '../models/Student.js';
 import { Halaqah } from '../models/Halaqah.js';
 import { User } from '../models/User.js';
@@ -8,7 +7,7 @@ import { FinancialTransaction } from '../models/FinancialTransaction.js';
 import { WeeklyPlan } from '../models/WeeklyPlan.js';
 import { UserRole } from '../types/auth.js';
 import { AlertStatus } from '../types/alert.js';
-import { envConfig } from '../config/env.js';
+import { callGeminiText } from './geminiClient.js';
 
 export interface AssistantChatParams {
   userId: string;
@@ -25,54 +24,59 @@ export interface AssistantChatResult {
 }
 
 /**
- * Intelligent Conversational Assistant for Bayan Quran Hub
- * Grounded directly in center database context & Google Gemini API
+ * مساعد بَيَان التفاعلي الذكي
+ * يعتمد كلياً على ربط بيانات قاعدة البيانات الحقيقية بنموذج Google Gemini AI دون ردود وهمية عند انقطاع الاتصال.
  */
 export const askBayanAssistant = async (
   params: AssistantChatParams
 ): Promise<AssistantChatResult> => {
   const { userId, userRole, userName, question } = params;
 
-  // 1. Gather scoped real-time context from MongoDB based on role
+  // 1. تجميع السياق اللحظي من قاعدة البيانات بما يتوافق مع صلاحيات الدور
   const contextSummary = await assembleRoleContext(userId, userRole, userName);
 
-  // 2. Query Gemini AI with context grounding
-  const apiKey = envConfig.geminiApiKey || process.env.GEMINI_API_KEY;
+  // 2. توجيه السؤال إلى Gemini AI مع السياق التشغيلي الحقيقي
+  const systemPrompt = `
+أنت «مُساعد بَيَان الذكي»، المساعد الرقمي الإداري والتربوي لمنصة «بَيَان لإدارة مراكز وحلقات القرآن الكريم».
+أنت تتحدث بوقار وأدب رفيع ولغة عربية فصيحة وموجزة وواضحة.
 
-  if (apiKey) {
-    try {
-      const aiResponse = await callGeminiAssistant(
-        question,
-        userRole,
-        userName,
-        contextSummary,
-        apiKey
-      );
-      if (aiResponse) {
-        return {
-          answer: aiResponse.answer,
-          suggestedFollowUps: getRoleFollowUps(userRole),
-          generatedByAI: true,
-          timestamp: new Date().toISOString(),
-        };
-      }
-    } catch (err) {
-      console.warn('[Gemini Assistant Fallback to Heuristic]:', err);
-    }
-  }
+مهمتك: الإجابة المباشرة والذكية عن سؤال المستخدم بناءً على بيانات وسياق النظام الحقيقية المرفقة أدناه فقط.
 
-  // 3. Fallback to heuristic conversational answers if offline or missing API key
-  const fallbackAnswer = generateHeuristicAnswer(question, userRole, contextSummary);
+بيانات المستخدم الحالي:
+- الاسم: ${userName}
+- الدور في النظام: ${userRole}
+
+سياق وبيانات المنصة المحدثة لحظياً:
+${contextSummary || '(لا توجد بيانات إضافية متاحة)'}
+
+سؤال المستخدم:
+"${question}"
+
+إرشادات الصياغة:
+1. أجب بأسلوب مباشر ومكتمل دون مقدمات حشو طويلة (فقرة مركزة أو نقاط واضحة).
+2. إذا سأل المدير أو المعلم عن الطلاب المتعثرين أو من يحتاج مراجعة، اذكر الأسماء والبيانات الموجودة في السياق أعلاه ولا تختلق أسماء وهمية.
+3. إذا سأل ولي الأمر عن ابنه، أعطه ملخصاً واقعياً دافئاً ومشجعاً عن إنجازه ودرجاته.
+4. إذا سأل الطالب، شجعه بكلمات طيبة من روح القرآن الكريم مع تذكيره بورده.
+5. استشهد بالقيم القرآنية النبيلة عند تقديم النصائح التربوية.
+6. مهم جداً: احرص على أن تكون الإجابة كاملة وتامة لغوياً ومختومة بنقطة نهائية، وتجنب تماماً التوقف في منتصف الجملة أو الفكرة.
+`;
+
+  const answer = await callGeminiText(systemPrompt, {
+    temperature: 0.3,
+    maxOutputTokens: 2500,
+    timeoutMs: 15000,
+  });
+
   return {
-    answer: fallbackAnswer,
+    answer,
     suggestedFollowUps: getRoleFollowUps(userRole),
-    generatedByAI: false,
+    generatedByAI: true,
     timestamp: new Date().toISOString(),
   };
 };
 
 /**
- * Assembles role-scoped operational context
+ * تجميع السياق التشغيلي من قاعدة البيانات حسب دور المستخدم لمنع تسرب بيانات غير مصرح بها
  */
 async function assembleRoleContext(
   userId: string,
@@ -96,7 +100,8 @@ async function assembleRoleContext(
         PerformanceAlert.find({
           status: { $in: [AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.IN_PROGRESS] },
         })
-          .populate({ path: 'student', populate: { path: 'user', select: 'name' } }).populate('halaqah', 'name')
+          .populate({ path: 'student', populate: { path: 'user', select: 'name' } })
+          .populate('halaqah', 'name')
           .limit(10)
           .lean(),
         RecitationSession.countDocuments(),
@@ -170,7 +175,7 @@ async function assembleRoleContext(
         const currentAyah = ch.currentProgress?.ayah || 1;
         const memorizedJuz = ch.memorizedJuzCount || 0;
 
-        // Fetch last recitation
+        // جلب آخر جلسة تسميع مسجلة للابن
         const lastRec = await RecitationSession.findOne({ student: ch._id })
           .sort({ sessionDate: -1 })
           .lean();
@@ -227,123 +232,14 @@ async function assembleRoleContext(
       lines.push(`صافي الرصيد المالي في خزينة المركز: ${totalIncome - totalExpense} شيكل`);
     }
   } catch (error) {
-    console.warn('[Assemble Context Warning]:', error);
+    console.warn('[تحذير تجميع سياق المساعد الذكي]:', error);
   }
 
   return lines.join('\n');
 }
 
 /**
- * Direct Google Gemini API caller for Conversational Assistant
- */
-async function callGeminiAssistant(
-  question: string,
-  userRole: UserRole,
-  userName: string,
-  contextData: string,
-  apiKey: string
-): Promise<{ answer: string } | null> {
-  const systemPrompt = `
-أنت «مُساعد بَيَان الذكي»، المساعد الرقمي الإداري والتربوي لمنصة «بَيَان لإدارة مراكز وحلقات القرآن الكريم».
-أنت تتحدث بوقار وأدب رفيع ولغة عربية فصيحة وموجزة وواضحة.
-
-مهمتك: الإجابة المباشرة والذكية عن سؤال المستخدم بناءً على بيانات وسياق النظام الحقيقية المرفقة أدناه فقط.
-
-بيانات المستخدم الحالي:
-- الاسم: ${userName}
-- الدور في النظام: ${userRole}
-
-سياق وبيانات المنصة المحدثة لحظياً:
-${contextData || '(لا توجد بيانات إضافية متاحة)'}
-
-سؤال المستخدم:
-"${question}"
-
-إرشادات الصياغة:
-1. أجب بأسلوب مباشر ومكتمل دون مقدمات حشو طويلة (فقرة مركزة أو نقاط واضحة).
-2. إذا سأل المدير أو المعلم عن الطلاب المتعثرين أو من يحتاج مراجعة، اذكر الأسماء والبيانات الموجودة في السياق أعلاه ولا تختلق أسماء وهمية.
-3. إذا سأل ولي الأمر عن ابنه، أعطه ملخصاً واقعياً دافئاً ومشجعاً عن إنجازه ودرجاته.
-4. إذا سأل الطالب، شجعه بكلمات طيبة من روح القرآن الكريم مع تذكيره بورده.
-5. استشهد بالقيم القرآنية النبيلة عند تقديم النصائح التربوية.
-6. مهم جداً: احرص على أن تكون الإجابة كاملة وتامة لغوياً ومختومة بنقطة نهائية، وتجنب تماماً التوقف في منتصف الجملة أو الفكرة.
-`;
-
-  const modelsToTry = [envConfig.geminiModel || 'gemini-3.8-flash', 'gemini-flash-latest'];
-
-  for (const model of modelsToTry) {
-    let timeout: NodeJS.Timeout | undefined;
-    try {
-      const controller = new AbortController();
-      timeout = setTimeout(() => controller.abort(), 7000);
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: systemPrompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            maxOutputTokens: 2500,
-          },
-        }),
-        signal: controller.signal,
-      });
-
-      if (!res.ok) continue;
-
-      const data = (await res.json()) as any;
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (rawText && rawText.trim()) {
-        return { answer: rawText.trim() };
-      }
-    } catch {
-      // Continue to next model
-    } finally {
-      if (timeout) clearTimeout(timeout);
-    }
-  }
-
-  return null;
-}
-
-/**
- * Fallback heuristic answer generator when AI API is unavailable
- */
-function generateHeuristicAnswer(
-  question: string,
-  userRole: UserRole,
-  contextData: string
-): string {
-  const q = question.toLowerCase();
-
-  if (q.includes('انخفض') || q.includes('تعثر') || q.includes('تراجع') || q.includes('ضعيف') || q.includes('انقطاع')) {
-    if (userRole === UserRole.ADMIN || userRole === UserRole.SUPERVISOR || userRole === UserRole.TEACHER) {
-      return `بناءً على سجلات محرك الإنذار المبكر والبيانات التشغيلية المعتمدة في مجمع بَيَان:\n\n${contextData}\n\n📌 التوصية التربوية المكتملة:\n1. توجيه معلمي الحلقات للتركيز على معالجة نقاط الضعف التجويدي أو التأخر في الحفظ فوراً.\n2. التواصل المباشر مع أولياء أمور الطلاب المتعثرين لتنسيق المتابعة المنزلية.\n3. جدولة جلسة مراجعة استدراكية خاصة قبل موعد الاختبارات المرحلية.`;
-    }
-  }
-
-  if (q.includes('مراجعة') || q.includes('تثبيت') || q.includes('ورد') || q.includes('أوراد') || q.includes('طريقة')) {
-    return `وفقاً للبيانات المعتمدة في النظام وسجلات التحصيل القرآني:\n\n${contextData}\n\n💡 خطة التثبيت والمراجعة المقترحة:\n- تخصيص أول 15 دقيقة من كل حلقة للمراجعة الصغرى (آخر 5 أوجه تم حفظها).\n- تخصيص يوم محدد في نهاية الأسبوع للمراجعة الكبرى للمحفوظ القديم.\n- التسميع لزميل في الحلقة (المدارسة الثنائية) لتعزيز الثقة وعدم نسيان المتشابهات.`;
-  }
-
-  if (q.includes('ابن') || q.includes('طفل') || q.includes('تقدم') || q.includes('درجة') || q.includes('مستوى') || q.includes('أداء')) {
-    return `أهلاً بك يا ولي الأمر الكريم في منصة بَيَان.\nإليك ملخص المسيرة القرآنية ومستوى الإنجاز الأخير المسجل في النظام:\n\n${contextData}\n\n🌟 توجيه ختامي لولي الأمر:\nالجهد المبذول مبارك بإذن الله، ونوصي باستمرار الاستماع للطالب بالمنزل لمدة 10 إلى 15 دقيقة يومياً؛ فالتسميع المنزلي يرفع نسبة الإتقان في الحلقة بمعدل 40% وفق دراسات المركز.`;
-  }
-
-  if (q.includes('جزء') || q.includes('أتقنت') || q.includes('مصحف') || q.includes('خطة') || q.includes('هدف')) {
-    return `مرحباً بك يا بني وبطل القرآن الكريم!\nإليك بيانات إنجازك القرآني الموثقة في حلقتك:\n\n${contextData}\n\n🎯 همسة تشجيعية:\n«خيركم من تعلم القرآن وعلمه»، استمر في التسميع اليومي والمحافظة على صلاة الفجر ومراجعة وردك، وستصل لختم كتاب الله كاملاً بإذن الله.`;
-  }
-
-  // General default answer fully articulated
-  return `مرحباً بك في «مساعد بَيَان الذكي».\nإليك ملخص البيانات التشغيلية ذات الصلة بسؤالك الكريم:\n\n${contextData}\n\nإذا كنت ترغب في استعراض تفاصيل إضافية حول طالب معين، أو تقارير مالية، أو كشوف الحضور، يمكنك كتابة سؤالك بدقة أو اختيار أحد الاستفسارات الجاهزة أدناه.`;
-}
-
-/**
- * Returns role-appropriate quick follow-up questions
+ * إرجاع أسئلة المتابعة السريعة المناسبة لدور المستخدم
  */
 function getRoleFollowUps(role: UserRole): string[] {
   switch (role) {

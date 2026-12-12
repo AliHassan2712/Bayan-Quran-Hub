@@ -41,7 +41,7 @@ export const AlertsView: React.FC = () => {
     user?.role === UserRole.REGISTRAR ||
     user?.role === UserRole.TEACHER;
 
-  // Alerts data
+  // بيانات التنبيهات
   const [alerts, setAlerts] = useState<PerformanceAlertItem[]>([]);
   const [stats, setStats] = useState<AlertStatsOverviewData>({
     totalActive: 0,
@@ -54,16 +54,16 @@ export const AlertsView: React.FC = () => {
   const [isScanning, setIsScanning] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
 
-  // Filters
+  // عوامل التصفية
   const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>('ALL');
   const [selectedSeverity, setSelectedSeverity] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ACTIVE');
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
 
-  // Halaqat
+  // الحلقات
   const [halaqat, setHalaqat] = useState<Halaqah[]>([]);
 
-  // Fetch halaqat
+  // جلب الحلقات
   useEffect(() => {
     halaqahService
       .getHalaqat({ status: 'ACTIVE', limit: 100 })
@@ -73,7 +73,7 @@ export const AlertsView: React.FC = () => {
       .catch((err) => console.error('Failed to load halaqat for alerts:', err));
   }, []);
 
-  // Fetch alerts & stats
+  // جلب التنبيهات والإحصائيات
   const loadAlerts = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -102,7 +102,7 @@ export const AlertsView: React.FC = () => {
     loadAlerts();
   }, [loadAlerts]);
 
-  // Run live Early Warning Scan on the selected halaqah (or first halaqah)
+  // تشغيل فحص الإنذار المبكر المباشر على الحلقة المحددة (أو الحلقة الأولى)
   const handleTriggerScan = async () => {
     const targetHalaqahId =
       isTeacher && user?.halaqahId
@@ -132,7 +132,7 @@ export const AlertsView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Header Banner */}
+      {/* 1. لافتة الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-sm">
@@ -172,7 +172,7 @@ export const AlertsView: React.FC = () => {
         )}
       </div>
 
-      {/* Scan Success Alert */}
+      {/* تنبيه نجاح الفحص */}
       {scanMessage && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-between animate-in fade-in duration-200">
           <div className="flex items-center gap-2">
@@ -188,14 +188,14 @@ export const AlertsView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Top Stats Overview KPIs */}
+      {/* 2. مؤشرات الأداء الرئيسية للنظرة العامة العلوية */}
       <AlertStatsOverview stats={stats} isLoading={isLoading} />
 
-      {/* 3. Filters Bar */}
+      {/* 3. شريط عوامل التصفية */}
       <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3 flex-1">
-            {/* Halaqah Filter (Admins/Supervisors only) */}
+            {/* تصفية الحلقة (للمسؤولين والمشرفين فقط) */}
             {!isTeacher && (
               <div className="min-w-[200px] flex-1 sm:flex-initial">
                 <label className="block text-[11px] font-bold text-slate-500 mb-1">
@@ -216,7 +216,7 @@ export const AlertsView: React.FC = () => {
               </div>
             )}
 
-            {/* Severity Filter */}
+            {/* تصفية مستوى الخطورة */}
             <div className="min-w-[150px] flex-1 sm:flex-initial">
               <label className="block text-[11px] font-bold text-slate-500 mb-1">
                 مستوى الخطورة
@@ -235,7 +235,7 @@ export const AlertsView: React.FC = () => {
               </select>
             </div>
 
-            {/* Status Filter */}
+            {/* تصفية الحالة */}
             <div className="min-w-[160px] flex-1 sm:flex-initial">
               <label className="block text-[11px] font-bold text-slate-500 mb-1">
                 حالة الإنذار
@@ -255,7 +255,7 @@ export const AlertsView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 justify-end">
-            {/* View Mode Toggle */}
+            {/* تبديل وضع العرض */}
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button
                 type="button"
@@ -297,7 +297,7 @@ export const AlertsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Alerts Content */}
+      {/* 4. محتوى التنبيهات */}
       {isLoading ? (
         <div className="py-20 text-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-bayan-olive mx-auto" />

@@ -51,7 +51,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
   onEdit,
   onDelete,
 }) => {
-  // Use backend counts if available, otherwise compute from pagination or current list
+  // استخدام الإحصائيات من الخادم إن وُجدت، وإلا حسابها من ترقيم الصفحات أو القائمة الحالية
   const totalCount = counts?.ALL ?? pagination.totalUsers;
   const activeCount = counts?.active ?? users.filter((u) => u.isActive).length;
   const teachersCount = counts?.[UserRole.TEACHER] ?? users.filter((u) => u.role === UserRole.TEACHER).length;
@@ -64,7 +64,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 1. Page Header */}
+      {/* 1. ترويسة الصفحة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/60">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
@@ -85,7 +85,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
         </button>
       </div>
 
-      {/* 2. Success Notification */}
+      {/* 2. إشعار النجاح */}
       {successMessage && (
         <div
           role="status"
@@ -96,7 +96,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
         </div>
       )}
 
-      {/* 3. Error Notification */}
+      {/* 3. إشعار الخطأ */}
       {errorMessage && (
         <div
           role="alert"
@@ -107,7 +107,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
         </div>
       )}
 
-      {/* 4. Top 4 User Metric Cards */}
+      {/* 4. بطاقات مؤشرات المستخدمين الأربع العلوية */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
@@ -162,7 +162,7 @@ export const UsersManagementSection: React.FC<UsersManagementSectionProps> = ({
         </div>
       </div>
 
-      {/* 5. Main Card with Users Table */}
+      {/* 5. البطاقة الرئيسية التي تحتوي على جدول المستخدمين */}
       <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs">
         <UsersTable
           users={users}

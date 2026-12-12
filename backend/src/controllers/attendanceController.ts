@@ -11,7 +11,7 @@ import {
 import { earlyWarningEngine } from '../services/earlyWarningEngine.js';
 
 /**
- * Helper to normalize a date string or Date object to the start of day in UTC (00:00:00.000Z)
+ * دالة مساعدة لتوحيد نص التاريخ أو كائن Date إلى بداية اليوم بتوقيت UTC (00:00:00.000Z)
  */
 export const normalizeToStartOfDay = (dateInput?: string | Date): Date => {
   if (!dateInput) {
@@ -30,7 +30,7 @@ export const normalizeToStartOfDay = (dateInput?: string | Date): Date => {
 
 /**
  * POST /api/attendance/bulk
- * Record or update bulk attendance for an entire halaqah on a specific date
+ * تسجيل أو تحديث الحضور الجماعي لحلقة كاملة في تاريخ محدد
  */
 export const recordBulkAttendance = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -64,7 +64,7 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
       return;
     }
 
-    // Role verification: If user is a teacher, verify they teach this halaqah
+    // التحقق من الدور: إذا كان المستخدم معلمًا، تأكد من أنه يدرّس هذه الحلقة
     if (currentUserRole === 'TEACHER') {
       const isTeacherOfHalaqah =
         halaqah.teacher && halaqah.teacher.toString() === currentUserId;
@@ -95,7 +95,7 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
       return;
     }
 
-    // Membership & Input Pre-Validation to ensure atomic bulk operations
+    // التحقق المسبق من العضوية والمدخلات لضمان ذرّية العمليات الجماعية
     const enrolledStudents = await Student.find({
       currentHalaqah: payload.halaqahId,
       enrollmentStatus: 'ACTIVE',
@@ -120,7 +120,7 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
       }
     }
 
-    // Upsert each student's attendance record
+    // إدراج أو تحديث سجل حضور كل طالب
     const bulkOperations = payload.records.map((entry) => ({
       updateOne: {
         filter: {
@@ -142,7 +142,7 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
     if (bulkOperations.length > 0) {
       await AttendanceRecord.bulkWrite(bulkOperations);
 
-      // Reactive Integration: Trigger Early Warning Engine scan in background for absent students
+      // التكامل التفاعلي: تشغيل فحص محرك الإنذار المبكر في الخلفية للطلاب الغائبين
       const absentStudentIds = payload.records
         .filter((entry) => entry.status === AttendanceStatus.ABSENT)
         .map((entry) => entry.studentId);
@@ -156,7 +156,7 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
       }
     }
 
-    // Fetch the updated records populated with student info
+    // جلب السجلات المحدّثة مع تضمين بيانات الطلاب
     const updatedRecords = await AttendanceRecord.find({
       halaqah: payload.halaqahId,
       date: targetDate,
@@ -184,7 +184,7 @@ export const recordBulkAttendance = async (req: Request, res: Response): Promise
 
 /**
  * GET /api/attendance/halaqah/:halaqahId
- * Fetch attendance sheet for a halaqah on a specific date (merged with all enrolled students)
+ * جلب كشف الحضور لحلقة في تاريخ محدد (مدمجًا مع جميع الطلاب المسجلين)
  */
 export const getHalaqahAttendance = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -220,7 +220,7 @@ export const getHalaqahAttendance = async (req: Request, res: Response): Promise
 
     const targetDate = normalizeToStartOfDay(date as string);
 
-    // 1. Fetch all active enrolled students in this halaqah
+    // 1. جلب جميع الطلاب النشطين المسجلين في هذه الحلقة
     const enrolledStudents = await Student.find({
       currentHalaqah: halaqahId,
       enrollmentStatus: 'ACTIVE',
@@ -228,7 +228,7 @@ export const getHalaqahAttendance = async (req: Request, res: Response): Promise
       .populate('user', 'name email phone')
       .sort({ 'user.name': 1 });
 
-    // 2. Fetch recorded attendance for this date
+    // 2. جلب سجلات الحضور المسجلة لهذا التاريخ
     const existingRecords = await AttendanceRecord.find({
       halaqah: halaqahId,
       date: targetDate,
@@ -239,7 +239,7 @@ export const getHalaqahAttendance = async (req: Request, res: Response): Promise
       recordsMap.set(rec.student.toString(), rec);
     });
 
-    // 3. Merge roster: every student gets their attendance status or defaults to unrecorded
+    // 3. دمج قائمة الطلاب: يحصل كل طالب على حالة حضوره أو الحالة الافتراضية غير مسجل
     let presentCount = 0;
     let absentCount = 0;
     let lateCount = 0;
@@ -275,7 +275,7 @@ export const getHalaqahAttendance = async (req: Request, res: Response): Promise
         };
       }
 
-      // Default when not yet recorded
+      // القيمة الافتراضية عندما لا يكون مسجلًا بعد
       return {
         student: {
           id: studentId,
@@ -341,7 +341,7 @@ export const getHalaqahAttendance = async (req: Request, res: Response): Promise
 
 /**
  * GET /api/attendance/student/:studentId
- * Detailed attendance history and stats for a single student
+ * سجل الحضور التفصيلي والإحصائيات لطالب واحد
  */
 export const getStudentAttendance = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -362,7 +362,7 @@ export const getStudentAttendance = async (req: Request, res: Response): Promise
       return;
     }
 
-    // Role-based IDOR checks
+    // فحوصات الحماية من IDOR المعتمدة على الدور
     if (currentUserRole === 'STUDENT' && studentDoc.user.toString() !== currentUserId) {
       res.status(403).json({ success: false, message: 'غير مصرح لك بالاطلاع على سجلات حضور طالب آخر' });
       return;
@@ -410,7 +410,7 @@ export const getStudentAttendance = async (req: Request, res: Response): Promise
       AttendanceRecord.countDocuments(query),
     ]);
 
-    // Paginated history
+    // سجل تاريخي مقسّم إلى صفحات
     const paginatedRecords = await AttendanceRecord.find(query)
       .populate('halaqah', 'name level')
       .populate('recordedBy', 'name')
@@ -418,7 +418,7 @@ export const getStudentAttendance = async (req: Request, res: Response): Promise
       .skip(skip)
       .limit(limitNum);
 
-    // Calculate overall statistics across student history
+    // حساب الإحصائيات الإجمالية عبر سجل الطالب
     let presentDays = 0;
     let absentDays = 0;
     let lateDays = 0;
@@ -484,7 +484,7 @@ export const getStudentAttendance = async (req: Request, res: Response): Promise
 
 /**
  * PATCH /api/attendance/:id
- * Update status or notes of a specific attendance record (e.g. excuse justification)
+ * تحديث حالة أو ملاحظات سجل حضور محدد (مثل تبرير العذر)
  */
 export const updateAttendanceRecord = async (
   req: Request,
@@ -508,7 +508,7 @@ export const updateAttendanceRecord = async (
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    // Enforce Teacher Isolation: Teachers can ONLY modify attendance of their own halaqat
+    // فرض عزل المعلمين: يمكن للمعلمين تعديل حضور حلقاتهم فقط
     if (currentUserRole === 'TEACHER') {
       const halaqahObj = record.halaqah as any;
       const halaqahTeacherId =
@@ -533,7 +533,7 @@ export const updateAttendanceRecord = async (
 
     await record.save();
 
-    // Reactive Integration: Trigger Early Warning scan if updated to ABSENT
+    // التكامل التفاعلي: تشغيل فحص الإنذار المبكر إذا تم التحديث إلى ABSENT
     if (record.status === AttendanceStatus.ABSENT && record.student) {
       earlyWarningEngine.scanStudent(record.student.toString()).catch((err) => {
         console.error('[Update Attendance Early Warning Scan Error]:', err);
@@ -557,7 +557,7 @@ export const updateAttendanceRecord = async (
 
 /**
  * GET /api/attendance/stats/overview
- * Overview stats across the whole center for a specific date
+ * إحصائيات عامة على مستوى المركز بالكامل لتاريخ محدد
  */
 export const getAttendanceOverviewStats = async (
   req: Request,

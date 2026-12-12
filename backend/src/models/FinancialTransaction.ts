@@ -93,7 +93,7 @@ const financialTransactionSchema = new Schema<IFinancialTransaction>(
   }
 );
 
-// Helper to generate next unique receipt number
+// دالة مساعدة لتوليد رقم الإيصال الفريد التالي
 financialTransactionSchema.statics.generateReceiptNumber = async function (
   type: TransactionType,
   targetDate?: Date
@@ -102,7 +102,7 @@ financialTransactionSchema.statics.generateReceiptNumber = async function (
   const txYear = (targetDate ? new Date(targetDate) : new Date()).getFullYear();
   const yearPattern = new RegExp(`^${prefix}-${txYear}-(\\d+)$`);
 
-  // Query latest created receipt matching prefix and transaction year
+  // الاستعلام عن أحدث إيصال منشأ يطابق البادئة وسنة المعاملة
   const latestTx = await this.findOne({
     receiptNumber: { $regex: `^${prefix}-${txYear}-\\d+$` },
   })

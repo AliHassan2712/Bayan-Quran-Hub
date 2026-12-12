@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 600" width="1300" height="600">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&amp;display=swap');
+      text { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; }
+      .fig-tag { font-size: 12px; font-weight: 700; fill: #C28E5C; letter-spacing: 0.5px; text-transform: uppercase; }
+      .main-title { font-size: 19px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sub-title { font-size: 13px; font-weight: 500; fill: #334155; text-anchor: middle; }
+      .legend-title { font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.5px; }
+      .label { font-size: 11.5px; fill: #1e293b; }
+      .label-bold { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .small { font-size: 10px; fill: #475569; }
+      .code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; fill: #0f172a; }
+      .line { stroke: #1e293b; stroke-width: 1.6; fill: none; }
+      .dashed-line { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 5,4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85450" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2D5A27" />
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#475569" stroke-width="1.5" />
+    </marker>
+    <marker id="open-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#b85450" stroke-width="1.5" />
+    </marker>
+    <marker id="inherit-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+    </marker>
+    <marker id="comp-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" />
+    </marker>
+    <marker id="aggr-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+    </marker>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1C4B33" />
+      <stop offset="100%" stop-color="#2D5A27" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1300" height="600" fill="#FAF7F2" rx="10" />
+  <rect width="1300-2" height="600-2" x="1" y="1" fill="none" stroke="#E2DCD5" stroke-width="1.2" rx="10" />
+
+  <!-- Top Title Banner -->
+  <rect x="25" y="18" width="1250" height="58" rx="8" fill="#ffffff" stroke="#E2DCD5" stroke-width="1.2" />
+  <rect x="25" y="18" width="8" height="58" rx="4" fill="url(#headerGrad)" />
+  <text x="45" y="38" class="fig-tag">Figure 2-1</text>
+  <text x="650" y="39" class="main-title">مخطط جانت الزمني لمراحل تطوير منصة «بَيَان» الذكية (16 أسبوعاً — 2026م)</text>
+  <text x="650" y="59" class="sub-title">Bayan Platform Agile Scrum Roadmap &amp; Milestones (01/09/2026 – 21/12/2026)</text>
+
+  <!-- Diagram Inner Content -->
+  
+  <g transform="translate(40, 90)">
+    <rect width="1220" height="42" rx="6" fill="#FFFFFF" stroke="#E2DCD5" stroke-width="1" />
+    <rect x="8" y="6" width="405" height="30" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.8" />
+    <text x="210" y="25" font-size="11.5" font-weight="700" fill="#1C4B33" text-anchor="middle">الفصل الدراسي الأول 2026م (16 أسبوعاً / Agile Scrum)</text>
+    
+    <!-- Month 1: September -->
+    <rect x="425" y="6" width="194" height="30" rx="4" fill="#2D5A27" />
+    <text x="522" y="20" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">سبتمبر 2026 (September)</text>
+    <text x="522" y="31" font-size="8.5" fill="#E2DCD5" text-anchor="middle">01/09/2026 – 21/09/2026</text>
+    
+    <!-- Month 2: October -->
+    <rect x="621" y="6" width="194" height="30" rx="4" fill="#1C4B33" />
+    <text x="718" y="20" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">أكتوبر 2026 (October)</text>
+    <text x="718" y="31" font-size="8.5" fill="#E2DCD5" text-anchor="middle">22/09/2026 – 19/10/2026</text>
+    
+    <!-- Month 3: November -->
+    <rect x="817" y="6" width="194" height="30" rx="4" fill="#2D5A27" />
+    <text x="914" y="20" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">نوفمبر 2026 (November)</text>
+    <text x="914" y="31" font-size="8.5" fill="#E2DCD5" text-anchor="middle">20/10/2026 – 23/11/2026</text>
+    
+    <!-- Month 4: December -->
+    <rect x="1013" y="6" width="194" height="30" rx="4" fill="#1C4B33" />
+    <text x="1110" y="20" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">ديسمبر 2026 (December)</text>
+    <text x="1110" y="31" font-size="8.5" fill="#E2DCD5" text-anchor="middle">24/11/2026 – 21/12/2026</text>
+  </g>
+
+  <g transform="translate(40, 140)">
+    <rect width="420" height="32" rx="4" fill="#1C4B33" />
+    <text x="210" y="21" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Project Phase / Work Breakdown Package (WBS)</text>
+
+    <rect x="425" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="448" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W1</text>
+    
+    <rect x="474" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="497" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W2</text>
+    
+    <rect x="523" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="546" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W3</text>
+    
+    <rect x="572" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="595" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W4</text>
+    
+    <rect x="621" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="644" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W5</text>
+    
+    <rect x="670" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="693" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W6</text>
+    
+    <rect x="719" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="742" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W7</text>
+    
+    <rect x="768" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="791" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W8</text>
+    
+    <rect x="817" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="840" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W9</text>
+    
+    <rect x="866" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="889" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W10</text>
+    
+    <rect x="915" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="938" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W11</text>
+    
+    <rect x="964" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="987" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W12</text>
+    
+    <rect x="1013" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="1036" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W13</text>
+    
+    <rect x="1062" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="1085" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W14</text>
+    
+    <rect x="1111" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="1134" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W15</text>
+    
+    <rect x="1160" y="0" width="47" height="32" rx="4" fill="#2D5A27" />
+    <text x="1183" y="21" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">W16</text>
+    </g>
+    <g transform="translate(40, 178)">
+      <rect width="420" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Phase 1: Inception &amp; Charter (01/09 - 21/09/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="427" y="5" width="143" height="26" rx="6" fill="#1C4B33" />
+      <text x="498.5" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Approved Charter</text>
+    </g>
+    
+    <g transform="translate(40, 220)">
+      <rect width="420" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Phase 2: Requirements (SRS) (08/09 - 28/09/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="525" y="5" width="192" height="26" rx="6" fill="#2D5A27" />
+      <text x="621.0" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">SRS Delivered</text>
+    </g>
+    
+    <g transform="translate(40, 262)">
+      <rect width="420" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Phase 3: Architecture &amp; UML (29/09 - 19/10/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="672" y="5" width="192" height="26" rx="6" fill="#3D6F37" />
+      <text x="768.0" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">UML Frozen</text>
+    </g>
+    
+    <g transform="translate(40, 304)">
+      <rect width="420" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Sprint 1: Auth &amp; Halaqat (20/10 - 02/11/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="819" y="5" width="143" height="26" rx="6" fill="#C28E5C" />
+      <text x="890.5" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Auth Alpha</text>
+    </g>
+    
+    <g transform="translate(40, 346)">
+      <rect width="420" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Sprint 2: Recitation Engine (03/11 - 16/11/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="917" y="5" width="143" height="26" rx="6" fill="#D4A373" />
+      <text x="988.5" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Recitation Engine</text>
+    </g>
+    
+    <g transform="translate(40, 388)">
+      <rect width="420" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Sprint 3: AI Engine &amp; Plans (10/11 - 23/11/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="966" y="5" width="143" height="26" rx="6" fill="#8B5CF6" />
+      <text x="1037.5" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">AI Service</text>
+    </g>
+    
+    <g transform="translate(40, 430)">
+      <rect width="420" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Phase 4: Full-Stack APIs (24/11 - 07/12/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="1015" y="5" width="143" height="26" rx="6" fill="#0284C7" />
+      <text x="1086.5" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Integration Beta</text>
+    </g>
+    
+    <g transform="translate(40, 472)">
+      <rect width="420" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Phase 5: Testing, QA &amp; UAT (01/12 - 14/12/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#FAF7F2" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="1064" y="5" width="143" height="26" rx="6" fill="#E11D48" />
+      <text x="1135.5" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">QA Pass</text>
+    </g>
+    
+    <g transform="translate(40, 514)">
+      <rect width="420" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.8" />
+      <text x="15" y="23" font-size="11.5" font-weight="600" fill="#0f172a">Phase 6: Final Docs &amp; Defense (08/12 - 21/12/2026)</text>
+    
+        <rect x="425" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="474" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="523" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="572" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="621" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="670" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="719" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="768" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="817" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="866" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="915" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="964" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1013" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1062" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1111" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+        <rect x="1160" y="0" width="47" height="36" rx="4" fill="#ffffff" stroke="#E2DCD5" stroke-width="0.5" />
+        
+      <rect x="1113" y="5" width="94" height="26" rx="6" fill="#0F172A" />
+      <text x="1160.0" y="22" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">Graduation Defense</text>
+    </g>
+    
+</svg>

@@ -55,12 +55,12 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Edit Modal State
+  // حالة نافذة التعديل
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [activeHalaqat, setActiveHalaqat] = useState<Halaqah[]>([]);
   const [parents, setParents] = useState<ManagedUser[]>([]);
 
-  // Recitations State
+  // حالة سجل التسميع
   const [recitationSummary, setRecitationSummary] =
     useState<StudentRecitationSummary | null>(null);
   const [recitationSessions, setRecitationSessions] = useState<
@@ -181,7 +181,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Breadcrumbs Navigation & Header Actions */}
+      {/* 1. مسار التنقل (Breadcrumbs) وإجراءات الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <Link
@@ -209,7 +209,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         )}
       </div>
 
-      {/* 2. Success Alert */}
+      {/* 2. تنبيه النجاح */}
       {successMessage && (
         <div className="bg-emerald-50 text-emerald-800 p-4 rounded-2xl text-xs font-bold flex items-center justify-between border border-emerald-200">
           <div className="flex items-center gap-2">
@@ -225,23 +225,23 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         </div>
       )}
 
-      {/* 2.5 Early Warning Academic Risk Banner */}
+      {/* 2.5 لافتة الإنذار المبكر للمخاطر الأكاديمية */}
       <StudentAlertsBanner studentId={student.id || (student as any)._id || id} />
 
-      {/* 3. Main Profile Dossier Card */}
+      {/* 3. بطاقة الملف الرئيسي للطالب */}
       <StudentProfileCard
         student={student}
         onEdit={() => setIsEditModalOpen(true)}
         canManage={canManage}
       />
 
-      {/* 4. Recitation Performance Summary Card */}
+      {/* 4. بطاقة ملخص أداء التسميع */}
       <StudentRecitationSummaryCard
         summary={recitationSummary}
         isLoading={isLoadingRecitations}
       />
 
-      {/* 5. Recitations History Section */}
+      {/* 5. قسم سجل التسميع */}
       <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2.5">
@@ -277,7 +277,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         />
       </div>
 
-      {/* 6. Adaptive Weekly Plan Section */}
+      {/* 6. قسم الخطة الأسبوعية التكيفية */}
       <StudentActivePlanSection
         studentId={student.id || (student as any)._id || id}
         studentInfo={{
@@ -290,10 +290,10 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         canManage={canManage}
       />
 
-      {/* 7. Student Attendance History Section */}
+      {/* 7. قسم سجل حضور الطالب */}
       <StudentAttendanceHistoryCard studentId={student.id || (student as any)._id || id} />
 
-      {/* 8. Edit Student Modal */}
+      {/* 8. نافذة تعديل بيانات الطالب */}
       {isEditModalOpen && (
         <EditStudentModal
           isOpen={isEditModalOpen}
@@ -305,7 +305,7 @@ export const StudentDetailView: React.FC<StudentDetailViewProps> = ({ id }) => {
         />
       )}
 
-      {/* 7. Live Recitation Modal */}
+      {/* 7. نافذة التسميع المباشر */}
       {isLiveRecitationOpen && student && (() => {
         const studentHalaqah = student.halaqah || (student as any).currentHalaqah;
         const halaqahId = studentHalaqah?.id || studentHalaqah?._id?.toString() || studentHalaqah?._id;

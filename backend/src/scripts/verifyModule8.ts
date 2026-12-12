@@ -107,7 +107,7 @@ async function runTests() {
     }
   }
 
-  // Set up an express app for route-level middleware checks
+  // إعداد تطبيق express لفحص البرمجيات الوسيطة على مستوى المسارات
   const app = express();
   app.use(express.json());
 
@@ -128,7 +128,7 @@ async function runTests() {
 
   try {
     // ----------------------------------------------------
-    // PREPARATION & SEED DATA RETRIEVAL
+    // التحضير وجلب البيانات الأولية المزروعة
     // ----------------------------------------------------
     const [teacher1, teacher2] = await User.find({ role: UserRole.TEACHER }).limit(2);
     if (!teacher1 || !teacher2) {
@@ -162,7 +162,7 @@ async function runTests() {
       });
     }
 
-    // Ensure students in halaqah 1 and halaqah 2
+    // التأكد من وجود طلاب في الحلقة 1 والحلقة 2
     let studentH1 = await Student.findOne({ currentHalaqah: halaqah1._id });
     if (!studentH1) {
       studentH1 = await Student.findOne();
@@ -178,7 +178,7 @@ async function runTests() {
       await studentH2.save();
     }
 
-    // Clean Parent user with NO linked children
+    // مستخدم ولي أمر جديد بدون أبناء مرتبطين
     const cleanParentUser = await User.create({
       name: 'ولي أمر جديد تجريبي',
       email: `clean.parent.${Date.now()}@bayan.com`,
@@ -189,7 +189,7 @@ async function runTests() {
       tokenVersion: 1,
     });
 
-    // Parent user with ONE linked child
+    // مستخدم ولي أمر مرتبط بابن واحد
     const parentWithChildUser = await User.create({
       name: 'ولي أمر مرتبط',
       email: `linked.parent.${Date.now()}@bayan.com`,
@@ -233,7 +233,7 @@ async function runTests() {
 
     console.log('--- 1️⃣ DOMAIN 1: PARENT PORTAL SECURITY & PIN SAFETY ---');
 
-    // 1.1: Parent with 0 children must receive [] and NOT hijack existing students
+    // 1.1: ولي الأمر الذي لديه 0 أبناء يجب أن يتلقى [] وألا يستولي على طلاب حاليين
     {
       const initialStudentH2Parent = studentH2?.parent;
       const { req, res, getStatusCode, getData } = createMockReqRes({
@@ -251,7 +251,7 @@ async function runTests() {
         { statusCode, data }
       );
 
-      // Verify that no student in DB had their parent modified to cleanParentUser
+      // التحقق من عدم تعديل ولي أمر أي طالب في قاعدة البيانات إلى cleanParentUser
       const hijackedStudents = await Student.countDocuments({ parent: cleanParentUser._id });
       assert(
         'Zero students were hijacked or adopted by the childless parent',
@@ -259,7 +259,7 @@ async function runTests() {
         { hijackedStudents }
       );
 
-      // Double-check studentH2 was not modified
+      // التحقق المزدوج من عدم تعديل studentH2
       if (studentH2) {
         const recheckH2 = await Student.findById(studentH2._id);
         assert(
@@ -269,9 +269,9 @@ async function runTests() {
       }
     }
 
-    // 1.2: updateChildQuickPin validation & tokenVersion invalidation
+    // 1.2: التحقق من صحة updateChildQuickPin وإبطال tokenVersion
     {
-      // Invalid ObjectId returns 400
+      // معرف ObjectId غير الصالح يرجع 400
       const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
         { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
         { studentId: 'invalid-id' },
@@ -280,7 +280,7 @@ async function runTests() {
       await updateChildQuickPin(req1, res1);
       assert('updateChildQuickPin rejects invalid ObjectId with 400', getCode1() === 400);
 
-      // Invalid PIN format returns 400
+      // صيغة رمز PIN غير الصالحة ترجع 400
       const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
         { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
         { studentId: studentH1?._id.toString() },
@@ -289,7 +289,7 @@ async function runTests() {
       await updateChildQuickPin(req2, res2);
       assert('updateChildQuickPin rejects non-numeric or non-4-digit PIN with 400', getCode2() === 400);
 
-      // Valid update increments tokenVersion
+      // التحديث الصالح يزيد قيمة tokenVersion
       if (studentH1 && studentH1.user) {
         const studentUserBefore = await User.findById(studentH1.user);
         const initialVersion = studentUserBefore?.tokenVersion || 0;
@@ -312,9 +312,9 @@ async function runTests() {
       }
     }
 
-    // 1.3: submitAbsenceExcuse date bounds & validation
+    // 1.3: حدود التاريخ والتحقق من الصحة في submitAbsenceExcuse
     {
-      // Invalid ObjectId
+      // معرف ObjectId غير صالح
       const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
         { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
         { studentId: 'not-an-id' },
@@ -323,7 +323,7 @@ async function runTests() {
       await submitAbsenceExcuse(req1, res1);
       assert('submitAbsenceExcuse rejects invalid ObjectId with 400', getCode1() === 400);
 
-      // Date more than 30 days in the past
+      // تاريخ أقدم من 30 يومًا في الماضي
       const pastDate = new Date(Date.now() - 40 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
         { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
@@ -333,7 +333,7 @@ async function runTests() {
       await submitAbsenceExcuse(req2, res2);
       assert('submitAbsenceExcuse rejects date older than 30 days with 400', getCode2() === 400);
 
-      // Date more than 14 days in the future
+      // تاريخ أبعد من 14 يومًا في المستقبل
       const futureDate = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       const { req: req3, res: res3, getStatusCode: getCode3 } = createMockReqRes(
         { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
@@ -343,7 +343,7 @@ async function runTests() {
       await submitAbsenceExcuse(req3, res3);
       assert('submitAbsenceExcuse rejects date beyond 14 days future with 400', getCode3() === 400);
 
-      // Valid absence excuse
+      // عذر غياب صالح
       const validDate = new Date().toISOString().split('T')[0];
       const { req: req4, res: res4, getStatusCode: getCode4, getData: getData4 } = createMockReqRes(
         { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
@@ -360,9 +360,9 @@ async function runTests() {
 
     console.log('\n--- 2️⃣ DOMAIN 2: STUDENT PORTAL JOURNEY ISOLATION & PREPARATION ---');
 
-    // 2.1: Parent journey isolation
+    // 2.1: عزل مسار ولي الأمر
     {
-      // Parent with 0 children
+      // ولي أمر بدون أبناء
       const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
         { id: cleanParentUser._id.toString(), role: UserRole.PARENT },
         {},
@@ -375,7 +375,7 @@ async function runTests() {
         getCode1() === 404
       );
 
-      // Parent requesting stranger child
+      // ولي أمر يطلب بيانات طالب غير تابع له
       if (studentH2) {
         const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
           { id: parentWithChildUser._id.toString(), role: UserRole.PARENT },
@@ -391,10 +391,10 @@ async function runTests() {
       }
     }
 
-    // 2.2: Teacher journey isolation
+    // 2.2: عزل مسار المعلم
     {
       if (studentH2) {
-        // Teacher 1 requesting student H2 (who is in Teacher 2's halaqah)
+        // المعلم 1 يطلب بيانات الطالب H2 (المنتمي لحلقة المعلم 2)
         const { req: req1, res: res1, getStatusCode: getCode1, getData: getData1 } = createMockReqRes(
           { id: teacher1._id.toString(), role: UserRole.TEACHER },
           {},
@@ -409,7 +409,7 @@ async function runTests() {
         );
       }
 
-      // Teacher 1 requesting own student
+      // المعلم 1 يطلب بيانات طالبه
       if (studentH1) {
         const { req: req2, res: res2, getStatusCode: getCode2, getData: getData2 } = createMockReqRes(
           { id: teacher1._id.toString(), role: UserRole.TEACHER },
@@ -423,7 +423,7 @@ async function runTests() {
           getCode2() === 200
         );
 
-        // Teacher switcher list must NOT contain studentH2
+        // قائمة التبديل الخاصة بالمعلم يجب ألا تحتوي على studentH2
         const switcherStudents = getData2()?.data?.availableStudents || [];
         const hasOutsider = switcherStudents.some((s: any) => s.id === studentH2?._id.toString());
         assert(
@@ -434,9 +434,9 @@ async function runTests() {
       }
     }
 
-    // 2.3: toggleSelfPreparation strict isolation
+    // 2.3: العزل الصارم لدالة toggleSelfPreparation
     {
-      // Create a weekly plan for studentH1
+      // إنشاء خطة أسبوعية للطالب studentH1
       let testPlan = await WeeklyPlan.findOne({ student: studentH1?._id });
       if (!testPlan && studentH1) {
         testPlan = await WeeklyPlan.create({
@@ -463,7 +463,7 @@ async function runTests() {
       }
 
       if (testPlan) {
-        // Teacher 2 (outsider) attempting to toggle preparation on studentH1
+        // المعلم 2 (من خارج الحلقة) يحاول تبديل التحضير للطالب studentH1
         const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
           { id: teacher2._id.toString(), role: UserRole.TEACHER },
           {},
@@ -480,7 +480,7 @@ async function runTests() {
           getCode1() === 404
         );
 
-        // Parent with clean account (childless) attempting to toggle preparation on studentH1
+        // ولي أمر بحساب خالٍ من الأبناء يحاول تبديل التحضير للطالب studentH1
         const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
           { id: cleanParentUser._id.toString(), role: UserRole.PARENT },
           {},
@@ -497,7 +497,7 @@ async function runTests() {
           getCode2() === 404
         );
 
-        // Student H1 user toggling their own preparation
+        // مستخدم الطالب H1 يبدّل حالة تحضيره الذاتي
         if (studentH1?.user) {
           const { req: req3, res: res3, getStatusCode: getCode3, getData: getData3 } = createMockReqRes(
             { id: studentH1.user.toString(), role: UserRole.STUDENT },
@@ -519,7 +519,7 @@ async function runTests() {
 
     console.log('\n--- 3️⃣ DOMAIN 3: DASHBOARD STATS ACCESS CONTROL & PII SAFETY ---');
 
-    // 3.1: Dashboard stats route protection
+    // 3.1: حماية مسار إحصائيات لوحة التحكم
     {
       const freshStudent = await User.findById(studentUser._id);
       const freshTeacher = await User.findById(teacher1._id);
@@ -551,7 +551,7 @@ async function runTests() {
         { status: resTeacher.status }
       );
 
-      // Verify no teacher phone/email leaked in topHalaqat
+      // التحقق من عدم تسريب هاتف أو بريد المعلم في topHalaqat
       const teacherJson: any = await resTeacher.json();
       const topHalaqat = teacherJson?.data?.topHalaqat || [];
       const hasLeakedContact = topHalaqat.some(
@@ -565,7 +565,7 @@ async function runTests() {
 
     console.log('\n--- 4️⃣ DOMAIN 4: NOTIFICATIONS SCOPING & SANITIZATION ---');
 
-    // 4.1: POST /api/notifications/send route guard
+    // 4.1: حارس الحماية لمسار POST /api/notifications/send
     {
       const resParentSend = await fetch(`${baseUrl}/api/notifications/send`, {
         method: 'POST',
@@ -585,9 +585,9 @@ async function runTests() {
       );
     }
 
-    // 4.2: Teacher scoping in notificationController
+    // 4.2: تحديد نطاق صلاحية المعلم في notificationController
     {
-      // Teacher 1 sending notification to studentH2 (who is in Teacher 2's halaqah)
+      // المعلم 1 يرسل إشعارًا إلى studentH2 (المنتمي لحلقة المعلم 2)
       if (studentH2) {
         const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
           { id: teacher1._id.toString(), name: teacher1.name, role: UserRole.TEACHER },
@@ -606,7 +606,7 @@ async function runTests() {
         );
       }
 
-      // Teacher 1 sending notification to cleanParentUser (who has no child in teacher 1 halaqat)
+      // المعلم 1 يرسل إشعارًا إلى cleanParentUser (الذي ليس له أبناء في حلقات المعلم 1)
       {
         const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
           { id: teacher1._id.toString(), name: teacher1.name, role: UserRole.TEACHER },
@@ -625,7 +625,7 @@ async function runTests() {
         );
       }
 
-      // Teacher 1 sending notification to parentWithChildUser (has child in halaqah 1)
+      // المعلم 1 يرسل إشعارًا إلى parentWithChildUser (لديه ابن في الحلقة 1)
       {
         const { req: req3, res: res3, getStatusCode: getCode3 } = createMockReqRes(
           { id: teacher1._id.toString(), name: teacher1.name, role: UserRole.TEACHER },
@@ -646,7 +646,7 @@ async function runTests() {
       }
     }
 
-    // 4.3: Private notification read protection
+    // 4.3: حماية قراءة الإشعارات الخاصة
     {
       const privateNotif = await Notification.create({
         recipient: teacher1._id,
@@ -656,7 +656,7 @@ async function runTests() {
         type: NotificationType.SYSTEM,
       });
 
-      // Teacher 2 attempting to mark Teacher 1's private notification as read
+      // المعلم 2 يحاول تعليم إشعار خاص بالمعلم 1 كمقروء
       const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
         { id: teacher2._id.toString(), role: UserRole.TEACHER },
         { id: privateNotif._id.toString() }
@@ -667,7 +667,7 @@ async function runTests() {
         getCode1() === 403
       );
 
-      // Teacher 1 (recipient) marking it as read
+      // المعلم 1 (المستلم) يعلّمه كمقروء
       const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
         { id: teacher1._id.toString(), role: UserRole.TEACHER },
         { id: privateNotif._id.toString() }
@@ -679,9 +679,9 @@ async function runTests() {
       );
     }
 
-    // 4.4: Title, message, and URL validation
+    // 4.4: التحقق من صحة العنوان والرسالة والرابط
     {
-      // Title > 200 chars
+      // العنوان أطول من 200 محرف
       const longTitle = 'أ'.repeat(205);
       const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
         { id: adminUser._id.toString(), name: adminUser.name, role: UserRole.ADMIN },
@@ -691,7 +691,7 @@ async function runTests() {
       await sendCustomNotification(req1, res1);
       assert('Notification title exceeding 200 characters rejected with 400', getCode1() === 400);
 
-      // Unsafe external link
+      // رابط خارجي غير آمن
       const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
         { id: adminUser._id.toString(), name: adminUser.name, role: UserRole.ADMIN },
         {},
@@ -711,7 +711,7 @@ async function runTests() {
 
     console.log('\n--- 5️⃣ DOMAIN 5: SETTINGS PROTECTION, MASS-ASSIGNMENT & AI TEST ---');
 
-    // 5.1: Settings route authorization
+    // 5.1: تخويل مسار الإعدادات
     {
       const freshAdmin = await User.findById(adminUser._id);
       const resParentSettings = await fetch(`${baseUrl}/api/settings`, {
@@ -732,9 +732,9 @@ async function runTests() {
       );
     }
 
-    // 5.2: updateSettings mass-assignment protection with Zod
+    // 5.2: الحماية من التعيين الجماعي في updateSettings باستخدام Zod
     {
-      // Attempting mass assignment of arbitrary field
+      // محاولة تعيين جماعي لحقل عشوائي
       const { req: req1, res: res1, getStatusCode: getCode1 } = createMockReqRes(
         { id: adminUser._id.toString(), role: UserRole.ADMIN },
         {},
@@ -746,7 +746,7 @@ async function runTests() {
         getCode1() === 400
       );
 
-      // Attempting invalid academic policy score
+      // محاولة إدخال درجة غير صالحة لسياسة التقييم الأكاديمي
       const { req: req2, res: res2, getStatusCode: getCode2 } = createMockReqRes(
         { id: adminUser._id.toString(), role: UserRole.ADMIN },
         {},
@@ -758,7 +758,7 @@ async function runTests() {
         getCode2() === 400
       );
 
-      // Valid update
+      // تحديث صالح
       const { req: req3, res: res3, getStatusCode: getCode3, getData: getData3 } = createMockReqRes(
         { id: adminUser._id.toString(), role: UserRole.ADMIN },
         {},
@@ -779,9 +779,9 @@ async function runTests() {
       );
     }
 
-    // 5.3: testAiConnection verification
+    // 5.3: التحقق من اختبار الاتصال بالذكاء الاصطناعي testAiConnection
     {
-      // When GEMINI_API_KEY is not set or testAiConnection is executed
+      // عندما لا يكون GEMINI_API_KEY مضبوطًا أو عند تنفيذ testAiConnection
       const originalKey = envConfig.geminiApiKey;
       (envConfig as any).geminiApiKey = '';
       delete process.env.GEMINI_API_KEY;
@@ -799,7 +799,7 @@ async function runTests() {
       process.env.GEMINI_API_KEY = originalKey;
     }
 
-    // CLEANUP TEMPORARY TEST USERS
+    // تنظيف المستخدمين التجريبيين المؤقتين
     await User.deleteMany({
       _id: { $in: [cleanParentUser._id, parentWithChildUser._id] },
     });

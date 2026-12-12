@@ -2,6 +2,9 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { UserRole } from '../types/auth.js';
 
+/**
+ * واجهة وثيقة المستخدم في النظام (تشمل الإدارة، المحفظين، أولياء الأمور، المحاسبين، والطلاب)
+ */
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -37,6 +40,7 @@ const userSchema = new Schema<IUser>(
       trim: true,
       index: true,
     },
+    // استبعاد تجزئة كلمة المرور من الاستعلامات الافتراضية لحماية البيانات
     passwordHash: {
       type: String,
       required: [true, 'كلمة المرور مطلوبة'],
@@ -49,6 +53,7 @@ const userSchema = new Schema<IUser>(
       default: UserRole.STUDENT,
       index: true,
     },
+    // عداد نسخة الجلسة: يُرفع عند تغيير كلمة المرور أو الصلاحيات لإبطال الجلسات القديمة فوراً
     tokenVersion: {
       type: Number,
       default: 0,
@@ -57,6 +62,7 @@ const userSchema = new Schema<IUser>(
       type: String,
       trim: true,
     },
+    // رمز الدخول السريع للطلاب (4 أرقام فريدة، مفهرس بشكل متفرق sparse للسماح بغيابه لغير الطلاب)
     studentPin: {
       type: String,
       unique: true,
@@ -77,6 +83,7 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: true,
     },
+    // حقول رمز التحقق المؤقت (OTP) لإعادة تعيين كلمة المرور والحد من المحاولات
     resetPasswordOtp: {
       type: String,
       default: null,
@@ -101,14 +108,14 @@ const userSchema = new Schema<IUser>(
   }
 );
 
-// Method to verify password
+// دالة للتحقق من كلمة المرور
 userSchema.methods.comparePassword = async function (
   candidatePassword: string
 ): Promise<boolean> {
   return bcrypt.compare(candidatePassword, this.passwordHash);
 };
 
-// Static helper to hash passwords
+// دالة مساعدة ثابتة لتشفير كلمات المرور
 userSchema.statics.hashPassword = async function (password: string): Promise<string> {
   const salt = await bcrypt.genSalt(10);
   return bcrypt.hash(password, salt);

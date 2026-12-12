@@ -1,6 +1,6 @@
 /**
- * Universal Arabic-compatible CSV / Excel Export Utility
- * Prepends UTF-8 BOM (\uFEFF) so Excel opens Arabic text cleanly without garbled characters.
+ * أداة تصدير CSV / Excel الشاملة المتوافقة مع اللغة العربية
+ * تضيف بادئة UTF-8 BOM (\uFEFF) في البداية ليفتح Excel النصوص العربية بسلاسة دون تشوه الأحرف.
  */
 export function exportToCsv(filename: string, headers: string[], rows: (string | number)[][]): void {
   const sanitize = (val: string | number | null | undefined): string => {
@@ -14,7 +14,7 @@ export function exportToCsv(filename: string, headers: string[], rows: (string |
     ...rows.map((row) => row.map(sanitize).join(',')),
   ].join('\r\n');
 
-  // Prepend \uFEFF BOM for Excel Unicode compatibility
+  // إضافة بادئة \uFEFF BOM لتوافق الترميز الموحد Unicode في Excel
   const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

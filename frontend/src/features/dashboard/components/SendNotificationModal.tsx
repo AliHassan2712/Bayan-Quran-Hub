@@ -59,7 +59,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Load students for dropdown selection
+  // تحميل الطلاب للاختيار من القائمة المنسدلة
   useEffect(() => {
     if (!isOpen) return;
 
@@ -153,7 +153,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden my-auto animate-in zoom-in-95 duration-150"
       >
-        {/* Header */}
+        {/* الترويسة */}
         <div className="shrink-0 px-6 py-4 bg-gradient-to-l from-bayan-olive-950 to-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-bayan-gold-500/20 text-bayan-gold-400 flex items-center justify-center border border-bayan-gold-500/30">
@@ -176,7 +176,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
+        {/* جسم النموذج */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 text-right">
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
@@ -192,7 +192,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             </div>
           )}
 
-          {/* Quick Template Chips */}
+          {/* شرائح القوالب السريعة */}
           <div>
             <label className="block text-[11px] font-extrabold text-slate-500 mb-1.5">
               قوالب جاهزة سريعة
@@ -257,7 +257,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             </div>
           </div>
 
-          {/* 1. Target Destination Tabs */}
+          {/* 1. تبويبات الفئة المستهدفة */}
           <div>
             <label className="block text-xs font-black text-slate-700 mb-1.5">
               جهة الاستلام الموجه إليها الإشعار
@@ -313,7 +313,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             </div>
           </div>
 
-          {/* 2. Recipient Selector if STUDENT or PARENT */}
+          {/* 2. محدد المستلم إذا كان STUDENT أو PARENT */}
           {(targetType === 'STUDENT' || targetType === 'PARENT') && (
             <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700">
@@ -362,7 +362,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             </div>
           )}
 
-          {/* 3. Notification Type & Title */}
+          {/* 3. نوع الإشعار وعنوانه */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-[11px] font-bold text-slate-600 mb-1">
@@ -396,7 +396,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             </div>
           </div>
 
-          {/* 4. Message Content */}
+          {/* 4. محتوى الرسالة */}
           <div>
             <label className="block text-[11px] font-bold text-slate-600 mb-1">
               نص الإشعار والرسالة
@@ -411,7 +411,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             />
           </div>
 
-          {/* 5. Optional Link */}
+          {/* 5. رابط اختياري */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 mb-1">
               رابط انتقال سريع اختياري
@@ -425,7 +425,7 @@ export const SendNotificationModal: React.FC<SendNotificationModalProps> = ({
             />
           </div>
 
-          {/* Actions */}
+          {/* الإجراءات */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
             <button
               type="button"

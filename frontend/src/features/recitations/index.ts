@@ -1,14 +1,14 @@
-// Types
+// الأنواع (Types)
 export * from './types/recitation.types';
 
-// Services
+// الخدمات (Services)
 export * from './services/recitation.service';
 
-// Components
+// المكونات (Components)
 export * from './components/LiveRecitationModal';
 export * from './components/RecitationHistoryTable';
 export * from './components/StudentRecitationSummaryCard';
 export * from './components/DeleteRecitationModal';
 
-// Views
+// العروض (Views)
 export * from './views/RecitationsView';

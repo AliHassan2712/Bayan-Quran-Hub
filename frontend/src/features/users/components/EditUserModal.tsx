@@ -31,7 +31,7 @@ interface EditUserModalProps {
   onUpdate: (userId: string, data: UpdateUserData) => Promise<void>;
 }
 
-// Visual role config matching CreateUserModal
+// إعدادات الأدوار المرئية المطابقة لنافذة CreateUserModal
 const ROLE_CONFIG: Record<
   UserRole,
   {
@@ -89,7 +89,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load parents list when modal opens
+  // تحميل قائمة أولياء الأمور عند فتح النافذة المنبثقة
   useEffect(() => {
     if (isOpen) {
       userService
@@ -106,7 +106,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       setRole(user.role);
       setPhone(user.phone || '');
 
-      // Parse parent ID
+      // تحليل معرف ولي الأمر
       const initialParentId =
         typeof user.parent === 'object' && user.parent
           ? (user.parent as any).id || (user.parent as any)._id || ''
@@ -115,13 +115,13 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
           : '';
       setParentId(initialParentId);
 
-      // Resolve student PIN
+      // تحديد رمز الدخول (PIN) للطالب
       const savedPin = user.studentPin?.trim() || '';
       setOriginalPin(savedPin);
       if (savedPin) {
         setStudentPin(savedPin);
       } else {
-        // Old account without PIN: auto-generate a suggested 4-digit PIN
+        // حساب قديم بدون رمز دخول (PIN): توليد رمز مقترح من 4 أرقام تلقائيًا
         const generated = Math.floor(1000 + Math.random() * 9000).toString();
         setStudentPin(generated);
       }
@@ -138,13 +138,13 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
   const isStudent = role === UserRole.STUDENT;
   const isPinChanged = studentPin.trim() !== originalPin.trim();
 
-  // Generate a new random 4-digit PIN for students
+  // توليد رمز دخول (PIN) عشوائي جديد من 4 أرقام للطلاب
   const generateRandomPin = () => {
     const randomPin = Math.floor(1000 + Math.random() * 9000).toString();
     setStudentPin(randomPin);
   };
 
-  // Restore the original PIN
+  // استعادة رمز الدخول (PIN) الأصلي
   const handleRestoreOriginalPin = () => {
     setStudentPin(originalPin);
   };
@@ -211,7 +211,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       title=""
       maxWidth="lg"
     >
-      {/* Header */}
+      {/* الترويسة */}
       <div className="flex items-start gap-3.5 pb-4 mb-4 border-b border-slate-100">
         <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1C4B33] to-[#2D6A4F] flex items-center justify-center text-white shadow-md shadow-[#1C4B33]/20 shrink-0">
           <UserCog className="w-6 h-6" />
@@ -237,7 +237,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {/* Role Selector Grid */}
+        {/* شبكة محدد الدور */}
         <div>
           <label className="block text-xs font-bold text-slate-800 mb-2">
             الدور والصلاحية في المركز <span className="text-red-500">*</span>
@@ -277,7 +277,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
           </div>
         </div>
 
-        {/* Name Input */}
+        {/* حقل إدخال الاسم */}
         <div>
           <label className="block text-xs font-bold text-slate-800 mb-1.5">
             {isStudent ? 'اسم الطالب الكامل' : 'الاسم الكامل'} <span className="text-red-500">*</span>
@@ -292,7 +292,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
           />
         </div>
 
-        {/* Student Dedicated Section with Old PIN Display */}
+        {/* قسم مخصص للطالب مع عرض رمز الدخول (PIN) القديم */}
         {isStudent ? (
           <div className="space-y-3.5 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
@@ -314,7 +314,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               </span>
             </div>
 
-            {/* 1. Display Current / Old PIN Card */}
+            {/* 1. بطاقة عرض رمز الدخول (PIN) الحالي / القديم */}
             <div className="p-3.5 rounded-xl bg-white border border-emerald-300 shadow-2xs">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -359,7 +359,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               </div>
             </div>
 
-            {/* 2. Edit or Generate New PIN Field */}
+            {/* 2. حقل تعديل أو توليد رمز دخول (PIN) جديد */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-slate-800">
@@ -401,7 +401,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
                 </button>
               </div>
 
-              {/* Status Message when PIN changed */}
+              {/* رسالة الحالة عند تغيير رمز الدخول (PIN) */}
               {isPinChanged && (
                 <div className="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium flex items-center gap-1.5 animate-in fade-in">
                   <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -414,7 +414,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               )}
             </div>
 
-            {/* 3. Guardian Selector (Optional) */}
+            {/* 3. محدد ولي الأمر (اختياري) */}
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1.5 flex items-center justify-between">
                 <span>ولي الأمر المرتبط (اختياري)</span>
@@ -439,7 +439,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
 
 
 
-            {/* Advanced Email Toggle for Student */}
+            {/* خيار متقدم لتبديل البريد الإلكتروني للطالب */}
             <div className="pt-1">
               <button
                 type="button"
@@ -475,7 +475,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
             </div>
           </div>
         ) : (
-          /* Staff Section */
+          /* قسم الموظفين */
           <div className="space-y-3.5 animate-in fade-in duration-200">
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1.5">
@@ -506,7 +506,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
               />
             </div>
 
-            {/* Reset Password Checkbox for Staff */}
+            {/* مربع اختيار إعادة تعيين كلمة المرور للموظفين */}
             <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -527,7 +527,7 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({
           </div>
         )}
 
-        {/* Modal Actions */}
+        {/* أزرار إجراءات النافذة */}
         <div className="pt-4 flex items-center justify-end gap-2.5 border-t border-slate-100 mt-6">
           <Button
             type="button"

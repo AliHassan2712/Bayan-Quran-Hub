@@ -1,5 +1,8 @@
 import mongoose, { Document, Schema, Model } from 'mongoose';
 
+/**
+ * واجهة وثيقة إعدادات المركز القرآني في قاعدة البيانات
+ */
 export interface ICenterSettings extends Document {
   centerName: string;
   slogan: string;
@@ -26,6 +29,7 @@ export interface ICenterSettings extends Document {
   updatedAt: Date;
 }
 
+// مخطط إعدادات المركز والسياسات الأكاديمية ومحرك الذكاء الاصطناعي
 const centerSettingsSchema = new Schema<ICenterSettings>(
   {
     centerName: {
@@ -88,7 +92,7 @@ const centerSettingsSchema = new Schema<ICenterSettings>(
     aiSettings: {
       modelName: {
         type: String,
-        default: 'gemini-3.6-flash',
+        default: 'gemini-3.5-flash-lite',
       },
       enableAdaptivePlans: {
         type: Boolean,

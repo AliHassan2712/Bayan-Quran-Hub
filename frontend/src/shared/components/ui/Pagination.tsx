@@ -55,7 +55,7 @@ export const Pagination: React.FC<PaginationProps> = ({
     <div
       className={`flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 text-xs sm:text-sm select-none ${className}`}
     >
-      {/* Range Information */}
+      {/* معلومات النطاق */}
       <div className="text-slate-500 font-medium text-xs">
         {totalCount > 0 ? (
           <span>
@@ -68,10 +68,10 @@ export const Pagination: React.FC<PaginationProps> = ({
         )}
       </div>
 
-      {/* Navigation Buttons */}
+      {/* أزرار التنقل */}
       {pagination.totalPages > 1 && (
         <div className="flex items-center gap-1.5" dir="rtl">
-          {/* Previous Page */}
+          {/* الصفحة السابقة */}
           <button
             type="button"
             onClick={() => onPageChange(pagination.currentPage - 1)}
@@ -82,7 +82,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             <span>السابق</span>
           </button>
 
-          {/* Page Numbers */}
+          {/* أرقام الصفحات */}
           <div className="flex items-center gap-1">
             {pages.map((p, idx) => {
               if (p === '...') {
@@ -115,7 +115,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             })}
           </div>
 
-          {/* Next Page */}
+          {/* الصفحة التالية */}
           <button
             type="button"
             onClick={() => onPageChange(pagination.currentPage + 1)}

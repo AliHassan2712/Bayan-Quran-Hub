@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 950" width="1420" height="950">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&amp;display=swap');
+      text { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; }
+      .fig-tag { font-size: 12px; font-weight: 700; fill: #C28E5C; letter-spacing: 0.5px; text-transform: uppercase; }
+      .main-title { font-size: 19px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sub-title { font-size: 13px; font-weight: 500; fill: #334155; text-anchor: middle; }
+      .legend-title { font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.5px; }
+      .label { font-size: 11.5px; fill: #1e293b; }
+      .label-bold { font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .small { font-size: 10px; fill: #475569; }
+      .code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11px; fill: #0f172a; }
+      .line { stroke: #1e293b; stroke-width: 1.6; fill: none; }
+      .dashed-line { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 5,4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85450" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2D5A27" />
+    </marker>
+    <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#475569" stroke-width="1.5" />
+    </marker>
+    <marker id="open-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8" fill="none" stroke="#b85450" stroke-width="1.5" />
+    </marker>
+    <marker id="inherit-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+    </marker>
+    <marker id="comp-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" />
+    </marker>
+    <marker id="aggr-diamond" viewBox="0 0 14 14" refX="1" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 7 L 7 2 L 13 7 L 7 12 z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+    </marker>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1C4B33" />
+      <stop offset="100%" stop-color="#2D5A27" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1420" height="950" fill="#FAF7F2" rx="10" />
+  <rect width="1420-2" height="950-2" x="1" y="1" fill="none" stroke="#E2DCD5" stroke-width="1.2" rx="10" />
+
+  <!-- Top Title Banner -->
+  <rect x="25" y="18" width="1370" height="58" rx="8" fill="#ffffff" stroke="#E2DCD5" stroke-width="1.2" />
+  <rect x="25" y="18" width="8" height="58" rx="4" fill="url(#headerGrad)" />
+  <text x="45" y="38" class="fig-tag">Figure 2-7</text>
+  <text x="710" y="42" class="main-title">Bayan Platform Comprehensive UML Class Diagram</text>
+  <text x="710" y="63" class="sub-title">Explicit Inheritance, Composition, Aggregation, Association and Multiplicities</text>
+
+  <!-- Diagram Inner Content -->
+  
+  <!-- Legend Box -->
+  <g transform="translate(40, 95)">
+    <rect width="360" height="120" rx="6" fill="#FFFFFF" stroke="#C28E5C" stroke-width="1.2" />
+    <rect width="360" height="24" rx="4" fill="#C28E5C" />
+    <text x="180" y="17" class="legend-title">UML Class Relationships Legend</text>
+    <line x1="15" y1="45" x2="65" y2="45" stroke="#1e293b" stroke-width="1.6" marker-end="url(#inherit-tri)" />
+    <text x="75" y="49" class="small">Inheritance / Generalization: Derived class specializes Base</text>
+    <line x1="15" y1="68" x2="65" y2="68" stroke="#1e293b" stroke-width="1.6" marker-start="url(#comp-diamond)" />
+    <text x="75" y="72" class="small">Composition: Existential Dependency (Parts deleted with Whole)</text>
+    <line x1="15" y1="91" x2="65" y2="91" stroke="#1e293b" stroke-width="1.6" marker-start="url(#aggr-diamond)" />
+    <text x="75" y="95" class="small">Aggregation: Independent Containment (Parts exist independently)</text>
+    <line x1="15" y1="108" x2="65" y2="108" stroke="#1e293b" stroke-width="1.6" />
+    <text x="75" y="112" class="small">Association: Functional connection with Multiplicities (1, 1..*, 0..*)</text>
+  </g>
+
+  <!-- Base Class: User -->
+  <g transform="translate(430, 95)">
+    <rect width="210" height="205" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.8" />
+    <rect width="210" height="26" rx="4" fill="#6c8ebf" />
+    <text x="105" y="18" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">User &lt;&lt;Abstract&gt;&gt;</text>
+    <text x="12" y="42" class="code">+ id: ObjectId</text>
+    <text x="12" y="58" class="code">+ name: string</text>
+    <text x="12" y="74" class="code">+ email: string</text>
+    <text x="12" y="90" class="code">- passwordHash: string</text>
+    <text x="12" y="106" class="code">+ phone: string</text>
+    <text x="12" y="122" class="code">+ role: UserRole</text>
+    <text x="12" y="138" class="code">+ isActive: boolean</text>
+    <line x1="0" y1="146" x2="210" y2="146" stroke="#6c8ebf" stroke-width="1" />
+    <text x="12" y="164" class="code">+ verifyPassword(): bool</text>
+    <text x="12" y="180" class="code">+ generateJWT(): string</text>
+    <text x="12" y="196" class="code">+ updateProfile(): void</text>
+  </g>
+
+  <!-- Derived Classes -->
+  <g transform="translate(60, 265)">
+    <rect width="165" height="90" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6" />
+    <rect width="165" height="24" rx="4" fill="#6c8ebf" />
+    <text x="82" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Administrator</text>
+    <text x="10" y="40" class="code">+ manageHalaqat()</text>
+    <text x="10" y="58" class="code">+ viewAuditLog()</text>
+    <text x="10" y="76" class="code">+ configureCenter()</text>
+  </g>
+  <line x1="225" y1="300" x2="430" y2="230" stroke="#1e293b" stroke-width="1.6" marker-end="url(#inherit-tri)" />
+
+  <g transform="translate(245, 265)">
+    <rect width="165" height="90" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6" />
+    <rect width="165" height="24" rx="4" fill="#6c8ebf" />
+    <text x="82" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Supervisor</text>
+    <text x="10" y="40" class="code">+ inspectHalaqat()</text>
+    <text x="10" y="58" class="code">+ reviewAlerts()</text>
+    <text x="10" y="76" class="code">+ approvePlan()</text>
+  </g>
+  <line x1="330" y1="265" x2="430" y2="250" stroke="#1e293b" stroke-width="1.6" marker-end="url(#inherit-tri)" />
+
+  <g transform="translate(690, 95)">
+    <rect width="170" height="115" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6" />
+    <rect width="170" height="24" rx="4" fill="#82b366" />
+    <text x="85" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Teacher</text>
+    <text x="10" y="40" class="code">+ halaqahId: ObjectId</text>
+    <line x1="0" y1="48" x2="170" y2="48" stroke="#82b366" stroke-width="1" />
+    <text x="10" y="65" class="code">+ recordRecitation()</text>
+    <text x="10" y="82" class="code">+ markAttendance()</text>
+    <text x="10" y="99" class="code">+ submitNotes()</text>
+  </g>
+  <line x1="690" y1="150" x2="640" y2="150" stroke="#1e293b" stroke-width="1.6" marker-end="url(#inherit-tri)" />
+
+  <g transform="translate(690, 265)">
+    <rect width="170" height="105" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" />
+    <rect width="170" height="24" rx="4" fill="#d6b656" />
+    <text x="85" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Parent</text>
+    <text x="10" y="40" class="code">+ studentIds: ObjectId[]</text>
+    <line x1="0" y1="48" x2="170" y2="48" stroke="#d6b656" stroke-width="1" />
+    <text x="10" y="65" class="code">+ viewProgress()</text>
+    <text x="10" y="82" class="code">+ reviewAttendance()</text>
+    <text x="10" y="99" class="code">+ payFees()</text>
+  </g>
+  <line x1="690" y1="280" x2="640" y2="240" stroke="#1e293b" stroke-width="1.6" marker-end="url(#inherit-tri)" />
+
+  <!-- Halaqah -->
+  <g transform="translate(930, 95)">
+    <rect width="200" height="205" rx="6" fill="#FFFFFF" stroke="#1C4B33" stroke-width="1.8" />
+    <rect width="200" height="26" rx="4" fill="#1C4B33" />
+    <text x="100" y="18" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Halaqah</text>
+    <text x="10" y="42" class="code">+ id: ObjectId</text>
+    <text x="10" y="58" class="code">+ name: string</text>
+    <text x="10" y="74" class="code">+ teacherId: ObjectId</text>
+    <text x="10" y="90" class="code">+ supervisorId: ObjectId</text>
+    <text x="10" y="106" class="code">+ maxCapacity: number</text>
+    <text x="10" y="122" class="code">+ currentEnrolled: number</text>
+    <text x="10" y="138" class="code">+ daysOfWeek: string[]</text>
+    <line x1="0" y1="146" x2="200" y2="146" stroke="#1C4B33" stroke-width="1" />
+    <text x="10" y="164" class="code">+ enrollStudent(): bool</text>
+    <text x="10" y="180" class="code">+ transferStudent(): void</text>
+    <text x="10" y="196" class="code">+ isAtCapacity(): bool</text>
+  </g>
+
+  <!-- Aggregation Halaqah - Teacher -->
+  <line x1="930" y1="150" x2="860" y2="150" stroke="#1C4B33" stroke-width="1.6" marker-start="url(#aggr-diamond)" />
+  <text x="915" y="142" font-size="10" font-weight="700" fill="#1C4B33">1..*</text>
+  <text x="870" y="142" font-size="10" font-weight="700" fill="#1C4B33">1</text>
+
+  <!-- Student -->
+  <g transform="translate(930, 360)">
+    <rect width="210" height="235" rx="6" fill="#d5e8d4" stroke="#2D5A27" stroke-width="2.2" />
+    <rect width="210" height="26" rx="4" fill="#2D5A27" />
+    <text x="105" y="18" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">Student (Core Entity)</text>
+    <text x="10" y="42" class="code">+ id: ObjectId</text>
+    <text x="10" y="58" class="code">+ userId: ObjectId</text>
+    <text x="10" y="74" class="code">+ studentPin: string</text>
+    <text x="10" y="90" class="code">+ parentId: ObjectId</text>
+    <text x="10" y="106" class="code">+ halaqahId: ObjectId</text>
+    <text x="10" y="122" class="code">+ memorizedJuz: number</text>
+    <text x="10" y="138" class="code">+ currentSurah: number</text>
+    <text x="10" y="154" class="code">+ masteryRate: float</text>
+    <text x="10" y="170" class="code">+ status: StudentStatus</text>
+    <line x1="0" y1="178" x2="210" y2="178" stroke="#2D5A27" stroke-width="1" />
+    <text x="10" y="196" class="code">+ loginWithPin(): bool</text>
+    <text x="10" y="212" class="code">+ getQuranMap(): Object</text>
+    <text x="10" y="228" class="code">+ getWeeklyPlan(): Plan</text>
+  </g>
+
+  <!-- Aggregation Halaqah - Student -->
+  <line x1="1030" y1="300" x2="1030" y2="360" stroke="#1C4B33" stroke-width="1.8" marker-start="url(#aggr-diamond)" />
+  <text x="1040" y="318" font-size="10" font-weight="700" fill="#1C4B33">1</text>
+  <text x="1040" y="350" font-size="10" font-weight="700" fill="#1C4B33">1..*</text>
+
+  <!-- Association Parent - Student -->
+  <line x1="860" y1="330" x2="930" y2="390" stroke="#1e293b" stroke-width="1.6" />
+  <text x="870" y="325" font-size="10" font-weight="700" fill="#0f172a">1</text>
+  <text x="915" y="380" font-size="10" font-weight="700" fill="#0f172a">1..*</text>
+
+  <!-- RecitationSession -->
+  <g transform="translate(500, 440)">
+    <rect width="220" height="235" rx="6" fill="#FFFFFF" stroke="#2D5A27" stroke-width="2" />
+    <rect width="220" height="26" rx="4" fill="#2D5A27" />
+    <text x="110" y="18" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">RecitationSession</text>
+    <text x="10" y="42" class="code">+ id: ObjectId</text>
+    <text x="10" y="58" class="code">+ studentId: ObjectId</text>
+    <text x="10" y="74" class="code">+ teacherId: ObjectId</text>
+    <text x="10" y="90" class="code">+ surahNumber: number</text>
+    <text x="10" y="106" class="code">+ startAyah: number</text>
+    <text x="10" y="122" class="code">+ endAyah: number</text>
+    <text x="10" y="138" class="code">+ sessionType: SessionType</text>
+    <text x="10" y="154" class="code">+ score: number</text>
+    <text x="10" y="170" class="code">+ masteryGrade: Grade</text>
+    <line x1="0" y1="178" x2="220" y2="178" stroke="#2D5A27" stroke-width="1" />
+    <text x="10" y="196" class="code">+ calculateScore(): number</text>
+    <text x="10" y="212" class="code">+ isPassed(): boolean</text>
+    <text x="10" y="228" class="code">+ addError(err): void</text>
+  </g>
+
+  <!-- Association Student - RecitationSession -->
+  <line x1="930" y1="480" x2="720" y2="480" stroke="#1e293b" stroke-width="1.6" />
+  <text x="915" y="472" font-size="10" font-weight="700" fill="#0f172a">1</text>
+  <text x="730" y="472" font-size="10" font-weight="700" fill="#0f172a">0..*</text>
+
+  <!-- RecitationError -->
+  <g transform="translate(190, 480)">
+    <rect width="210" height="155" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" />
+    <rect width="210" height="24" rx="4" fill="#64748b" />
+    <text x="105" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">RecitationError</text>
+    <text x="10" y="40" class="code">+ id: ObjectId</text>
+    <text x="10" y="58" class="code">+ errorType: 'Hifz'|'Tajweed'</text>
+    <text x="10" y="76" class="code">+ ayahNumber: number</text>
+    <text x="10" y="94" class="code">+ note: string</text>
+    <text x="10" y="112" class="code">+ penaltyWeight: number</text>
+    <line x1="0" y1="120" x2="210" y2="120" stroke="#64748b" stroke-width="1" />
+    <text x="10" y="138" class="code">+ getDeduction(): number</text>
+  </g>
+
+  <!-- Composition Session - Error -->
+  <line x1="500" y1="540" x2="400" y2="540" stroke="#0f172a" stroke-width="2" marker-start="url(#comp-diamond)" />
+  <text x="480" y="532" font-size="10" font-weight="700" fill="#0f172a">1</text>
+  <text x="415" y="532" font-size="10" font-weight="700" fill="#0f172a">0..*</text>
+
+  <!-- PerformanceAlert -->
+  <g transform="translate(500, 715)">
+    <rect width="220" height="165" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.8" />
+    <rect width="220" height="24" rx="4" fill="#b85450" />
+    <text x="110" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PerformanceAlert</text>
+    <text x="10" y="40" class="code">+ id: ObjectId</text>
+    <text x="10" y="56" class="code">+ studentId: ObjectId</text>
+    <text x="10" y="72" class="code">+ alertType: AlertType</text>
+    <text x="10" y="88" class="code">+ severity: 'Medium'|'High'</text>
+    <text x="10" y="104" class="code">+ status: 'Active'|'Resolved'</text>
+    <text x="10" y="120" class="code">+ details: string</text>
+    <line x1="0" y1="128" x2="220" y2="128" stroke="#b85450" stroke-width="1" />
+    <text x="10" y="146" class="code">+ resolveAlert(): void</text>
+    <text x="10" y="160" class="code">+ notifySupervisor(): void</text>
+  </g>
+
+  <path d="M 930 550 L 720 750" fill="none" stroke="#b85450" stroke-width="1.6" />
+  <text x="910" y="565" font-size="10" font-weight="700" fill="#b85450">1</text>
+  <text x="735" y="745" font-size="10" font-weight="700" fill="#b85450">0..*</text>
+
+  <!-- WeeklyPlan -->
+  <g transform="translate(930, 670)">
+    <rect width="200" height="165" rx="6" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.6" />
+    <rect width="200" height="24" rx="4" fill="#9673a6" />
+    <text x="100" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">WeeklyPlan</text>
+    <text x="10" y="40" class="code">+ id: ObjectId</text>
+    <text x="10" y="58" class="code">+ studentId: ObjectId</text>
+    <text x="10" y="76" class="code">+ weekStartDate: Date</text>
+    <text x="10" y="94" class="code">+ status: PlanStatus</text>
+    <text x="10" y="112" class="code">+ isAIGenerated: boolean</text>
+    <line x1="0" y1="120" x2="200" y2="120" stroke="#9673a6" stroke-width="1" />
+    <text x="10" y="138" class="code">+ generateDays(): void</text>
+    <text x="10" y="154" class="code">+ markDayDone(): void</text>
+  </g>
+
+  <line x1="1030" y1="595" x2="1030" y2="670" stroke="#1e293b" stroke-width="1.6" />
+  <text x="1040" y="615" font-size="10" font-weight="700" fill="#0f172a">1</text>
+  <text x="1040" y="655" font-size="10" font-weight="700" fill="#0f172a">0..*</text>
+
+  <!-- PlanDayTarget -->
+  <g transform="translate(1190, 670)">
+    <rect width="185" height="155" rx="6" fill="#f8fcfa" stroke="#64748b" stroke-width="1.6" />
+    <rect width="185" height="24" rx="4" fill="#64748b" />
+    <text x="92" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">PlanDayTarget</text>
+    <text x="10" y="40" class="code">+ dayIndex: number</text>
+    <text x="10" y="58" class="code">+ dayName: string</text>
+    <text x="10" y="76" class="code">+ newHifzRange: string</text>
+    <text x="10" y="94" class="code">+ minorReview: string</text>
+    <text x="10" y="112" class="code">+ majorReview: string</text>
+    <text x="10" y="130" class="code">+ isCompleted: boolean</text>
+  </g>
+
+  <line x1="1130" y1="735" x2="1190" y2="735" stroke="#0f172a" stroke-width="2" marker-start="url(#comp-diamond)" />
+  <text x="1145" y="725" font-size="10" font-weight="700" fill="#0f172a">1</text>
+  <text x="1175" y="725" font-size="10" font-weight="700" fill="#0f172a">1..7</text>
+
+  <!-- AttendanceRecord -->
+  <g transform="translate(1190, 95)">
+    <rect width="185" height="155" rx="6" fill="#FFFFFF" stroke="#1C4B33" stroke-width="1.6" />
+    <rect width="185" height="24" rx="4" fill="#1C4B33" />
+    <text x="92" y="17" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">AttendanceRecord</text>
+    <text x="10" y="40" class="code">+ id: ObjectId</text>
+    <text x="10" y="58" class="code">+ studentId: ObjectId</text>
+    <text x="10" y="76" class="code">+ halaqahId: ObjectId</text>
+    <text x="10" y="94" class="code">+ date: Date</text>
+    <text x="10" y="112" class="code">+ status: AttStatus</text>
+    <text x="10" y="130" class="code">+ excuseNotes: string</text>
+  </g>
+
+  <line x1="1130" y1="150" x2="1190" y2="150" stroke="#1C4B33" stroke-width="1.6" />
+  <text x="1140" y="142" font-size="10" font-weight="700" fill="#1C4B33">1</text>
+  <text x="1175" y="142" font-size="10" font-weight="700" fill="#1C4B33">0..*</text>
+
+</svg>

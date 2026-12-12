@@ -1,18 +1,18 @@
 /**
- * Session Lifecycle Horizontal Sweep Verification
- * ------------------------------------------------
- * Covers every identity-change event of the session policy matrix at the HTTP
- * seam (real cookies, real Set-Cookie/Clear-Cookie behavior):
- *   1. First-time password change rotates the session (old cookie dies, new lives)
- *   2. Self password change rotates the session
- *   3. OTP password reset invalidates previous sessions
- *   4. Parent switch-token carries tokenVersion + parent return cookie restore
- *   5. Quick-PIN reset invalidates outstanding switch tokens
- *   6. Admin password reset / deactivation / role change / PIN reset / temp password
+ * التحقق الشامل من دورة حياة الجلسة (Session Lifecycle Horizontal Sweep)
+ * --------------------------------------------------------------------
+ * يغطي كل حدث لتغيير الهوية في مصفوفة سياسة الجلسات على مستوى طبقة HTTP
+ * (ملفات تعريف ارتباط حقيقية، وسلوك Set-Cookie/Clear-Cookie الفعلي):
+ *   1. تغيير كلمة المرور للمرة الأولى يدوّر الجلسة (تنتهي الجلسة القديمة وتعمل الجديدة)
+ *   2. تغيير كلمة المرور الذاتي يدوّر الجلسة
+ *   3. إعادة تعيين كلمة المرور عبر OTP تبطل الجلسات السابقة
+ *   4. رمز تبديل ولي الأمر (switch-token) يحمل tokenVersion مع استعادة ملف تعريف الارتباط للعودة لولي الأمر
+ *   5. إعادة تعيين رمز PIN السريع تبطل رموز التبديل المعلّقة
+ *   6. إعادة تعيين كلمة المرور من الإدارة / التعطيل / تغيير الدور / إعادة تعيين PIN / كلمة المرور المؤقتة
  *
- * Run: npm run build && node dist/scripts/verifySessionLifecycle.js
- * Requires a reachable MongoDB (uses connectDB) — does NOT touch production data
- * beyond creating/deleting its own seeded verify.* users.
+ * التشغيل: npm run build && node dist/scripts/verifySessionLifecycle.js
+ * يتطلب قاعدة بيانات MongoDB متاحة (يستخدم connectDB) — ولا يمس بيانات الإنتاج
+ * باستثناء إنشاء وحذف مستخدمي verify.* المزروعين خاصته.
  */
 import dotenv from 'dotenv';
 dotenv.config();
@@ -32,8 +32,8 @@ import { StudentGender, StudentQuranLevel } from '../types/student.js';
 import { envConfig } from '../config/env.js';
 
 /**
- * HTTP client with a real cookie jar, so rotation (Set-Cookie) and teardown
- * (Clear-Cookie) behave exactly like a browser session.
+ * عميل HTTP مزوّد بمخزن ملفات تعريف ارتباط (cookie jar) حقيقي، بحيث يتصرف
+ * التدوير (Set-Cookie) والإنهاء (Clear-Cookie) تمامًا مثل جلسة المتصفح.
  */
 class HttpCookieClient {
   private jar = new Map<string, string>();
@@ -58,7 +58,7 @@ class HttpCookieClient {
   }
 
   async call(method: string, path: string, body?: any) {
-    // Rotate a synthetic client IP so the auth rate limiter never throttles the sweep
+    // تدوير عنوان IP اصطناعي للعميل حتى لا يقيّد محدد معدل المصادقة عملية المسح الشامل
     this.callCount += 1;
     const syntheticIp = `10.77.${Math.floor(this.callCount / 20) % 250}.${(this.callCount % 20) + 1}`;
     const cookieHeader = [...this.jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
@@ -137,7 +137,7 @@ async function runTests() {
 
   try {
     // ----------------------------------------------------
-    // SEED: dedicated verify.* users (cleaned up at the end)
+    // البذر (SEED): مستخدمو verify.* مخصصون (يتم تنظيفهم في النهاية)
     // ----------------------------------------------------
     const adminUser = await User.create({
       name: 'مدير التحقق الآلي',
@@ -185,7 +185,7 @@ async function runTests() {
     createdStudentId = studentDoc._id.toString();
 
     // =====================================================
-    // PHASE 1: First-time password change rotates the session (the reported bug)
+    // المرحلة 1: تغيير كلمة المرور للمرة الأولى يدوّر الجلسة (الخطأ المُبلّغ عنه)
     // =====================================================
     console.log('\n[PHASE 1] First-time password change rotation');
     const login1 = await client.call('POST', '/api/auth/login', {
@@ -212,7 +212,7 @@ async function runTests() {
     assert('NEW cookie accepted (200) and mustChangePassword cleared', meNew.status === 200 && meNew.data?.data?.mustChangePassword === false, meNew);
 
     // =====================================================
-    // PHASE 2: Self password change from settings rotates the session
+    // المرحلة 2: تغيير كلمة المرور الذاتي من الإعدادات يدوّر الجلسة
     // =====================================================
     console.log('\n[PHASE 2] Self password change rotation');
     const preSelfChange = client.snapshot();
@@ -233,7 +233,7 @@ async function runTests() {
     assert('NEW cookie accepted after self change (200)', meNew2.status === 200, meNew2);
 
     // =====================================================
-    // PHASE 3: OTP password reset invalidates previous sessions
+    // المرحلة 3: إعادة تعيين كلمة المرور عبر OTP تبطل الجلسات السابقة
     // =====================================================
     console.log('\n[PHASE 3] OTP reset invalidation');
     const preOtp = client.snapshot();
@@ -255,7 +255,7 @@ async function runTests() {
     assert('pre-reset session rejected after OTP reset (401)', meOld3.status === 401, meOld3);
 
     // =====================================================
-    // PHASE 4: Impersonation — switch token carries tokenVersion, return cookie restores the parent
+    // المرحلة 4: الانتحال (Impersonation) — رمز التبديل يحمل tokenVersion، وملف تعريف العودة يستعيد جلسة ولي الأمر
     // =====================================================
     console.log('\n[PHASE 4] Impersonation hardening + parent return flow');
     client.clear();
@@ -278,7 +278,7 @@ async function runTests() {
     const childFresh = await User.findById(childUser._id);
     assert('switch token carries tokenVersion claim', !!switchPayload && typeof switchPayload.tokenVersion === 'number' && switchPayload.tokenVersion === childFresh?.tokenVersion, switchPayload);
 
-    // Parent resets the child's quick PIN -> outstanding switch tokens must die
+    // ولي الأمر يعيد تعيين رمز PIN السريع للابن -> يجب أن تنتهي رموز التبديل المعلّقة
     client.restore(parentCookies);
     const quickPin = await client.call('PATCH', `/api/parent/children/${createdStudentId}/quick-pin`, { newPin: '8765' });
     assert('parent quick-PIN reset succeeds (200)', quickPin.status === 200, quickPin.data);
@@ -287,7 +287,7 @@ async function runTests() {
     const meDeadSwitch = await client.call('GET', '/api/auth/me');
     assert('outstanding switch token invalidated by quick-PIN (401)', meDeadSwitch.status === 401 && meDeadSwitch.code === 'SESSION_INVALIDATED', meDeadSwitch);
 
-    // Child session died -> the frontend 401 path calls logout -> parent session restored
+    // انتهت جلسة الابن -> مسار 401 في الواجهة الأمامية يستدعي logout -> استعادة جلسة ولي الأمر
     client.restore({
       bayan_token: switchSnapshot.bayan_token,
       bayan_return_token: switchSnapshot.bayan_return_token,
@@ -300,7 +300,7 @@ async function runTests() {
     const parentSession2 = client.snapshot();
 
     // =====================================================
-    // PHASE 5: Child PIN login with the new PIN
+    // المرحلة 5: تسجيل دخول الابن باستخدام رمز PIN الجديد
     // =====================================================
     console.log('\n[PHASE 5] Student PIN login');
     client.clear();
@@ -309,7 +309,7 @@ async function runTests() {
     const childSession = client.snapshot();
 
     // =====================================================
-    // PHASE 6: Admin events — reset / role change / deactivation / PIN reset / temp password
+    // المرحلة 6: إجراءات الإدارة — إعادة التعيين / تغيير الدور / التعطيل / إعادة تعيين PIN / كلمة المرور المؤقتة
     // =====================================================
     console.log('\n[PHASE 6] Admin events');
     client.clear();
@@ -320,7 +320,7 @@ async function runTests() {
     assert('admin logs in (200)', adminLogin.status === 200, adminLogin.data);
     const adminSession = client.snapshot();
 
-    // 6a. Admin password reset
+    // 6أ. إعادة تعيين كلمة المرور من قبل الإدارة
     const adminReset = await client.call('POST', `/api/auth/users/${parentUser._id}/reset-password`, { newPassword: 'Admin@Reset123' });
     assert('admin reset of parent password succeeds (200)', adminReset.status === 200, adminReset.data);
 
@@ -333,7 +333,7 @@ async function runTests() {
     assert('parent re-login with admin-set password (200)', parentRelogin2.status === 200, parentRelogin2.data);
     const parentSession3 = client.snapshot();
 
-    // 6b. Role change forces re-login
+    // 6ب. تغيير الدور يفرض إعادة تسجيل الدخول
     client.restore(adminSession);
     const roleChange = await client.call('PUT', `/api/auth/users/${parentUser._id}`, { role: 'SUPERVISOR' });
     assert('admin role change succeeds (200)', roleChange.status === 200, roleChange.data);
@@ -342,7 +342,7 @@ async function runTests() {
     const meAfterRole = await client.call('GET', '/api/auth/me');
     assert('parent session rejected after role change (401 ROLE_CHANGED)', meAfterRole.status === 401 && meAfterRole.code === 'ROLE_CHANGED', meAfterRole);
 
-    // 6c. Deactivation kills sessions and they stay dead after reactivation
+    // 6ج. التعطيل ينهي الجلسات وتبقى منتهية حتى بعد إعادة التفعيل
     client.restore(adminSession);
     const deactivate = await client.call('PATCH', `/api/auth/users/${childUser._id}/toggle-status`);
     assert('admin deactivates the child (200)', deactivate.status === 200, deactivate.data);
@@ -357,7 +357,7 @@ async function runTests() {
     const meReactivated = await client.call('GET', '/api/auth/me');
     assert('old session stays dead after reactivation (401 SESSION_INVALIDATED)', meReactivated.status === 401 && meReactivated.code === 'SESSION_INVALIDATED', meReactivated);
 
-    // A legacy token without a tokenVersion claim must also die after any bump
+    // الرمز المميز القديم الذي يفتقر إلى حقل tokenVersion يجب أن ينتهي أيضًا بعد أي رفع للنسخة
     const legacyToken = jwt.sign(
       { id: childUser._id.toString(), userId: childUser._id.toString(), email: childEmail, role: UserRole.STUDENT },
       envConfig.jwtSecret,
@@ -372,7 +372,7 @@ async function runTests() {
     assert('child can log in again after reactivation (200)', childRelogin.status === 200, childRelogin.data);
     const childSession2 = client.snapshot();
 
-    // 6d. Admin direct PIN change invalidates live sessions
+    // 6د. التغيير المباشر لرمز PIN من الإدارة يبطل الجلسات النشطة
     client.restore(adminSession);
     const pinChange = await client.call('PUT', `/api/auth/users/${childUser._id}`, { studentPin: '1357' });
     assert('admin direct PIN change succeeds (200)', pinChange.status === 200, pinChange.data);
@@ -386,7 +386,7 @@ async function runTests() {
     assert('child PIN login with admin-set PIN works (200)', childRelogin2.status === 200, childRelogin2.data);
     const childSession3 = client.snapshot();
 
-    // 6e. Temp-password generation invalidates live sessions
+    // 6هـ. توليد كلمة مرور مؤقتة يبطل الجلسات النشطة
     client.restore(adminSession);
     const tempPwd = await client.call('PUT', `/api/auth/users/${childUser._id}`, { resetPasswordToDefault: true });
     assert('admin temp-password generation succeeds and returns the credential', tempPwd.status === 200 && !!tempPwd.data?.data?.temporaryPassword, tempPwd.data);
@@ -405,7 +405,7 @@ async function runTests() {
     failed++;
   } finally {
     // ----------------------------------------------------
-    // CLEANUP: remove every seeded verify.* record
+    // التنظيف: حذف جميع سجلات verify.* المزروعة
     // ----------------------------------------------------
     try {
       if (createdStudentId) {

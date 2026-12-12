@@ -66,7 +66,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Modals state
+  // حالة النوافذ المنبثقة
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -236,7 +236,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Breadcrumbs Navigation */}
+      {/* 1. شريط مسار التنقل */}
       <div className="flex items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 text-slate-500 font-medium">
           <Link
@@ -267,7 +267,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
         </Link>
       </div>
 
-      {/* Notifications */}
+      {/* الإشعارات */}
       {successMessage && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold flex items-center gap-2.5">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -282,10 +282,10 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
         </div>
       )}
 
-      {/* 2. Top Profile Header Card */}
+      {/* 2. بطاقة ترويسة الملف الشخصي العلوية */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          {/* Avatar + Main Info */}
+          {/* الصورة الرمزية + المعلومات الرئيسية */}
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-bayan-olive-50 text-bayan-olive-900 font-black text-2xl sm:text-3xl flex items-center justify-center border border-bayan-olive-200/80 shadow-sm shrink-0">
               {user.name.charAt(0)}
@@ -297,7 +297,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                   {user.name}
                 </h1>
 
-                {/* Role Badge */}
+                {/* شارة الدور */}
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${roleStyle.bg} ${roleStyle.text} ${roleStyle.border}`}
                 >
@@ -305,7 +305,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                   <span>{ROLE_LABELS[userRole] || user.role}</span>
                 </span>
 
-                {/* Active / Inactive Badge */}
+                {/* شارة نشط / غير نشط */}
                 {user.isActive ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -319,7 +319,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                 )}
               </div>
 
-              {/* ID & Temporary Password Warning */}
+              {/* المعرف وتحذير كلمة المرور المؤقتة */}
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-mono">
                 <span>المعرّف: {user.id}</span>
                 {user.mustChangePassword && (
@@ -332,7 +332,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
             </div>
           </div>
 
-          {/* Action Buttons Toolbar */}
+          {/* شريط أزرار الإجراءات */}
           {isManagement && (
             <div className="flex items-center gap-2 w-full md:w-auto justify-end border-t md:border-t-0 pt-4 md:pt-0 border-slate-100">
               <button
@@ -383,9 +383,9 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
         </div>
       </div>
 
-      {/* 3. Details Content Grid */}
+      {/* 3. شبكة محتوى التفاصيل */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (1/3): Personal & Contact Information */}
+        {/* العمود الأيسر (1/3): المعلومات الشخصية وبيانات التواصل */}
         <div className="space-y-6">
           <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-5">
             <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
@@ -394,7 +394,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
             </h2>
 
             <div className="space-y-4 text-xs sm:text-sm">
-              {/* Email */}
+              {/* البريد الإلكتروني */}
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                   <Mail className="w-4 h-4" />
@@ -411,7 +411,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                 </div>
               </div>
 
-              {/* Phone */}
+              {/* رقم الهاتف */}
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                   <Phone className="w-4 h-4" />
@@ -424,7 +424,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                 </div>
               </div>
 
-              {/* Joined Date */}
+              {/* تاريخ الانضمام */}
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                   <Calendar className="w-4 h-4" />
@@ -437,7 +437,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
                 </div>
               </div>
 
-              {/* Password Status */}
+              {/* حالة كلمة المرور */}
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                   <KeyRound className="w-4 h-4" />
@@ -455,9 +455,9 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
           </div>
         </div>
 
-        {/* Right Column (2/3): Role-Adaptive Center Module */}
+        {/* العمود الأيمن (2/3): وحدة المركز المتكيفة حسب الدور */}
         <div className="lg:col-span-2 space-y-6">
-          {/* TEACHER ADAPTIVE VIEW */}
+          {/* العرض المتكيف للمعلم */}
           {user.role === UserRole.TEACHER && (
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -568,7 +568,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
             </div>
           )}
 
-          {/* STUDENT ADAPTIVE VIEW */}
+          {/* العرض المتكيف للطالب */}
           {user.role === UserRole.STUDENT && (
             <div className="space-y-6">
               {isLoadingStudentProfile ? (
@@ -626,7 +626,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
             </div>
           )}
 
-          {/* PARENT ADAPTIVE VIEW */}
+          {/* العرض المتكيف لولي الأمر */}
           {user.role === UserRole.PARENT && (
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -811,7 +811,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
             </div>
           )}
 
-          {/* MANAGEMENT ADAPTIVE VIEW */}
+          {/* العرض المتكيف للإدارة */}
           {(user.role === UserRole.ADMIN ||
             user.role === UserRole.SUPERVISOR ||
             user.role === UserRole.REGISTRAR) && (
@@ -857,7 +857,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
         </div>
       </div>
 
-      {/* Edit Modal */}
+      {/* نافذة التعديل */}
       <EditUserModal
         user={user}
         isOpen={isEditModalOpen}
@@ -865,7 +865,7 @@ export const UserDetailView: React.FC<UserDetailViewProps> = ({ userId }) => {
         onUpdate={handleUpdate}
       />
 
-      {/* Delete Modal */}
+      {/* نافذة الحذف */}
       <DeleteUserModal
         user={user}
         isOpen={isDeleteModalOpen}

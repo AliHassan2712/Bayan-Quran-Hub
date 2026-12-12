@@ -18,14 +18,14 @@ export function useServiceWorker(): ServiceWorkerState {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // 1. Connection status listeners
+    // 1. مستمعو حالة الاتصال
     const handleOnline = () => setState((s) => ({ ...s, isOnline: true }));
     const handleOffline = () => setState((s) => ({ ...s, isOnline: false }));
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    // 2. Service Worker registration
+    // 2. تسجيل عامل الخدمة (Service Worker)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker
@@ -33,7 +33,7 @@ export function useServiceWorker(): ServiceWorkerState {
           .then((registration) => {
             setState((s) => ({ ...s, isRegistered: true }));
 
-            // Listen for waiting SW updates
+            // الاستماع لتحديثات عامل الخدمة (SW) المنتظرة
             registration.addEventListener('updatefound', () => {
               const newWorker = registration.installing;
               if (newWorker) {

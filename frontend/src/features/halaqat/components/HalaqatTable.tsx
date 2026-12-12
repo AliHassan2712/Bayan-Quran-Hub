@@ -74,7 +74,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                 key={h.id}
                 className="hover:bg-slate-50/70 transition-colors group"
               >
-                {/* Halaqah Name */}
+                {/* اسم الحلقة */}
                 <td className="py-3.5 px-4">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-bayan-olive/8 text-bayan-olive font-bold flex items-center justify-center text-xs shrink-0 border border-bayan-olive/15 select-none">
@@ -94,7 +94,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                   </div>
                 </td>
 
-                {/* Teacher */}
+                {/* المعلم */}
                 <td className="py-3.5 px-4">
                   <div className="flex items-center gap-1.5 text-slate-800 font-medium text-xs">
                     <GraduationCap className="w-4 h-4 text-slate-400" />
@@ -102,14 +102,14 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                   </div>
                 </td>
 
-                {/* Gender */}
+                {/* الجنس */}
                 <td className="py-3.5 px-4">
                   <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium bg-slate-100/80 text-slate-700 border border-slate-200/60">
                     {HALAQAH_GENDER_LABELS[h.gender] || (isFemale ? 'بنات' : 'بنين')}
                   </span>
                 </td>
 
-                {/* Schedule & Room */}
+                {/* الجدول والقاعة */}
                 <td className="py-3.5 px-4">
                   <div className="space-y-1 text-xs">
                     <div className="flex items-center gap-1.5 text-slate-600">
@@ -125,7 +125,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                   </div>
                 </td>
 
-                {/* Enrolled vs Capacity */}
+                {/* المسجلون مقابل السعة */}
                 <td className="py-3.5 px-4">
                   <div className="w-32 space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -151,7 +151,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                   </div>
                 </td>
 
-                {/* Status */}
+                {/* الحالة */}
                 <td className="py-3.5 px-4">
                   {h.status === HalaqahStatus.ACTIVE ? (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
@@ -166,7 +166,7 @@ export const HalaqatTable: React.FC<HalaqatTableProps> = ({
                   )}
                 </td>
 
-                {/* Actions */}
+                {/* الإجراءات */}
                 <td className="py-3.5 px-4 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <Link

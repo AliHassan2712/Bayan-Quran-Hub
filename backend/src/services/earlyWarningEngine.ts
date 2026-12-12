@@ -14,7 +14,7 @@ import { DailyTargetStatus, PlanStatus } from '../types/weeklyPlan.js';
 import { dispatchNotification } from '../controllers/notificationController.js';
 import { NotificationType } from '../types/notification.js';
 import { UserRole } from '../types/auth.js';
-import { envConfig } from '../config/env.js';
+import { callGeminiJSON } from './geminiClient.js';
 
 interface ScanResult {
   studentId: string;
@@ -24,11 +24,12 @@ interface ScanResult {
 }
 
 /**
- * Intelligent Academic Early Warning & Remedial Intervention Engine
+ * محرك الإنذار المبكر والتدخل العلاجي الذكي
+ * يراقب مؤشرات الحضور والتسميع والخطة الأسبوعية ويرفع توصيات علاجية عبر الذكاء الاصطناعي.
  */
 export const earlyWarningEngine = {
   /**
-   * Scan a single student against all academic risk rules
+   * فحص سجل طالب واحد مقابل كافة قواعد الخطر الأكاديمي
    */
   async scanStudent(studentId: string): Promise<IPerformanceAlert[]> {
     const student = await Student.findById(studentId)
@@ -43,6 +44,7 @@ export const earlyWarningEngine = {
 
     const newAlerts: IPerformanceAlert[] = [];
 
+    // حفظ التنبيه بأمان مع تجاهل أخطاء التكرار المتزامن (Unique Partial Index)
     const saveAlertSafely = async (alert: any): Promise<boolean> => {
       try {
         await alert.save();
@@ -50,19 +52,18 @@ export const earlyWarningEngine = {
         return true;
       } catch (err: any) {
         if (err.code === 11000) {
-          console.log(`[EarlyWarning Deduplicated]: Active alert of type ${alert.type} already exists for student`);
+          console.log(`[إزالة تكرار الإنذار المبكر]: يوجد تنبيه نشط من نوع ${alert.type} للطالب بالفعل`);
           return false;
         }
         throw err;
       }
     };
 
-    // 1. Fetch recent attendance records (last 10)
+    // 1. جلب آخر 10 سجلات حضور وحساب الغياب المتتالي
     const recentAttendance = await AttendanceRecord.find({ student: studentId })
       .sort({ date: -1 })
       .limit(10);
 
-    // Calculate consecutive absences
     let consecutiveAbsences = 0;
     for (const record of recentAttendance) {
       if (record.status === AttendanceStatus.ABSENT) {
@@ -72,7 +73,7 @@ export const earlyWarningEngine = {
       }
     }
 
-    // Rule 1: Attendance Drop (3+ consecutive unexcused absences)
+    // القاعدة الأولى: تراجع الحضور (3 جلسات غياب متتالية فأكثر دون عذر)
     if (consecutiveAbsences >= 3) {
       const existingAlert = await PerformanceAlert.findOne({
         student: studentId,
@@ -104,7 +105,7 @@ export const earlyWarningEngine = {
         await saveAlertSafely(alert);
       }
     } else if (consecutiveAbsences === 0) {
-      // Auto-resolve any active attendance alerts if student is attending regularly
+      // إغلاق تنبيه الحضور تلقائياً عند انتظام الطالب
       await PerformanceAlert.updateMany(
         {
           student: studentId,
@@ -119,7 +120,7 @@ export const earlyWarningEngine = {
       );
     }
 
-    // 2. Fetch recent recitation sessions (last 6)
+    // 2. جلب آخر 6 جلسات تسميع وفحص التعثر
     const recentRecitations = await RecitationSession.find({ student: studentId })
       .sort({ sessionDate: -1 })
       .limit(6);
@@ -133,7 +134,7 @@ export const earlyWarningEngine = {
       const totalMemMistakes = lastTwo.reduce((acc, s) => acc + s.memorizationMistakes, 0);
       const totalTajweedMistakes = lastTwo.reduce((acc, s) => acc + s.tajweedMistakes, 0);
 
-      // Rule 2: Recitation Failure / Sharp Score Drop (< 75% or 2 consecutive failures)
+      // القاعدة الثانية: تعثر التسميع (متوسط أقل من 75% أو رسوب جلستين متتاليتين)
       if (failedCount >= 2 || lastTwoAvgScore < 75) {
         const existingAlert = await PerformanceAlert.findOne({
           student: studentId,
@@ -166,7 +167,7 @@ export const earlyWarningEngine = {
           await saveAlertSafely(alert);
         }
       } else if (failedCount === 0 && lastTwoAvgScore >= 80) {
-        // Auto-resolve any recitation failure alert if performance recovered
+        // إغلاق تنبيه التسميع تلقائياً عند تحسن الأداء
         await PerformanceAlert.updateMany(
           {
             student: studentId,
@@ -181,7 +182,7 @@ export const earlyWarningEngine = {
         );
       }
     } else if (recentRecitations.length === 1 && recentRecitations[0].passed && recentRecitations[0].score >= 80) {
-      // Auto-resolve recitation failure alert if single new recitation demonstrates solid recovery
+      // إغلاق تنبيه التسميع إذا أظهر الطالب تحسناً واضحاً في جلسته الجديدة
       await PerformanceAlert.updateMany(
         {
           student: studentId,
@@ -196,7 +197,7 @@ export const earlyWarningEngine = {
       );
     }
 
-    // 3. Fetch active weekly plan
+    // 3. فحص الخطة الأسبوعية النشطة
     const activePlan = await WeeklyPlan.findOne({
       student: studentId,
       status: PlanStatus.ACTIVE,
@@ -207,7 +208,7 @@ export const earlyWarningEngine = {
         (t) => t.status === DailyTargetStatus.MISSED
       ).length;
 
-      // Rule 3: Plan Targets Missed (>= 2 missed daily targets in current week)
+      // القاعدة الثالثة: تفويت يومين أو أكثر من أوراد الخطة الأسبوعية
       if (missedCount >= 2) {
         const existingAlert = await PerformanceAlert.findOne({
           student: studentId,
@@ -240,7 +241,7 @@ export const earlyWarningEngine = {
       }
     }
 
-    // 4. Stagnation Check (No recitation in 14+ days)
+    // 4. فحص الجمود والانقطاع التام عن التسميع (14 يوماً فأكثر)
     const latestRecitation = await RecitationSession.findOne({ student: studentId }).sort({
       sessionDate: -1,
     });
@@ -278,7 +279,7 @@ export const earlyWarningEngine = {
           await saveAlertSafely(alert);
         }
       } else {
-        // Auto-resolve stagnation alert if student resumed reciting recently
+        // إغلاق تنبيه الجمود تلقائياً عند عودة الطالب للتسميع
         await PerformanceAlert.updateMany(
           {
             student: studentId,
@@ -294,7 +295,7 @@ export const earlyWarningEngine = {
       }
     }
 
-    // Reactive Notification Dispatch: Alert teachers and admins immediately
+    // إرسال إشعارات فورية للمحفظ والإدارة عند رصد تنبيهات جديدة
     for (const a of newAlerts) {
       dispatchNotification({
         targetRole: UserRole.ADMIN,
@@ -304,14 +305,14 @@ export const earlyWarningEngine = {
         link: '/dashboard/alerts',
         recipient: teacherId,
         metadata: { studentId, alertId: a._id },
-      }).catch((e) => console.error('[Alert Notification Dispatch Error]:', e));
+      }).catch((e) => console.error('[خطأ إرسال إشعار الإنذار]:', e));
     }
 
     return newAlerts;
   },
 
   /**
-   * Scan all active students in a halaqah
+   * فحص جميع الطلاب النشطين في حلقة معينة
    */
   async scanHalaqah(halaqahId: string): Promise<ScanResult[]> {
     const students = await Student.find({
@@ -342,7 +343,7 @@ export const earlyWarningEngine = {
 };
 
 /**
- * Generate AI Pedagogical Remedial Intervention Action
+ * توليد خطة التدخل العلاجي والتوجيه التربوي باستخدام Google Gemini AI حصراً
  */
 async function generateRemedialIntervention(params: {
   studentName: string;
@@ -355,11 +356,7 @@ async function generateRemedialIntervention(params: {
   parentNotificationAdvice: string;
   suggestedPlanAdjustment: string;
 }> {
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (apiKey) {
-    try {
-      const prompt = `
+  const prompt = `
 أنت خبير تربوي في مراكز تحفيظ القرآن الكريم («منصة بَيَان»).
 تم رصد إنذار تعثر أكاديمي للطالب (${params.studentName}) بمستوى خطورة (${params.severity}) بسبب (${params.metricText}).
 نوع الإنذار: ${params.alertType}.
@@ -373,91 +370,18 @@ async function generateRemedialIntervention(params: {
   "suggestedPlanAdjustment": "اقتراح تعديل وتيرة الخطة الأسبوعية (مثل: خفض الحفظ لنصف وجه، تكثيف المراجعة الثنائية)"
 }
 `;
-      const modelsToTry = Array.from(
-        new Set([envConfig.geminiModel || 'gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
-      );
-      for (const model of modelsToTry) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 6000);
 
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
-            },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.2,
-              },
-            }),
-          });
+  const parsed = await callGeminiJSON<any>(prompt, {
+    temperature: 0.2,
+    maxOutputTokens: 1500,
+    timeoutMs: 12000,
+  });
 
-          if (res.ok) {
-            const json: any = await res.json();
-            const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (rawText) {
-              let cleaned = rawText.trim();
-              if (cleaned.startsWith('```json')) {
-                cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-              } else if (cleaned.startsWith('```')) {
-                cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
-              }
-              const parsed = JSON.parse(cleaned);
-              return {
-                remedialFocus: parsed.remedialFocus || 'إجراء علاجي فوري لتدارك التعثر',
-                pedagogicalAction: parsed.pedagogicalAction || '',
-                parentNotificationAdvice: parsed.parentNotificationAdvice || '',
-                suggestedPlanAdjustment: parsed.suggestedPlanAdjustment || 'تعديل وتيرة الخطة الأسبوعية',
-              };
-            }
-          }
-        } catch (fetchErr) {
-          console.warn(`[Gemini Early Warning] ${model} request failed or timed out:`, fetchErr);
-        } finally {
-          clearTimeout(timeoutId);
-        }
-      }
-    } catch (err) {
-      console.warn('[Gemini Early Warning Fallback]:', err);
-    }
-  }
-
-  // Heuristic Template Fallback
-  switch (params.alertType) {
-    case AlertType.ATTENDANCE_DROP:
-      return {
-        remedialFocus: 'إعادة الاتصال والتنسيق المباشر مع ولي الأمر',
-        pedagogicalAction: `التواصل الهاتفي مع ولي أمر الطالب ${params.studentName} لتفقد ظروفه وحثه على الحضور، واستقبال الطالب بترحيب وترغيب في الجلسة القادمة.`,
-        parentNotificationAdvice: `السلام عليكم، نود الاطمئنان على الابن نظراً لتغيبه عن حلقته القرآنية مؤخراً، ونأمل تعاونه في الانتظام للحفاظ على مكتسباته القرآنية.`,
-        suggestedPlanAdjustment: 'تثبيت ما سبق حفظه دون إثقاله بورد جديد في أول جلسة بعد العودة.',
-      };
-    case AlertType.RECITATION_FAILURE:
-      return {
-        remedialFocus: 'وقف الحفظ الجديد مؤقتاً والتركيز على المراجعة المركزة',
-        pedagogicalAction: `تخصيص 15 دقيقة في بداية الحلقة للتسميع الفردي للآيات المتعثرة، وإشراكه في حلقة مراجعة ثنائية (قرين متميز).`,
-        parentNotificationAdvice: `يرجى تخصيص 10 دقائق بعد صلاة العصر للاستماع لورد التسميع وتكرار الآيات الصعبة بالمنزل مع تشغيل المصحف المرتل.`,
-        suggestedPlanAdjustment: 'خفض وتيرة الحفظ الجديد إلى نصف وجه مع مضاعفة مقدار المراجعة الصغرى.',
-      };
-    case AlertType.PLAN_TARGETS_MISSED:
-      return {
-        remedialFocus: 'إعادة مواءمة الورد الأسبوعي وجدولة التعويض',
-        pedagogicalAction: `مراجعة أسباب تفويت الورد مع الطالب وتقسيم الأوراد المتراكمة على يومين بدلاً من التراكم في يوم واحد.`,
-        parentNotificationAdvice: `نأمل متابعة ورقة الورد اليومي مع الابن والتأكد من إتمام المقدار المخصص لكل يوم قبل النوم.`,
-        suggestedPlanAdjustment: 'إعادة توليد خطة أسبوعية بوتيرة مخففة تناسب ظروف الطالب الحالية.',
-      };
-    case AlertType.RETENTION_STAGNATION:
-    default:
-      return {
-        remedialFocus: 'جلسة تقييم وتدارك شاملة لإعادة التشغيل',
-        pedagogicalAction: `عقد جلسة تشخيصية مباشرة لقياس ما تبقّى في ذاكرة الطالب وتحديد نقطة الانطلاق الأنسب دون إحباطه.`,
-        parentNotificationAdvice: `نرحب بعودة الابن للحلقة القرآنية ونتطلع لتكاتف الجهود لإعادة انطلاقه المتقن.`,
-        suggestedPlanAdjustment: 'إعادة تقييم شاملة وتوليد خطة انطلاق جديدة بالذكاء الاصطناعي.',
-      };
-  }
+  return {
+    remedialFocus: parsed.remedialFocus || 'إجراء علاجي فوري لتدارك التعثر',
+    pedagogicalAction: parsed.pedagogicalAction || 'تخصيص جلسة مراجعة فردية وتثبيت الآيات المتعثرة.',
+    parentNotificationAdvice:
+      parsed.parentNotificationAdvice || 'نرجو دعم الطالب وتشجيعه على المراجعة اليومية في المنزل.',
+    suggestedPlanAdjustment: parsed.suggestedPlanAdjustment || 'تعديل وتيرة الخطة الأسبوعية بما يناسب الطالب.',
+  };
 }

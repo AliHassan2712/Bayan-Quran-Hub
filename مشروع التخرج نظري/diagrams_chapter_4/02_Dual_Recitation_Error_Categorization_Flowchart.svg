@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1050" width="1500" height="1050" style="background:#ffffff; font-family:'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="50" y="25" width="1400" height="65" rx="8" fill="#000000" filter="url(#shadow)"/>
+  <text x="750" y="58" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold">Algorithmic Flowchart: Strict Dual Error Categorization (Memory vs Tajweed)</text>
+  <text x="750" y="78" text-anchor="middle" fill="#cccccc" font-size="13">Objective Decoupling of Memorization Stumbles from Phonetic Tajweed Rules</text>
+
+  <!-- Start Node -->
+  <g transform="translate(620, 110)" filter="url(#shadow)">
+    <rect x="0" y="0" width="260" height="45" rx="22" fill="#000000"/>
+    <text x="130" y="28" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">[START] Recitation Session Active</text>
+  </g>
+  <path d="M 750 155 L 750 185" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 1: Teacher Listens -->
+  <g transform="translate(560, 185)" filter="url(#shadow)">
+    <rect x="0" y="0" width="380" height="60" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <text x="190" y="28" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Teacher Listens with Interactive Mus'haf</text>
+    <text x="190" y="48" text-anchor="middle" fill="#555555" font-size="12">Ayah Text Rendered with High-Precision Uthmani Script</text>
+  </g>
+  <path d="M 750 245 L 750 280" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Decision 1: Flaw Detected? -->
+  <g transform="translate(600, 280)" filter="url(#shadow)">
+    <polygon points="150,0 300,45 150,90 0,45" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="150" y="42" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Recitation Flaw</text>
+    <text x="150" y="60" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Detected?</text>
+  </g>
+  <!-- No Branch (Right) -->
+  <path d="M 900 325 L 1200 325 L 1200 780 L 890 780" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="960" y="315" fill="#00796b" font-size="13" font-weight="bold">[NO] Flawless: Award 100%</text>
+
+  <!-- Yes Branch (Down) -->
+  <path d="M 750 370 L 750 410" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="765" y="395" fill="#d32f2f" font-size="13" font-weight="bold">[YES]</text>
+
+  <!-- Decision 2: Category Split (Hifz vs Tajweed) -->
+  <g transform="translate(560, 410)" filter="url(#shadow)">
+    <polygon points="190,0 380,50 190,100 0,50" fill="#000000"/>
+    <text x="190" y="45" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">Classify Error Category</text>
+    <text x="190" y="65" text-anchor="middle" fill="#ffd54f" font-size="12">Single-Tap Teacher Modal Choice</text>
+  </g>
+
+  <!-- Left Branch: Memory / Hifz -->
+  <path d="M 560 460 L 320 460 L 320 510" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="380" y="450" fill="#000000" font-size="13" font-weight="bold">Memory Error (عثرة حفظ)</text>
+
+  <g transform="translate(140, 510)" filter="url(#shadow)">
+    <rect x="0" y="0" width="360" height="200" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <rect x="0" y="0" width="360" height="35" rx="8" fill="#000000"/>
+    <text x="180" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Memory / Stumble Pipeline</text>
+    <text x="15" y="60" fill="#000000" font-size="12">• Subtype: Hesitation / Total Stop / Missing Ayah Head</text>
+    <text x="15" y="82" fill="#000000" font-size="12">• Deduction: -1.0 to -2.0 points (Memory Score)</text>
+    <text x="15" y="104" fill="#000000" font-size="12">• Zero Impact on Student's Tajweed Rating</text>
+    <line x1="15" y1="120" x2="345" y2="120" stroke="#cccccc" stroke-width="1"/>
+    <text x="15" y="142" fill="#d32f2f" font-size="12" font-weight="bold">Adaptive Action:</text>
+    <text x="15" y="162" fill="#333333" font-size="11.5">• Log Ayah into `student_memory_flaws`</text>
+    <text x="15" y="182" fill="#00796b" font-size="11.5" font-weight="bold">• Auto-Schedule in Tomorrow's Minor Revision</text>
+  </g>
+  <path d="M 320 710 L 320 780 L 610 780" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Right Branch: Tajweed / Itqan -->
+  <path d="M 940 460 L 1160 460 L 1160 510" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="990" y="450" fill="#000000" font-size="13" font-weight="bold">Tajweed Error (حكم تجويد ومخرج)</text>
+
+  <g transform="translate(980, 510)" filter="url(#shadow)">
+    <rect x="0" y="0" width="360" height="200" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <rect x="0" y="0" width="360" height="35" rx="8" fill="#000000"/>
+    <text x="180" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Tajweed / Phonetic Pipeline</text>
+    <text x="15" y="60" fill="#000000" font-size="12">• Subtype: Ghunnah, Madd, Qalqalah, Makharij</text>
+    <text x="15" y="82" fill="#000000" font-size="12">• Deduction: -0.5 to -1.0 points (Tajweed Score)</text>
+    <text x="15" y="104" fill="#000000" font-size="12">• Zero Impact on Student's Memory / Hifz Rating</text>
+    <line x1="15" y1="120" x2="345" y2="120" stroke="#cccccc" stroke-width="1"/>
+    <text x="15" y="142" fill="#d32f2f" font-size="12" font-weight="bold">Pedagogical Action:</text>
+    <text x="15" y="162" fill="#333333" font-size="11.5">• Log Rule into `student_tajweed_deficiencies`</text>
+    <text x="15" y="182" fill="#00796b" font-size="11.5" font-weight="bold">• Attach Teacher Voice Note &amp; Oral Exercise</text>
+  </g>
+  <path d="M 1160 710 L 1160 780 L 890 780" stroke="#000000" stroke-width="2"/>
+
+  <!-- Grade Aggregation Node -->
+  <g transform="translate(610, 745)" filter="url(#shadow)">
+    <rect x="0" y="0" width="280" height="70" rx="8" fill="#000000"/>
+    <text x="140" y="30" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Dynamic Score Engine</text>
+    <text x="140" y="52" text-anchor="middle" fill="#00e676" font-size="12">Score = Max(0, 100 - (Σ Hifz + Σ Tajweed))</text>
+  </g>
+  <path d="M 750 815 L 750 855" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Synchronization & Output -->
+  <g transform="translate(500, 855)" filter="url(#shadow)">
+    <rect x="0" y="0" width="500" height="65" rx="8" fill="#f8f9fa" stroke="#000000" stroke-width="2"/>
+    <text x="250" y="28" text-anchor="middle" fill="#000000" font-size="13" font-weight="bold">Real-Time WebSocket Synchronization</text>
+    <text x="250" y="48" text-anchor="middle" fill="#555555" font-size="12">Instant Push to Parent WhatsApp/SMS &amp; Student Touch Kiosk Progress Bar</text>
+  </g>
+  <path d="M 750 920 L 750 955" stroke="#000000" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- End Node -->
+  <g transform="translate(610, 955)" filter="url(#shadow)">
+    <rect x="0" y="0" width="280" height="40" rx="20" fill="#000000"/>
+    <text x="140" y="25" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">[END] Session Finalized &amp; Archived</text>
+  </g>
+</svg>

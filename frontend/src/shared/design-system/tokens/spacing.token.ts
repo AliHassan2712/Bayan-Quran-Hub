@@ -1,6 +1,6 @@
 /**
- * Design System - Spacing, Radii, and Elevation Tokens
- * Defines elevation hierarchy, border radii, and visual accents.
+ * نظام التصميم - رموز التباعد وانحناءات الحواف والارتفاعات
+ * يحدد التسلسل الهرمي للارتفاعات وانحناءات الحدود واللمسات البصرية.
  */
 
 export const ELEVATION_TOKENS = {

@@ -15,12 +15,12 @@ export default function OfflinePage() {
   return (
     <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center p-4 [direction:rtl] font-sans antialiased">
       <div className="max-w-md w-full bg-white rounded-3xl border border-stone-200/90 p-8 shadow-xs text-center space-y-6">
-        {/* Animated Offline Icon */}
+        {/* أيقونة عدم الاتصال المتحركة */}
         <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center mx-auto shadow-2xs">
           <WifiOff className="w-8 h-8" />
         </div>
 
-        {/* Text Details */}
+        {/* التفاصيل النصية */}
         <div className="space-y-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60 inline-block">
             وضع عدم الاتصال
@@ -33,7 +33,7 @@ export default function OfflinePage() {
           </p>
         </div>
 
-        {/* Action Controls */}
+        {/* عناصر التحكم بالإجراءات */}
         <div className="space-y-3 pt-2">
           <button
             onClick={handleReload}
@@ -52,7 +52,7 @@ export default function OfflinePage() {
           </Link>
         </div>
 
-        {/* Brand Signoff */}
+        {/* توقيع العلامة التجارية */}
         <div className="pt-2 border-t border-stone-100 flex items-center justify-center gap-2 text-[10px] text-stone-400">
           <BookOpen className="w-3.5 h-3.5 text-[#C28E5C]" />
           <span>مَنَصَّةُ بَيَان — وُضُوحُ المُتَابَعَةِ وَإِتْقَانُ التِّلَاوَةِ</span>

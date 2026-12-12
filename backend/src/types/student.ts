@@ -37,13 +37,13 @@ export interface IPreviousHalaqah {
 
 export interface IStudent extends Document {
   _id: Types.ObjectId;
-  user: Types.ObjectId;          // Account in User model (UserRole.STUDENT)
-  parent?: Types.ObjectId;       // Account in User model (UserRole.PARENT)
-  currentHalaqah?: Types.ObjectId;// Single assigned active halaqah (optional if pending enrollment)
+  user: Types.ObjectId;          // الحساب في نموذج User (UserRole.STUDENT)
+  parent?: Types.ObjectId;       // الحساب في نموذج User (UserRole.PARENT)
+  currentHalaqah?: Types.ObjectId;// حلقة نشطة واحدة معيّنة (اختيارية إذا كان التسجيل قيد الانتظار)
   gender: StudentGender;
   birthDate?: Date;
   currentLevel: StudentQuranLevel;
-  memorizedJuzCount: number;     // 0 to 30
+  memorizedJuzCount: number;     // من 0 إلى 30
   currentProgress?: IStudentProgress;
   enrollmentStatus: EnrollmentStatus;
   enrollmentDate: Date;

@@ -37,7 +37,7 @@ export const AttendanceView: React.FC = () => {
   const { user } = useAuthSession();
   const isTeacher = user?.role === UserRole.TEACHER;
 
-  // Selected Halaqah and Date
+  // الحلقة والتاريخ المحددان
   const [selectedHalaqahId, setSelectedHalaqahId] = useState<string>(() => {
     if (initialHalaqahIdFromUrl) return initialHalaqahIdFromUrl;
     if (user?.role === UserRole.TEACHER && user?.halaqahId) return user.halaqahId;
@@ -51,30 +51,30 @@ export const AttendanceView: React.FC = () => {
     return `${yyyy}-${mm}-${dd}`;
   });
 
-  // Keep selectedHalaqahId in sync if teacher's halaqahId resolves later
+  // إبقاء selectedHalaqahId متزامنًا إذا تم تحديد halaqahId الخاص بالمعلم لاحقًا
   useEffect(() => {
     if (isTeacher && user?.halaqahId && !selectedHalaqahId) {
       setSelectedHalaqahId(user.halaqahId);
     }
   }, [isTeacher, user?.halaqahId, selectedHalaqahId]);
 
-  // Halaqat lists
+  // قوائم الحلقات
   const [halaqat, setHalaqat] = useState<HalaqahOption[]>([]);
   const [isLoadingHalaqat, setIsLoadingHalaqat] = useState<boolean>(true);
 
-  // Attendance state
+  // حالة الحضور
   const [roster, setRoster] = useState<AttendanceRosterStudent[]>([]);
   const [summary, setSummary] = useState<HalaqahAttendanceSummary | null>(null);
   const [isLoadingRoster, setIsLoadingRoster] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
 
-  // Center overview stats
+  // إحصائيات النظرة العامة للمركز
   const [centerStats, setCenterStats] = useState<CenterAttendanceOverviewStats | null>(null);
   const [showCenterOverview, setShowCenterOverview] = useState<boolean>(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
 
-  // Messages
+  // الرسائل
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -84,7 +84,7 @@ export const AttendanceView: React.FC = () => {
     user?.role === UserRole.REGISTRAR ||
     user?.role === UserRole.TEACHER;
 
-  // 1. Load active halaqat
+  // 1. تحميل الحلقات النشطة
   useEffect(() => {
     setIsLoadingHalaqat(true);
     halaqahService
@@ -98,7 +98,7 @@ export const AttendanceView: React.FC = () => {
         }));
         setHalaqat(mapped);
 
-        // If no halaqah was preselected via URL, default to first halaqah
+        // إذا لم يتم تحديد حلقة مسبقًا عبر الرابط، يتم اختيار الحلقة الأولى افتراضيًا
         if (!selectedHalaqahId && mapped.length > 0) {
           setSelectedHalaqahId(mapped[0].id);
         }
@@ -112,7 +112,7 @@ export const AttendanceView: React.FC = () => {
       });
   }, []);
 
-  // 2. Fetch Center-wide stats for date (Admins only)
+  // 2. جلب إحصائيات المركز للتاريخ المحدد (للمسؤولين فقط)
   const loadCenterStats = useCallback(async (date: string) => {
     if (isTeacher) return;
     try {
@@ -129,7 +129,7 @@ export const AttendanceView: React.FC = () => {
     }
   }, [selectedDate, loadCenterStats, isTeacher]);
 
-  // 3. Load halaqah attendance for selected halaqah & date
+  // 3. تحميل حضور الحلقة للحلقة والتاريخ المحددين
   const loadHalaqahAttendance = useCallback(
     async (halaqahId: string, date: string) => {
       if (!halaqahId) {
@@ -162,7 +162,7 @@ export const AttendanceView: React.FC = () => {
     }
   }, [selectedHalaqahId, selectedDate, loadHalaqahAttendance]);
 
-  // Compute live summary when statuses change locally
+  // حساب الملخص المباشر عند تغير الحالات محليًا
   const recomputeSummary = (updatedRoster: AttendanceRosterStudent[]) => {
     let presentCount = 0;
     let absentCount = 0;
@@ -209,7 +209,7 @@ export const AttendanceView: React.FC = () => {
     );
   };
 
-  // Status Change Handler
+  // معالج تغيير الحالة
   const handleStatusChange = (studentId: string, newStatus: AttendanceStatus) => {
     setRoster((prev) => {
       const updated = prev.map((item) =>
@@ -221,7 +221,7 @@ export const AttendanceView: React.FC = () => {
     setHasUnsavedChanges(true);
   };
 
-  // Notes Change Handler
+  // معالج تغيير الملاحظات
   const handleNotesChange = (studentId: string, notes: string) => {
     setRoster((prev) =>
       prev.map((item) =>
@@ -231,7 +231,7 @@ export const AttendanceView: React.FC = () => {
     setHasUnsavedChanges(true);
   };
 
-  // Batch: Mark all present
+  // إجراء جماعي: تحضير الجميع كحاضرين
   const handleMarkAllPresent = () => {
     setRoster((prev) => {
       const updated = prev.map((item) => ({
@@ -244,7 +244,7 @@ export const AttendanceView: React.FC = () => {
     setHasUnsavedChanges(true);
   };
 
-  // Save Bulk Attendance
+  // حفظ الحضور الجماعي
   const handleSave = async () => {
     if (!selectedHalaqahId || roster.length === 0) return;
     setIsSaving(true);
@@ -266,7 +266,7 @@ export const AttendanceView: React.FC = () => {
       setSuccessMessage(res.message || 'تم اعتماد وتوثيق كشف الحضور بنجاح');
       setHasUnsavedChanges(false);
 
-      // Refresh halaqah attendance & center stats
+      // تحديث بيانات حضور الحلقة وإحصائيات المركز
       await Promise.all([
         loadHalaqahAttendance(selectedHalaqahId, selectedDate),
         loadCenterStats(selectedDate),
@@ -285,7 +285,7 @@ export const AttendanceView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Header Banner */}
+      {/* 1. لافتة الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -306,7 +306,7 @@ export const AttendanceView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Print Monthly Sheet Button */}
+          {/* زر طباعة الكشف الشهري */}
           <button
             type="button"
             onClick={() => setIsPrintModalOpen(true)}
@@ -316,7 +316,7 @@ export const AttendanceView: React.FC = () => {
             <span>طباعة كشف الحضور الشهري</span>
           </button>
 
-          {/* Toggle Center Overview Button (Hidden for teachers) */}
+          {/* زر تبديل النظرة العامة للمركز (مخفي عن المعلمين) */}
           {!isTeacher && centerStats && (
             <button
               type="button"
@@ -335,7 +335,7 @@ export const AttendanceView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Messages (Success / Error) */}
+      {/* 2. الرسائل (نجاح / خطأ) */}
       {successMessage && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-black flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2.5">
@@ -368,7 +368,7 @@ export const AttendanceView: React.FC = () => {
         </div>
       )}
 
-      {/* 3. Center-wide Overview Card (Collapsible) */}
+      {/* 3. بطاقة النظرة العامة على مستوى المركز (قابلة للطي) */}
       {showCenterOverview && centerStats && (
         <div className="bg-white rounded-3xl p-6 border border-bayan-gold/40 shadow-sm space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -412,7 +412,7 @@ export const AttendanceView: React.FC = () => {
         </div>
       )}
 
-      {/* 4. KPI Header & Controls */}
+      {/* 4. ترويسة مؤشرات الأداء وعناصر التحكم */}
       <AttendanceKPIHeader
         selectedHalaqahId={selectedHalaqahId}
         onSelectHalaqah={(id) => setSelectedHalaqahId(id)}
@@ -429,7 +429,7 @@ export const AttendanceView: React.FC = () => {
         teacherHalaqahName={user?.halaqahName}
       />
 
-      {/* 5. Roster Table */}
+      {/* 5. جدول الكشف */}
       <AttendanceRosterTable
         roster={roster}
         isLoading={isLoadingRoster}
@@ -438,7 +438,7 @@ export const AttendanceView: React.FC = () => {
         canManage={canManage}
       />
 
-      {/* Printable Monthly Attendance Sheet Modal */}
+      {/* نافذة كشف الحضور الشهري القابل للطباعة */}
       <PrintableAttendanceSheetModal
         isOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}

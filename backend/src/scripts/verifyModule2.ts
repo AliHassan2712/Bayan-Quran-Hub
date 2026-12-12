@@ -58,7 +58,7 @@ async function runTests() {
     }
   }
 
-  // 1. Fetch seed users and halaqat
+  // 1. جلب مستخدمي وحلقات البذر
   const teacher1 = await User.findOne({ email: 'teacher@bayan.com' });
   const teacher2 = await User.findOne({ email: 'teacher2@bayan.com' });
   const parent1 = await User.findOne({ email: 'parent@bayan.com' });
@@ -87,7 +87,7 @@ async function runTests() {
     email: teacher2.email,
   };
 
-  // Test 1: Teacher 1 queries roster of Teacher 2's halaqah -> 403 Forbidden
+  // اختبار 1: يستعلم المعلم 1 عن قائمة طلاب حلقة المعلم 2 -> 403 Forbidden
   {
     const { req, res, getStatusCode } = createMockReqRes(
       teacher1UserObj,
@@ -97,7 +97,7 @@ async function runTests() {
     assert(getStatusCode() === 403, 'C1: Teacher 1 blocked from fetching Teacher 2 halaqah roster (403)');
   }
 
-  // Test 2: Teacher 1 queries roster of their OWN halaqah -> 200 OK
+  // اختبار 2: يستعلم المعلم 1 عن قائمة طلاب حلقته الخاصة -> 200 OK
   {
     const { req, res, getStatusCode, getData } = createMockReqRes(
       teacher1UserObj,
@@ -107,7 +107,7 @@ async function runTests() {
     assert(getStatusCode() === 200 && getData()?.success === true, 'C1: Teacher 1 allowed to fetch their own roster (200)');
   }
 
-  // Test 3: Teacher 1 queries eligible students for Teacher 2's halaqah -> 403 Forbidden
+  // اختبار 3: يستعلم المعلم 1 عن الطلاب المؤهلين لحلقة المعلم 2 -> 403 Forbidden
   {
     const { req, res, getStatusCode } = createMockReqRes(
       teacher1UserObj,
@@ -117,7 +117,7 @@ async function runTests() {
     assert(getStatusCode() === 403, 'C2: Teacher 1 blocked from inspecting Teacher 2 eligible students (403)');
   }
 
-  // Test 4: Teacher 1 queries eligible students for their own halaqah -> studentPin is scrubbed
+  // اختبار 4: يستعلم المعلم 1 عن الطلاب المؤهلين لحلقته الخاصة -> يتم تنقيح studentPin
   {
     const { req, res, getStatusCode, getData } = createMockReqRes(
       teacher1UserObj,
@@ -130,7 +130,7 @@ async function runTests() {
     assert(!hasPin, 'C2: studentPin is strictly NOT projected/leaked in eligible students response');
   }
 
-  // Test 5: Parent IDOR check in getStudentsByParent
+  // اختبار 5: فحص IDOR لولي الأمر في getStudentsByParent
   {
     const fakeParentId = '666666666666666666666666';
     const parentUserObj = {
@@ -147,7 +147,7 @@ async function runTests() {
     assert(getStatusCode() === 403, 'H4: Parent blocked from querying students of another parent (403)');
   }
 
-  // Test 6: Teacher 1 recording recitation for Teacher 2's halaqah -> 403 Forbidden
+  // اختبار 6: يسجل المعلم 1 تسميعًا لحلقة المعلم 2 -> 403 Forbidden
   {
     const studentInH2 = await Student.findOne({ currentHalaqah: halaqah2._id });
     if (studentInH2) {
@@ -168,7 +168,7 @@ async function runTests() {
     }
   }
 
-  // Test 7: Teacher 1 attempting to record recitation for student outside their halaqah -> 400 Bad Request
+  // اختبار 7: يحاول المعلم 1 تسجيل تسميع لطالب خارج حلقته -> 400 Bad Request
   {
     const studentInH2 = await Student.findOne({ currentHalaqah: halaqah2._id });
     if (studentInH2) {
@@ -189,7 +189,7 @@ async function runTests() {
     }
   }
 
-  // Test 8: Teacher 1 inspecting today recitations for Teacher 2 halaqah -> 403 Forbidden
+  // اختبار 8: يفحص المعلم 1 تسميعات اليوم لحلقة المعلم 2 -> 403 Forbidden
   {
     const { req, res, getStatusCode } = createMockReqRes(
       teacher1UserObj,

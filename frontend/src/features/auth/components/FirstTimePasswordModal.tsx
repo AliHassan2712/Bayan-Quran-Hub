@@ -69,7 +69,7 @@ export const FirstTimePasswordModal: React.FC<FirstTimePasswordModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200"
     >
       <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6 text-right animate-in zoom-in-95 duration-200">
-        {/* Header Icon & Title */}
+        {/* أيقونة الترويسة والعنوان */}
         <div className="space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200/60 shadow-2xs">
             <LockKeyhole className="w-6 h-6" />
@@ -82,7 +82,7 @@ export const FirstTimePasswordModal: React.FC<FirstTimePasswordModalProps> = ({
           </p>
         </div>
 
-        {/* Error Alert */}
+        {/* تنبيه الخطأ */}
         {error && (
           <div
             role="alert"
@@ -93,9 +93,9 @@ export const FirstTimePasswordModal: React.FC<FirstTimePasswordModalProps> = ({
           </div>
         )}
 
-        {/* Form */}
+        {/* النموذج */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Current Password */}
+          {/* كلمة المرور الحالية */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
               كلمة المرور الأولية الحالية (المؤقتة)
@@ -121,7 +121,7 @@ export const FirstTimePasswordModal: React.FC<FirstTimePasswordModalProps> = ({
             </div>
           </div>
 
-          {/* New Password */}
+          {/* كلمة المرور الجديدة */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
               كلمة المرور الجديدة
@@ -147,7 +147,7 @@ export const FirstTimePasswordModal: React.FC<FirstTimePasswordModalProps> = ({
             </div>
           </div>
 
-          {/* Confirm Password */}
+          {/* تأكيد كلمة المرور */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
               تأكيد كلمة المرور الجديدة

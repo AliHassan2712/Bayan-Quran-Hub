@@ -1,5 +1,4 @@
-import { StudentQuranLevel } from '../types/student.js';
-import { envConfig } from '../config/env.js';
+import { callGeminiJSON } from './geminiClient.js';
 
 export interface StudentReportContext {
   studentId: string;
@@ -55,34 +54,58 @@ export interface AIReportResult {
   generatedAt: string;
 }
 
+export interface InstitutionalAnalyticsContext {
+  scopeLabel: string;
+  totalRecitationsCount: number;
+  weeklyProgress: Array<{
+    weekLabel: string;
+    totalSessions: number;
+    averageScore: number;
+    passRate: number;
+    memorizationMistakes: number;
+    tajweedMistakes: number;
+  }>;
+  levelDistribution: Array<{
+    level: string;
+    count: number;
+    percentage: number;
+  }>;
+  attendance: {
+    present: number;
+    late: number;
+    absent: number;
+    excused: number;
+    total: number;
+    overallRate: number;
+  };
+  mistakeRatio: {
+    memorizationPercentage: number;
+    tajweedPercentage: number;
+    totalMistakes: number;
+  };
+  alerts: {
+    open: number;
+    resolved: number;
+  };
+}
+
+export interface AnalyticsAIInsights {
+  executiveSummary: string;
+  trendAnalysis: string;
+  weaknessDiagnosis: string;
+  strategicRecommendations: string[];
+  predictedOutlook: string;
+  generatedByAI: boolean;
+  generatedAt: string;
+}
+
 /**
- * Intelligent Pedagogical Report Generator powered by Google Gemini AI
+ * مولّد التقارير التربوية الشهرية للطالب عبر Google Gemini AI فقط.
+ * يرفض توليد تقارير افتراضية عند انقطاع الاتصال لضمان دقة ومصداقية التحليل الذكي.
  */
 export const generateStudentAIReport = async (
-  context: StudentReportContext
+  ctx: StudentReportContext
 ): Promise<AIReportResult> => {
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (apiKey) {
-    try {
-      const aiResponse = await callGeminiForReport(context, apiKey);
-      if (aiResponse) return aiResponse;
-    } catch (error) {
-      console.warn('[Gemini AI Report Error - Falling back to internal engine]:', error);
-    }
-  }
-
-  // Fallback to internal heuristic diagnostic report engine
-  return generateInternalReport(context);
-};
-
-/**
- * Call Gemini API with structured prompt
- */
-async function callGeminiForReport(
-  ctx: StudentReportContext,
-  apiKey: string
-): Promise<AIReportResult | null> {
   const prompt = `
 أنت مستشار تربوي وأكاديمي قرآني كبير في منصة «بَيَان» لإدارة مراكز وحلقات القرآن الكريم.
 المطلوب منك كتابة تقرير أداء شهري تحليلي وشامل ورفيع المستوى باللغة العربية الفصحى البليغة، موجه إلى إدارة المركز والشيخ المحفّظ وولي أمر الطالب.
@@ -126,141 +149,114 @@ async function callGeminiForReport(
 }
 `;
 
-  const modelsToTry = Array.from(
-    new Set([envConfig.geminiModel || 'gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest'])
-  );
-  let json: any = null;
-
-  for (const model of modelsToTry) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
-
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.3,
-          },
-        }),
-        signal: controller.signal,
-      });
-
-      if (res.ok) {
-        json = await res.json();
-        break;
-      }
-      console.warn(`[Gemini Report] ${model} responded with status: ${res.status}`);
-    } catch (err: any) {
-      console.warn(`[Gemini Report] ${model} request failed:`, err?.message || err);
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  }
-
-  if (!json) return null;
-
-  const rawText: string | undefined = json.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) return null;
-
-  let cleaned = rawText.trim();
-  if (cleaned.startsWith('```json')) {
-    cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-  } else if (cleaned.startsWith('```')) {
-    cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
-  }
-
-  try {
-    const parsed = JSON.parse(cleaned);
-    return {
-      overallGrade: parsed.overallGrade || determineGrade(ctx.recitationSummary.averageScore),
-      executiveSummary: parsed.executiveSummary || 'أظهر الطالب أداءً متزناً خلال الفترة مع مواظبة طيبة.',
-      memorizationAnalysis: parsed.memorizationAnalysis || 'الحفظ العام في مسار إيجابي ويتطلب استمرارية التعاهد.',
-      tajweedAnalysis: parsed.tajweedAnalysis || 'مخارج الحروف واضحة مع إتقان لأغلب أحكام النون الساكنة والتنوين.',
-      attendanceBehavior: parsed.attendanceBehavior || 'انضباط جيد بالحلقة يعكس حرص الأسرة على الاستمرار.',
-      keyStrengths: Array.isArray(parsed.keyStrengths) ? parsed.keyStrengths : ['الالتزام بمواعيد الحلقة', 'حسن الاستماع لتوجيهات الشيخ'],
-      areasForImprovement: Array.isArray(parsed.areasForImprovement) ? parsed.areasForImprovement : ['زيادة وتيرة المراجعة الصغرى اليومية'],
-      teacherRecommendations: parsed.teacherRecommendations || 'التركيز على ربط نهايات الآيات ومتابعة أحكام المدود.',
-      parentGuidance: parsed.parentGuidance || 'متابعة الاستماع لتلاوة الطالب لمدة عشر دقائق يومياً في البيت.',
-      nextMonthMilestone: parsed.nextMonthMilestone || 'تثبيت المحفوظ الحالي ومتابعة الحفظ بمعدل صفحة أسبوعياً.',
-      generatedByAI: true,
-      generatedAt: new Date().toISOString(),
-    };
-  } catch (parseErr) {
-    console.warn('[Gemini Report] Failed to parse JSON response:', parseErr);
-    return null;
-  }
-}
-
-/**
- * Fallback heuristic report generator
- */
-function generateInternalReport(ctx: StudentReportContext): AIReportResult {
-  if (ctx.recitationSummary.totalSessions === 0) {
-    return {
-      overallGrade: 'يحتاج متابعة وتثبيت (C)',
-      executiveSummary: `الطالب ${ctx.studentName} مسجل في حلقة «${ctx.halaqahName}»، ولا توجد له أي جلسات تسميع مسجلة في النظام حتى الآن. يُرجى من الشيخ المحفّظ البدء في رصد التسميع والتقييم لمتابعة مستواه بدقة.`,
-      memorizationAnalysis: 'لم يتم رصد جلسات تسميع لتحديد جودة الحفظ الحالية.',
-      tajweedAnalysis: 'في انتظار تسجيل جلسات التلاوة لتقييم أحكام التجويد ومخارج الحروف.',
-      attendanceBehavior: ctx.attendanceSummary.totalDays > 0
-        ? `نسبة الحضور المسجلة هي ${ctx.attendanceSummary.attendanceRate}%.`
-        : 'لم يتم رصد حضور للطالب حتى الآن.',
-      keyStrengths: ['الانضمام للحلقة القرآنية والرغبة في تعاهد كتاب الله'],
-      areasForImprovement: ['البدء المنتظم في التسميع اليومي وتوثيق الحفظ'],
-      teacherRecommendations: 'المسارعة في جدولة جلسة التسميع الأولى لتحديد المستوى بدقة.',
-      parentGuidance: 'التواصل مع شيخ الحلقة لبدء المتابعة وتأكيد جدول الحفظ.',
-      nextMonthMilestone: 'إتمام أول جلسة تسميع وتوثيقها في المنصة.',
-      generatedByAI: false,
-      generatedAt: new Date().toISOString(),
-    };
-  }
-
-  const avg = ctx.recitationSummary.averageScore;
-  const grade = determineGrade(avg);
-  const attRate = ctx.attendanceSummary.attendanceRate;
-
-  const strengths: string[] = [];
-  const improvements: string[] = [];
-
-  if (attRate >= 90) strengths.push('انضباط استثنائي ومواظبة عالية على حضور الحلقة بنسبة تفوق 90%');
-  if (avg >= 85) strengths.push('جودة حفظ متقنة وانخفاض ملحوظ في معدل أخطاء الاسترجاع');
-  if (ctx.recitationSummary.totalTajweedMistakes <= 3) strengths.push('إتقان طيب لمخارج الحروف والأحكام التجويدية الأساسية');
-  if (strengths.length === 0) strengths.push('الرغبة الصادقة والهمة الطيبة في مواصلة التلاوة');
-
-  if (ctx.recitationSummary.totalMemorizationMistakes > 5) improvements.push('تكثيف المراجعة التراكمية لتلافي التردد في بدايات الآيات');
-  if (ctx.recitationSummary.totalTajweedMistakes > 5) improvements.push('التركيز على ضبط مقادير المدود وأحكام الإخفاء الشفوي والغنن');
-  if (attRate < 80) improvements.push('الحرص على عدم تفويت أيام الحلقة لضمان تسلسل الحفظ الذهني');
-  if (improvements.length === 0) improvements.push('مواصلة الورد اليومي بنفس وتيرة الإتقان الحالية');
+  const parsed = await callGeminiJSON<Partial<AIReportResult>>(prompt, {
+    temperature: 0.3,
+    maxOutputTokens: 2500,
+    timeoutMs: 15000,
+  });
 
   return {
-    overallGrade: grade,
-    executiveSummary: `أظهر الطالب ${ctx.studentName} في حلقة «${ctx.halaqahName}» أداءً طيباً خلال هذا الشهر بمتوسط تقييم ${avg}% ونسبة حضور بلغت ${attRate}%، مما يعكس حرصاً مباركاً على الاستفادة من وقت الحلقة ومتابعة شيخه.`,
-    memorizationAnalysis: avg >= 85
-      ? 'يتمتع الطالب بقدرة طيبة على الاسترجاع المتقن والترتيل المتزن، مع انضباط عالٍ في تسلسل الآيات المحفوظة.'
-      : 'يحتاج الطالب إلى مضاعفة التكرار الصوتي قبل الجلسة للتأكد من رسوخ الألفاظ وحفظ بدايات ونهايات الآيات.',
-    tajweedAnalysis: ctx.recitationSummary.totalTajweedMistakes <= 4
-      ? 'مخارج الحروف سليمة، مع إتقان واضح لأحكام النون والميم المشددتين وأحكام القلقلة.'
-      : 'يُوصى بالتركيز على إعطاء الغنن حقها وضبط زمن المدود الطبيعية والفرعية بالتطبيق العملي.',
-    attendanceBehavior: attRate >= 85
-      ? 'حضور منتظم ومثالي يتيح للشيخ التسميع بتركيز وتصحيح التلاوة أولاً بأول.'
-      : 'لوحظ بعض الغياب أو التأخير المؤثر على انتظام الحفظ؛ يُرجى تعزيز المواظبة لضمان عدم تراكم الورد.',
-    keyStrengths: strengths,
-    areasForImprovement: improvements,
-    teacherRecommendations: 'متابعة التسميع بأسلوب الحدر الهادئ، وتكليف الطالب بمراجعة الجزء السابق مع زميل متقن في الحلقة.',
-    parentGuidance: 'تخصيص ربع ساعة بعد صلاة العصر أو المغرب يومياً للاستماع لقراءة الطالب وتشجيعه بمكافآت معنوية.',
-    nextMonthMilestone: `تثبيت ${ctx.memorizedJuzCount} أجزاء والانطلاق في الورد القادم بإذن الله تعالى.`,
-    generatedByAI: false,
+    overallGrade: parsed.overallGrade || determineGrade(ctx.recitationSummary.averageScore),
+    executiveSummary:
+      parsed.executiveSummary || 'أظهر الطالب أداءً متزناً خلال الفترة مع مواظبة طيبة.',
+    memorizationAnalysis:
+      parsed.memorizationAnalysis || 'الحفظ العام في مسار إيجابي ويتطلب استمرارية التعاهد.',
+    tajweedAnalysis:
+      parsed.tajweedAnalysis || 'مخارج الحروف واضحة مع إتقان لأغلب أحكام التلاوة.',
+    attendanceBehavior:
+      parsed.attendanceBehavior || 'انضباط جيد بالحلقة يعكس حرص الأسرة على الاستمرار.',
+    keyStrengths: Array.isArray(parsed.keyStrengths)
+      ? parsed.keyStrengths
+      : ['الالتزام بمواعيد الحلقة', 'حسن الاستماع لتوجيهات الشيخ'],
+    areasForImprovement: Array.isArray(parsed.areasForImprovement)
+      ? parsed.areasForImprovement
+      : ['زيادة وتيرة المراجعة الصغرى اليومية'],
+    teacherRecommendations:
+      parsed.teacherRecommendations || 'التركيز على ربط نهايات الآيات ومتابعة أحكام المدود.',
+    parentGuidance:
+      parsed.parentGuidance || 'متابعة الاستماع لتلاوة الطالب لمدة عشر دقائق يومياً في البيت.',
+    nextMonthMilestone:
+      parsed.nextMonthMilestone || 'تثبيت المحفوظ الحالي ومتابعة الحفظ الأسبوعي بانتظام.',
+    generatedByAI: true,
     generatedAt: new Date().toISOString(),
   };
-}
+};
 
+/**
+ * محرك التحليل المؤسسي بالذكاء الاصطناعي (Google Gemini)
+ * يحلل مؤشرات التسميع والحضور والأخطاء والتنبيهات على مستوى المركز أو الحلقة.
+ */
+export const generateInstitutionalAnalyticsAIInsights = async (
+  ctx: InstitutionalAnalyticsContext
+): Promise<AnalyticsAIInsights> => {
+  const prompt = `
+أنت كبير المحللين التربويين في منصة «بَيَان» لإدارة مراكز تحفيظ القرآن الكريم.
+قم بتحليل البيانات الإحصائية الحقيقية التالية لـ (${ctx.scopeLabel}) وقدم قراءة تحليلية وتوصيات عملية دقيقة:
+
+البيانات الفعلية المسجلة:
+- إجمالي جلسات التسميع المسجلة: ${ctx.totalRecitationsCount} جلسة
+- مسار التسميع خلال آخر 6 أسابيع:
+${ctx.weeklyProgress
+  .map(
+    (w) =>
+      `  * ${w.weekLabel}: ${w.totalSessions} جلسة، متوسط الدرجات ${w.averageScore}%، نسبة النجاح ${w.passRate}%، أخطاء حفظ ${w.memorizationMistakes}، أخطاء تجويد ${w.tajweedMistakes}`
+  )
+  .join('\n')}
+- توزيع المستويات القرآنية للطلاب:
+${
+  ctx.levelDistribution.length > 0
+    ? ctx.levelDistribution.map((l) => `  * ${l.level}: ${l.count} طالب (${l.percentage}%)`).join('\n')
+    : '  * لا توجد بيانات مستويات مسجلة بعد'
+}
+- إحصائيات الحضور:
+  * نسبة الحضور والالتزام الإجمالية: ${ctx.attendance.overallRate}% من أصل ${ctx.attendance.total} سجل (حاضر: ${ctx.attendance.present}، متأخر: ${ctx.attendance.late}، غائب: ${ctx.attendance.absent}، معذور: ${ctx.attendance.excused})
+- تصنيف الأخطاء:
+  * أخطاء الحفظ والاسترجاع: ${ctx.mistakeRatio.memorizationPercentage}%
+  * أخطاء التجويد والمخارج: ${ctx.mistakeRatio.tajweedPercentage}%
+  * إجمالي الأخطاء المرصودة: ${ctx.mistakeRatio.totalMistakes}
+- تنبيهات الإنذار المبكر:
+  * تنبيهات مفتوحة/قيد المعالجة: ${ctx.alerts.open}
+  * تنبيهات تم علاجها وإغلاقها: ${ctx.alerts.resolved}
+
+التزم التزاماً تاماً بالأرقام الحقيقية أعلاه ولا تفترض أرقاماً غير مذكورة.
+أجب فقط بكائن JSON صالح بدون أي نصوص خارجية بالبنية التالية:
+{
+  "executiveSummary": "ملخص تحليلي تنفيذي في 2-3 أسطر يقرأ الوضع التعليمي العام بدقة",
+  "trendAnalysis": "تحليل لاتجاه درجات التسميع وتطور الأداء خلال الأسابيع الستة الأخيرة",
+  "weaknessDiagnosis": "تشخيص دقيق لأبرز التحديات (هل الغالب أخطاء تجويد أم حفظ أم غياب؟) مع ربطها بالتنبيهات",
+  "strategicRecommendations": [
+    "توصية عملية 1 للمحفظين والمشرفين",
+    "توصية عملية 2 لتحسين الحفظ والتجويد",
+    "توصية عملية 3 لرفع الانضباط ومعالجة التنبيهات"
+  ],
+  "predictedOutlook": "استشراف مختصر للمسار المتوقع خلال الشهر القادم إذا طُبقت التوصيات"
+}
+`;
+
+  const parsed = await callGeminiJSON<Partial<AnalyticsAIInsights>>(prompt, {
+    temperature: 0.25,
+    maxOutputTokens: 2000,
+    timeoutMs: 15000,
+  });
+
+  return {
+    executiveSummary:
+      parsed.executiveSummary || 'تم تحليل مؤشرات الأداء العام للنظام بنجاح عبر الذكاء الاصطناعي.',
+    trendAnalysis:
+      parsed.trendAnalysis || 'يوضح المسار الأسبوعي مستوى استقرار وتدرج جلسات التسميع.',
+    weaknessDiagnosis:
+      parsed.weaknessDiagnosis || 'مقارنة أخطاء الحفظ بالتجويد توضح أولويات التدخل التربوي.',
+    strategicRecommendations: Array.isArray(parsed.strategicRecommendations)
+      ? parsed.strategicRecommendations
+      : ['تعزيز المراجعة الصغرى اليومية ومتابعة التنبيهات المفتوحة بشكل أسبوعي.'],
+    predictedOutlook:
+      parsed.predictedOutlook || 'الاستمرار على خطة المتابعة سيرفع متوسط الإتقان ونسب النجاح.',
+    generatedByAI: true,
+    generatedAt: new Date().toISOString(),
+  };
+};
+
+// حساب التقدير العام وفق متوسط درجات التسميع
 function determineGrade(
   score: number
 ): 'ممتاز مرتفع (A+)' | 'ممتاز (A)' | 'جيد جداً (B+)' | 'جيد (B)' | 'يحتاج متابعة وتثبيت (C)' {

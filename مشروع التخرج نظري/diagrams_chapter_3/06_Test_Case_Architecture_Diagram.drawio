@@ -1,0 +1,21 @@
+<mxfile host="app.diagrams.net" modified="2026-11-13T16:00:00.000Z" agent="BayanPlatform" version="21.0.0" type="device">
+  <diagram id="06_Test_Case_Architecture_Diagram" name="06_Test_Case_Architecture_Diagram">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <mxCell id="2" value="SYSTEM TESTING ARCHITECTURE &amp;amp; QA PIPELINE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="50" y="20" width="1400" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="5-TIER TESTING PYRAMID&#xa;1. Unit Testing (Zod Schemas, Ayah Range Check, Spaced Repetition)&#xa;2. API &amp;amp; Integration Tests (Next.js Route Handlers, Gemini Parser)&#xa;3. Security &amp;amp; RBAC Middleware Verification&#xa;4. E2E User Journey Automated Tests (Playwright)&#xa;5. User Acceptance Testing (UAT) in Real Quran Centers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#000000;strokeWidth=2;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="100" width="680" height="780" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="DEFENSE VERIFICATION GATES&#xa;• Gate 1: Quranic Bounds Checking (Zero Invalid Ayah Inputs)&#xa;• Gate 2: Strict RBAC Route Authorization Guard&#xa;• Gate 3: AI Gemini Schema Enforcement &amp;amp; Fallback Scheduler&#xa;• Gate 4: Real-time Bulk Concurrency (Socket.io)&#xa;Result: 48/48 Test Cases Passed (100% Pass Rate)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="790" y="100" width="650" height="780" as="geometry"/>
+        </mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -45,7 +45,7 @@ export const PrintableStudentIdCardModal: React.FC<PrintableStudentIdCardModalPr
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto"
       >
-        {/* Controls Header (Hidden in Print) */}
+        {/* ترويسة عناصر التحكم (مخفية عند الطباعة) */}
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between print:hidden">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-bayan-gold-500/20 text-bayan-gold-400 flex items-center justify-center border border-bayan-gold-500/30">
@@ -78,13 +78,13 @@ export const PrintableStudentIdCardModal: React.FC<PrintableStudentIdCardModalPr
           </div>
         </div>
 
-        {/* Printable Card Canvas */}
+        {/* لوحة البطاقة القابلة للطباعة */}
         <div className="p-6 bg-slate-100 flex items-center justify-center">
           <div
             id="student-id-card"
             className="w-[340px] bg-white rounded-2xl shadow-xl border-2 border-bayan-gold-600 overflow-hidden relative"
           >
-            {/* Top Brand Banner */}
+            {/* شريط العلامة التجاري العلوي */}
             <div className="bg-gradient-to-l from-bayan-olive-950 via-bayan-olive-900 to-bayan-olive-950 px-4 py-3 text-center border-b-2 border-bayan-gold-500">
               <span className="text-[10px] font-bold text-bayan-gold-300 block">
                 مَسْجِدُ وَمَرْكَزُ بَيَانٍ لِتَعْلِيمِ القُرْآنِ الكَرِيمِ
@@ -94,14 +94,14 @@ export const PrintableStudentIdCardModal: React.FC<PrintableStudentIdCardModalPr
               </h2>
             </div>
 
-            {/* Body */}
+            {/* المتن */}
             <div className="p-5 text-right relative">
-              {/* Background Watermark */}
+              {/* العلامة المائية الخلفية */}
               <div className="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
                 <Sparkles className="w-36 h-36 text-bayan-gold-600" />
               </div>
 
-              {/* Avatar & Basic Info */}
+              {/* الصورة الرمزية والبيانات الأساسية */}
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-14 h-14 rounded-2xl bg-bayan-olive-900 text-bayan-gold-400 font-black text-xl flex items-center justify-center border-2 border-bayan-gold-400 shadow-md">
                   {student.name.charAt(0)}
@@ -116,7 +116,7 @@ export const PrintableStudentIdCardModal: React.FC<PrintableStudentIdCardModalPr
                 </div>
               </div>
 
-              {/* Details List */}
+              {/* قائمة التفاصيل */}
               <div className="space-y-1.5 text-xs border-t border-b border-slate-100 py-3 mb-3">
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500 font-bold">الحلقة:</span>
@@ -138,7 +138,7 @@ export const PrintableStudentIdCardModal: React.FC<PrintableStudentIdCardModalPr
                 </div>
               </div>
 
-              {/* PIN Code Box & QR */}
+              {/* صندوق رمز الدخول (PIN) ورمز QR */}
               <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 <div>
                   <span className="text-[10px] font-bold text-slate-500 block">
@@ -154,7 +154,7 @@ export const PrintableStudentIdCardModal: React.FC<PrintableStudentIdCardModalPr
               </div>
             </div>
 
-            {/* Bottom Footer */}
+            {/* التذييل السفلي */}
             <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-center">
               <span className="text-[9px] text-slate-400 font-medium">
                 تُبرز هذه البطاقة عند الدخول لجلسات التحفيظ بالمسجد • بَيَان

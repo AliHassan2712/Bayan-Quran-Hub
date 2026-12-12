@@ -17,7 +17,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 sm:gap-4 w-full" noValidate>
-        {/* Reset Password Success Alert */}
+        {/* تنبيه نجاح إعادة تعيين كلمة المرور */}
         {resetSuccess && (
           <div
             role="status"
@@ -28,7 +28,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
           </div>
         )}
 
-        {/* Session Expired Alert (from ?session=expired) */}
+        {/* تنبيه انتهاء الجلسة (من ?session=expired) */}
         {sessionExpired && (
           <div
             role="alert"
@@ -39,7 +39,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
           </div>
         )}
 
-        {/* Root Server Error Alert */}
+        {/* تنبيه خطأ الخادم الجذري */}
         {errors.root?.message && (
           <div
             role="alert"
@@ -50,7 +50,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
           </div>
         )}
 
-        {/* Email Field */}
+        {/* حقل البريد الإلكتروني */}
         <div>
           <Input
             id="login-email"
@@ -64,7 +64,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
           />
         </div>
 
-        {/* Password Field */}
+        {/* حقل كلمة المرور */}
         <div>
           <Input
             id="login-password"
@@ -92,7 +92,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
           />
         </div>
 
-        {/* Options Row: Remember Me & Forgot Password */}
+        {/* صف الخيارات: تذكرني ونسيت كلمة المرور */}
         <div className="flex items-center justify-between text-xs my-0.5 select-none">
           <label className="flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer py-1">
             <input
@@ -111,7 +111,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ form }) => {
           </Link>
         </div>
 
-        {/* Submit Button */}
+        {/* زر الإرسال */}
         <div className="mt-1 sm:mt-2">
           <Button
             type="submit"

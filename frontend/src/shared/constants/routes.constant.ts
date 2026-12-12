@@ -1,6 +1,6 @@
 /**
- * Single Source of Truth for all API endpoints and Application Routes
- * across the entire Bayan Quran Hub platform.
+ * المصدر الموحد لجميع نقاط نهاية واجهة برمجة التطبيقات (API) ومسارات التطبيق
+ * على مستوى منصة بَيَان بالكامل.
  */
 
 export const API_ROUTES = {

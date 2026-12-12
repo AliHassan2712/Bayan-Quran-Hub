@@ -31,10 +31,10 @@ import { OtpPinInput } from './OtpPinInput';
 export const ForgotPasswordForm: React.FC = () => {
   const router = useRouter();
 
-  // 3-step state machine:
-  // Step 1: Check Email
-  // Step 2: 6-Digit OTP Verification + Timer
-  // Step 3: Set & Confirm New Password
+  // آلة حالات من 3 خطوات:
+  // الخطوة 1: التحقق من البريد الإلكتروني
+  // الخطوة 2: التحقق من رمز OTP المكون من 6 أرقام + المؤقت
+  // الخطوة 3: تعيين كلمة المرور الجديدة وتأكيدها
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const [email, setEmail] = useState<string>('');
@@ -43,24 +43,24 @@ export const ForgotPasswordForm: React.FC = () => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState<boolean>(false);
 
-  // Password visibility states
+  // حالات إظهار وإخفاء كلمة المرور
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
 
-  // Form for Step 1 (Email)
+  // نموذج الخطوة 1 (البريد الإلكتروني)
   const emailForm = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: '' },
     mode: 'onTouched',
   });
 
-  // Form for Step 3 (New Password + Confirm)
+  // نموذج الخطوة 3 (كلمة المرور الجديدة + التأكيد)
   const passwordForm = useForm<{ newPassword: string; confirmPassword: string }>({
     defaultValues: { newPassword: '', confirmPassword: '' },
     mode: 'onTouched',
   });
 
-  // Countdown Timer for Resend OTP
+  // مؤقت العد التنازلي لإعادة إرسال رمز OTP
   useEffect(() => {
     if (cooldown <= 0) return;
     const interval = setInterval(() => {
@@ -70,18 +70,18 @@ export const ForgotPasswordForm: React.FC = () => {
   }, [cooldown]);
 
   // =========================================================================
-  // STEP 1: Verify Email Exists & Request OTP
+  // الخطوة 1: التحقق من وجود البريد الإلكتروني وطلب رمز OTP
   // =========================================================================
   const onEmailSubmit = async (data: ForgotPasswordFormData) => {
     setServerError(null);
     try {
       const result = await authService.forgotPassword(data);
-      // Email verified! Save email and advance to Step 2
+      // تم التحقق من البريد الإلكتروني! حفظ البريد والانتقال إلى الخطوة 2
       setEmail(data.email);
       setCooldown(result.cooldownSeconds ?? 60);
       setStep(2);
     } catch (err: any) {
-      // Email DOES NOT exist or server error -> Show error and DO NOT advance
+      // البريد الإلكتروني غير موجود أو حدث خطأ في الخادم -> إظهار خطأ وعدم الانتقال
       setServerError(
         err.message || 'البريد الإلكتروني المدخل غير مسجل في النظام'
       );
@@ -89,7 +89,7 @@ export const ForgotPasswordForm: React.FC = () => {
   };
 
   // =========================================================================
-  // STEP 2: Resend OTP Handler
+  // الخطوة 2: معالج إعادة إرسال رمز OTP
   // =========================================================================
   const handleResendOtp = async () => {
     if (cooldown > 0 || !email) return;
@@ -103,7 +103,7 @@ export const ForgotPasswordForm: React.FC = () => {
   };
 
   // =========================================================================
-  // STEP 2: Verify OTP
+  // الخطوة 2: التحقق من رمز OTP
   // =========================================================================
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +116,7 @@ export const ForgotPasswordForm: React.FC = () => {
     setIsVerifyingOtp(true);
     try {
       await authService.verifyOtp({ email, otp });
-      // OTP is valid! Transition to Step 3: New Password
+      // رمز OTP صالح! الانتقال إلى الخطوة 3: كلمة المرور الجديدة
       setStep(3);
     } catch (err: any) {
       setServerError(err.message || 'رمز التحقق غير صحيح، يرجى المحاولة مرة أخرى');
@@ -126,7 +126,7 @@ export const ForgotPasswordForm: React.FC = () => {
   };
 
   // =========================================================================
-  // STEP 3: Submit New Password
+  // الخطوة 3: إرسال كلمة المرور الجديدة
   // =========================================================================
   const onPasswordSubmit = async (data: { newPassword: string; confirmPassword: string }) => {
     setServerError(null);
@@ -148,7 +148,7 @@ export const ForgotPasswordForm: React.FC = () => {
         newPassword: data.newPassword,
       });
 
-      // Password updated successfully -> Redirect to login with green alert
+      // تم تحديث كلمة المرور بنجاح -> إعادة التوجيه لتسجيل الدخول مع تنبيه أخضر
       router.push(`${APP_ROUTES.LOGIN}?reset=success`);
     } catch (err: any) {
       setServerError(err.message || 'تعذر تغيير كلمة المرور، يرجى إعادة المحاولة');
@@ -157,7 +157,7 @@ export const ForgotPasswordForm: React.FC = () => {
 
   return (
     <div className="w-full">
-      {/* Root Server Error Alert */}
+      {/* تنبيه خطأ الخادم الجذري */}
       {serverError && (
         <div
           role="alert"
@@ -228,7 +228,7 @@ export const ForgotPasswordForm: React.FC = () => {
           className="flex flex-col gap-4 w-full animate-in fade-in duration-200"
           noValidate
         >
-          {/* Target Email Banner */}
+          {/* لافتة البريد الإلكتروني المستهدف */}
           <div className="p-3 rounded-xl bg-bayan-olive-50 border border-bayan-olive-200/80 text-xs text-bayan-olive-950 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-bayan-olive-700 shrink-0" />
@@ -264,7 +264,7 @@ export const ForgotPasswordForm: React.FC = () => {
             />
           </div>
 
-          {/* Cooldown Timer / Resend Button */}
+          {/* مؤقت فترة الانتظار / زر إعادة الإرسال */}
           <div className="flex items-center justify-between text-xs px-1 select-none">
             <span className="text-slate-500">لم يصلك الرمز؟</span>
             {cooldown > 0 ? (
@@ -283,7 +283,7 @@ export const ForgotPasswordForm: React.FC = () => {
             )}
           </div>
 
-          {/* Verify OTP Button */}
+          {/* زر التحقق من رمز OTP */}
           <div className="mt-2 space-y-3">
             <Button
               type="submit"
@@ -326,7 +326,7 @@ export const ForgotPasswordForm: React.FC = () => {
           className="flex flex-col gap-4 w-full animate-in fade-in duration-200"
           noValidate
         >
-          {/* Success Badge from Step 2 */}
+          {/* شارة النجاح من الخطوة 2 */}
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="font-semibold">
@@ -334,7 +334,7 @@ export const ForgotPasswordForm: React.FC = () => {
             </span>
           </div>
 
-          {/* New Password */}
+          {/* كلمة المرور الجديدة */}
           <div>
             <Input
               id="reset-new-password"
@@ -358,7 +358,7 @@ export const ForgotPasswordForm: React.FC = () => {
             />
           </div>
 
-          {/* Confirm Password */}
+          {/* تأكيد كلمة المرور */}
           <div>
             <Input
               id="reset-confirm-password"
@@ -386,7 +386,7 @@ export const ForgotPasswordForm: React.FC = () => {
             />
           </div>
 
-          {/* Submit Reset Button */}
+          {/* زر إرسال إعادة التعيين */}
           <div className="mt-2 space-y-3">
             <Button
               type="submit"

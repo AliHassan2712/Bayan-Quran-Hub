@@ -216,7 +216,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
   return (
     <>
-      {/* Mobile Backdrop */}
+      {/* الخلفية المعتمة للجوال */}
       {isOpen && (
         <div
           onClick={onClose}
@@ -225,14 +225,14 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         />
       )}
 
-      {/* Sidebar Shell */}
+      {/* هيكل الشريط الجانبي */}
       <aside
         className={`fixed top-0 bottom-0 right-0 z-50 w-68 bg-white text-stone-800 flex flex-col justify-between transition-transform duration-200 ease-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:self-start lg:z-30 border-l border-stone-200/80 shadow-2xl lg:shadow-none ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="flex flex-col h-full overflow-hidden">
-          {/* Brand Header */}
+          {/* ترويسة العلامة التجارية */}
           <div className="h-16 shrink-0 px-4.5 flex items-center justify-between border-b border-stone-100">
             <Link href={APP_ROUTES.DASHBOARD} className="flex items-center gap-3 group">
               <div className="w-9 h-9 rounded-xl bg-[#1C4B33] text-[#C28E5C] flex items-center justify-center font-bold shadow-xs border border-[#143725] group-hover:scale-105 transition-transform duration-150 shrink-0">
@@ -248,7 +248,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
               </div>
             </Link>
 
-            {/* Mobile Close Button */}
+            {/* زر الإغلاق على الجوال */}
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 lg:hidden transition-colors active:scale-95"
@@ -258,7 +258,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             </button>
           </div>
 
-          {/* Grouped Navigation Links */}
+          {/* روابط التنقل المصنفة في مجموعات */}
           <nav className="flex-1 px-3 py-3.5 space-y-4 overflow-y-auto overscroll-contain focus:outline-hidden">
             {navGroups.map((group) => {
               const visibleItems = group.items.filter(
@@ -317,7 +317,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             })}
           </nav>
 
-          {/* User Card & Logout Footer */}
+          {/* بطاقة المستخدم وتذييل تسجيل الخروج */}
           <div className="shrink-0 p-3 border-t border-stone-100 bg-stone-50/70">
             <div className="p-2.5 rounded-xl bg-white border border-stone-200/80 shadow-xs flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">

@@ -25,7 +25,7 @@ const DEFAULT_STUDY_DAYS: DayOfWeek[] = [
   DayOfWeek.THURSDAY,
 ];
 
-// Mapping of DayOfWeek to offset from Sunday (Sunday = 0, Monday = 1, etc.)
+// ربط DayOfWeek بالإزاحة من يوم الأحد (Sunday = 0، Monday = 1، إلخ)
 const DAY_OFFSETS: Record<DayOfWeek, number> = {
   [DayOfWeek.SUNDAY]: 0,
   [DayOfWeek.MONDAY]: 1,
@@ -36,7 +36,7 @@ const DAY_OFFSETS: Record<DayOfWeek, number> = {
   [DayOfWeek.SATURDAY]: 6,
 };
 
-// Approximate ayahs per daily target pace
+// العدد التقريبي للآيات لكل وتيرة هدف يومي
 const PACE_AYAH_CHUNK: Record<TargetPace, number> = {
   [TargetPace.QUARTER_PAGE]: 4,
   [TargetPace.HALF_PAGE]: 8,
@@ -60,8 +60,8 @@ export const getSurahMeta = (surahNumber: number): QuranSurahMeta => {
 };
 
 /**
- * Core Adaptive Plan Generation Engine
- * Takes current progress and target pace, and distributes sequential verses and reviews across the week
+ * المحرك الأساسي لتوليد الخطط التكيفية
+ * يأخذ التقدم الحالي والوتيرة المستهدفة، ويوزع الآيات المتسلسلة والمراجعات على مدار الأسبوع
  */
 export const generateAdaptiveWeeklyTargets = (
   params: AdaptiveGenerationParams
@@ -77,7 +77,7 @@ export const generateAdaptiveWeeklyTargets = (
 
   const chunkSize = PACE_AYAH_CHUNK[targetPace] || 15;
   const rawDays = daysToInclude.length > 0 ? daysToInclude : DEFAULT_STUDY_DAYS;
-  // Sort days chronologically and remove duplicates
+  // فرز الأيام زمنيًا وإزالة التكرارات
   const activeDays = [...new Set(rawDays)].sort(
     (a, b) => (DAY_OFFSETS[a] ?? 0) - (DAY_OFFSETS[b] ?? 0)
   );
@@ -88,11 +88,11 @@ export const generateAdaptiveWeeklyTargets = (
 
   const dailyTargets: IDailyPlanTarget[] = [];
 
-  // Determine Sunday as the anchor base date
+  // تحديد يوم الأحد كتاريخ مرجعي لبداية الأسبوع
   const anchorDate = new Date(weekStartDate);
   anchorDate.setUTCHours(0, 0, 0, 0);
 
-  // Compute targets for each active study day
+  // حساب الأهداف لكل يوم دراسة نشط
   activeDays.forEach((day, index) => {
     const dayOffset = DAY_OFFSETS[day] ?? index;
     const targetDate = new Date(anchorDate);
@@ -114,7 +114,7 @@ export const generateAdaptiveWeeklyTargets = (
         description: `سورة ${surahMeta.name} (من الآية ${fromAyah} إلى ختام السورة آية ${toAyah})`,
       };
 
-      // Advance to next Surah for next day if not at last Surah
+      // الانتقال إلى السورة التالية لليوم التالي إذا لم نكن عند السورة الأخيرة
       if (currentSurahNum < 114) {
         currentSurahNum += 1;
         currentAyah = 1;
@@ -132,7 +132,7 @@ export const generateAdaptiveWeeklyTargets = (
       currentAyah = toAyah + 1;
     }
 
-    // Adaptive Minor Review: Review the previous slice or previous Surah
+    // المراجعة الصغرى التكيفية: مراجعة المقطع السابق أو السورة السابقة
     let minorReview: QuranRangeTarget | undefined;
     if (fromAyah > 1) {
       const reviewStart = Math.max(1, fromAyah - chunkSize * 2);
@@ -154,7 +154,7 @@ export const generateAdaptiveWeeklyTargets = (
       };
     }
 
-    // Adaptive Major Review: Rotating review of earlier parts based on student's memorized juz
+    // المراجعة الكبرى التكيفية: مراجعة دورية للأجزاء السابقة بناءً على الأجزاء المحفوظة للطالب
     let majorReview: QuranRangeTarget | undefined;
     if (memorizedJuzCount >= 1) {
       const reviewJuz = (index % memorizedJuzCount) + 1;
@@ -178,7 +178,7 @@ export const generateAdaptiveWeeklyTargets = (
     });
   });
 
-  // Calculate week end date (e.g. Thursday or Saturday)
+  // حساب تاريخ نهاية الأسبوع (مثل الخميس أو السبت)
   const maxOffset = Math.max(...activeDays.map((d) => DAY_OFFSETS[d]));
   const weekEndDate = new Date(anchorDate);
   weekEndDate.setDate(anchorDate.getDate() + maxOffset);

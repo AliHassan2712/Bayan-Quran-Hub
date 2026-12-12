@@ -1,0 +1,24 @@
+<mxfile host="app.diagrams.net" modified="2026-11-13T17:30:00.000Z" agent="BayanPlatform" version="21.0.0" type="device">
+  <diagram id="04_Teacher_Time_Allocation_Comparison_Chart" name="04_Teacher_Time_Allocation_Comparison_Chart">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+    <mxCell id="title" value="Teacher Session Time Breakdown: Traditional Paper-Based vs Bayan Smart Platform" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#FFFFFF;fontStyle=1;fontSize=18;" vertex="1" parent="1">
+      <mxGeometry x="50" y="25" width="1400" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="paper" value="&lt;b&gt;Traditional Paper-Based System (90 min)&lt;/b&gt;&lt;br&gt;• Attendance Calling: 12.0 min&lt;br&gt;• Finding Student Last Ayah: 8.0 min&lt;br&gt;• Mental Calculation &amp; Marks: 7.0 min&lt;br&gt;• Handwriting Homework in Booklets: 8.0 min&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b71c1c&#39;&gt;&lt;b&gt;Admin Overhead: 35.0 min (38.9%)&lt;br&gt;Active Recitation: 55.0 min (61.1%)&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffebee;strokeColor=#b71c1c;strokeWidth=2;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="60" y="115" width="660" height="520" as="geometry"/>
+    </mxCell>
+    <mxCell id="bayan" value="&lt;b&gt;Bayan Smart Platform (90 min)&lt;/b&gt;&lt;br&gt;• 1-Tap Attendance: 1.0 min (-91.7%)&lt;br&gt;• Mus&#39;haf Auto-Load: 0.5 min (-93.8%)&lt;br&gt;• 1-Touch Dual Error Tagging: 2.0 min (-71.4%)&lt;br&gt;• Auto-Generated Spaced Assignment: 0.5 min (-93.8%)&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#2e7d32&#39;&gt;&lt;b&gt;Admin Overhead: 4.0 min (4.4%) [-88.6%]&lt;br&gt;Active Recitation: 86.0 min (95.6%) [+56.4% Increase!]&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f5e9;strokeColor=#2e7d32;strokeWidth=2;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="780" y="115" width="660" height="520" as="geometry"/>
+    </mxCell>
+    <mxCell id="kpi" value="&lt;b&gt;+31.0 Minutes Pure Quranic Teaching Recovered per Session | 88.6% Admin Reduction | 100% Paperless&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#00e676;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="60" y="660" width="1380" height="150" as="geometry"/>
+    </mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

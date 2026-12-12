@@ -43,7 +43,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
       const occupancyRate =
         totalCapacity > 0 ? Math.round((totalEnrolledInHalaqat / totalCapacity) * 100) : 0;
 
-      // Memorization tiers for this teacher's students
+      // مستويات الحفظ لطلاب هذا المعلم
       let khatmahCount = 0;
       let twentyPlusCount = 0;
       let tenToNineteenCount = 0;
@@ -163,7 +163,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
       RecitationSession.countDocuments(),
     ]);
 
-    // Compute total capacity and enrolled counts across all active halaqat
+    // حساب السعة الإجمالية وأعداد المسجلين عبر جميع الحلقات النشطة
     const allActiveHalaqat = await Halaqah.find({ status: HalaqahStatus.ACTIVE }).select(
       'capacity currentEnrolledCount'
     );
@@ -175,11 +175,11 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
     const occupancyRate =
       totalCapacity > 0 ? Math.round((totalEnrolledInHalaqat / totalCapacity) * 100) : 0;
 
-    // Teachers with halaqat assignment
+    // المعلمون المرتبطون بتعيين حلقات
     const teachersWithHalaqahCount = await Halaqah.distinct('teacher');
     const availableTeachers = Math.max(0, totalTeachers - teachersWithHalaqahCount.length);
 
-    // Memorization tiers
+    // مستويات الحفظ
     let khatmahCount = 0;
     let twentyPlusCount = 0;
     let tenToNineteenCount = 0;
@@ -226,7 +226,7 @@ export const getDashboardStats = async (req: Request, res: Response): Promise<vo
       },
     ];
 
-    // Top halaqat
+    // أفضل الحلقات
     const topHalaqat = halaqatList.map((h) => ({
       id: h._id.toString(),
       name: h.name,

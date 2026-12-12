@@ -8,7 +8,7 @@ import { User } from '../models/User.js';
 import { Halaqah } from '../models/Halaqah.js';
 
 /**
- * Utility helper to dispatch notifications from any service/controller
+ * أداة مساعدة لإرسال الإشعارات من أي خدمة أو متحكم
  */
 export const dispatchNotification = async (params: {
   recipient?: string | Types.ObjectId;
@@ -38,7 +38,7 @@ export const dispatchNotification = async (params: {
 
 /**
  * 1. GET /api/notifications
- * Retrieve latest notifications for the authenticated user/role with unread count
+ * استرجاع أحدث الإشعارات للمستخدم/الدور المصادق عليه مع عدد غير المقروءة
  */
 export const getNotifications = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -55,7 +55,7 @@ export const getNotifications = async (req: Request, res: Response): Promise<voi
 
     const userObjectId = new Types.ObjectId(userId);
 
-    // Query notifications relevant to this specific user or their role
+    // الاستعلام عن الإشعارات ذات الصلة بهذا المستخدم المحدد أو بدوره
     const query = {
       $or: [
         { recipient: userObjectId },
@@ -69,7 +69,7 @@ export const getNotifications = async (req: Request, res: Response): Promise<voi
       .limit(25)
       .lean();
 
-    // Map and calculate read status for the specific user
+    // تعيين وحساب حالة القراءة للمستخدم المحدد
     const formatted = notifications.map((n) => {
       const isRead =
         (n.recipient && n.recipient.toString() === userId && n.isRead) ||
@@ -103,7 +103,7 @@ export const getNotifications = async (req: Request, res: Response): Promise<voi
 
 /**
  * 2. PATCH /api/notifications/:id/read
- * Mark a single notification as read by this user
+ * تحديد إشعار واحد كمقروء من قِبل هذا المستخدم
  */
 export const markNotificationAsRead = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -164,7 +164,7 @@ export const markNotificationAsRead = async (req: Request, res: Response): Promi
 
 /**
  * 3. PATCH /api/notifications/read-all
- * Mark all notifications for this user as read
+ * تحديد جميع إشعارات هذا المستخدم كمقروءة
  */
 export const markAllNotificationsAsRead = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -176,13 +176,13 @@ export const markAllNotificationsAsRead = async (req: Request, res: Response): P
 
     const userObjectId = new Types.ObjectId(userId);
 
-    // 1. Mark directly targeted notifications as read
+    // 1. تحديد الإشعارات الموجهة مباشرة كمقروءة
     await Notification.updateMany(
       { recipient: userObjectId, isRead: false },
       { $set: { isRead: true } }
     );
 
-    // 2. Add user to readBy in role-based notifications
+    // 2. إضافة المستخدم إلى readBy في الإشعارات المعتمدة على الدور
     await Notification.updateMany(
       {
         targetRole: userRole,
@@ -209,8 +209,8 @@ export const markAllNotificationsAsRead = async (req: Request, res: Response): P
 
 /**
  * 4. POST /api/notifications/send
- * Dispatch custom notification from staff (Admin, Supervisor, Teacher, Accountant, Registrar)
- * to Student, Parent, or Administration
+ * إرسال إشعار مخصص من الموظفين (Admin و Supervisor و Teacher و Accountant و Registrar)
+ * إلى طالب أو ولي أمر أو الإدارة
  */
 export const sendCustomNotification = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -292,7 +292,7 @@ export const sendCustomNotification = async (req: Request, res: Response): Promi
     const createdNotifications = [];
 
     if (targetType === 'ADMINISTRATION') {
-      // Notify Admin and Supervisor roles
+      // إشعار أدوار Admin و Supervisor
       const notif = await Notification.create({
         targetRole: UserRole.ADMIN,
         title: `[رسالة من ${sender.name}]: ${title.trim()}`,

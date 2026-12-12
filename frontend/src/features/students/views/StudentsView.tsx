@@ -58,21 +58,21 @@ export const StudentsView: React.FC = () => {
     setSelectedHalaqah,
     currentPage,
     setPage,
-    // View mode
+    // وضع العرض
     viewMode,
     setViewMode,
-    // Modals
+    // النوافذ المنبثقة
     isEnrollModalOpen,
     setIsEnrollModalOpen,
     studentToEdit,
     setStudentToEdit,
     studentToDelete,
     setStudentToDelete,
-    // Aux data
+    // بيانات مساعدة
     availableUsers,
     activeHalaqat,
     parents,
-    // Handlers
+    // معالجات الأحداث
     handleEnrollStudent,
     handleUpdateStudent,
     handleDeleteStudent,
@@ -80,11 +80,11 @@ export const StudentsView: React.FC = () => {
     setSuccessMessage,
   } = useStudentsManagement(true);
 
-  // Printables State
+  // حالة المطبوعات
   const [selectedCertificateStudent, setSelectedCertificateStudent] = React.useState<any | null>(null);
   const [selectedIdCardStudent, setSelectedIdCardStudent] = React.useState<any | null>(null);
 
-  // Arabic Excel Export Handler
+  // معالج التصدير إلى Excel باللغة العربية
   const handleExportExcel = () => {
     const headers = [
       'اسم الطالب',
@@ -111,7 +111,7 @@ export const StudentsView: React.FC = () => {
     );
   };
 
-  // Status Filter Tabs
+  // تبويبات التصفية حسب الحالة
   const statusTabs = [
     { label: 'الكل', value: 'ALL', count: metrics?.totalStudents },
     {
@@ -133,7 +133,7 @@ export const StudentsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Header Section */}
+      {/* 1. قسم الترويسة */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/70 shadow-xs">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
@@ -150,7 +150,7 @@ export const StudentsView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Export Excel Button */}
+          {/* زر التصدير إلى Excel */}
           <button
             type="button"
             onClick={handleExportExcel}
@@ -161,7 +161,7 @@ export const StudentsView: React.FC = () => {
             <span>تصدير Excel</span>
           </button>
 
-          {/* Issue Juz Certificate Button */}
+          {/* زر إصدار شهادة الجزء */}
           <button
             type="button"
             onClick={() =>
@@ -179,7 +179,7 @@ export const StudentsView: React.FC = () => {
             <span>شهادة إتمام جزء</span>
           </button>
 
-          {/* Print Student ID Card Button */}
+          {/* زر طباعة بطاقة هوية الطالب */}
           <button
             type="button"
             onClick={() =>
@@ -211,7 +211,7 @@ export const StudentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Success Alert */}
+      {/* 2. تنبيه النجاح */}
       {successMessage && (
         <div className="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-xs font-semibold flex items-center justify-between border border-emerald-200/70">
           <div className="flex items-center gap-2">
@@ -228,7 +228,7 @@ export const StudentsView: React.FC = () => {
         </div>
       )}
 
-      {/* 3. Error Alert */}
+      {/* 3. تنبيه الخطأ */}
       {errorMessage && (
         <div className="bg-rose-50 text-rose-800 p-4 rounded-xl text-xs font-semibold flex items-center gap-2 border border-rose-200/70">
           <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -236,9 +236,9 @@ export const StudentsView: React.FC = () => {
         </div>
       )}
 
-      {/* 4. KPI Metrics Cards (Serene Executive Row) */}
+      {/* 4. بطاقات مؤشرات الأداء الرئيسية (صف تنفيذي هادئ) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Students */}
+        {/* إجمالي الطلاب */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>إجمالي الطلاب</span>
@@ -250,7 +250,7 @@ export const StudentsView: React.FC = () => {
           <p className="text-xs text-slate-400">سجلات أكاديمية موثقة</p>
         </div>
 
-        {/* Active Students */}
+        {/* الطلاب النشطون */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>الطلاب المنتظمون</span>
@@ -262,7 +262,7 @@ export const StudentsView: React.FC = () => {
           <p className="text-xs text-slate-400">ملحقون بحلقات حالياً</p>
         </div>
 
-        {/* Graduated Students */}
+        {/* الطلاب الخريجون */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>خريجون ومجازون</span>
@@ -274,7 +274,7 @@ export const StudentsView: React.FC = () => {
           <p className="text-xs text-slate-400">أتموا الختمة أو الإجازة</p>
         </div>
 
-        {/* Suspended Students */}
+        {/* الطلاب الموقوفون */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-2 hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
             <span>منقطعون مؤقتاً</span>
@@ -287,9 +287,9 @@ export const StudentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. Filters & Search Section */}
+      {/* 5. قسم التصفية والبحث */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-xs space-y-4">
-        {/* Status Tabs */}
+        {/* تبويبات الحالة */}
         <FilterTabs
           tabs={statusTabs}
           selected={selectedStatus}
@@ -299,7 +299,7 @@ export const StudentsView: React.FC = () => {
           }}
         />
 
-        {/* Search Bar + Secondary Dropdown Filters + View Mode Switcher */}
+        {/* شريط البحث + قوائم التصفية الثانوية + مبدل وضع العرض */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-3 border-t border-slate-100">
           <div className="w-full lg:max-w-md">
             <SearchBar
@@ -313,7 +313,7 @@ export const StudentsView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Level Filter */}
+            {/* مرشح المستوى */}
             <div className="flex items-center gap-2">
               <select
                 value={selectedLevel}
@@ -332,7 +332,7 @@ export const StudentsView: React.FC = () => {
               </select>
             </div>
 
-            {/* Halaqah Filter (Admins/Supervisors only) */}
+            {/* تصفية الحلقة (للمسؤولين والمشرفين فقط) */}
             {!isTeacher && (
               <div className="flex items-center gap-2">
                 <select
@@ -353,7 +353,7 @@ export const StudentsView: React.FC = () => {
               </div>
             )}
 
-            {/* View Mode Switcher */}
+            {/* مبدل وضع العرض */}
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
               <button
                 type="button"
@@ -387,7 +387,7 @@ export const StudentsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Main Content (Table or Grid) */}
+      {/* 6. المحتوى الرئيسي (جدول أو شبكة) */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -456,7 +456,7 @@ export const StudentsView: React.FC = () => {
         </div>
       )}
 
-      {/* 7. Pagination */}
+      {/* 7. ترقيم الصفحات */}
       {pagination && (
         <div className="pt-2">
           <Pagination
@@ -467,7 +467,7 @@ export const StudentsView: React.FC = () => {
         </div>
       )}
 
-      {/* 8. Modals */}
+      {/* 8. النوافذ المنبثقة */}
       {isEnrollModalOpen && (
         <EnrollStudentModal
           isOpen={isEnrollModalOpen}
@@ -499,7 +499,7 @@ export const StudentsView: React.FC = () => {
         />
       )}
 
-      {/* Printable Quran Juz Completion Certificate Modal */}
+      {/* نافذة شهادة إتمام الجزء القرآني القابلة للطباعة */}
       {selectedCertificateStudent && (
         <PrintableJuzCertificateModal
           isOpen={!!selectedCertificateStudent}
@@ -521,7 +521,7 @@ export const StudentsView: React.FC = () => {
         />
       )}
 
-      {/* Printable Student Quran ID Badge Modal */}
+      {/* نافذة بطاقة الهوية القرآنية للطالب القابلة للطباعة */}
       {selectedIdCardStudent && (
         <PrintableStudentIdCardModal
           isOpen={!!selectedIdCardStudent}

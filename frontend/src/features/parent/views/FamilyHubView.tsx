@@ -45,7 +45,7 @@ export const FamilyHubView: React.FC = () => {
     loadChildren();
   }, [loadChildren]);
 
-  // Aggregate stats across all children
+  // تجميع الإحصائيات لجميع الأبناء
   const totalChildren = children.length;
   const totalAjzaMemorized = children.reduce(
     (acc, c) => acc + (c.memorizedJuzCount || 0),
@@ -65,7 +65,7 @@ export const FamilyHubView: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200 [direction:rtl] max-w-5xl mx-auto">
-      {/* Apple-Style Quiet Page Header */}
+      {/* ترويسة صفحة هادئة وبسيطة */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1 pb-2">
         <div className="space-y-1">
           <span className="text-xs font-semibold text-stone-500 block">
@@ -90,7 +90,7 @@ export const FamilyHubView: React.FC = () => {
         </button>
       </header>
 
-      {/* Error Message Alert */}
+      {/* تنبيه رسالة الخطأ */}
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
@@ -98,7 +98,7 @@ export const FamilyHubView: React.FC = () => {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* المحتوى الرئيسي */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 bg-white rounded-3xl border border-stone-200/60 shadow-xs">
           <Loader2 className="w-7 h-7 text-[#1C4B33] animate-spin mb-3" />
@@ -124,7 +124,7 @@ export const FamilyHubView: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Child Selector Row (Only if multiple children) */}
+          {/* صف اختيار الابن (فقط عند وجود أكثر من ابن) */}
           {children.length > 1 && (
             <div className="space-y-2">
               <span className="text-xs font-semibold text-stone-500 block px-1">
@@ -190,7 +190,7 @@ export const FamilyHubView: React.FC = () => {
             </div>
           )}
 
-          {/* Active Child Focused Card */}
+          {/* بطاقة التركيز للابن النشط */}
           {activeChild && (
             <div className="animate-in fade-in duration-200">
               <ChildOverviewCard

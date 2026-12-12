@@ -13,10 +13,10 @@ import { UserRole } from '../types/auth.js';
 
 const router = Router();
 
-// All early warning routes require authentication
+// تتطلب جميع مسارات الإنذار المبكر المصادقة
 router.use(authenticate);
 
-// 1. List alerts (with filtering & pagination)
+// 1. عرض قائمة التنبيهات (مع التصفية والتصفح بالصفحات)
 router.get(
   '/',
   authorizeRoles(
@@ -28,7 +28,7 @@ router.get(
   getAlerts
 );
 
-// 2. Overview statistics
+// 2. إحصائيات النظرة العامة
 router.get(
   '/stats',
   authorizeRoles(
@@ -40,7 +40,7 @@ router.get(
   getAlertsStats
 );
 
-// 3. Get active alerts for a single student
+// 3. جلب التنبيهات النشطة لطالب واحد
 router.get(
   '/student/:studentId',
   authorizeRoles(
@@ -53,7 +53,7 @@ router.get(
   getStudentAlerts
 );
 
-// 4. Trigger early warning scan for all students in a halaqah
+// 4. تشغيل فحص الإنذار المبكر لجميع الطلاب في حلقة
 router.post(
   '/scan/halaqah/:halaqahId',
   scanLimiter,
@@ -66,7 +66,7 @@ router.post(
   scanHalaqahAlerts
 );
 
-// 5. Trigger early warning scan for a single student
+// 5. تشغيل فحص الإنذار المبكر لطالب واحد
 router.post(
   '/scan/student/:studentId',
   scanLimiter,
@@ -79,7 +79,7 @@ router.post(
   scanStudentAlerts
 );
 
-// 6. Update alert status & document remediation notes
+// 6. تحديث حالة التنبيه وتوثيق ملاحظات المعالجة
 router.patch(
   '/:id/status',
   authorizeRoles(

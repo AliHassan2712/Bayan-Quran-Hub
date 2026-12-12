@@ -9,7 +9,7 @@ import { PlanStatus, DailyTargetStatus, DayOfWeek } from '../types/weeklyPlan.js
 import { AttendanceStatus } from '../types/attendance.js';
 import { formatStudentQuranLevel } from '../constants/quranData.js';
 
-// Arabic Juz names
+// أسماء الأجزاء باللغة العربية
 const JUZ_NAMES = [
   'الجزء الأول (الم)',
   'الجزء الثاني (سيقول)',
@@ -44,7 +44,7 @@ const JUZ_NAMES = [
 ];
 
 /**
- * Maps Day number (0 = Sunday, 1 = Monday...) to DayOfWeek enum
+ * ربط رقم اليوم (0 = الأحد، 1 = الاثنين...) بتعداد DayOfWeek
  */
 const getDayOfWeekEnum = (dayIndex: number): DayOfWeek => {
   switch (dayIndex) {
@@ -69,7 +69,7 @@ const getDayOfWeekEnum = (dayIndex: number): DayOfWeek => {
 
 /**
  * 1. GET /api/student-portal/my-journey
- * Kid-friendly academic overview, 30-Juz map, today's target, badges & streak
+ * نظرة أكاديمية مبسطة للطفل، خريطة الـ 30 جزءًا، هدف اليوم، الأوسمة وسلسلة المواظبة
  */
 export const getStudentJourney = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -91,7 +91,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
     const userObjectId = Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : null;
 
     if (userRole === 'STUDENT') {
-      // Students can ONLY view their own journey
+      // يمكن للطلاب عرض رحلتهم الخاصة فقط
       student = await Student.findOne({
         $or: [{ user: userId }, ...(userObjectId ? [{ user: userObjectId }] : [])],
       })
@@ -107,7 +107,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         ...(userObjectId ? [{ parent: userObjectId }] : []),
       ];
 
-      // Parents can view only their own children
+      // يمكن لأولياء الأمور عرض أبنائهم فقط
       if (requestedStudentId) {
         if (!Types.ObjectId.isValid(requestedStudentId)) {
           res.status(400).json({ success: false, message: 'معرف الطالب غير صالح' });
@@ -236,7 +236,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       return;
     }
 
-    // Fetch list of students for switcher (scoped per role)
+    // جلب قائمة الطلاب لمبدّل الحسابات (محددة النطاق حسب الدور)
     let availableStudents: Array<{ id: string; name: string; halaqahName: string }> = [];
     if (userRole === 'PARENT') {
       const myChildren = await Student.find({
@@ -274,7 +274,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
 
     const studentId = student._id.toString();
 
-    // 1. Fetch recent recitation sessions
+    // 1. جلب جلسات التسميع الأخيرة
     const [recitations, totalRecitations] = await Promise.all([
       RecitationSession.find({ student: studentId })
         .sort({ sessionDate: -1 })
@@ -289,7 +289,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         ? Math.round(recitations.reduce((acc, r) => acc + r.score, 0) / recitations.length)
         : 0;
 
-    // 2. Fetch attendance streak and rate
+    // 2. جلب سلسلة المواظبة ونسبة الحضور
     const recentAttendance = await AttendanceRecord.find({ student: studentId })
       .sort({ date: -1 })
       .limit(30);
@@ -299,7 +299,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       if (rec.status === AttendanceStatus.PRESENT || rec.status === AttendanceStatus.LATE) {
         streak++;
       } else if (rec.status === AttendanceStatus.EXCUSED) {
-        // Excused does not break streak
+        // الغياب بعذر لا يقطع سلسلة المواظبة
         continue;
       } else {
         break;
@@ -314,8 +314,8 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
         ? Math.round((presentCount / recentAttendance.length) * 100)
         : 100;
 
-    // 3. 30-Juz Map calculation (Aware of reverse vs forward memorization path)
-    // Most students begin backwards from Juz 30 (Juz Amma) then Juz 29 (Tabarak)
+    // 3. حساب خريطة الـ 30 جزءًا (مع مراعاة مسار الحفظ العكسي مقابل التصاعدي)
+    // يبدأ معظم الطلاب عكسيًا من الجزء 30 (جزء عمّ) ثم الجزء 29 (تبارك)
     const isReversePath =
       student.currentLevel === 'TALQEEN_BEGINNER' ||
       student.currentLevel === 'JUZ_AMMA_TABARAK' ||
@@ -323,7 +323,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
 
     let memorizedCount = Math.min(30, Math.max(0, student.memorizedJuzCount || 0));
 
-    // Safety sanitize: if student is beginner (TALQEEN_BEGINNER), memorized cannot be 30!
+    // تعقيم أمان: إذا كان الطالب مبتدئًا (TALQEEN_BEGINNER)، فلا يمكن أن يكون المحفوظ 30!
     if (student.currentLevel === 'TALQEEN_BEGINNER' && memorizedCount > 1) {
       memorizedCount = 1;
     } else if (student.currentLevel === 'JUZ_AMMA_TABARAK' && memorizedCount > 2) {
@@ -335,7 +335,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       let status: 'COMPLETED' | 'IN_PROGRESS' | 'LOCKED' = 'LOCKED';
 
       if (isReversePath) {
-        // Reverse path: Juz 30 is 1st part, Juz 29 is 2nd part, etc.
+        // المسار العكسي: الجزء 30 هو الجزء الأول، والجزء 29 هو الثاني، وهكذا.
         const reverseCompletedBoundary = 31 - memorizedCount;
         const reverseInProgressJuz = Math.max(1, 30 - memorizedCount);
 
@@ -345,7 +345,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
           status = 'IN_PROGRESS';
         }
       } else {
-        // Forward path: Juz 1..memorizedCount completed
+        // المسار التصاعدي: الأجزاء 1..memorizedCount مكتملة
         if (juzNum <= memorizedCount) {
           status = 'COMPLETED';
         } else if (juzNum === memorizedCount + 1) {
@@ -377,7 +377,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       };
     });
 
-    // 4. Active Weekly Plan and Today's Target
+    // 4. الخطة الأسبوعية النشطة وهدف اليوم
     const activePlan = await WeeklyPlan.findOne({
       student: studentId,
       status: PlanStatus.ACTIVE,
@@ -387,10 +387,10 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
     let todayTarget: any = null;
 
     if (activePlan && activePlan.dailyTargets && activePlan.dailyTargets.length > 0) {
-      // Look for today's specific target
+      // البحث عن الهدف المحدد لليوم
       todayTarget = activePlan.dailyTargets.find((t) => t.dayOfWeek === todayEnum);
 
-      // If today has no direct session scheduled, show the first upcoming pending target
+      // إذا لم تكن هناك جلسة مجدولة مباشرةً اليوم، اعرض أول هدف قادم معلّق
       if (!todayTarget) {
         todayTarget =
           activePlan.dailyTargets.find((t) => t.status === DailyTargetStatus.PENDING) ||
@@ -398,7 +398,7 @@ export const getStudentJourney = async (req: Request, res: Response): Promise<vo
       }
     }
 
-    // 5. Dynamic Badges Calculation
+    // 5. الحساب الديناميكي للأوسمة
     const badges: Array<{
       id: string;
       title: string;

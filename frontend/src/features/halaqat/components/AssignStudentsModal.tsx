@@ -46,7 +46,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
 
   const isFemale = halaqah.gender === 'FEMALE';
 
-  // Fetch eligible students whenever modal opens
+  // جلب الطلاب المؤهلين عند فتح النافذة
   useEffect(() => {
     if (isOpen && halaqah.id) {
       setLoading(true);
@@ -74,7 +74,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
     }
   }, [isOpen, halaqah.id, halaqah.capacity, halaqah.currentEnrolledCount]);
 
-  // Filter students based on search and tab filter
+  // تصفية الطلاب بناءً على البحث وتبويب التصفية
   const filteredStudents = useMemo(() => {
     return students.filter((s) => {
       const studentName = s.user?.name || '';
@@ -155,7 +155,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
       maxWidth="2xl"
     >
       <div className="space-y-4">
-        {/* Halaqah Criteria & Seats Status Bar */}
+        {/* شريط معايير الحلقة وحالة المقاعد */}
         <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-white to-emerald-50/40 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-3">
             <div
@@ -201,7 +201,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
           </div>
         </div>
 
-        {/* Error / Success Notifications */}
+        {/* إشعارات الخطأ والنجاح */}
         {error && (
           <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2 animate-in fade-in">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -216,9 +216,9 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
           </div>
         )}
 
-        {/* Search & Filter Toolbar */}
+        {/* شريط أدوات البحث والتصفية */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          {/* Search Box */}
+          {/* مربع البحث */}
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -230,7 +230,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
             />
           </div>
 
-          {/* Filter Tabs */}
+          {/* تبويبات التصفية */}
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl shrink-0">
             <button
               type="button"
@@ -257,7 +257,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
           </div>
         </div>
 
-        {/* Selected count info & bulk buttons */}
+        {/* معلومات عدد المحددين وأزرار الإجراءات الجماعية */}
         <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
           <div className="flex items-center gap-2">
             <span className="font-bold text-slate-600">المحدد للإلحاق:</span>
@@ -289,7 +289,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
           </div>
         </div>
 
-        {/* Eligible Students List */}
+        {/* قائمة الطلاب المؤهلين */}
         {loading ? (
           <div className="py-14 text-center text-xs text-slate-400 font-bold flex flex-col items-center justify-center gap-2">
             <Loader2 className="w-6 h-6 animate-spin text-bayan-olive" />
@@ -329,7 +329,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    {/* Checkbox indicator */}
+                    {/* مؤشر مربع الاختيار */}
                     <div
                       className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
@@ -388,7 +388,7 @@ export const AssignStudentsModal: React.FC<AssignStudentsModalProps> = ({
           </div>
         )}
 
-        {/* Modal Actions */}
+        {/* أزرار إجراءات النافذة */}
         <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {onOpenCreateStudent ? (
             <button

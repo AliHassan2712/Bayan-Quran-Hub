@@ -56,7 +56,7 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden [direction:rtl] print:shadow-none print:border-none"
       >
-        {/* Modal Top Control Bar (Hidden on Print) */}
+        {/* شريط التحكم العلوي للنافذة (مخفي عند الطباعة) */}
         <div className="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -85,9 +85,9 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
           </div>
         </div>
 
-        {/* The Printable Voucher Body */}
+        {/* جسم السند القابل للطباعة */}
         <div className="p-8 sm:p-10 space-y-6 print:p-6" id="printable-voucher">
-          {/* Voucher Header */}
+          {/* ترويسة السند */}
           <div className="flex items-center justify-between border-b-2 border-bayan-olive-900/20 pb-5">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-bayan-olive-900 text-bayan-gold-400 flex items-center justify-center shadow-xs">
@@ -113,7 +113,7 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
             </div>
           </div>
 
-          {/* Title Banner */}
+          {/* شريط العنوان */}
           <div className="text-center py-2">
             <h1 className="text-lg font-black text-bayan-olive-950 inline-block px-6 py-1.5 rounded-full bg-slate-100 border border-slate-200">
               {voucherTitle}
@@ -128,7 +128,7 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
             </p>
           </div>
 
-          {/* Key Value Fields Table */}
+          {/* جدول الحقول والقيم الأساسية */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 space-y-3.5 text-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/70 pb-2.5">
               <span className="text-xs font-bold text-slate-500">
@@ -180,12 +180,12 @@ export const PrintableVoucherModal: React.FC<PrintableVoucherModalProps> = ({
             </div>
           </div>
 
-          {/* Hadith / Quran Quote */}
+          {/* آية قرآنية أو حديث نبوي */}
           <div className="text-center py-2 px-4 rounded-xl bg-bayan-gold-50/70 border border-bayan-gold-300/40 text-bayan-olive-950 text-xs font-semibold">
             «خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ» • جَزَاكُمُ اللَّهُ عَنَّا وَعَنْ أَهْلِ القُرْآنِ خَيْرَ الجَزَاء
           </div>
 
-          {/* Signatures & Seal Box */}
+          {/* خانة التوقيعات والختم */}
           <div className="grid grid-cols-2 gap-8 pt-4 border-t border-slate-200 text-center">
             <div className="space-y-6">
               <span className="text-xs font-bold text-slate-500 block">

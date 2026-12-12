@@ -20,8 +20,8 @@ interface RequestConfig extends Omit<RequestInit, 'body' | 'method'> {
 }
 
 /**
- * Core HTTP Request Dispatcher
- * Automatically manages credentials (HttpOnly cookies), headers, and error handling.
+ * مرسل طلبات HTTP الأساسي
+ * يدير تلقائيًا بيانات الاعتماد (ملفات تعريف الارتباط HttpOnly) والترويسات ومعالجة الأخطاء.
  */
 async function request<T>(
   endpoint: string,
@@ -31,7 +31,7 @@ async function request<T>(
 ): Promise<ApiResponse<T>> {
   const { params, headers: customHeaders, ...customOptions } = config;
 
-  // Construct URL with query parameters
+  // بناء عنوان URL مع معاملات الاستعلام
   let fullUrl = endpoint.startsWith('http')
     ? endpoint
     : `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
@@ -91,7 +91,7 @@ async function request<T>(
 }
 
 /**
- * Shared Universal API Client with dedicated HTTP methods
+ * عميل API الشامل المشترك مع دوال HTTP مخصصة
  */
 export const apiClient = {
   get<T>(endpoint: string, config?: RequestConfig): Promise<ApiResponse<T>> {

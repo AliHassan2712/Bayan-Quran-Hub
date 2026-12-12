@@ -1,5 +1,5 @@
 /**
- * Quran Data Constants for Backend Validation and Progress Computation.
+ * ثوابت بيانات القرآن الكريم للتحقق في الخادم الخلفي وحساب التقدم.
  */
 
 export const QURAN_TOTAL_JUZ = 30;

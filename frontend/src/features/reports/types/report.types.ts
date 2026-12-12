@@ -1,3 +1,4 @@
+// سياق بيانات الطالب المرسلة لتوليد التقرير الشهري الذكي
 export interface StudentReportContext {
   studentId: string;
   studentName: string;
@@ -32,6 +33,7 @@ export interface StudentReportContext {
   alertsCount: number;
 }
 
+// نتيجة التقرير الشهري التربوي المولّد بالذكاء الاصطناعي
 export interface AIReportResult {
   executiveSummary: string;
   overallGrade: 'ممتاز مرتفع (A+)' | 'ممتاز (A)' | 'جيد جداً (B+)' | 'جيد (B)' | 'يحتاج متابعة وتثبيت (C)';
@@ -67,6 +69,18 @@ export interface LevelDistributionItem {
   percentage: number;
 }
 
+// الرؤى والتوصيات الاستراتيجية المولّدة بالذكاء الاصطناعي للتحليلات العامة
+export interface AnalyticsAIInsights {
+  executiveSummary: string;
+  trendAnalysis: string;
+  weaknessDiagnosis: string;
+  strategicRecommendations: string[];
+  predictedOutlook: string;
+  generatedByAI: boolean;
+  generatedAt: string;
+}
+
+// هيكل التحليلات المؤسسية الشاملة
 export interface InstitutionalAnalytics {
   weeklyProgress: WeeklyBucketProgress[];
   levelDistribution: LevelDistributionItem[];
@@ -88,6 +102,7 @@ export interface InstitutionalAnalytics {
     resolved: number;
   };
   totalRecitationsCount: number;
+  aiInsights?: AnalyticsAIInsights;
 }
 
 export interface ReportStudentOption {

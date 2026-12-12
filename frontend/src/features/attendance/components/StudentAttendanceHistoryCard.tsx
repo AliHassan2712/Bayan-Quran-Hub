@@ -95,7 +95,7 @@ export const StudentAttendanceHistoryCard: React.FC<StudentAttendanceHistoryCard
 
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-2xs space-y-6">
-      {/* Header */}
+      {/* الترويسة */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-bayan-olive-50 text-bayan-olive-900 flex items-center justify-center border border-bayan-olive-200">
@@ -111,41 +111,41 @@ export const StudentAttendanceHistoryCard: React.FC<StudentAttendanceHistoryCard
           </div>
         </div>
 
-        {/* Attendance Rate Pill */}
+        {/* شارة نسبة الحضور */}
         <div className={`px-3.5 py-1.5 rounded-xl border font-black text-xs flex items-center gap-1.5 ${rateColor}`}>
           <Sparkles className="w-3.5 h-3.5" />
           <span>نسبة الالتزام: {rate}%</span>
         </div>
       </div>
 
-      {/* KPI Stats Row */}
+      {/* صف إحصائيات مؤشرات الأداء */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          {/* Total Days */}
+          {/* إجمالي الأيام */}
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-center">
             <span className="text-[11px] font-bold text-slate-500 block mb-1">إجمالي الجلسات</span>
             <span className="text-xl font-black text-slate-900">{stats.totalDays}</span>
           </div>
 
-          {/* Present */}
+          {/* حاضر */}
           <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-center">
             <span className="text-[11px] font-bold text-emerald-800 block mb-1">أيام الحضور</span>
             <span className="text-xl font-black text-emerald-800">{stats.presentDays}</span>
           </div>
 
-          {/* Absent */}
+          {/* غائب */}
           <div className="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200 text-center">
             <span className="text-[11px] font-bold text-rose-800 block mb-1">غياب غير مبرر</span>
             <span className="text-xl font-black text-rose-800">{stats.absentDays}</span>
           </div>
 
-          {/* Late */}
+          {/* متأخر */}
           <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 text-center">
             <span className="text-[11px] font-bold text-amber-800 block mb-1">أيام التأخر</span>
             <span className="text-xl font-black text-amber-800">{stats.lateDays}</span>
           </div>
 
-          {/* Excused */}
+          {/* بعذر */}
           <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200 text-center col-span-2 sm:col-span-1">
             <span className="text-[11px] font-bold text-blue-800 block mb-1">غياب مبرر (عذر)</span>
             <span className="text-xl font-black text-blue-800">{stats.excusedDays}</span>
@@ -153,7 +153,7 @@ export const StudentAttendanceHistoryCard: React.FC<StudentAttendanceHistoryCard
         </div>
       )}
 
-      {/* Recent History Table */}
+      {/* جدول السجل الحديث */}
       {records.length === 0 ? (
         <div className="text-center py-6 text-slate-400 text-xs font-medium">
           لم يتم رصد أي جلسات حضور بعد لهذا الطالب

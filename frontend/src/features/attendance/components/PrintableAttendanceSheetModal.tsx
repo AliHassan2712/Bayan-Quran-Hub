@@ -35,7 +35,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
   const [selectedMonth, setSelectedMonth] = useState('أكتوبر 2026 / ربيع الآخر 1448هـ');
   const daysInMonth = Array.from({ length: 30 }, (_, i) => i + 1);
 
-  // Close on Escape key
+  // الإغلاق عند الضغط على مفتاح Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) onClose();
@@ -59,7 +59,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
         onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-6xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto"
       >
-        {/* Controls Header (Hidden in Print) */}
+        {/* ترويسة عناصر التحكم (مخفية عند الطباعة) */}
         <div className="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-bayan-gold-500/20 text-bayan-gold-400 flex items-center justify-center border border-bayan-gold-500/30">
@@ -99,7 +99,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
           </div>
         </div>
 
-        {/* Printable Styles for A4 Landscape */}
+        {/* أنماط الطباعة لورق A4 أفقي */}
         <style dangerouslySetInnerHTML={{ __html: `
           @media print {
             @page {
@@ -129,13 +129,13 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
           }
         `}} />
 
-        {/* Printable Sheet Canvas */}
+        {/* مساحة الكشف القابل للطباعة */}
         <div className="p-4 sm:p-6 bg-white overflow-x-auto print:p-0">
           <div
             id="printable-attendance-sheet"
             className="w-full min-w-[980px] border-2 border-slate-900 p-5 rounded-lg text-slate-900 bg-white"
           >
-            {/* Header */}
+            {/* الترويسة */}
             <div className="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-3">
               <div className="text-right">
                 <div className="text-xs text-slate-500 font-bold mb-0.5">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
@@ -163,7 +163,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
               </div>
             </div>
 
-            {/* Roster Grid */}
+            {/* شبكة كشف الحضور */}
             <table className="w-full border-collapse border border-slate-800 text-center text-xs">
               <thead>
                 <tr className="bg-slate-100 font-bold border-b border-slate-800 text-[11px]">
@@ -189,7 +189,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
                     </td>
                     {daysInMonth.map((day) => (
                       <td key={day} className="border border-slate-400 py-1.5 text-center">
-                        {/* Empty cell for physical checkmark */}
+                        {/* خلية فارغة لوضع علامة الصح يدويًا */}
                       </td>
                     ))}
                     <td className="border border-slate-800 py-1.5 font-bold bg-emerald-50/40"></td>
@@ -198,7 +198,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
                     <td className="border border-slate-800 py-1.5"></td>
                   </tr>
                 ))}
-                {/* Additional Blank Rows for Walk-in or newly enrolled students */}
+                {/* صفوف فارغة إضافية للطلاب الحاضرين دون موعد أو المسجلين حديثًا */}
                 {[1, 2, 3].map((extra) => (
                   <tr key={`extra-${extra}`} className="border-b border-slate-400">
                     <td className="border border-slate-800 py-1.5 font-bold text-slate-400 text-[11px]">
@@ -219,7 +219,7 @@ export const PrintableAttendanceSheetModal: React.FC<PrintableAttendanceSheetMod
               </tbody>
             </table>
 
-            {/* Symbols Key & Signatures */}
+            {/* دليل الرموز والتواقيع */}
             <div className="mt-3 pt-3 border-t-2 border-slate-800 flex items-center justify-between text-xs">
               <div className="flex items-center gap-3 text-[11px] text-slate-700 font-bold bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-300">
                 <span className="text-slate-900">دليل الرموز:</span>

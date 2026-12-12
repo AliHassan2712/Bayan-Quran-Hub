@@ -18,7 +18,7 @@ import { AlertType, AlertStatus } from '../types/alert.js';
 import { earlyWarningEngine } from '../services/earlyWarningEngine.js';
 
 /**
- * Helper to compute score and rating based on mistakes if not explicitly provided
+ * دالة مساعدة لحساب الدرجة والتقييم بناءً على الأخطاء إذا لم تُقدّم صراحةً
  */
 export const computeRecitationScoreAndRating = (
   memorizationMistakes: number = 0,
@@ -30,11 +30,11 @@ export const computeRecitationScoreAndRating = (
   let score: number;
 
   if (explicitScore === undefined || explicitScore === null || isNaN(explicitScore)) {
-    // 3 points deducted per memorization mistake, 1.5 per tajweed mistake, 0.5 per alert
+    // خصم 3 نقاط لكل خطأ حفظ، و1.5 لكل خطأ تجويد، و0.5 لكل تنبيه
     const deductions = memorizationMistakes * 3 + tajweedMistakes * 1.5 + alertMistakes * 0.5;
     score = Math.max(0, Math.min(100, Math.round(100 - deductions)));
   } else {
-    // Clamp explicit score strictly between 0 and 100
+    // حصر الدرجة الصريحة بدقة بين 0 و100
     score = Math.max(0, Math.min(100, Math.round(Number(explicitScore))));
   }
 
@@ -54,7 +54,7 @@ export const computeRecitationScoreAndRating = (
 
 /**
  * POST /api/recitations
- * Create a new recitation session and automatically update student progress
+ * إنشاء جلسة تسميع جديدة وتحديث تقدم الطالب تلقائيًا
  */
 export const createRecitation = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -71,7 +71,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    // Authentic Quran Validation: Verify surahs against the 114 Surahs
+    // التحقق الموثوق من القرآن الكريم: مطابقة السور مع السور الـ 114
     const fromSurahMeta = getSurahByNameOrNumber(payload.fromSurah);
     if (!fromSurahMeta) {
       res.status(400).json({
@@ -128,7 +128,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       }
     }
 
-    // Verify student exists
+    // التحقق من وجود الطالب
     const student = await Student.findById(payload.studentId);
     if (!student) {
       res.status(404).json({
@@ -138,7 +138,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    // Verify halaqah exists
+    // التحقق من وجود الحلقة
     const halaqah = await Halaqah.findById(payload.halaqahId);
     if (!halaqah) {
       res.status(404).json({
@@ -148,7 +148,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    // Role verification: If teacher, verify they own this halaqah and the student belongs to it
+    // التحقق من الدور: إذا كان معلمًا، تأكد من امتلاكه لهذه الحلقة وانتماء الطالب إليها
     if (currentUserRole === 'TEACHER') {
       const halaqahTeacherId = halaqah.teacher
         ? (halaqah.teacher as any)._id?.toString() || halaqah.teacher.toString()
@@ -171,11 +171,11 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       }
     }
 
-    // Resolve teacher:
-    // 1. If payload explicitly specifies teacherId, use it.
-    // 2. If current user is a TEACHER, teacher is current user.
-    // 3. Otherwise, use halaqah.teacher.
-    // 4. Fallback to current user.
+    // تحديد المعلم:
+    // 1. إذا حددت الحمولة teacherId صراحةً، فاستخدمه.
+    // 2. إذا كان المستخدم الحالي TEACHER، فالمعلم هو المستخدم الحالي.
+    // 3. وإلا، استخدم halaqah.teacher.
+    // 4. الرجوع إلى المستخدم الحالي كخيار أخير.
     let resolvedTeacherId = payload.teacherId;
     if (!resolvedTeacherId) {
       if (currentUserRole === 'TEACHER' && currentUserId) {
@@ -195,7 +195,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       return;
     }
 
-    // Compute score & rating
+    // حساب الدرجة والتقييم
     const memMistakes = Math.max(0, payload.memorizationMistakes || 0);
     const tajMistakes = Math.max(0, payload.tajweedMistakes || 0);
     const alertMistakes = Math.max(0, payload.alertMistakes || 0);
@@ -208,7 +208,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       payload.rating
     );
 
-    // Final passed decision: explicit if provided, otherwise computed
+    // قرار النجاح النهائي: الصريح إذا تم توفيره، وإلا المحسوب
     const finalPassed = payload.passed !== undefined ? Boolean(payload.passed) : passed;
 
     const session = new RecitationSession({
@@ -233,8 +233,8 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
 
     await session.save();
 
-    // Automatic Student Progress Sync:
-    // If the student passed a NEW_MEMORIZATION session, update their currentProgress
+    // المزامنة التلقائية لتقدم الطالب:
+    // إذا اجتاز الطالب جلسة NEW_MEMORIZATION، فحدّث currentProgress الخاص به
     if (finalPassed && session.sessionType === RecitationType.NEW_MEMORIZATION) {
       const computedJuz = toSurahMeta.juzStart;
 
@@ -244,15 +244,15 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
         juz: computedJuz,
       };
 
-      // NOTE: Being at Surah An-Naba (juzStart 30) does NOT mean the student completed 30 Juz!
-      // Many students begin from the end (Juz Amma / Juz 30) as it is easier.
-      // Therefore, memorizedJuzCount represents actual completed parts count (0 to 30),
-      // and must NEVER be set directly to computedJuz.
+      // ملاحظة: الوصول إلى سورة النبأ (juzStart 30) لا يعني أن الطالب أتمّ 30 جزءًا!
+      // يبدأ كثير من الطلاب من النهاية (جزء عمّ / الجزء 30) لكونه أسهل.
+      // لذلك، يمثل memorizedJuzCount عدد الأجزاء المكتملة فعليًا (من 0 إلى 30)،
+      // ويجب ألا يُضبط مباشرةً إلى computedJuz أبدًا.
       await student.save();
     }
 
-    // 1. Bi-directional 100% Weekly Plan Sync:
-    // When student passes a recitation, link and mark the matching daily target as COMPLETED
+    // 1. مزامنة ثنائية الاتجاه بنسبة 100% مع الخطة الأسبوعية:
+    // عندما يجتاز الطالب التسميع، اربط وحدد الهدف اليومي المطابق كـ COMPLETED
     if (finalPassed) {
       try {
         let activePlan = null;
@@ -279,13 +279,13 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
           ];
           const todayEnum = dayNames[session.sessionDate.getDay()];
 
-          // Priority 1: Match by explicit plan target day
+          // الأولوية 1: المطابقة حسب يوم الهدف المحدد صراحةً في الخطة
           let target = null;
           if (payload.planTargetDay) {
             target = activePlan.dailyTargets.find((t) => t.dayOfWeek === payload.planTargetDay);
           }
 
-          // Priority 2: Match by Surah name in target
+          // الأولوية 2: المطابقة حسب اسم السورة في الهدف
           if (!target) {
             const cleanRecitedSurah = session.toSurah.replace(/^سورة\s+/, '').trim();
             target = activePlan.dailyTargets.find(
@@ -296,7 +296,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
             );
           }
 
-          // Priority 3: Match by date or day of week
+          // الأولوية 3: المطابقة حسب التاريخ أو يوم الأسبوع
           if (!target) {
             target = activePlan.dailyTargets.find(
               (t) =>
@@ -305,7 +305,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
             );
           }
 
-          // Priority 4: First pending target in the active plan
+          // الأولوية 4: أول هدف معلّق في الخطة النشطة
           if (!target) {
             target = activePlan.dailyTargets.find((t) => t.status === DailyTargetStatus.PENDING);
           }
@@ -319,9 +319,9 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
             const linkNote = `أتم التسميع بنجاح بدرجة ${score}% (${rating})`;
             target.notes = target.notes ? `${target.notes} • ${linkNote}` : linkNote;
 
-            await activePlan.save(); // pre('save') re-calculates overallCompletionRate
+            await activePlan.save(); // يعيد خطاف pre('save') حساب overallCompletionRate
 
-            // Link session back to weekly plan
+            // ربط الجلسة مجددًا بالخطة الأسبوعية
             session.weeklyPlan = activePlan._id;
             session.planTargetDay = target.dayOfWeek;
             session.planTargetType = session.sessionType;
@@ -333,15 +333,15 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
       }
     }
 
-    // 2. Real-time Reactive Early Warning Sync:
+    // 2. المزامنة التفاعلية الفورية للإنذار المبكر:
     try {
       if (!finalPassed || score < 75) {
-        // Trigger background early warning scan for this student
+        // تشغيل فحص الإنذار المبكر في الخلفية لهذا الطالب
         earlyWarningEngine.scanStudent(student._id.toString()).catch((err) => {
           console.warn('[Early Warning Scan Recitation Warning]:', err);
         });
       } else if (score >= 85) {
-        // Auto-resolve any open RECITATION_FAILURE alert if student achieved high score
+        // حل أي تنبيه RECITATION_FAILURE مفتوح تلقائيًا إذا حقق الطالب درجة عالية
         PerformanceAlert.updateMany(
           {
             student: student._id,
@@ -386,7 +386,7 @@ export const createRecitation = async (req: Request, res: Response): Promise<voi
 
 /**
  * GET /api/recitations
- * Fetch recitation sessions with pagination and filters
+ * جلب جلسات التسميع مع التصفح بالصفحات والفلاتر
  */
 export const getRecitations = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -567,7 +567,7 @@ export const getRecitations = async (req: Request, res: Response): Promise<void>
 
 /**
  * GET /api/recitations/:id
- * Retrieve details of a specific recitation session
+ * استرجاع تفاصيل جلسة تسميع محددة
  */
 export const getRecitationById = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -594,7 +594,7 @@ export const getRecitationById = async (req: Request, res: Response): Promise<vo
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    // Role-based IDOR checks
+    // فحوصات الحماية من IDOR المعتمدة على الدور
     if (currentUserRole === 'STUDENT') {
       const studentUserId =
         (session.student as any)?.user?._id?.toString() ||
@@ -655,7 +655,7 @@ export const getRecitationById = async (req: Request, res: Response): Promise<vo
 
 /**
  * PUT /api/recitations/:id
- * Update an existing recitation session
+ * تحديث جلسة تسميع قائمة
  */
 export const updateRecitation = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -703,7 +703,7 @@ export const updateRecitation = async (req: Request, res: Response): Promise<voi
     if (payload.notes !== undefined) session.notes = payload.notes.trim();
     if (payload.mistakesDetails) session.mistakesDetails = payload.mistakesDetails;
 
-    // Recalculate score & rating
+    // إعادة حساب الدرجة والتقييم
     const { score, rating, passed } = computeRecitationScoreAndRating(
       session.memorizationMistakes,
       session.tajweedMistakes,
@@ -739,7 +739,7 @@ export const updateRecitation = async (req: Request, res: Response): Promise<voi
 
 /**
  * DELETE /api/recitations/:id
- * Delete a recitation session
+ * حذف جلسة تسميع
  */
 export const deleteRecitation = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -785,7 +785,7 @@ export const deleteRecitation = async (req: Request, res: Response): Promise<voi
 
 /**
  * GET /api/recitations/student/:studentId/summary
- * Detailed analytics summary for a student's recitation progress
+ * ملخص تحليلي تفصيلي لتقدم الطالب في التسميع
  */
 export const getStudentRecitationSummary = async (
   req: Request,
@@ -808,7 +808,7 @@ export const getStudentRecitationSummary = async (
     const currentUserId = (req as any).user?.id || (req as any).user?._id?.toString();
     const currentUserRole = (req as any).user?.role;
 
-    // Role-based IDOR checks
+    // فحوصات الحماية من IDOR المعتمدة على الدور
     if (currentUserRole === 'STUDENT') {
       const studentUserId =
         (studentDoc.user as any)?._id?.toString() || studentDoc.user?.toString();
@@ -922,7 +922,7 @@ export const getStudentRecitationSummary = async (
 
 /**
  * GET /api/recitations/halaqah/:halaqahId/today
- * Retrieve today's recitation sessions for a halaqah
+ * استرجاع جلسات التسميع لليوم في حلقة محددة
  */
 export const getHalaqahTodayRecitations = async (
   req: Request,

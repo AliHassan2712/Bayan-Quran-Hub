@@ -60,7 +60,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs overflow-hidden">
-      {/* Table Header / Title */}
+      {/* ترويسة الجدول / العنوان */}
       <div className="p-5 sm:p-6 border-b border-stone-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-stone-50/50">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-stone-100 text-[#1C4B33] flex items-center justify-center border border-stone-200">
@@ -82,7 +82,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
         </div>
       </div>
 
-      {/* Roster Table */}
+      {/* جدول كشف الحضور */}
       <div className="overflow-x-auto">
         <table className="w-full text-right border-collapse min-w-[760px]">
           <thead>
@@ -103,12 +103,12 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                   key={item.student.id}
                   className="hover:bg-stone-50/60 transition-colors"
                 >
-                  {/* Index */}
+                  {/* التسلسل */}
                   <td className="py-3.5 px-4 text-center text-xs font-medium text-stone-400">
                     {index + 1}
                   </td>
 
-                  {/* Student Identity */}
+                  {/* هوية الطالب */}
                   <td className="py-3.5 px-4">
                     <div className="flex items-center justify-between gap-2">
                       <div>
@@ -137,10 +137,10 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                     </div>
                   </td>
 
-                  {/* 4 Segmented High-Contrast Status Buttons */}
+                  {/* 4 أزرار حالة مقسمة عالية التباين */}
                   <td className="py-3.5 px-4">
                     <div className="flex items-center justify-center p-1 bg-stone-100/80 rounded-xl border border-stone-200/60 gap-1">
-                      {/* PRESENT */}
+                      {/* حاضر (PRESENT) */}
                       <button
                         type="button"
                         disabled={!canManage}
@@ -157,7 +157,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         <span>حاضر</span>
                       </button>
 
-                      {/* ABSENT */}
+                      {/* غائب (ABSENT) */}
                       <button
                         type="button"
                         disabled={!canManage}
@@ -174,7 +174,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         <span>غائب</span>
                       </button>
 
-                      {/* LATE */}
+                      {/* متأخر (LATE) */}
                       <button
                         type="button"
                         disabled={!canManage}
@@ -191,7 +191,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         <span>متأخر</span>
                       </button>
 
-                      {/* EXCUSED */}
+                      {/* بعذر (EXCUSED) */}
                       <button
                         type="button"
                         disabled={!canManage}
@@ -210,7 +210,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                     </div>
                   </td>
 
-                  {/* Notes / Excuse Input */}
+                  {/* حقل الملاحظات / العذر */}
                   <td className="py-3.5 px-4">
                     <div className="relative">
                       <input
@@ -233,7 +233,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                     </div>
                   </td>
 
-                  {/* Verification / Recorded Status */}
+                  {/* حالة التوثيق / التسجيل */}
                   <td className="py-3.5 px-4 text-center">
                     {item.isRecorded ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 whitespace-nowrap">

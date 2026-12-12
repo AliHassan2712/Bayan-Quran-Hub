@@ -102,7 +102,7 @@ export const QuickPinModal: React.FC<QuickPinModalProps> = ({
               maxLength={4}
               value={pin}
               onChange={(e) => {
-                // allow only digits
+                // السماح بالأرقام فقط
                 const val = e.target.value.replace(/\D/g, '');
                 setPin(val);
                 setError(null);
